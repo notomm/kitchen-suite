@@ -110,6 +110,8 @@ function config(app, s) {
     electronVersion: ELECTRON_VERSION,
     asar: false,
     npmRebuild: false,
+    // the Linux .deb (and the AppImage's desktop entry) need a home page and a maintainer
+    extraMetadata: { homepage: 'https://github.com/notomm/kitchen-suite', author: { name: 'The Kitchen Suite contributors', email: 'notomm@users.noreply.github.com' } },
     directories: { app: s.shell, output: path.join(s.base, 'out'), buildResources: path.join(s.st, 'build') },
     files: ['**/*'],
     // License, readme and manual sit beside the executable on Windows and Linux. On macOS loose files in
@@ -137,7 +139,9 @@ function config(app, s) {
       target: dirOnly ? ['dir'] : ['AppImage', 'tar.gz', 'deb'],
       icon: path.join(icons, 'icon-1024.png'), category: app.linuxCategory || 'Development', executableName: app.id,
       maintainer: 'Kitchen Suite contributors <notomm@users.noreply.github.com>', synopsis: app.description, description: app.description,
-      artifactName: art('linux'), desktop: { entry: { StartupWMClass: app.name } },
+      // a fixed "x64": electron-builder would call it amd64 in the .deb and x86_64 in the AppImage, which the update check
+      // and the download page don't expect (tools/release/lib.mjs)
+      artifactName: `${file}-\${version}-linux-x64.\${ext}`, desktop: { entry: { StartupWMClass: app.name } },
     },
   };
 }
