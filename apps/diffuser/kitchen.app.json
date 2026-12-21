@@ -1,0 +1,45 @@
+{
+  "$comment": "How this app is packaged for Windows, macOS and Linux. Read by tools/packaging/package-app.mjs; see docs/PACKAGING.md.",
+  "id": "diffuser",
+  "name": "Diffuser",
+  "description": "Real-time VFX authoring for games",
+  "shell": "app",
+  "resources": [
+    {
+      "from": "diffuser",
+      "to": "diffuser"
+    },
+    {
+      "from": "examples/plugins",
+      "to": "examples/plugins"
+    }
+  ],
+  "components": [
+    "luxcore",
+    "ffmpeg"
+  ],
+  "beside": [
+    {
+      "from": "LEGGIMI - README.txt",
+      "to": "LEGGIMI - README.txt"
+    },
+    {
+      "from": "THIRD-PARTY LICENSES.txt",
+      "to": "THIRD-PARTY LICENSES.txt"
+    }
+  ],
+  "fileTypes": [
+    {
+      "ext": "dfsr",
+      "name": "Diffuser project",
+      "role": "Editor"
+    },
+    {
+      "ext": "uitheme",
+      "name": "Kitchen Suite theme",
+      "role": "Viewer"
+    }
+  ],
+  "linuxCategory": "Graphics",
+  "manual": "docs/Diffuser Manual.pdf"
+}

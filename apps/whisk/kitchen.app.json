@@ -1,0 +1,42 @@
+{
+  "$comment": "How this app is packaged for Windows, macOS and Linux. Read by tools/packaging/package-app.mjs; see docs/PACKAGING.md.",
+  "id": "whisk",
+  "name": "Whisk",
+  "description": "Low-poly pixel-art 3D modular kits for Godot, Unreal and Blender",
+  "shell": "app",
+  "resources": [
+    {
+      "from": "mcp/whisk-mcp.js",
+      "to": "whisk-mcp.js"
+    },
+    {
+      "from": "tools/whisk_blender.py",
+      "to": "whisk_blender.py"
+    },
+    {
+      "from": "plugin-examples",
+      "to": "plugin-examples"
+    }
+  ],
+  "components": [],
+  "beside": [
+    {
+      "from": "README.md",
+      "to": "LEGGIMI - README.txt"
+    }
+  ],
+  "fileTypes": [
+    {
+      "ext": "wsk",
+      "name": "Whisk kit",
+      "role": "Editor"
+    },
+    {
+      "ext": "uitheme",
+      "name": "Kitchen Suite theme",
+      "role": "Viewer"
+    }
+  ],
+  "linuxCategory": "Graphics",
+  "manual": "docs/Whisk Manual.pdf"
+}

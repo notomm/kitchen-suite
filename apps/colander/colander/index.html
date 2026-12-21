@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; script-src 'self' app:; style-src 'self' 'unsafe-inline' app:; img-src 'self' app: data: blob:; font-src 'self' app: data:; frame-src 'self' app:; connect-src 'self' app: data:">
+<title>Colander</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="/kitchen-ui/kitchen-ui.css"><!-- the suite's shared interface kit (packages/suite-core/ui) -->
+</head>
+<body>
+<header class="topbar">
+  <div class="brand" title="Colander 1.0.0-beta.1: finds the holes in your build"><img src="assets/mark.svg" alt=""><b>Colander</b></div>
+  <button class="mbtn" id="fileBtn" data-doc="menus">File ▾</button>
+  <button class="mbtn" id="appBtn" data-doc="menus">Colander ▾</button>
+  <button class="mbtn" id="viewBtn" data-doc="menus">View ▾</button>
+  <button class="mbtn" id="windowBtn" data-doc="panels" title="Show or hide panels, like the Window menu of Adobe apps">Window ▾</button>
+  <button class="mbtn" id="workspaceBtn" data-doc="workspaces" title="Switch workspace, reset the layout, take the tour">Workspace ▾</button>
+  <nav class="wstabs" id="wsTabs" data-doc="workspaces">
+    <button data-ws="main" class="on" title="Drop a build, set the options, run it and read the results">Main</button>
+    <button data-ws="theme" title="Colours, font, size, roundness and wallpaper of the whole interface">Customize Theme</button>
+  </nav>
+  <span class="grow"></span>
+  <span class="buildname" id="buildName" title="The build that will be tested"></span>
+  <span class="pill" id="runPill" data-doc="run-status">Ready</span>
+  <button class="ibtn" id="viewModeBtn" data-doc="simple-advanced" title="Switch between the Simple and Advanced view (Advanced shows every option)">Simple</button>
+  <button class="ibtn tb" id="mcpBtn" data-doc="claude-code" title="Let Claude Code read your runs and write playtest critiques (MCP, off until you switch it on)">Claude Code</button>
+  <button class="ibtn tb" id="fbBtn" data-doc="feedback" title="Something broke or could be better? Write it down and copy a ready-made report (version, system, last run, recent errors) to send to the developer">Feedback</button>
+  <button class="ibtn" id="helpBtn" data-doc="welcome" title="Open the manual (F1)">?</button>
+</header>
+
+<div id="recoverBar" class="recover" hidden data-doc="recovery"></div>
+
+<main id="mainWS" class="ws on">
+  <section class="dock" id="dock-top"></section>
+  <div class="resizer h" data-size="top" title="Drag to resize · double-click to reset"></div>
+  <section class="dock" id="dock-center"></section>
+  <div class="resizer v" data-size="right" title="Drag to resize · double-click to reset"></div>
+  <section class="dock" id="dock-right"></section>
+  <div class="resizer h b" data-size="bottom" title="Drag to resize · double-click to reset"></div>
+  <section class="dock" id="dock-bottom"></section>
+</main>
+
+<main id="themeWS" class="ws">
+  <div class="themepreview">
+    <div class="pvcard"><div class="pvhead"><img src="assets/mark.svg" alt=""><b>Preview</b><span class="grow"></span><span class="pill">Ready</span></div>
+      <div class="drop small"><span>Drop a build here</span></div>
+      <div class="row"><button>Secondary</button><button class="primary">Start Run</button><button class="tog on">Toggle</button></div>
+      <div class="console pv"><div class="l s-col">[colander] Build loaded: MyGame.exe (Windows program, x64)</div><div class="l s-out">Game: loading level 1…</div><div class="l s-err">Game: texture missing: hero.png</div></div>
+      <div class="row"><span class="badge pass">pass</span><span class="badge crash">crash</span><span class="badge freeze">freeze</span></div>
+    </div>
+  </div>
+  <aside class="themepanel" id="themePanel" data-doc="theme"></aside>
+</main>
+
+<footer class="status" id="status"></footer>
+
+<div id="splash" class="modal" data-doc="start-window"></div>
+<div id="askModal" class="modal"></div>
+<div id="docsModal" class="modal"></div>
+<div id="dropOverlay"><div>Drop to load the build</div></div>
+<div id="tour"></div>
+<div id="tip"></div>
+<div id="toasts"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

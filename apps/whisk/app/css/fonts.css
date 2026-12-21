@@ -1,0 +1,13 @@
+/* SPDX-FileCopyrightText: 2026 Tommaso Monaco and the Kitchen Suite contributors
+   SPDX-License-Identifier: GPL-3.0-or-later */
+/* Fonts bundled with Whisk (the same files as Pan) (SIL Open Font License 1.1, from Fontsource), offered in Customize Theme. */
+@font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url(../assets/fonts/inter-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 700; font-display: swap; src: url(../assets/fonts/inter-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-weight: 400; font-display: swap; src: url(../assets/fonts/space-grotesk-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Space Grotesk'; font-weight: 700; font-display: swap; src: url(../assets/fonts/space-grotesk-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 400; font-display: swap; src: url(../assets/fonts/jetbrains-mono-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 700; font-display: swap; src: url(../assets/fonts/jetbrains-mono-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Silkscreen'; font-weight: 400; font-display: swap; src: url(../assets/fonts/silkscreen-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Silkscreen'; font-weight: 700; font-display: swap; src: url(../assets/fonts/silkscreen-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Press Start 2P'; font-weight: 400 700; font-display: swap; src: url(../assets/fonts/press-start-2p-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'VT323'; font-weight: 400 700; font-display: swap; src: url(../assets/fonts/vt323-latin-400-normal.woff2) format('woff2'); }

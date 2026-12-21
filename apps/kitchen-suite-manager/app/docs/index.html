@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Tommaso Monaco and the Kitchen Suite contributors
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en"><head><meta charset="utf-8"><title>Kitchen Suite Manager manual</title>
+<link rel="stylesheet" href="/kitchen-ui/kitchen-docs.css">
+<style>
+body { margin: 0; font: 14px/1.6 'Inter', 'Segoe UI', system-ui, sans-serif; background: #1d1d1d; color: #e5e5e5; }
+main { max-width: 820px; margin: 0 auto; padding: 28px 32px 60px; }
+h1 { font-size: 26px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 30px 0 8px; color: #8f9cf0; } h3 { font-size: 15px; margin: 18px 0 6px; }
+a { color: #8f9cf0; } code, kbd { background: #2b2b2b; padding: 1px 5px; border-radius: 3px; font-size: 12.5px; }
+.lead { color: #a0a0a0; } table { border-collapse: collapse; width: 100%; margin: 8px 0; } td, th { border: 1px solid #3a3a3a; padding: 6px 8px; text-align: left; vertical-align: top; }
+nav a { margin-right: 12px; }
+@media print {   /* the PDF (npm run docs:pdf): light paper like the other manuals */
+  body { background: #fff; color: #1d1d1d; font-size: 11pt; } main { max-width: none; padding: 0; }
+  h2 { color: #3d4aa0; } a { color: #3d4aa0; text-decoration: none; } .lead { color: #555; }
+  code, kbd { background: #eef0f4; } td, th { border-color: #c8c8c8; } nav { display: none; }
+  figure, table, tr, img { page-break-inside: avoid; } h2, h3 { page-break-after: avoid; }
+}
+</style></head><body><main>
+<h1>Kitchen Suite Manager</h1>
+<p class="lead">Version 1.0.0-beta.1 · installs, updates and manages the Kitchen Suite programs, their plug-ins and themes.</p>
+<nav><a href="#apps">Apps</a><a href="#channels">Channels</a><a href="#plugins">Plug-ins</a><a href="#themes">Themes</a><a href="#recent">Recent projects</a><a href="#settings">Settings</a><a href="#report-bug">Report a bug</a></nav>
+
+<p>The Manager is <b>optional</b>. Every program (Whisk, Pan, Spatula, Diffuser, Colander) can still be downloaded from the
+<a href="https://github.com/notomm/kitchen-suite/releases">Releases page</a>, installed and updated on its own: each program checks
+for updates itself when it starts. The Manager makes it easier when you use several of them.</p>
+
+<h2 id="apps">Apps</h2>
+<p>One card per program: its version, the newest version on its channel, the space it takes on disk, and a button that says what
+to do next: <b>Install</b>, <b>Update</b> or <b>Open</b>. <b>Update all</b> updates every program that has a newer version.
+The <b>⋯</b> menu has: <i>Show in folder</i>, <i>Verify</i> (checks that the program's files are in place), <i>Repair</i>
+(downloads the same version again), <i>What's new</i>, the program's <i>Release channel</i> and <i>Uninstall</i>.</p>
+<table><tr><th>Computer</th><th>What the Manager installs</th><th>Where (Settings ▸ Install folder)</th></tr>
+<tr><td>Windows</td><td>the portable .zip of the release</td><td><code>%LOCALAPPDATA%\Programs\Kitchen Suite\&lt;Program&gt;</code></td></tr>
+<tr><td>macOS</td><td>the .zip with <code>&lt;Program&gt;.app</code></td><td><code>~/Applications/Kitchen Suite</code></td></tr>
+<tr><td>Linux</td><td>the AppImage</td><td><code>~/Applications</code></td></tr></table>
+<p>Programs you installed yourself (with the Windows installer, a .dmg or a .deb) are found too, once you have started them once:
+they are marked <i>installed by hand</i>. Uninstall runs their own uninstaller (Windows) or moves them to the Trash; a .deb is removed
+with your software centre. Uninstalling never deletes your projects, settings or plug-ins.</p>
+
+<figure style="margin:12px 0"><img src="img/apps.jpg" alt="The Apps page: one card per program, with its version, channel, size and what to do next." style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">The Apps page: one card per program, with its version, channel, size and what to do next.</figcaption></figure>
+<h2 id="channels">Release channels</h2>
+<table><tr><th>Channel</th><th>You get</th></tr>
+<tr><td><b>Stable</b></td><td>only finished releases (GitHub "Latest release"). The default.</td></tr>
+<tr><td><b>Release candidate</b></td><td>release candidates (<code>-rc</code>) and stable releases, whichever is newer.</td></tr>
+<tr><td><b>Beta</b></td><td>everything: betas, release candidates and stable releases, whichever is newest.</td></tr></table>
+<p>The channel at the top of the Apps page is for the whole suite; a program can have its own (⋯ ▸ Release channel). The programs use
+the same choice for their own update check.</p>
+
+<h2 id="plugins">Plug-ins</h2>
+<p><b>Add-ons</b> are features already inside a program that you switch on in its Preferences. <b>Plug-ins</b> are made separately
+and installed by you. Here you see the plug-ins of every program, switch them on or off, remove them, install one from a file
+(pick the program first), and install the <b>official plug-ins</b> listed in the suite's <code>plugins-registry.json</code>,
+downloaded from GitHub and checked. A program uses a change after it restarts.</p>
+
+<figure style="margin:12px 0"><img src="img/plugins.jpg" alt="Plug-ins of every program in one place, and the official list." style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">Plug-ins of every program in one place, and the official list.</figcaption></figure>
+<h2 id="themes">Themes</h2>
+<p>The same Customize Theme panel as in the programs, for the whole suite. Pick a theme (or change colours, font, size and roundness),
+look at the preview, and press <b>Apply Theme to the Suite</b>. <b>Default Dark</b> and <b>Default Light</b> give every program its
+<i>own</i> dark or light theme (each with its own accent colour); any other choice gives every program the same theme. Programs that
+are open switch when you go back to them. Afterwards you can still change one program's theme in its own Customize Theme window.
+Theme files (<code>.uitheme</code>) work everywhere.</p>
+
+<figure style="margin:12px 0"><img src="img/themes.jpg" alt="Themes: the same Customize Theme panel as in the programs, with Apply Theme to the Suite." style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">Themes: the same Customize Theme panel as in the programs, with Apply Theme to the Suite.</figcaption></figure>
+<h2 id="recent">Recent projects</h2>
+<p>The files you saved or opened lately in the installed programs, with the picture stored inside the project when there is one.
+Click to open the file in its program; right-click for <i>Show in folder</i>.</p>
+
+<figure style="margin:12px 0"><img src="img/recent.jpg" alt="Recent projects, with the picture saved inside each project." style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">Recent projects, with the picture saved inside each project.</figcaption></figure>
+<h2 id="settings">Settings</h2>
+<ul><li><b>Install folder</b>, <b>Release channel</b>, <b>Check for updates</b> (in the background every 6 hours; nothing happens offline).</li>
+<li><b>Start when I log in</b> (opens hidden) and <b>Keep in the system tray / menu bar</b> (closing the window keeps it running).</li>
+<li><b>Back up / Restore</b>: one <code>.kitchen-backup</code> file with the themes, settings, workspaces and plug-in choices of every
+program. It never contains projects, libraries, plug-ins themselves or secrets (Claude Code tokens, API keys).</li></ul>
+<p>Offline, the Manager shows the last list it saw: installed programs open, plug-ins and themes work; installing and updating wait
+for a connection.</p>
+
+<h2 id="report-bug">Report a bug</h2>
+<p>The bug button at the top right opens a short form and then a ready-made issue on
+<a href="https://github.com/notomm/kitchen-suite/issues">github.com/notomm/kitchen-suite</a>, with the version and your system filled in.</p>
+<p class="lead" style="margin-top:40px">Kitchen Suite Manager © Tommaso Monaco and the Kitchen Suite contributors · free software under the GNU GPL v3.0 or later.</p>
+</main></body></html>

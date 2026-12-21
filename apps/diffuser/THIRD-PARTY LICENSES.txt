@@ -1,0 +1,355 @@
+THIRD-PARTY LICENSES - Diffuser
+=========================================
+Diffuser bundles the following software. Everything is used offline; nothing is
+fetched from the internet.
+
+* Electron 33.4.11 (MIT): see LICENSE.electron.txt. Electron includes Chromium and
+  Node.js, whose licences are listed in LICENSES.chromium.html.
+
+------------------------------------------------------------------
+three.js r170 (MIT) - resources/diffuser/vendor/three
+------------------------------------------------------------------
+The MIT License
+
+Copyright © 2010-2024 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+------------------------------------------------------------------
+fflate (MIT), bundled inside three.js addons
+------------------------------------------------------------------
+MIT License. Copyright (c) 2023 Arjun Barrett. Same terms as above.
+
+------------------------------------------------------------------
+Lucide icons (ISC) - bundled as inline SVG in resources/diffuser/js/icons.js
+------------------------------------------------------------------
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------
+mp4-muxer 5.2.2 (MIT), by Vanilagy - resources/diffuser/vendor/mp4-muxer
+------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2023 Vanilagy
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------
+webm-muxer 5.1.4 (MIT), by Vanilagy - resources/diffuser/vendor/webm-muxer
+------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2022 Vanilagy
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------
+gifenc 1.0.3 (MIT), by Matt DesLauriers - resources/diffuser/vendor/gifenc
+------------------------------------------------------------------
+The MIT License (MIT)
+Copyright (c) 2017 Matt DesLauriers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
+OR OTHER DEALINGS IN THE SOFTWARE.
+
+------------------------------------------------------------------
+Font: Inter (SIL Open Font License 1.1, via Fontsource) - resources/diffuser/fonts
+------------------------------------------------------------------
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+(full text: resources/diffuser/fonts/LICENSE-Inter.txt)
+
+------------------------------------------------------------------
+Font: SpaceGrotesk (SIL Open Font License 1.1, via Fontsource) - resources/diffuser/fonts
+------------------------------------------------------------------
+Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+(full text: resources/diffuser/fonts/LICENSE-SpaceGrotesk.txt)
+
+------------------------------------------------------------------
+Font: JetBrainsMono (SIL Open Font License 1.1, via Fontsource) - resources/diffuser/fonts
+------------------------------------------------------------------
+Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono) JetBrainsMono-Italic[wght].ttf: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+(full text: resources/diffuser/fonts/LICENSE-JetBrainsMono.txt)
+
+------------------------------------------------------------------
+Font: Silkscreen (SIL Open Font License 1.1, via Fontsource) - resources/diffuser/fonts
+------------------------------------------------------------------
+Copyright 2001 The Silkscreen Project Authors (https://github.com/googlefonts/silkscreen) Silkscreen-Bold.ttf: Copyright 2001 The Silkscreen Project Authors (https://github.com/googlefonts/silkscreen)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+(full text: resources/diffuser/fonts/LICENSE-Silkscreen.txt)
+
+------------------------------------------------------------------
+Font: PressStart2P (SIL Open Font License 1.1, via Fontsource) - resources/diffuser/fonts
+------------------------------------------------------------------
+Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P"
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+(full text: resources/diffuser/fonts/LICENSE-PressStart2P.txt)
+
+------------------------------------------------------------------
+Font: VT323 (SIL Open Font License 1.1, via Fontsource) - resources/diffuser/fonts
+------------------------------------------------------------------
+Copyright 2011, The VT323 Project Authors (peter.hull@oikoi.com)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+(full text: resources/diffuser/fonts/LICENSE-VT323.txt)
+
+
+------------------------------------------------------------------
+three-gpu-pathtracer 0.0.23 (MIT) - resources/diffuser/vendor/three-gpu-pathtracer
+------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2021 Garrett Johnson
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------
+three-mesh-bvh 0.8.3 (MIT) - resources/diffuser/vendor/three-mesh-bvh
+------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2018 Garrett Johnson
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------
+oidn-web 0.5.0 (MIT) - resources/diffuser/vendor/oidn-web
+------------------------------------------------------------------
+MIT License
+
+Copyright (c) 2024 pissang
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+------------------------------------------------------------------
+Intel Open Image Denoise trained weights (Apache License 2.0)
+resources/diffuser/vendor/oidn-web/weights/*.tza
+------------------------------------------------------------------
+Copyright 2018 Intel Corporation. Licensed under the Apache License, Version 2.0
+(the "License"); you may not use these files except in compliance with the
+License. You may obtain a copy of the License at
+http://www.apache.org/licenses/LICENSE-2.0
+Unless required by applicable law or agreed to in writing, software distributed
+under the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
+CONDITIONS OF ANY KIND, either express or implied. See the License for the
+specific language governing permissions and limitations under the License.
+
+------------------------------------------------------------------
+Whisk (Kitchen Suite, Tommaso Monaco) - resources/diffuser/js/whisk and
+resources/diffuser/vendor/whisk: Whisk's geometry, shader translator, animation
+code and built-in textures, shared inside the Kitchen Suite.
+------------------------------------------------------------------
+
+------------------------------------------------------------------
+Poly Haven HDRIs - resources/diffuser/vendor/hdri (CC0 1.0, public domain)
+------------------------------------------------------------------
+studio_small_03, empty_warehouse_01, st_fagans_interior, lebombo, rooitou_park,
+potsdamer_platz, royal_esplanade, forest_slope, pedestrian_overpass, quarry_01,
+kiara_1_dawn, blouberg_sunrise_2, venice_sunset, dikhololo_night, moonless_golf
+(1K, https://polyhaven.com). No attribution is required; credit is given anyway.
+------------------------------------------------------------------
+
+------------------------------------------------------------------
+LuxCoreRender 2.11.2 / pyluxcore (Apache-2.0) - resources/luxcore/python/Lib/site-packages
+------------------------------------------------------------------
+LuxCoreRender, the physically based renderer behind Diffuser's "LuxCoreRender" render
+engine (0.10). Licensed under the Apache License, Version 2.0: the full text and the
+list of authors are in resources/luxcore/licenses (COPYING.txt, AUTHORS.txt) and at
+https://www.apache.org/licenses/LICENSE-2.0. It includes Intel Open Image Denoise,
+Embree and oneTBB (Apache-2.0) and the Microsoft Visual C++ runtime libraries
+(redistributable). Source: https://github.com/LuxCoreRender/LuxCore
+
+------------------------------------------------------------------
+CPython 3.12.8 (PSF License) - resources/luxcore/python
+------------------------------------------------------------------
+The Python interpreter that runs LuxCoreRender, from python-build-standalone
+(https://github.com/astral-sh/python-build-standalone, BSD-3-Clause build scripts).
+Python is licensed under the Python Software Foundation License Version 2; it bundles
+OpenSSL (Apache-2.0), libffi (MIT), SQLite (public domain) and zlib/bzip2/xz
+(permissive). The full texts are in resources/luxcore/licenses/Python LICENSE.txt.
+
+------------------------------------------------------------------
+FFmpeg N-130238-gbd505dec27 (LGPL v3) - resources/ffmpeg/ffmpeg.exe
+------------------------------------------------------------------
+FFmpeg, run by Diffuser as a separate program (0.12) to write the video formats game
+engines play that the browser engine can't: Ogg Theora (.ogv) for Godot and HAP (.mov)
+for Unreal. The Windows build is BtbN/FFmpeg-Builds' LGPL variant (build scripts MIT,
+https://github.com/BtbN/FFmpeg-Builds); FFmpeg and the build are licensed under the GNU
+Lesser General Public License v3: the full text is in resources/ffmpeg/LICENSE.txt.
+It includes libtheora 1.2.0 and libogg (Xiph.Org, BSD-3-Clause), snappy (BSD-3-Clause),
+libvpx (BSD-3-Clause) and other libraries listed in the build scripts.
+Corresponding source: https://git.ffmpeg.org/ffmpeg.git at commit bd505dec27, with the
+library versions pinned in the build scripts above. You may replace ffmpeg.exe with
+your own build.

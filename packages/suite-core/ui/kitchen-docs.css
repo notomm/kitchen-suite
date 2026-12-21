@@ -1,0 +1,17 @@
+/* SPDX-FileCopyrightText: 2026 Tommaso Monaco and the Kitchen Suite contributors
+   SPDX-License-Identifier: GPL-3.0-or-later */
+/* Kitchen Suite shared manual fixes (packages/suite-core/ui/kitchen-docs.css), loaded by every program's manual.
+   Keeps every manual readable inside the in-app window at any size: no sideways scrolling, no cut-off text,
+   pictures and tables that fit. (The manuals keep their own look; only layout safety rules live here.) */
+html { overflow-x: hidden; }   /* never a sideways scrollbar in the manual window (body stays visible: sticky sidebars keep working) */
+/* a grid column of "1fr" can't shrink below its widest child: min-width 0 lets the text column shrink instead of overflowing */
+main, article, .content, section, body > div { min-width: 0; }
+img, video, canvas, iframe { max-width: 100%; height: auto; }
+figure { max-width: 100%; margin-left: 0; margin-right: 0; }
+pre { max-width: 100%; overflow-x: auto; white-space: pre-wrap; word-break: break-word; }
+code, kbd { overflow-wrap: anywhere; }
+table { max-width: 100%; }
+td, th { overflow-wrap: anywhere; }
+p, li, td, th, h1, h2, h3, h4, dd, dt, blockquote { overflow-wrap: break-word; }
+nav a { overflow-wrap: anywhere; }
+@media print { html, body { overflow: visible; } }

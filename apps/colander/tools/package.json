@@ -1,0 +1,2 @@
+{ "name": "colander-tools", "private": true, "type": "module", "description": "Build tools for Colander (icons, exe resources, manual screenshots)",
+  "devDependencies": { "@iconify-json/lucide": "^1.2.0", "resedit": "^3.1.1", "pe-library": "^2.0.0" } }

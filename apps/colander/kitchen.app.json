@@ -1,0 +1,46 @@
+{
+  "$comment": "How this app is packaged for Windows, macOS and Linux. Read by tools/packaging/package-app.mjs; see docs/PACKAGING.md.",
+  "id": "colander",
+  "name": "Colander",
+  "description": "Zero-AI monkey testing of compiled game and app builds",
+  "shell": "app",
+  "shellFiles": [
+    "main.js",
+    "preload.js",
+    "overlay.js",
+    "mcp.js",
+    "suite.js",
+    "loading.html",
+    "package.json",
+    "assets",
+    "core"
+  ],
+  "resources": [
+    {
+      "from": "colander",
+      "to": "colander"
+    }
+  ],
+  "components": [
+    "ffmpeg"
+  ],
+  "beside": [
+    {
+      "from": "ship/README.txt",
+      "to": "LEGGIMI - README.txt"
+    },
+    {
+      "from": "ship/THIRD-PARTY LICENSES.txt",
+      "to": "THIRD-PARTY LICENSES.txt"
+    }
+  ],
+  "fileTypes": [
+    {
+      "ext": "uitheme",
+      "name": "Kitchen Suite theme",
+      "role": "Viewer"
+    }
+  ],
+  "linuxCategory": "Development",
+  "manual": "docs/Colander Manual.pdf"
+}

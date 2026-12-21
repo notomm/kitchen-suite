@@ -1,0 +1,11 @@
+THIRD-PARTY LICENSES - Kitchen Suite Manager
+=============================================
+Kitchen Suite Manager is free software under the GNU GPL v3.0 or later (LICENSE.txt). It includes:
+
+1. Electron 33.4.11 (MIT) and Chromium (BSD-3-Clause and others): LICENSE.electron.txt and LICENSES.chromium.html.
+2. Lucide icons (ISC licence, https://lucide.dev), inline SVG in the shared interface kit (resources/app/kitchen-suite-core/ui/icons.js).
+   Licence text: resources/app/assets/LUCIDE-LICENSE.txt
+3. Inter (SIL Open Font License 1.1, https://rsms.me/inter, via Fontsource): resources/app/assets/fonts.
+   Licence text: resources/app/assets/fonts/LICENSE-fonts.txt
+
+Online services, used only when you ask: GitHub (release downloads, the official plug-in list), under GitHub's terms.

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- SPDX-FileCopyrightText: 2026 Tommaso Monaco and the Kitchen Suite contributors
+     SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; img-src 'self' app: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' app:; font-src 'self' app: data:">
+<title>Kitchen Suite Manager</title>
+<link rel="stylesheet" href="css/manager.css">
+<link rel="stylesheet" href="/kitchen-ui/kitchen-ui.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand"><img src="assets/icon.png" alt=""><b>Kitchen Suite</b><span class="muted">Manager</span></div>
+  <div class="grow"></div>
+  <span id="netState" class="pill" hidden></span>
+  <button id="helpBtn" data-doc="manager" title="Help"></button>
+</header>
+<nav id="side">
+  <button data-page="apps" class="on"><i data-ic="layout-dashboard"></i>Apps<span class="badge" id="updBadge" hidden></span></button>
+  <button data-page="plugins"><i data-ic="plug"></i>Plug-ins</button>
+  <button data-page="themes"><i data-ic="palette"></i>Themes</button>
+  <button data-page="recent"><i data-ic="library"></i>Recent projects</button>
+  <div class="grow"></div>
+  <button data-page="settings"><i data-ic="settings"></i>Settings</button>
+</nav>
+<main id="page"></main>
+<div id="toasts"></div>
+<script type="module" src="js/manager.js"></script>
+</body>
+</html>

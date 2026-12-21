@@ -1,0 +1,12 @@
+(async()=>{ const M=await import('/_tools/starter/make_starter.js'); return await M.makeStarters(); })()
+---
+SAVEURL /home/claude/spatula/starter/spatula-starter-humanoid.sanim window.__human
+---
+SAVEURL /home/claude/spatula/starter/spatula-starter-spat.sanim window.__spat
+
+---
+SAVEURL /home/claude/spatula/starter/spatula-starter-2d.sanim window.__side
+---
+SAVEURL /home/claude/spatula/starter/spatula-starter-side.sanim window.__sideh
+---
+SAVEURL /home/claude/spatula/spatula/assets/extras/ratchet.skit window.__ratchet

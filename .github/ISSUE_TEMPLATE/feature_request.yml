@@ -1,0 +1,31 @@
+name: 💡 Feature request
+description: An idea to make a program (or the suite) better.
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: app
+    attributes:
+      label: Program
+      options: [Whisk, Pan, Spatula, Diffuser, Colander, The whole suite / the future launcher]
+    validations: { required: true }
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the problem or the goal, not only the solution.
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: How could the program help? Sketches and examples from other programs are welcome.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do today instead?
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to help build this (see CONTRIBUTING.md).

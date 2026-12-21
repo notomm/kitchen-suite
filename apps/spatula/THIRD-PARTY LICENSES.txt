@@ -1,0 +1,41 @@
+# Third-party software in Spatula
+
+## Windows app
+- Electron 33.4.11 (MIT) and Chromium (BSD and others): LICENSE.electron.txt and LICENSES.chromium.html in this folder.
+
+## Extra characters (resources/spatula/assets/extras)
+- base-mesh-male.skit, base-mesh-female.skit: made from MakeHuman's base mesh and targets (CC0 1.0, released by the MakeHuman
+  team, https://github.com/makehumancommunity/makehuman, LICENSE.ASSETS.md copied as LICENSE-MakeHuman-assets-CC0.md) with
+  tools/extras/make_basemeshes.py and make_extras.txt (rigged and animated in Spatula). ratchet.skit: made with Spatula (CC0).
+
+## Libraries (resources/spatula/vendor)
+- three.js r170 (MIT) - https://threejs.org - full licence: resources/spatula/vendor/THREE-LICENSE.txt
+  (three.module.js and the GLTFLoader, FBXLoader, OrbitControls, TransformControls, SkeletonUtils, BufferGeometryUtils,
+  NURBS add-ons)
+- PDF.js 4.10.38 (Apache-2.0, Mozilla) - https://mozilla.github.io/pdf.js/ - reads the PDF part of Illustrator .ai files; full licence: resources/spatula/vendor/pdfjs/LICENSE
+- fflate (MIT, (c) Arjun Barrameda) - https://github.com/101arrowz/fflate - bundled with three.js (vendor/jsm/libs)
+- webm-muxer 5.1.4 and mp4-muxer 5.2.2 (MIT, (c) 2022 Vanilagy) - https://github.com/Vanilagy - vendor/webm-muxer.mjs, vendor/mp4-muxer.mjs (Director ▸ Render video)
+
+- MediaPipe Tasks Vision 1.4.0 (Apache License 2.0, (c) Google LLC) - https://github.com/google-ai-edge/mediapipe - the WebAssembly
+  runtime that runs the motion-capture model locally: resources/spatula/vendor/mediapipe (LICENSE.txt, NOTICE.txt)
+
+## Icons
+- Lucide (ISC) and Tabler Icons (MIT): LICENSE-icons.txt (and resources/spatula/assets/LUCIDE-LICENSE.txt)
+
+## Fonts (resources/spatula/assets/fonts), from Fontsource, SIL Open Font License 1.1
+- Inter, Space Grotesk, JetBrains Mono, Silkscreen, Press Start 2P, VT323
+
+## Whisk
+- js/io/whiskgeom.js and the textures in assets/whisk-textures come from Whisk, (c) Tommaso Monaco (Kitchen Suite).
+
+## Optional download (only if you choose to install it)
+- MediaPipe Pose Landmarker (full) model, (c) Google LLC, Apache License 2.0 -
+  https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker
+  Downloaded once from storage.googleapis.com/mediapipe-models and run locally; it is not part of this download.
+- MediaPipe Face Landmarker model (52 blendshapes), (c) Google LLC, Apache License 2.0 -
+  https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker
+  Optional (Face tracking); downloaded once from storage.googleapis.com/mediapipe-models and run locally; not part of this download.
+- HeadAudio 1.1.0 (viseme detector and its model-en-mixed.bin), (c) 2025 Mika Suominen (met4citizen), MIT License -
+  https://github.com/met4citizen/HeadAudio
+  Optional (Director > Lip-sync, AI); downloaded from registry.npmjs.org only when the user installs it in Preferences, checked
+  against its SHA-256 and run locally; not part of this download.

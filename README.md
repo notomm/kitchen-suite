@@ -1,0 +1,231 @@
+<div align="center">
+
+<img src="packages/suite-core/branding/kitchen-suite-manager/icon-256.png" width="112" alt="Kitchen Suite">
+
+# Kitchen Suite
+
+**Free, open tools for making games.**<br>
+3D kits, sound, animation, effects and testing: five focused programs that work together, on Windows, macOS and Linux.
+
+[![Licence: GPL v3](https://img.shields.io/badge/licence-GPL--3.0--or--later-5665bf?style=flat-square)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/notomm/kitchen-suite?include_prereleases&sort=semver&style=flat-square&label=release&color=5665bf)](https://github.com/notomm/kitchen-suite/releases)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20·%20macOS%20·%20Linux-555?style=flat-square)
+[![CI](https://img.shields.io/github/actions/workflow/status/notomm/kitchen-suite/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/notomm/kitchen-suite/actions)
+
+<a href="https://github.com/notomm/kitchen-suite/releases/latest"><img src="https://img.shields.io/badge/Download-Kitchen%20Suite%20Manager-5665bf?style=for-the-badge" alt="Download Kitchen Suite Manager"></a>
+&nbsp;
+<a href="https://github.com/notomm/kitchen-suite/releases"><img src="https://img.shields.io/badge/Or%20pick%20one-program-333?style=for-the-badge" alt="All releases"></a>
+
+</div>
+
+<br>
+
+> [!IMPORTANT]
+> **Kitchen Suite is in open beta.** Everything here works, but it's young: so far the programs have been used and tested on
+> a single Windows PC. The macOS and Linux versions are built and checked automatically on every change, but have seen very
+> little real use yet. Expect rough edges, and please tell us what breaks, what's confusing and what you miss: press the
+> **bug** button in any program or [open an issue](https://github.com/notomm/kitchen-suite/issues). Every report makes the
+> tools better, and so does every person who tries them.
+
+## The programs
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="packages/suite-core/branding/whisk/icon-256.png" width="44" align="left" hspace="10">
+
+### Whisk
+Low-poly pixel-art 3D **modular kits** for Godot, Unreal and Blender. Model, paint, shade and export a whole level kit.<br>
+<sub><code>.wsk</code> · <a href="apps/whisk/docs/Whisk%20Manual.pdf">manual</a></sub>
+<br clear="left">
+</td>
+<td width="50%" valign="top">
+<img src="packages/suite-core/branding/pan/icon-256.png" width="44" align="left" hspace="10">
+
+### Pan
+**Sound** for games: effects, voices, creature cries, MIDI music, recording and a full mixer. Works offline.<br>
+<sub><code>.pan</code> · <a href="apps/pan/docs/Pan%20Manual.pdf">manual</a></sub>
+<br clear="left">
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/readme/whisk.jpg" alt="Whisk"></td>
+<td width="50%" valign="top"><img src="docs/images/readme/pan.jpg" alt="Pan"></td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="packages/suite-core/branding/spatula/icon-256.png" width="44" align="left" hspace="10">
+
+### Spatula
+2D and 3D **rigging and animation**, auto-rig, retargeting, sprite sheets and motion capture from video.<br>
+<sub><code>.spat</code> · <a href="apps/spatula/docs/Spatula%20Manual.pdf">manual</a></sub>
+<br clear="left">
+</td>
+<td width="50%" valign="top">
+<img src="packages/suite-core/branding/diffuser/icon-256.png" width="44" align="left" hspace="10">
+
+### Diffuser
+Real-time **VFX**: particles, liquids, gas, shaders, path tracing and renders for Godot and Unreal.<br>
+<sub><code>.dfsr</code> · <a href="apps/diffuser/docs/Diffuser%20Manual.pdf">manual</a></sub>
+<br clear="left">
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/readme/spatula.jpg" alt="Spatula"></td>
+<td width="50%" valign="top"><img src="docs/images/readme/diffuser.jpg" alt="Diffuser"></td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="packages/suite-core/branding/colander/icon-256.png" width="44" align="left" hspace="10">
+
+### Colander
+Zero-AI **monkey testing** of compiled game and app builds: random input, crash and freeze reports, video.<br>
+<sub><a href="apps/colander/docs/Colander%20Manual.pdf">manual</a></sub>
+<br clear="left">
+</td>
+<td width="50%" valign="top">
+<img src="packages/suite-core/branding/kitchen-suite-manager/icon-256.png" width="44" align="left" hspace="10">
+
+### Kitchen Suite Manager
+The hub: **install, update and launch** every program, switch release channels, manage plug-ins, one theme for all.<br>
+<sub>optional · <a href="apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">manual</a></sub>
+<br clear="left">
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/readme/colander.jpg" alt="Colander"></td>
+<td width="50%" valign="top"><img src="docs/images/readme/manager-apps.jpg" alt="Kitchen Suite Manager"></td>
+</tr>
+</table>
+
+<br>
+
+## Cross-platform
+
+Every program runs on **Windows 10/11 (x64)**, **macOS (Apple Silicon)** and **Linux (x64)**, built from the same code by GitHub
+Actions. Each release has, per program: a Windows installer (per user, no admin rights) and a portable .zip, a macOS .dmg and .zip,
+and a Linux AppImage, .deb and .tar.gz.
+
+Project files open with a double-click and have their own icons in Explorer, Finder and Linux file managers:
+
+<p align="center">
+<img src="packages/suite-core/branding/file-icons/wsk-128.png" width="64" alt=".wsk">
+<img src="packages/suite-core/branding/file-icons/pan-128.png" width="64" alt=".pan">
+<img src="packages/suite-core/branding/file-icons/spat-128.png" width="64" alt=".spat">
+<img src="packages/suite-core/branding/file-icons/dfsr-128.png" width="64" alt=".dfsr">
+<img src="packages/suite-core/branding/file-icons/uitheme-128.png" width="64" alt=".uitheme">
+</p>
+
+## Kitchen Suite Manager
+
+Like a creative-cloud app, but free and offline-friendly. **It is optional**: every program can be downloaded, installed and updated
+on its own.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/readme/manager-themes.jpg" alt="Themes"></td>
+<td width="50%"><img src="docs/images/readme/manager-recent.jpg" alt="Recent projects"></td>
+</tr>
+</table>
+
+- **Apps**: install, update (or *Update all*), open, verify, repair and uninstall each program, in a folder you choose, with its disk use.
+- **Release channels**: Stable, Release candidate or Beta, for the whole suite or per program.
+- **Plug-ins**: the plug-ins of every program in one place, plus the official list.
+- **Themes**: the same *Customize Theme* panel as the programs, every program's Dark and Light theme, *Default Dark* / *Default Light*
+  (each program's own), and **Apply Theme to the Suite**. Each program can still choose its own.
+- **Recent projects** from every program, with the preview saved inside each project. **Backup / restore** of all preferences.
+- Starts with your computer if you like, waits in the tray, checks for updates in the background, and works offline.
+
+## Godot-style open-source releases
+
+Development happens in the open on `main`. Releases follow a simple cycle, the way [Godot](https://godotengine.org) does it:
+
+| Stage | Tag | On GitHub | Who it's for |
+|---|---|---|---|
+| **dev** | (every commit to `main`) | CI builds | contributors |
+| **beta** | `v1.1.0-beta.1`, `-beta.2`… | Pre-release | testers |
+| **rc** | `v1.1.0-rc.1` | Pre-release | everyone who wants to help before release |
+| **stable** | `v1.1.0` | **Latest release** | everyone |
+
+The whole suite shares **one version** (`1.0.0-beta.1` today, in [`version.json`](version.json)). Each program checks for a newer
+version on its channel when it starts, and asks: *"Update to version X available. Would you like to install it right now?"*
+(Install now · Later · Skip this version). Offline, nothing happens and nothing waits.
+
+## Add-ons and official plug-ins
+
+| | **Add-ons** | **Plug-ins** |
+|---|---|---|
+| What | features **inside** the program you downloaded | extensions **made separately**, by anyone |
+| How | switch them on in *Preferences ▸ Add-ons* | install a `.zip`, a folder or a `.js` in *Preferences ▸ Plug-ins*, or pick one from the **official list** |
+| Examples | Spatula's Faber and MakeHuman meshes, Diffuser's PBR Maker, Pan's ElevenLabs | your own tools, effects, exporters |
+
+Official plug-ins live in their own repositories and are listed in [`plugins-registry.json`](plugins-registry.json); every program
+and the Manager can install them. How to make and publish one: [docs/PLUGINS.md](docs/PLUGINS.md).
+
+## Contribute
+
+Kitchen Suite is built in the open, and help is welcome: bug reports, fixes, translations of the manuals, plug-ins.
+
+- **Found a bug?** Press the **bug** button at the top right of any program: it opens a ready-made issue here. Want to fix it?
+  Tick *I'd like to fix this myself*, then follow [CONTRIBUTING.md](CONTRIBUTING.md) (claim it, send a pull request; it ships in the
+  next beta → rc → stable).
+- **Build from source**: [Node.js 22](https://nodejs.org) and [Python 3.12](https://www.python.org), then
+
+  ```bash
+  npm install
+  npm run start:pan        # or start:whisk, start:spatula, start:diffuser, start:colander, start:manager
+  npm test                 # suite-core and Manager tests + code checks for every program
+  npm run package -- pan   # build installers for this computer's OS
+  ```
+
+- Guides: [all the manuals](docs/manuals/README.md) · [MAINTAINER_GUIDE.md](MAINTAINER_GUIDE.md) · [docs/KITCHEN_SUITE_GUIDE.md](docs/KITCHEN_SUITE_GUIDE.md) (style and
+  architecture) · [docs/PORTING.md](docs/PORTING.md) · [docs/FILE_TYPES.md](docs/FILE_TYPES.md) · [docs/UPDATE_CONTRACT.md](docs/UPDATE_CONTRACT.md) ·
+  [Code of Conduct](CODE_OF_CONDUCT.md)
+
+<details>
+<summary>Repository layout</summary>
+
+```
+apps/<program>/              one folder per program: code, manual (docs/), packaging descriptor (kitchen.app.json)
+apps/kitchen-suite-manager/  the Manager
+packages/suite-core/         shared code: data folders, shortcuts, file types and icons, updates, themes, plug-ins,
+                             the Kitchen Package save format, the shared interface kit (ui/), logos (branding/)
+tools/                       packaging (electron-builder), CI checks, release and docs helpers
+docs/                        guides, manuals index, schemas
+suite-manifest.json          machine-readable list of programs and versions (read by the Manager)
+plugins-registry.json        the official plug-ins
+```
+</details>
+
+## How Kitchen Suite is made
+
+Kitchen Suite is designed by people, for people. What each program does and how it should feel was thought out by hand, and
+the logos were drawn by hand in Illustrator. Spatula's characters are hand-made too: Spat 2D and Faber were drawn in
+Illustrator and Procreate, and the 3D Spat was modelled and textured in Blender.
+
+The code was written with the help of an AI coding assistant (Claude), and we'd rather say so than have you find out. It was
+used to build tools, not to make art: the goal is that artists, and beginners most of all, can make games with their own hands,
+without needing AI to fill the gaps.
+
+- **Nothing in Kitchen Suite makes your art for you.** Models, textures, rigs, animations, sounds and effects are made by you,
+  with editing tools and procedural generators whose every setting you control. Pan's voices, for example, are a formant
+  synthesizer, not a trained model.
+- **No AI model or language model is installed unless you ask for one.** The only model any program can download is Spatula's
+  motion-capture tracker, which follows a body in your video (it doesn't create anything). It's installed only when you press
+  *Install*, and it runs on your computer.
+- **The AI extras are optional and off until you turn them on**: Pan's ElevenLabs add-on (voices and sound effects, with your own
+  ElevenLabs account and key), Colander's AI critique of a test run (with your own key or Claude), and the Claude Code connection
+  behind the robot button (lets the Claude Code you installed yourself use the program; it stays on your computer and installs
+  nothing). You can use every program fully without ever touching them.
+- **Free and open for good.** The GPL licence means no one can take Kitchen Suite closed. We want it shaped more and more by real
+  people: artists, developers, translators, testers. See [Contribute](#contribute).
+
+## Licence
+
+Kitchen Suite is **free software**: you can use, study, share and change it under the
+[GNU General Public License v3.0 or later](LICENSE). Plug-ins may use any licence thanks to the
+[plug-in exception](PLUGIN-EXCEPTION.md). The names and logos (Kitchen Suite, Whisk, Pan, Spatula, Diffuser, Colander, the K) identify
+the official releases: modified versions need their own name and icons, see [TRADEMARKS.md](TRADEMARKS.md).
+Third-party parts keep their own licences: [docs/LICENSING.md](docs/LICENSING.md).
+
+<p align="center"><sub>Made by the Kitchen Suite contributors.</sub></p>

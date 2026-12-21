@@ -1,0 +1,272 @@
+[
+ {
+  "id": "studio",
+  "file": "studio_small_03_1k.hdr",
+  "thumb": "studio_small_03_1k.jpg",
+  "label": "Small studio",
+  "category": "Studio",
+  "size": [
+   1024,
+   512
+  ],
+  "source": "Poly Haven (polyhaven.com/a/studio_small_03)",
+  "license": "CC0",
+  "average": [
+   1.6338,
+   1.881,
+   2.1279
+  ]
+ },
+ {
+  "id": "warehouse",
+  "file": "empty_warehouse_01_1k.hdr",
+  "thumb": "empty_warehouse_01_1k.jpg",
+  "label": "Empty warehouse",
+  "category": "Indoor",
+  "size": [
+   1024,
+   512
+  ],
+  "source": "Poly Haven (polyhaven.com/a/empty_warehouse_01)",
+  "license": "CC0",
+  "average": [
+   0.6785,
+   0.6453,
+   0.5828
+  ]
+ },
+ {
+  "id": "interior",
+  "file": "st_fagans_interior_1k.hdr",
+  "thumb": "st_fagans_interior_1k.jpg",
+  "label": "Old interior",
+  "category": "Indoor",
+  "size": [
+   1024,
+   512
+  ],
+  "source": "Poly Haven (polyhaven.com/a/st_fagans_interior)",
+  "license": "CC0",
+  "average": [
+   0.9117,
+   0.7052,
+   0.4389
+  ]
+ },
+ {
+  "id": "apartment",
+  "file": "lebombo_1k.hdr",
+  "thumb": "lebombo_1k.jpg",
+  "label": "Bright room",
+  "category": "Indoor",
+  "size": [
+   1024,
+   512
+  ],
+  "source": "Poly Haven (polyhaven.com/a/lebombo)",
+  "license": "CC0",
+  "average": [
+   0.7567,
+   0.6244,
+   0.5358
+  ]
+ },
+ {
+  "id": "park",
+  "file": "rooitou_park_1k.hdr",
+  "thumb": "rooitou_park_1k.jpg",
+  "label": "Sunny park",
+  "category": "Daylight",
+  "size": [
+   1024,
+   512
+  ],
+  "source": "Poly Haven (polyhaven.com/a/rooitou_park)",
+  "license": "CC0",
+  "average": [
+   0.5115,
+   0.5342,
+   0.4568
+  ]
+ },
+ {
+  "id": "city",
+  "file": "potsdamer_platz_1k.hdr",
+  "thumb": "potsdamer_platz_1k.jpg",
+  "label": "Cloudy city",
+  "category": "Overcast",
+  "size": [
+   1024,
+   512
+  ],
+  "source": "Poly Haven (polyhaven.com/a/potsdamer_platz)",
+  "license": "CC0",
+  "average": [
+   0.6817,
+   0.6727,
+   0.7893
+  ]
+ },
+ {
+  "id": "esplanade",
+  "file": "royal_esplanade_1k.hdr",
+  "thumb": "royal_esplanade_1k.jpg",
+  "label": "Shopping hall",
+  "category": "Indoor",
+  "size": [
+   1024,
+   512
+  ],
+  "source": "Poly Haven (polyhaven.com/a/royal_esplanade)",
+  "license": "CC0",
+  "average": [
+   2.7745,
+   2.223,
+   1.3001
+  ]
+ },
+ {
+  "id": "forest",
+  "file": "forest_slope_1k.hdr",
+  "thumb": "forest_slope_1k.jpg",
+  "label": "Forest slope",
+  "category": "Daylight",
+  "size": [
+   1024,
+   512
+  ],
+  "source": "Poly Haven (polyhaven.com/a/forest_slope)",
+  "license": "CC0",
+  "average": [
+   0.584,
+   0.6981,
+   1.0526
+  ]
+ },
+ {
+  "id": "overpass",
+  "file": "pedestrian_overpass_1k.hdr",
+  "thumb": "pedestrian_overpass_1k.jpg",
+  "label": "Bridge, golden hour",
+  "category": "Sunset",
+  "size": [
+   1024,
+   512
+  ],
+  "source": "Poly Haven (polyhaven.com/a/pedestrian_overpass)",
+  "license": "CC0",
+  "average": [
+   0.6798,
+   0.4738,
+   0.3407
+  ]
+ },
+ {
+  "id": "quarry",
+  "file": "quarry_01_1k.hdr",
+  "thumb": "quarry_01_1k.jpg",
+  "label": "Quarry, low sun",
+  "category": "Sunset",
+  "size": [
+   1024,
+   512
+  ],
+  "source": "Poly Haven (polyhaven.com/a/quarry_01)",
+  "license": "CC0",
+  "average": [
+   0.5387,
+   0.4827,
+   0.3759
+  ]
+ },
+ {
+  "id": "dawn",
+  "file": "kiara_1_dawn_1k.hdr",
+  "thumb": "kiara_1_dawn_1k.jpg",
+  "label": "Dawn",
+  "category": "Sunset",
+  "size": [
+   1024,
+   512
+  ],
+  "source": "Poly Haven (polyhaven.com/a/kiara_1_dawn)",
+  "license": "CC0",
+  "average": [
+   0.8677,
+   0.6145,
+   1.0165
+  ]
+ },
+ {
+  "id": "beach",
+  "file": "blouberg_sunrise_2_1k.hdr",
+  "thumb": "blouberg_sunrise_2_1k.jpg",
+  "label": "Cloudy beach",
+  "category": "Overcast",
+  "size": [
+   1024,
+   512
+  ],
+  "source": "Poly Haven (polyhaven.com/a/blouberg_sunrise_2)",
+  "license": "CC0",
+  "average": [
+   0.5354,
+   0.524,
+   0.5338
+  ]
+ },
+ {
+  "id": "sunset",
+  "file": "venice_sunset_1k.hdr",
+  "thumb": "venice_sunset_1k.jpg",
+  "label": "Venice sunset",
+  "category": "Sunset",
+  "size": [
+   1024,
+   512
+  ],
+  "source": "Poly Haven (polyhaven.com/a/venice_sunset)",
+  "license": "CC0",
+  "average": [
+   0.4047,
+   0.4162,
+   0.5734
+  ]
+ },
+ {
+  "id": "night",
+  "file": "dikhololo_night_1k.hdr",
+  "thumb": "dikhololo_night_1k.jpg",
+  "label": "Starry night",
+  "category": "Night",
+  "size": [
+   1024,
+   512
+  ],
+  "source": "Poly Haven (polyhaven.com/a/dikhololo_night)",
+  "license": "CC0",
+  "average": [
+   0.0732,
+   0.0645,
+   0.0555
+  ]
+ },
+ {
+  "id": "golf",
+  "file": "moonless_golf_1k.hdr",
+  "thumb": "moonless_golf_1k.jpg",
+  "label": "Moonless night",
+  "category": "Night",
+  "size": [
+   1024,
+   512
+  ],
+  "source": "Poly Haven (polyhaven.com/a/moonless_golf)",
+  "license": "CC0",
+  "average": [
+   0.1389,
+   0.1205,
+   0.088
+  ]
+ }
+]

@@ -1,0 +1,137 @@
+# Release: runs when you push a version tag (see MAINTAINER_GUIDE.md).
+#   v1.2.0-beta.1, v1.2.0-rc.1   → GitHub Pre-release (beta / release-candidate channel)
+#   v1.2.0                       → GitHub Latest Release (stable channel) + CHANGELOG.md is rolled over
+# Every app is built for Windows, macOS and Linux and attached to the release, then suite-manifest.json
+# (what the future launcher reads) is updated on main.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to (re)build, e.g. v0.1.0-beta.1'
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  plan:
+    name: Read the tag
+    runs-on: ubuntu-latest
+    outputs:
+      channel: ${{ steps.p.outputs.channel }}
+      version: ${{ steps.p.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ env.TAG }}' }
+      - id: p
+        shell: bash
+        run: |
+          WANT="v$(node -p "require('./version.json').version")"
+          if [ "$TAG" != "$WANT" ]; then echo "::error::The tag is $TAG but version.json says ${WANT#v}. Run 'npm run bump -- ${TAG#v}', commit, and tag that commit."; exit 1; fi
+          if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-(beta|rc)\.[0-9]+$ ]]; then echo "channel=prerelease" >> "$GITHUB_OUTPUT";
+          elif [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "channel=stable" >> "$GITHUB_OUTPUT";
+          else echo "::error::'$TAG' is not a release tag. Use vX.Y.Z (stable), vX.Y.Z-beta.N or vX.Y.Z-rc.N."; exit 1; fi
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+          echo "Releasing $TAG"
+
+  test:
+    needs: plan
+    uses: ./.github/workflows/ci.yml
+    with:
+      tests_only: true
+
+  build:
+    name: Build ${{ matrix.app }} · ${{ matrix.os }}
+    needs: [plan, test]
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+        app: [whisk, pan, spatula, diffuser, colander, kitchen-suite-manager]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ env.TAG }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: dist/cache
+          key: components-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/packaging/prepare-components.mjs') }}
+      - run: npm run prepare:components -- ${{ matrix.app }}
+      - name: Package (installers and archives)
+        run: npm run package -- ${{ matrix.app }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app }}-${{ runner.os }}
+          if-no-files-found: error
+          path: |
+            dist/${{ matrix.app }}/out/*.zip
+            dist/${{ matrix.app }}/out/*.exe
+            dist/${{ matrix.app }}/out/*.dmg
+            dist/${{ matrix.app }}/out/*.AppImage
+            dist/${{ matrix.app }}/out/*.tar.gz
+            dist/${{ matrix.app }}/out/*.deb
+
+  publish:
+    name: Publish the GitHub release
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ env.TAG }}', fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { path: assets, merge-multiple: true }
+      - name: Checksums
+        run: cd assets && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Release notes
+        run: node tools/release/release-notes.mjs "$TAG" > notes.md && cat notes.md
+      - name: Create the release
+        shell: bash
+        run: |
+          if [ "${{ needs.plan.outputs.channel }}" = "stable" ]; then KIND=(--latest); else KIND=(--prerelease --latest=false); fi
+          gh release view "$TAG" > /dev/null 2>&1 && gh release delete "$TAG" --yes   # re-runs replace the release, never the tag
+          gh release create "$TAG" assets/* --title "Kitchen Suite ${{ needs.plan.outputs.version }}" --notes-file notes.md --generate-notes "${KIND[@]}" --verify-tag
+
+  manifest:
+    name: Update suite-manifest.json and CHANGELOG.md on main
+    needs: [plan, publish]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Update files
+        run: |
+          git checkout "$TAG" -- apps/*/kitchen.app.json apps/*/app/package.json apps/pan/desktop/package.json 2>/dev/null || true
+          node tools/release/update-manifest.mjs --tag "$TAG"
+          if [ "${{ needs.plan.outputs.channel }}" = "stable" ]; then node tools/release/changelog.mjs --release "${{ needs.plan.outputs.version }}"; fi
+          git checkout main -- apps 2>/dev/null || true
+      - name: Commit to main
+        continue-on-error: true      # if main is protected, the files are still attached to the run as an artifact
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add suite-manifest.json CHANGELOG.md
+          git diff --cached --quiet && echo "Nothing to update." && exit 0
+          git commit -m "Release $TAG: update suite-manifest.json${{ needs.plan.outputs.channel == 'stable' && ' and CHANGELOG.md' || '' }} [skip ci]"
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        with: { name: manifest, path: suite-manifest.json }

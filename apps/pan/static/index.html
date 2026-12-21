@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; worker-src 'self'; media-src 'self' blob: data:; connect-src 'self' data: blob:">
+<title>Pan</title>
+<link rel="icon" href="/static/assets/icon.svg">
+<link rel="stylesheet" href="/static/css/style.css">
+<link rel="stylesheet" href="/static/css/fonts.css">
+<link rel="stylesheet" href="/kitchen-ui/kitchen-ui.css"><!-- the suite's shared interface kit (packages/suite-core/ui) -->
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 188.11 175.77" aria-label="Pan"><path fill="var(--acc)" d="M27.98,175.77c-5.94,0-11.51-1.73-16.23-5.17-8.46-6.17-12.87-17.01-11.52-28.3,1.63-13.63,11.23-25.33,25.67-31.29,5.87-2.43,12.59.37,15.02,6.24,2.42,5.87-.37,12.59-6.24,15.02-6.74,2.78-10.97,7.44-11.61,12.77-.35,2.95.54,5.75,2.23,6.98,2.26,1.65,6.04.31,8.1-.63,4.55-2.09,8.41-5.92,10.86-10.77l10.54-20.94c-14-9.89-24.4-24.73-28.18-41.79-2.9-13.04-.02-33.54,12.93-49.95,10.64-13.48,25.5-20.75,42.99-21.03,6.39-.12,11.58,4.97,11.68,11.32.1,6.35-4.97,11.58-11.32,11.68-10.48.17-19,4.3-25.3,12.28-7.78,9.86-10.2,23.18-8.53,30.71,2.25,10.13,8.23,19.24,16.27,25.84L103.86,22.23c5.96-11.84,17.37-20,30.51-21.84,12.95-1.81,25.96,2.82,34.77,12.38,19.38,21.04,24.24,48.33,13.01,73l-.08.18c-15.89,33.39-61.92,49.9-95.44,46.07-3.8-.45-7.52-1.23-11.14-2.3l-10.69,21.23c-4.78,9.5-12.53,17.08-21.81,21.34-5.07,2.33-10.17,3.48-15.01,3.48ZM86.1,108.67c1.06.21,2.13.38,3.21.51,25.16,2.88,60.91-9.97,71.96-33.03,7.33-16.19,4.04-33.6-9.03-47.8-3.76-4.08-9.1-5.97-14.67-5.19-5.76.81-10.55,4.23-13.16,9.41l-38.31,76.1Z"/></svg>
+  <span class="brand">Pan</span>
+  <div class="seg menus"><button id="fileBtn" data-doc="files" title="New, open and save sounds, add to a kit, Quick export as WAV (Ctrl+E), Export sound and Export kit">File ▾</button><button id="soundBtn" data-doc="transport" title="Play, random, mutate and new seed">Sound ▾</button><button id="viewBtn" data-doc="interface" title="Simple or Advanced Mixer view, status bar, plug-in commands, start window, preferences and the manual">View ▾</button><button id="windowBtn" data-doc="windows" title="Window: show, hide and arrange the panels of this workspace (Presets, Kits, Inspector, Inputs, Meter, Tuner…)">Window ▾</button><button id="workspaceBtn" data-doc="workspaces" title="Workspace: switch workspace, make your own, rename, export or import one, take the tour">Workspace ▾</button></div>
+  <nav id="wsTabs"><button data-ws="voice" data-doc="voice" title="Voice: text-to-speech with editable voices (Ctrl+1)">Voice</button><button data-ws="sfx" data-doc="sfx" title="SFX: game sound effects - coins, lasers, explosions, jumps, UI clicks… (Ctrl+2)">SFX</button><button data-ws="cry" data-doc="cries" title="Cries: chiptune and synth creature sounds (Ctrl+3)">Cries</button><button data-ws="qfx" data-doc="quickfx" title="Quick FX: drop, import or record one sound and give it a look in one click (Ctrl+4)">Quick FX</button><button data-ws="midi" data-doc="midi" title="MIDI: notes, instruments, playing and recording, and the track generator (Ctrl+5)">MIDI</button><button data-ws="mix" data-doc="mixer" title="Mixer: tracks, recording, layering, chopping, channel strips and a master (Ctrl+6)">Mixer</button><button data-ws="theme" data-doc="theme" title="Colours, fonts and roundness of the whole interface">Customize Theme</button></nav>
+  <div class="spacer"></div>
+  <span class="tiny" id="colName" data-doc="projects"></span><span class="tiny" id="saveState" data-doc="projects"></span>
+  <button id="saveBtn" class="icb" data-doc="projects" title="Save the project as a .pan file (Ctrl+S). The first time it asks for a name and place; after that it updates the same file. Ctrl+Shift+S saves a copy."><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg><span>Save</span></button>
+  <button id="mcpBtn" class="icb" data-doc="claude-code" title="Let Claude build and edit sounds and kits in Pan (MCP)"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg><span>Claude Code</span></button>
+  <button id="helpBtn" class="icb" data-doc="start" title="Open the Pan manual (F1)"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>Help</span></button>
+</header>
+<main>
+  <aside class="left dock" id="dockL" data-dock="L"><div class="dgroups"></div></aside>
+  <div id="center">
+  <section id="viewport">
+    <div class="card" data-doc="screen">
+      <div class="screen"><div class="lcdlabel"><span><i id="led"></i><span id="lcdName">—</span></span><span><span id="kitLink" data-doc="save-kit" title="This sound is in a kit: Add to kit (Ctrl+K) updates it there"></span> <span id="lcdInfo"></span></span></div>
+        <canvas id="wave" title="The sound. Click to play."></canvas></div>
+      <div id="contourWrap"><canvas id="contour" title="Pitch, filter and volume of each syllable, drawn from the parameters"></canvas>
+      <div class="legend"><span><b style="background:var(--acc)"></b>pitch contour</span><span><b style="background:var(--warm)"></b>filter cutoff</span><span><b style="background:#e0805a"></b>volume envelope</span></div></div>
+    </div>
+    <div class="card" id="sfxCard" style="display:none" data-doc="sfx"><div class="sect" style="margin-top:0">Make a sound effect <span class="muted" style="text-transform:none;letter-spacing:0">click a kind of sound; click again for another one</span></div><div class="looks cats" id="sfxCats"></div></div>
+    <div class="card" id="elSfxCard" style="display:none" data-doc="elevenlabs"><div class="sect" style="margin-top:0">ElevenLabs sound effect <span class="chip live">add-on</span></div>
+      <div class="row"><input id="elSfxText" placeholder="describe the sound: e.g. 'heavy wooden door creaking open in a castle'" style="flex:1"><button id="elSfxGo" class="primary">Generate</button></div>
+      <div class="sliders"><label title="Length (0 = ElevenLabs decides)"><span>Length</span><input type="range" id="elSfxDur" min="0" max="22" step="0.5" value="0"><em>auto</em></label><label title="How strictly it follows your description"><span>Follow prompt</span><input type="range" id="elSfxInf" min="0" max="1" step="0.05" value="0.3"><em>30%</em></label></div>
+      <label class="chk"><input type="checkbox" id="elSfxLoop"> Seamless loop</label></div>
+    <div class="card" id="voiceCard" style="display:none" data-doc="voice">
+      <div class="row" style="margin-top:0"><b>Text</b><span class="muted" id="count"></span><span class="spacer" style="flex:1"></span>
+        <label class="tiny">language <select id="lang" title="Language of the text. Pan knows how to pronounce English and Italian."><option value="en">English</option><option value="it">Italiano</option></select></label>
+        <button id="sample" title="Insert a sample sentence in this language">sample text</button><button id="speakBtn" class="primary" title="Generate the text with this voice and play it (Ctrl+Enter)">Generate</button></div>
+      <textarea id="text" spellcheck="false" title="What the voice says. Ctrl+Enter speaks it."></textarea>
+      <div class="phon" id="phon"></div>
+      <div id="elVoiceCard" class="elbox" style="display:none" data-doc="elevenlabs"><b>ElevenLabs</b> <span class="chip live">add-on</span> <select id="elVoice" title="ElevenLabs voice"></select><select id="elModel" title="ElevenLabs model"><option value="eleven_multilingual_v2">Multilingual v2 (best)</option><option value="eleven_flash_v2_5">Flash v2.5 (fast, cheap)</option><option value="eleven_v3">v3 (expressive)</option></select><button id="elSay" class="primary" title="Speak the text above with ElevenLabs; the result opens in Quick FX">Generate with ElevenLabs</button><span class="muted" id="elVoiceMsg"></span></div>
+    </div>
+    <div class="card" data-doc="transport">
+      <div class="transport">
+        <button class="primary icb" id="playBtn" title="Play the sound (Space)">Play</button>
+        <button class="icb" id="randBtn" title="Make a random sound from the presets (R)">Random</button>
+        <button class="icb" id="mutBtn" data-doc="mutate" title="Randomly vary the current parameters a little (M)">Mutate</button>
+        <span class="field" title="How strong the mutation is">amount <input type="range" id="mutAmt" min="0.05" max="1" step="0.05" value="0.3" style="width:80px"></span>
+        <div class="sep"></div>
+        <span class="field" data-doc="seed" title="The seed decides the random parts of a sound (noise, jitter). Same seed = same sound.">seed <input type="number" id="seed" value="1" min="1"></span>
+        <button id="seedBtn" title="Roll a new seed (S)">⟳</button>
+        <label class="field" title="Play automatically after every change"><input type="checkbox" id="autoplay" checked> autoplay</label>
+        <div class="sep"></div>
+        <button id="qexpBtn" class="icb" data-doc="quick-export" title="Quick export as WAV (Ctrl+E): saves the sound with your last WAV settings">Quick WAV</button>
+        <button id="addKitBtn" class="icb" data-doc="save-kit" title="Add the sound to the open kit (Ctrl+K). If it came from a kit, it updates it there.">Add to kit</button>
+        <button id="saveSoundBtn" class="icb" data-doc="presets" title="Keep these parameters as a preset of your own">Save as preset</button>
+        <input type="file" id="impFile" accept=".json,application/json" hidden>
+              </div>
+    </div>
+    <div class="dock dockC" id="dockC" data-dock="C"><div class="dgroups"></div></div>
+
+  </section>
+  <section id="qfxWS" class="ws" style="display:none" data-doc="quickfx"></section>
+  <section id="midiWS" class="ws" style="display:none" data-doc="midi"></section>
+  <section id="mixWS" class="ws" style="display:none" data-doc="mixer"></section>
+    <div class="splitter hz" id="splitB" title="Drag to resize the bottom panels · double-click to hide them"></div>
+    <div class="dock bottom" id="dockB" data-dock="B"><div class="dgroups"></div></div>
+  </div>
+  <aside class="right dock" id="dockR" data-dock="R"><div class="dgroups"></div><div id="themePanel" style="display:none" data-doc="theme"></div></aside>
+  <div class="splitter" id="splitL" title="Drag to resize · double-click to hide (T)"></div><div class="splitter" id="splitR" title="Drag to resize · double-click to hide (N)"></div>
+</main>
+<div id="floatLayer"></div><div id="dropHint"></div>
+<div id="panelStore" hidden>
+
+    <div class="pnl" data-panel="presets" id="tab-presets" data-doc="presets">
+      <div class="sect" data-doc="presets"><span id="presetsTitle">Creature presets</span></div>
+      <p class="hint">Click to load · <b style="color:var(--acc)">＋</b> adds it to the mixer to blend presets.</p>
+      <div class="presets" id="presets"></div>
+      <div class="sect" data-doc="mixer">Mixer <span class="spacer"></span><button class="ghost" id="clearMix" title="Empty the mixer">clear</button></div>
+      <p class="hint">Moving a weight re-blends the sound (and replaces manual edits).</p>
+      <div id="mixer"></div>
+    </div>
+    <div class="pnl" data-panel="library" id="tab-library" data-doc="library"></div>
+    <div class="pnl" data-panel="files" id="tab-files" data-doc="files-tab"><div class="sect" style="margin-top:2px">Project audio <span class="spacer"></span><button class="ghost" id="filesImport" title="Import audio files from your computer (Ctrl+I)">Import…</button></div><div id="filesList" class="filelist"></div><p class="hint">Drag a file onto a Mixer track or into Quick FX. Files you use are saved inside the .pan project.</p></div>
+    <div class="pnl" data-panel="kits" id="tab-kits" data-doc="kits">
+      <div class="kitbar"><select id="kitSel" title="The kit you are working on"></select><button id="kitNew" class="icb" title="Make a new, empty kit"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>New</button></div>
+      <div class="row wrap" style="margin:4px 0">
+        <button id="kitAddSound" class="icb" data-doc="save-kit" title="Add the sound you are editing to the open kit (Ctrl+S). It goes into the selected folder.">Add sound</button>
+        <button id="kitAddFolder" class="icb" title="New folder (or sub-folder of the selected folder) inside the kit">New folder</button>
+        <button id="kitImportFolder" class="icb" data-doc="import-folder" title="Turn a folder on your computer into a kit (audio and MIDI files only, sub-folders kept)">Import folder…</button>
+        <button id="kitExport" class="icb" data-doc="export" title="Export the kit as a folder of WAV or MP3 files on your computer, keeping the folders">Export kit…</button>
+      </div>
+      <div class="row" style="margin:2px 0"><span class="muted" id="kitInfo"></span><span class="spacer" style="flex:1"></span><button id="kitRename" class="ghost" title="Rename the kit">rename</button><button id="kitDelete" class="ghost" title="Delete the kit">delete</button></div>
+      <div class="tree" id="kitTree" tabindex="0" data-doc="kits"></div>
+      <p class="hint">Click a sound to open and play it. Drag sounds and folders to move them. Right-click for more.</p>
+    </div>
+  
+    <div class="pnl" data-panel="qualities" data-doc="qualities">
+      <div class="sect pbar" style="margin-top:0"><span class="spacer"></span><button class="ghost" id="clearQ" title="Switch all qualities off">clear</button></div>
+      <p class="hint">Stack as many as you like. Click a card to switch it on, drag its slider for the amount.</p>
+      <div class="quals" id="quals"></div>
+    </div>
+
+    <div class="pnl" data-panel="history" data-doc="history"><div class="hist" id="hist"></div></div>
+    <div class="pnl" data-panel="params" id="inspector" data-doc="params"><div class="sect" style="margin-top:0" data-doc="params">Parameters <span class="spacer"></span><button class="ghost" id="resetP" title="Go back to the loaded or blended preset values">revert</button></div><div id="params"></div></div>
+    <div class="pnl" data-panel="inspector" id="fxPanel" data-doc="fx"></div>
+
+    <div class="pnl" data-panel="inputs" id="inputsPanel" data-doc="inputs-panel"></div>
+    <div class="pnl" data-panel="meter" id="meterPanel" data-doc="meter-panel"></div>
+    <div class="pnl" data-panel="tuner" id="tunerPanel" data-doc="tuner-panel"></div>
+</div>
+<footer><span id="status"></span></footer>
+<div id="tour"></div><div id="docsModal" class="modal"></div><div id="splash" class="modal"></div><div id="busyModal" class="modal"></div>
+<input type="file" id="panFile" accept=".pan" hidden><input type="file" id="audioFile" accept="audio/*,.wav,.mp3,.ogg,.oga,.opus,.flac,.aif,.aiff,.aifc,.m4a,.caf,.webm" hidden><div id="bigModal" class="modal"></div><div id="askModal" class="modal"></div><div id="tip"></div><div id="toasts"></div>
+<script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

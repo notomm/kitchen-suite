@@ -1,0 +1,13 @@
+/* SPDX-FileCopyrightText: 2026 Tommaso Monaco and the Kitchen Suite contributors
+   SPDX-License-Identifier: GPL-3.0-or-later */
+/* Bundled fonts (Fontsource, SIL Open Font License 1.1). Never fetched from the internet. */
+@font-face { font-family: "Inter"; src: url(../fonts/Inter-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Inter"; src: url(../fonts/Inter-700.woff2) format("woff2"); font-weight: 600 700; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url(../fonts/SpaceGrotesk-400.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Space Grotesk"; src: url(../fonts/SpaceGrotesk-700.woff2) format("woff2"); font-weight: 600 700; }
+@font-face { font-family: "JetBrains Mono"; src: url(../fonts/JetBrainsMono-400.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: "JetBrains Mono"; src: url(../fonts/JetBrainsMono-700.woff2) format("woff2"); font-weight: 600 700; }
+@font-face { font-family: "Silkscreen"; src: url(../fonts/Silkscreen-400.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: "Silkscreen"; src: url(../fonts/Silkscreen-700.woff2) format("woff2"); font-weight: 600 700; }
+@font-face { font-family: "Press Start 2P"; src: url(../fonts/PressStart2P-400.woff2) format("woff2"); }
+@font-face { font-family: "VT323"; src: url(../fonts/VT323-400.woff2) format("woff2"); }

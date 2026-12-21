@@ -1,0 +1,9 @@
+{
+  "name": "diffuser",
+  "productName": "Diffuser",
+  "version": "1.0.0-beta.1",
+  "description": "Diffuser: real-time VFX authoring for games (Kitchen Suite).",
+  "author": "The Kitchen Suite contributors",
+  "license": "GPL-3.0-or-later",
+  "main": "main.js"
+}

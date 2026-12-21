@@ -1,0 +1,58 @@
+name: 🐞 Bug report
+description: Something doesn't work the way it should. (Every program's "Report a bug" button fills this in for you.)
+labels: [bug, needs triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! The more precise you are, the faster it gets fixed.
+        **Want to fix it yourself?** Say so below, then comment "I'm working on this" so nobody else starts the same fix (see CONTRIBUTING.md › Claiming a bug).
+  # The ids below (app, version, os, steps, expected, extra, fix) are filled in by the programs' Bug Report dialog
+  # (packages/suite-core/ui/kitchen-ui.js › issueUrl). Rename one only together with that file.
+  - type: dropdown
+    id: app
+    attributes:
+      label: Program
+      options: [Whisk, Pan, Spatula, Diffuser, Colander, More than one / the whole suite]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Help ▸ About, the window title, or the file you downloaded (e.g. 1.0.0-beta.1).
+      placeholder: 1.0.0-beta.1
+    validations: { required: true }
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows 11, Windows 10, macOS (Apple Silicon), macOS (Intel), Linux]
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do, and what happened?
+      description: Step by step, so someone else can do the same.
+      placeholder: "1. Open Pan\n2. Create a new Voice\n3. Press Generate"
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+    validations: { required: true }
+  - type: textarea
+    id: extra
+    attributes:
+      label: System information, screenshots, files, logs
+      description: The program fills in its version and system. Drag screenshots or project files here. For a crash, F12 opens the developer console; copy any red lines.
+  - type: dropdown
+    id: regression
+    attributes:
+      label: Did this work in an earlier version?
+      options: ["I don't know", "No", "Yes (this is a regression: please say which version worked)"]
+  - type: dropdown
+    id: fix
+    attributes:
+      label: Would you like to fix it yourself?
+      description: Anyone can offer a fix. It goes through the normal cycle (dev → beta → rc → stable) before it is in a release.
+      options: ["No, I'm just reporting it", "Yes, I would like to fix it myself (I will open a pull request)"]

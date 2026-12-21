@@ -1,0 +1,16 @@
+// SPDX-FileCopyrightText: 2026 Tommaso Monaco and the Kitchen Suite contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Reference copy of the lines in every app's preload.js that expose window.kitchen to the page.
+// (Preloads run sandboxed and cannot require this file, so each preload.js carries these exact lines;
+//  tools/ci/check.mjs fails if one drifts from this copy.)
+// --- kitchen bridge: begin ---
+{ const { contextBridge: cb, ipcRenderer: ir } = require('electron'); const k = (ch) => (...a) => ir.invoke(ch, ...a);
+  cb.exposeInMainWorld('kitchen', { info: k('kitchen:info'), desktopShortcut: k('kitchen:desktopShortcut'), associateFiles: k('kitchen:associateFiles'),
+    findBlender: k('kitchen:findBlender'), packProject: k('kitchen:package:pack'), unpackProject: k('kitchen:package:unpack'), packageInfo: k('kitchen:package:info'),
+    openIssue: k('kitchen:openIssue'), openRepo: k('kitchen:openRepo'),
+    plugins: { install: k('kitchen:plugins:install'), remove: k('kitchen:plugins:remove'), openFolder: k('kitchen:plugins:openFolder'), list: k('kitchen:plugins:list'),
+      setEnabled: k('kitchen:plugins:setEnabled'), official: k('kitchen:plugins:official'), installOfficial: k('kitchen:plugins:installOfficial') },
+    updates: { check: k('kitchen:updates:check'), settings: k('kitchen:updates:settings'), skip: k('kitchen:updates:skip'), install: k('kitchen:updates:install'), open: k('kitchen:updates:open'),
+      onProgress: (fn) => { const h = (_e, p) => fn(p); ir.on('kitchen:updates:progress', h); return () => ir.removeListener('kitchen:updates:progress', h); } },
+    themes: { presets: k('kitchen:themes:presets'), suite: k('kitchen:themes:suite') }, hub: { recent: k('kitchen:hub:recent') } }); }
+// --- kitchen bridge: end ---

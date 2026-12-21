@@ -1,0 +1,7 @@
+{
+  "name": "Hello Whisk (example)",
+  "version": "1.0.0",
+  "description": "Example plugin: a hollow tube shape, a lamp-post prefab, a striped texture, a menu command, a stats panel and a CSV exporter.",
+  "author": "Whisk",
+  "main": "main.js"
+}

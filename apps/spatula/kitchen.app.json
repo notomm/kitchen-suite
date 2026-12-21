@@ -1,0 +1,54 @@
+{
+  "$comment": "How this app is packaged for Windows, macOS and Linux. Read by tools/packaging/package-app.mjs; see docs/PACKAGING.md.",
+  "id": "spatula",
+  "name": "Spatula",
+  "description": "2D and 3D rigging and animation for games",
+  "shell": "app",
+  "resources": [
+    {
+      "from": "spatula",
+      "to": "spatula"
+    },
+    {
+      "from": "starter",
+      "to": "starter"
+    },
+    {
+      "from": "plugin-examples",
+      "to": "plugin-examples"
+    },
+    {
+      "from": "examples",
+      "to": "examples"
+    }
+  ],
+  "components": [],
+  "beside": [
+    {
+      "from": "LEGGIMI - README.txt",
+      "to": "LEGGIMI - README.txt"
+    },
+    {
+      "from": "LICENSE-icons.txt",
+      "to": "LICENSE-icons.txt"
+    },
+    {
+      "from": "THIRD-PARTY LICENSES.txt",
+      "to": "THIRD-PARTY LICENSES.txt"
+    }
+  ],
+  "fileTypes": [
+    {
+      "ext": "spat",
+      "name": "Spatula project",
+      "role": "Editor"
+    },
+    {
+      "ext": "uitheme",
+      "name": "Kitchen Suite theme",
+      "role": "Viewer"
+    }
+  ],
+  "linuxCategory": "Graphics",
+  "manual": "docs/Spatula Manual.pdf"
+}

@@ -1,0 +1,39 @@
+{
+  "name": "kitchen-suite",
+  "version": "1.0.0-beta.1",
+  "private": true,
+  "description": "Kitchen Suite: free, open tools for making games (Whisk, Pan, Spatula, Diffuser, Colander).",
+  "author": "The Kitchen Suite contributors",
+  "license": "GPL-3.0-or-later",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "npm run test:core && npm run test:manager && npm run check",
+    "test:core": "npm test --workspace @kitchen-suite/suite-core",
+    "check": "node tools/ci/check.mjs",
+    "check:app": "node tools/ci/check.mjs --app",
+    "prepare:components": "node tools/packaging/prepare-components.mjs",
+    "package": "node tools/packaging/package-app.mjs",
+    "package:all": "node tools/packaging/package-app.mjs --all",
+    "manifest": "node tools/release/update-manifest.mjs",
+    "start:whisk": "electron apps/whisk/app",
+    "start:pan": "electron apps/pan/desktop",
+    "start:spatula": "electron apps/spatula/app",
+    "start:diffuser": "electron apps/diffuser/app",
+    "start:colander": "electron apps/colander/app",
+    "bump": "node tools/release/bump.mjs",
+    "version:check": "node tools/release/bump.mjs --check",
+    "docs:pdf": "electron tools/docs/pdf",
+    "docs:shots": "python3 tools/docs/run-shots.py",
+    "start:manager": "electron apps/kitchen-suite-manager/app",
+    "test:manager": "node --test apps/kitchen-suite-manager/test/manager.test.js"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "26.18.0"
+  }
+}

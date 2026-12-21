@@ -1,0 +1,142 @@
+{
+  "$schema": "./docs/schemas/suite-manifest.schema.json",
+  "format": "kitchen-suite-manifest",
+  "version": 1,
+  "suite": {
+    "name": "Kitchen Suite",
+    "repository": "notomm/kitchen-suite",
+    "version": "1.0.0-beta.1",
+    "releases_api": "https://api.github.com/repos/notomm/kitchen-suite/releases",
+    "manifest_url": "https://raw.githubusercontent.com/notomm/kitchen-suite/main/suite-manifest.json",
+    "plugins_registry": "https://raw.githubusercontent.com/notomm/kitchen-suite/main/plugins-registry.json",
+    "latest_stable_version": null,
+    "latest_prerelease_version": null
+  },
+  "updated": "2026-12-21T18:19:03.575Z",
+  "apps": [
+    {
+      "id": "colander",
+      "name": "Colander",
+      "description": "Zero-AI monkey testing of compiled game and app builds",
+      "accent": "#bc6f57",
+      "latest_stable_version": null,
+      "latest_prerelease_version": "1.0.0-beta.1",
+      "platforms": [
+        "windows-x64",
+        "macos-arm64",
+        "linux-x64"
+      ],
+      "file_types": [
+        ".uitheme"
+      ],
+      "releases": {
+        "stable": null,
+        "prerelease": null
+      }
+    },
+    {
+      "id": "diffuser",
+      "name": "Diffuser",
+      "description": "Real-time VFX authoring for games",
+      "accent": "#b257bc",
+      "latest_stable_version": null,
+      "latest_prerelease_version": "1.0.0-beta.1",
+      "platforms": [
+        "windows-x64",
+        "macos-arm64",
+        "linux-x64"
+      ],
+      "file_types": [
+        ".dfsr",
+        ".uitheme"
+      ],
+      "releases": {
+        "stable": null,
+        "prerelease": null
+      }
+    },
+    {
+      "id": "kitchen-suite-manager",
+      "name": "Kitchen Suite Manager",
+      "description": "Install, update and manage the Kitchen Suite programs, plug-ins and themes",
+      "accent": "#5665bf",
+      "latest_stable_version": null,
+      "latest_prerelease_version": "1.0.0-beta.1",
+      "platforms": [
+        "windows-x64",
+        "macos-arm64",
+        "linux-x64"
+      ],
+      "file_types": [
+        ".uitheme"
+      ],
+      "releases": {
+        "stable": null,
+        "prerelease": null
+      }
+    },
+    {
+      "id": "pan",
+      "name": "Pan",
+      "description": "Sound effects, voices, music and mixing for games",
+      "accent": "#5ebf56",
+      "latest_stable_version": null,
+      "latest_prerelease_version": "1.0.0-beta.1",
+      "platforms": [
+        "windows-x64",
+        "macos-arm64",
+        "linux-x64"
+      ],
+      "file_types": [
+        ".pan",
+        ".uitheme"
+      ],
+      "releases": {
+        "stable": null,
+        "prerelease": null
+      }
+    },
+    {
+      "id": "spatula",
+      "name": "Spatula",
+      "description": "2D and 3D rigging and animation for games",
+      "accent": "#bfa226",
+      "latest_stable_version": null,
+      "latest_prerelease_version": "1.0.0-beta.1",
+      "platforms": [
+        "windows-x64",
+        "macos-arm64",
+        "linux-x64"
+      ],
+      "file_types": [
+        ".spat",
+        ".uitheme"
+      ],
+      "releases": {
+        "stable": null,
+        "prerelease": null
+      }
+    },
+    {
+      "id": "whisk",
+      "name": "Whisk",
+      "description": "Low-poly pixel-art 3D modular kits for Godot, Unreal and Blender",
+      "accent": "#56a3c1",
+      "latest_stable_version": null,
+      "latest_prerelease_version": "1.0.0-beta.1",
+      "platforms": [
+        "windows-x64",
+        "macos-arm64",
+        "linux-x64"
+      ],
+      "file_types": [
+        ".wsk",
+        ".uitheme"
+      ],
+      "releases": {
+        "stable": null,
+        "prerelease": null
+      }
+    }
+  ]
+}

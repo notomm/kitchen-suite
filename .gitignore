@@ -1,0 +1,66 @@
+# ---- Kitchen Suite: things that are built or downloaded, never source ----
+# Dependencies (npm install recreates them)
+node_modules/
+
+# Build output and downloads made by tools/packaging (dist/<app>/…, dist/components, dist/cache)
+/dist/
+apps/*/dist/
+apps/*/build/
+apps/*/out/
+apps/*/cache/
+apps/*/target/
+apps/*/release/
+
+# Compiled programs and archives: they belong in GitHub Releases, not in Git
+*.exe
+*.dll
+*.msi
+*.dmg
+*.pkg
+*.AppImage
+*.deb
+*.rpm
+*.snap
+*.zip
+*.7z
+*.tar.gz
+*.tar.xz
+*.blockmap
+*.asar
+# …except the ones that are real source (none today; add "!path/to/file.zip" lines here if one ever is)
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Electron / Chromium
+*.pak
+*.dat
+*.bin
+!apps/**/assets/**/*.bin
+
+# Logs and temporary files
+*.log
+npm-debug.log*
+*.tmp
+*.temp
+*.part
+*.saving
+*~
+.cache/
+
+# Operating systems and editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Local secrets (never commit API keys or tokens)
+.env
+.env.*
+mcp.json

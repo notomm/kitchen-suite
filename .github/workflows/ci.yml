@@ -1,0 +1,85 @@
+# CI: runs on every push and pull request to main (and release/* branches).
+# 1. "test"  — suite-core unit tests + the suite's code checks, on Windows, macOS and Linux.
+# 2. "build" — packages every app as a folder on every OS (proves it still builds), and on Linux starts it for 20 s.
+# The release workflow reuses the "test" part (workflow_call) before it builds anything.
+name: CI
+
+on:
+  push:
+    branches: [main, 'release/**']
+  pull_request:
+    branches: [main, 'release/**']
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      tests_only:
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ inputs.tests_only }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  ELECTRON_SKIP_BINARY_DOWNLOAD: '1'      # electron-builder downloads its own copy; the npm one is only for `npm run start:*`
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false'    # no signing certificates on CI (macOS builds are ad-hoc signed)
+
+jobs:
+  test:
+    name: Test · ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: npm ci
+      - name: suite-core tests + code checks (node --check, py_compile, manual anchors, manifest)
+        run: npm test
+
+  build:
+    name: Build ${{ matrix.app }} · ${{ matrix.os }}
+    if: ${{ !inputs.tests_only }}
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+        app: [whisk, pan, spatula, diffuser, colander, kitchen-suite-manager]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: npm ci
+      - name: Cache downloaded components (Python, FFmpeg, LuxCore)
+        uses: actions/cache@v4
+        with:
+          path: dist/cache
+          key: components-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/packaging/prepare-components.mjs') }}
+      - name: Prepare bundled components
+        run: npm run prepare:components -- ${{ matrix.app }}
+      - name: Package (folder only)
+        run: npm run package -- ${{ matrix.app }} --dir
+      - name: Start it for 20 seconds (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb > /dev/null
+          set +e
+          HOME="$RUNNER_TEMP/home" xvfb-run -a timeout 20 "dist/${{ matrix.app }}/out/linux-unpacked/${{ matrix.app }}" --no-sandbox > start.log 2>&1
+          code=$?
+          set -e
+          grep -E "Uncaught|Cannot find module|ReferenceError|TypeError" start.log && { cat start.log; exit 1; } || true
+          if [ "$code" != "124" ]; then echo "The app exited by itself (code $code) instead of staying open:"; cat start.log; exit 1; fi
+          echo "Still running after 20 s: OK"

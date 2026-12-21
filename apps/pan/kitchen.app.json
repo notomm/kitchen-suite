@@ -1,0 +1,68 @@
+{
+  "$comment": "How this app is packaged for Windows, macOS and Linux. Read by tools/packaging/package-app.mjs; see docs/PACKAGING.md.",
+  "id": "pan",
+  "name": "Pan",
+  "description": "Sound effects, voices, music and mixing for games",
+  "shell": "desktop",
+  "shellFiles": [
+    "main.js",
+    "preload.js",
+    "suite.js",
+    "loading.html",
+    "package.json",
+    "assets"
+  ],
+  "resources": [
+    {
+      "glob": "*.py",
+      "to": "pan"
+    },
+    {
+      "from": "static",
+      "to": "pan/static"
+    },
+    {
+      "from": "examples",
+      "to": "pan/examples"
+    },
+    {
+      "from": "README.md",
+      "to": "pan/README.md"
+    },
+    {
+      "from": "THIRD_PARTY.md",
+      "to": "pan/THIRD_PARTY.md"
+    }
+  ],
+  "components": [
+    "python"
+  ],
+  "beside": [
+    {
+      "from": "desktop/ship/LEGGIMI - README.txt",
+      "to": "LEGGIMI - README.txt"
+    },
+    {
+      "from": "THIRD_PARTY.md",
+      "to": "THIRD-PARTY LICENSES.txt"
+    },
+    {
+      "from": "static/assets/ICON-LICENSES.txt",
+      "to": "LICENSE-icons.txt"
+    }
+  ],
+  "fileTypes": [
+    {
+      "ext": "pan",
+      "name": "Pan project",
+      "role": "Editor"
+    },
+    {
+      "ext": "uitheme",
+      "name": "Kitchen Suite theme",
+      "role": "Viewer"
+    }
+  ],
+  "linuxCategory": "AudioVideo",
+  "manual": "docs/Pan Manual.pdf"
+}

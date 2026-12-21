@@ -1,0 +1,1 @@
+{ "name": "Hello Spatula", "version": "1.0.0", "description": "An example plug-in: a 'Bounce' command and a small Inspector panel.", "author": "The Kitchen Suite contributors", "main": "main.js" }

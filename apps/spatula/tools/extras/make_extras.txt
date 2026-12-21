@@ -1,0 +1,5 @@
+(async()=>{ const M=await import('/_tools/extras/make_extras.js'); return await M.makeExtras(); })()
+---
+SAVEURL /home/claude/spatula/spatula/assets/extras/base-mesh-male.skit window.__male
+---
+SAVEURL /home/claude/spatula/spatula/assets/extras/base-mesh-female.skit window.__female

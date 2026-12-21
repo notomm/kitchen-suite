@@ -1,0 +1,3 @@
+The HDRIs in this folder are from Poly Haven (https://polyhaven.com), released under CC0 1.0 (public domain).
+They were taken at 1K from the public three.js and pmndrs/drei-assets repositories, unchanged.
+Thumbnails (.jpg) were made by Diffuser's build tools.

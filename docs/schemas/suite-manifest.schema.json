@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/notomm/kitchen-suite/docs/schemas/suite-manifest.schema.json",
+  "title": "Kitchen Suite manifest",
+  "type": "object",
+  "required": ["format", "version", "suite", "apps"],
+  "properties": {
+    "format": { "const": "kitchen-suite-manifest" },
+    "version": { "const": 1 },
+    "updated": { "type": "string" },
+    "suite": {
+      "type": "object",
+      "required": ["name", "repository"],
+      "properties": {
+        "name": { "type": "string" },
+        "repository": { "type": "string" },
+        "releases_api": { "type": "string" },
+        "manifest_url": { "type": "string" },
+        "latest_stable_version": { "type": ["string", "null"] },
+        "latest_prerelease_version": { "type": ["string", "null"] }
+      }
+    },
+    "apps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "description", "latest_stable_version", "latest_prerelease_version", "platforms"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "name": { "type": "string" },
+          "description": { "type": "string" },
+          "accent": { "type": ["string", "null"] },
+          "latest_stable_version": { "type": ["string", "null"] },
+          "latest_prerelease_version": { "type": ["string", "null"] },
+          "platforms": { "type": "array", "items": { "enum": ["windows-x64", "macos-arm64", "macos-x64", "linux-x64", "linux-arm64"] } },
+          "file_types": { "type": "array", "items": { "type": "string" } },
+          "releases": {
+            "type": "object",
+            "properties": {
+              "stable": { "$ref": "#/$defs/release" },
+              "prerelease": { "$ref": "#/$defs/release" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "release": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["version", "tag", "assets"],
+          "properties": {
+            "version": { "type": "string" },
+            "tag": { "type": "string" },
+            "url": { "type": "string" },
+            "published": { "type": "string" },
+            "assets": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": { "type": "string" } } }
+          }
+        }
+      ]
+    }
+  }
+}

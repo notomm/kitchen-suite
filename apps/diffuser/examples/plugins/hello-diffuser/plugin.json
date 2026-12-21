@@ -1,0 +1,1 @@
+{ "name": "Hello Diffuser", "version": "1.0.0", "description": "Example plug-in: a menu command that adds a ring of glowing spheres, and a small panel.", "author": "The Kitchen Suite contributors", "main": "main.js" }

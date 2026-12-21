@@ -1,0 +1,20 @@
+{
+  "name": "diffuser-source",
+  "private": true,
+  "version": "1.0.0-beta.1",
+  "description": "Diffuser source: real-time VFX authoring for games (Kitchen Suite).",
+  "author": "The Kitchen Suite contributors",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "start": "electron app",
+    "build:win": "bash tools/build_win.sh",
+    "docs": "python3 tools/make_docs.py && python3 tools/check_docs.py",
+    "icons": "python3 tools/make_icons.py && node tools/make_icons_js.mjs node_modules"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "resedit": "3.1.1",
+    "lucide-static": "1.94.0",
+    "three": "0.170.0"
+  }
+}

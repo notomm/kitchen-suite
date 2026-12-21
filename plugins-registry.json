@@ -1,0 +1,6 @@
+{
+  "$comment": "Official Kitchen Suite plug-ins. Every program's Preferences ▸ Plug-ins ▸ Official plug-ins reads this file from the main branch. How to add one: docs/PLUGINS.md.",
+  "format": "kitchen-plugin-registry",
+  "version": 1,
+  "plugins": []
+}

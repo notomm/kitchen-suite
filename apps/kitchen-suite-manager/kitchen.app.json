@@ -1,0 +1,28 @@
+{
+  "$comment": "How this app is packaged for Windows, macOS and Linux. Read by tools/packaging/package-app.mjs; see docs/PACKAGING.md.",
+  "id": "kitchen-suite-manager",
+  "name": "Kitchen Suite Manager",
+  "description": "Install, update and manage the Kitchen Suite programs, plug-ins and themes",
+  "shell": "app",
+  "resources": [],
+  "components": [],
+  "beside": [
+    {
+      "from": "README.md",
+      "to": "LEGGIMI - README.txt"
+    },
+    {
+      "from": "THIRD-PARTY LICENSES.txt",
+      "to": "THIRD-PARTY LICENSES.txt"
+    }
+  ],
+  "fileTypes": [
+    {
+      "ext": "uitheme",
+      "name": "Kitchen Suite theme",
+      "role": "Editor"
+    }
+  ],
+  "linuxCategory": "Utility",
+  "manual": "docs/Kitchen Suite Manager Manual.pdf"
+}

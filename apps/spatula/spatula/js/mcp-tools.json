@@ -1,0 +1,1250 @@
+[
+ {
+  "name": "spatula_status",
+  "description": "What is open in Spatula: project name and file, unsaved changes, 2D/3D view, nodes, animations (name, length, loop, track count), the current animation and playhead time, and whether the local mocap model is installed. Call this first.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "list_nodes",
+  "description": "The scene tree: every node with its NodePath (as used by animation tracks), Godot type and parent. With include_inner, also the nodes and bones inside imported models (paths like 'Robot/Armature/Skeleton3D:Hips').",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "include_inner": {
+     "type": "boolean",
+     "description": "Also list nodes/bones inside models"
+    }
+   }
+  }
+ },
+ {
+  "name": "get_node",
+  "description": "Properties of one node at the playhead (with animation applied) and its own rest values. Property names are Godot's: position, quaternion, scale, visible (3D); position, rotation (radians), scale, skew, modulate, visible, z_index, offset, flip_h, flip_v (2D).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "NodePath, e.g. 'Robot' or 'Robot/Armature/Skeleton3D:Hips'"
+    }
+   },
+   "required": [
+    "path"
+   ]
+  }
+ },
+ {
+  "name": "set_property",
+  "description": "Change a property of a node. Follows Spatula's rule: if the property is animated in the current animation (or key=true, or Auto-key is on) a key is written at the playhead, otherwise the node's own value changes. 3D rotation can be given as quaternion [x,y,z,w] (property 'quaternion') or degrees [x,y,z] (property 'rotation_degrees').",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string"
+    },
+    "property": {
+     "type": "string"
+    },
+    "value": {},
+    "key": {
+     "type": "boolean",
+     "description": "Always write a key at the playhead"
+    }
+   },
+   "required": [
+    "path",
+    "property",
+    "value"
+   ]
+  }
+ },
+ {
+  "name": "import_file",
+  "description": "Import a file from this computer into the project: .glb .gltf .fbx .wsk (models; their animations become Godot tracks), .png .jpg .webp (2D sprites), .ora (layered picture), .wav .ogg .mp3 (sounds for audio tracks). Layered pictures (.psd .psb .procreate .ai .ora) become a 2D rig hierarchy: a Node2D per file and per group (pivot at the middle of its content), a Sprite2D per layer.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "Absolute path of the file"
+    }
+   },
+   "required": [
+    "path"
+   ]
+  }
+ },
+ {
+  "name": "list_animations",
+  "description": "All animations: name, length (seconds), loop mode (none, linear, pingpong), snap step, autoplay, and their tracks (type, path, interpolation, number of keys).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "get_animation",
+  "description": "One animation in full: every track (type, path, interpolation, update mode, loop wrap, value type) and every key (t, v, easing e). Rotation 3D values are quaternions [x,y,z,w].",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "name"
+   ]
+  }
+ },
+ {
+  "name": "new_animation",
+  "description": "Create an animation and make it the current one.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "length": {
+     "type": "number"
+    },
+    "loop": {
+     "type": "string",
+     "enum": [
+      "none",
+      "linear",
+      "pingpong"
+     ]
+    },
+    "step": {
+     "type": "number",
+     "description": "Snap step in seconds"
+    }
+   },
+   "required": [
+    "name"
+   ]
+  }
+ },
+ {
+  "name": "set_animation",
+  "description": "Change an animation: make it current, rename it, set its length, loop mode, snap step or autoplay.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "new_name": {
+     "type": "string"
+    },
+    "length": {
+     "type": "number"
+    },
+    "loop": {
+     "type": "string",
+     "enum": [
+      "none",
+      "linear",
+      "pingpong"
+     ]
+    },
+    "step": {
+     "type": "number"
+    },
+    "current": {
+     "type": "boolean"
+    },
+    "autoplay": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "name"
+   ]
+  }
+ },
+ {
+  "name": "delete_animation",
+  "description": "Delete an animation.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "name"
+   ]
+  }
+ },
+ {
+  "name": "add_track",
+  "description": "Add a track to an animation (default: the current one). Types: value (property, path 'Node:property'), position_3d / rotation_3d / scale_3d (path 'Node' or 'Node/Skeleton3D:Bone'), blend_shape ('Mesh:shape'), bezier ('Node:property:x'), method, audio, animation.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "animation": {
+     "type": "string"
+    },
+    "type": {
+     "type": "string",
+     "enum": [
+      "value",
+      "position_3d",
+      "rotation_3d",
+      "scale_3d",
+      "blend_shape",
+      "bezier",
+      "method",
+      "audio",
+      "animation"
+     ]
+    },
+    "path": {
+     "type": "string"
+    },
+    "value_type": {
+     "type": "string",
+     "enum": [
+      "float",
+      "int",
+      "bool",
+      "vec2",
+      "vec3",
+      "quat",
+      "color",
+      "string"
+     ]
+    },
+    "interpolation": {
+     "type": "string",
+     "enum": [
+      "nearest",
+      "linear",
+      "cubic",
+      "linear_angle",
+      "cubic_angle"
+     ]
+    },
+    "update": {
+     "type": "string",
+     "enum": [
+      "continuous",
+      "discrete",
+      "capture"
+     ]
+    }
+   },
+   "required": [
+    "type",
+    "path"
+   ]
+  }
+ },
+ {
+  "name": "insert_keys",
+  "description": "Insert or replace keys on a track (the track is created when it does not exist). keys = [{t, v, e?}] with e = easing (1 linear, 2 ease in, 0.5 ease out, -2 ease in-out). Method keys: {t, method, args}. Audio keys: {t, stream (asset id), start, end}. Animation keys: {t, anim}. Bezier keys: {t, v, in:[dt,dv], out:[dt,dv]}.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "animation": {
+     "type": "string"
+    },
+    "type": {
+     "type": "string"
+    },
+    "path": {
+     "type": "string"
+    },
+    "keys": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     }
+    }
+   },
+   "required": [
+    "type",
+    "path",
+    "keys"
+   ]
+  }
+ },
+ {
+  "name": "remove_keys",
+  "description": "Remove keys of a track between two times (inclusive), or the whole track with all=true.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "animation": {
+     "type": "string"
+    },
+    "type": {
+     "type": "string"
+    },
+    "path": {
+     "type": "string"
+    },
+    "from": {
+     "type": "number"
+    },
+    "to": {
+     "type": "number"
+    },
+    "all": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "type",
+    "path"
+   ]
+  }
+ },
+ {
+  "name": "set_time",
+  "description": "Move the playhead (seconds) and optionally play or stop the current animation.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "time": {
+     "type": "number"
+    },
+    "play": {
+     "type": "string",
+     "enum": [
+      "play",
+      "stop",
+      "backwards"
+     ]
+    }
+   }
+  }
+ },
+ {
+  "name": "screenshot",
+  "description": "A picture of the viewport as it is now (PNG). Optionally switch the view to 2D or 3D and move the playhead first.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "view": {
+     "type": "string",
+     "enum": [
+      "2d",
+      "3d"
+     ]
+    },
+    "time": {
+     "type": "number"
+    },
+    "frame_selected": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ {
+  "name": "select_node",
+  "description": "Select a node (it shows in the Inspector and gets the gizmo).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "path"
+   ]
+  }
+ },
+ {
+  "name": "add_node",
+  "description": "Add an empty Node3D or Node2D (to group and move other nodes), optionally under a parent.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "type": {
+     "type": "string",
+     "enum": [
+      "node3d",
+      "node2d"
+     ]
+    },
+    "name": {
+     "type": "string"
+    },
+    "parent": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "type"
+   ]
+  }
+ },
+ {
+  "name": "puppet_make",
+  "description": "Turn a Sprite2D into a puppet: triangulate its picture into a mesh (only where it has pixels) that 2D bones can bend, like After Effects' Puppet Warp. cell = mesh cell size in px (smaller = smoother bends), expand = grow past the pixels.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string"
+    },
+    "cell": {
+     "type": "number"
+    },
+    "expand": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "path"
+   ]
+  }
+ },
+ {
+  "name": "bone_add",
+  "description": "Add a Bone2D to a Sprite2D puppet (the mesh is made if needed), Blender-style: from head to tail, in the sprite's own pixels (origin = the sprite's position, Y down; a centered picture spans -w/2..w/2). With parent and no head, the bone starts at the parent's tail (connected). Weights are bound automatically. The bone's path is Sprite/Skeleton2D/Parent/Bone: animate it with value tracks on :rotation, :position, :scale.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string"
+    },
+    "name": {
+     "type": "string"
+    },
+    "parent": {
+     "type": "string",
+     "description": "name of the parent bone"
+    },
+    "head": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     }
+    },
+    "tail": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     }
+    }
+   },
+   "required": [
+    "path",
+    "tail"
+   ]
+  }
+ },
+ {
+  "name": "bones_list",
+  "description": "The puppet mesh and the bones of a Sprite2D: names, paths, parents, rest head/tail positions and lengths.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "path"
+   ]
+  }
+ },
+ {
+  "name": "bind_weights",
+  "description": "Bind the puppet mesh to its bones again (automatic weights), optionally with a smoothing amount 0-12.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string"
+    },
+    "smooth": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "path"
+   ]
+  }
+ },
+ {
+  "name": "auto_rig",
+  "description": "Mixamo-style auto-rig of a 3D model without a skeleton: builds a humanoid skeleton with Mixamo bone names (Hips, Spine, Spine1, Spine2, Neck, Head, Left/RightShoulder, Arm, ForeArm, Hand, UpLeg, Leg, Foot, ToeBase; with fingers (the default) also Left/RightHandThumb1-4, Index1-4, Middle1-4, Ring1-4, Pinky1-4, found from the shape of each hand) and automatic skin weights. fingers: false gives one bone per hand. Markers (optional, front view in the model's own space, [x, y]; left = the character's left = +X): chin, lshoulder, lelbow, lwrist, rshoulder, relbow, rwrist, groin, lknee, lankle, rknee, rankle. Missing markers are guessed from the model's size.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string"
+    },
+    "markers": {
+     "type": "object"
+    },
+    "fingers": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "path"
+   ]
+  }
+ },
+ {
+  "name": "auto_loop",
+  "description": "Make an animation loop seamlessly: the last `blend` seconds ease into the first pose, the end key equals the start, loop mode = Loop. in_place_path = a position_3d track path (the Hips) whose forward travel is removed.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "animation": {
+     "type": "string"
+    },
+    "blend": {
+     "type": "number"
+    },
+    "in_place_path": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "floor_lock",
+  "description": "Floor Snapping and Foot Lock on a humanoid model's animation: moves the Hips so the lowest foot touches Y = 0, and keeps planted feet still with leg IK (no sliding). Bakes keys.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string"
+    },
+    "animation": {
+     "type": "string"
+    },
+    "snap": {
+     "type": "boolean"
+    },
+    "lock": {
+     "type": "boolean"
+    },
+    "contact_height": {
+     "type": "number",
+     "description": "share of the character height under which a foot is planted (default 0.06)"
+    }
+   },
+   "required": [
+    "path"
+   ]
+  }
+ },
+ {
+  "name": "retarget",
+  "description": "Retarget animations from a source model's skeleton onto a target model's skeleton (humanoid bone map found automatically; T-pose / A-pose differences corrected). Creates new animations on the target.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "source": {
+     "type": "string"
+    },
+    "target": {
+     "type": "string"
+    },
+    "animations": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "in_place": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "source",
+    "target"
+   ]
+  }
+ },
+ {
+  "name": "import_mixamo",
+  "description": "Import animation files downloaded from mixamo.com (FBX) and retarget them onto a target model in one step; each becomes an animation named after the file. The imported Mixamo skeletons are removed afterwards unless remove_sources is false.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "target": {
+     "type": "string"
+    },
+    "paths": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "remove_sources": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "target",
+    "paths"
+   ]
+  }
+ },
+ {
+  "name": "mocap_track",
+  "description": "Motion capture from a video file on this computer, with the local model (no network): tracks one person's body over the chosen seconds and bakes the movement into a new animation on a rigged humanoid character (Mixamo bone names, e.g. from auto_rig). Needs the model installed (spatula_status says so). Returns the new animation's name. Quick prep (nothing is re-encoded): from/to trim the video, mirror swaps left and right (for mirrored phone/webcam videos), flip turns it upside down, crop {x,y,w,h} (0-1 of the picture, after mirror/flip) tracks only that box.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "video_path": {
+     "type": "string"
+    },
+    "target": {
+     "type": "string",
+     "description": "path of the rigged character"
+    },
+    "from": {
+     "type": "number"
+    },
+    "to": {
+     "type": "number"
+    },
+    "smoothing": {
+     "type": "number",
+     "description": "0-10, default 3"
+    },
+    "root_motion": {
+     "type": "boolean"
+    },
+    "fix_feet": {
+     "type": "boolean"
+    },
+    "mirror": {
+     "type": "boolean"
+    },
+    "flip": {
+     "type": "boolean"
+    },
+    "crop": {
+     "type": "object",
+     "properties": {
+      "x": {
+       "type": "number"
+      },
+      "y": {
+       "type": "number"
+      },
+      "w": {
+       "type": "number"
+      },
+      "h": {
+       "type": "number"
+      }
+     }
+    }
+   },
+   "required": [
+    "video_path",
+    "target"
+   ]
+  }
+ },
+ {
+  "name": "undo",
+  "description": "Undo the last change (steps=n for several).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "steps": {
+     "type": "number"
+    }
+   }
+  }
+ },
+ {
+  "name": "save_project",
+  "description": "Save the project as a .spat file. Without a path it saves to the project's current file (it must have been saved once).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "open_project",
+  "description": "Open a .spat project (unsaved changes in the open project are kept as a recovery copy).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "path"
+   ]
+  }
+ },
+ {
+  "name": "new_project",
+  "description": "Start a new project from a template: 3d (a Node3D, an idle animation), 2d (a Node2D puppet root) or empty.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "template": {
+     "type": "string",
+     "enum": [
+      "3d",
+      "2d",
+      "empty"
+     ]
+    },
+    "name": {
+     "type": "string"
+    }
+   }
+  }
+ },
+ {
+  "name": "add_mascot",
+  "description": "Add Spat, the built-in Spatula mascot (a hand-made spatula character: a yellow blade head, a wooden handle body), to the scene. dim 3d: the low-poly model, auto-rigged with Mixamo bone names (retargeting and mocap work on it), with a face plane (expressions Smiley, Happy). dim 2d: the vector art as puppets: the body (Bone2D Body and Head) with limb puppets ArmL/ArmR (UpperArm/ForeArm/Hand) and LegL/LegR (Thigh/Shin) that follow the Body bone, and a swap group Face (Face_Happy, Face_Smiley) that follows the Head bone. With animations (default true) it gets Spat Idle, Spat Wave, Spat Walk and Spat Run, and, if the project has no Animation Tree yet, a tutorial tree: Idle/Walk/Run switched by the conditions moving, running, walking, stopped, and Wave as a one-shot on the condition wave.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "dim": {
+     "type": "string",
+     "enum": [
+      "2d",
+      "3d"
+     ]
+    },
+    "animations": {
+     "type": "boolean"
+    }
+   }
+  }
+ },
+ {
+  "name": "list_expressions",
+  "description": "List the facial elements of the scene: every swap group (2D: a node whose children are expressions, one visible at a time) and face plane (3D: a mesh inside a model whose picture is swapped), with their expressions and current value.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "set_swap_group",
+  "description": "Make a 2D node (Node2D or Sprite2D with at least two children, e.g. a 'Face' group holding Face_Happy and Face_Smiley) a swap group: its children are expressions, only one shows at a time, chosen by its keyable 'expression' property (the child's name). Exports bake it into stepped 'visible' keys for Godot. enabled=false turns it back into a plain group.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "node": {
+     "type": "string",
+     "description": "path of the 2D node, e.g. Spatula/Face"
+    },
+    "enabled": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "node"
+   ]
+  }
+ },
+ {
+  "name": "set_face_plane",
+  "description": "Make a mesh inside a 3D model (a plane in front of the head) a face plane whose picture is swapped by its keyable 'expression' property, or add pictures to one. Its current picture becomes the first expression (named current_name, default 'Default'). Exports: Godot gets a discrete surface_material_override/0 track (one material per picture); Blender/Unreal get one plane per picture with a 'hidden' shape key switched by STEP keys; spritesheets show it as in the viewport.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "mesh": {
+     "type": "string",
+     "description": "path of the mesh, e.g. Spatula/Body/FacePlane (list_nodes with include_inner shows them)"
+    },
+    "pictures": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "path": {
+        "type": "string",
+        "description": "a .png/.webp/.jpg on disk, laid out like the plane's texture"
+       },
+       "name": {
+        "type": "string",
+        "description": "the expression's name (default: the file name)"
+       }
+      },
+      "required": [
+       "path"
+      ]
+     }
+    },
+    "current_name": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "mesh"
+   ]
+  }
+ },
+ {
+  "name": "set_expression",
+  "description": "Set the expression of a swap group or face plane (by its name or its label, e.g. 'Happy' for Face_Happy). With key=true (or when it is already animated, or Auto-key is on) it writes a stepped key at the playhead of the current animation.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "node": {
+     "type": "string",
+     "description": "the swap group (e.g. Spatula/Face) or face plane mesh (e.g. Spatula/Body/FacePlane)"
+    },
+    "expression": {
+     "type": "string"
+    },
+    "key": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "node",
+    "expression"
+   ]
+  }
+ },
+ {
+  "name": "export_spritesheet",
+  "description": "Render animations into spritesheets (PNG + JSON per animation, plus a Godot SpriteFrames .tres and an AnimatedSprite2D .tscn). view 3d uses an on-demand render camera (kept in the project): projection orthographic|perspective, elevation (degrees, 0 = side view, 30 = three-quarter, 60+ = top-down), base_angle, zoom, and directions 1 | 4 | 8 (rows S, SW, W, NW, N, NE, E, SE). view 2d renders the 2D scene straight on. subject = a top-level node path (default: everything in that view). filter nearest (pixel art, with pixel_size) or bilinear. layout grid (a row per direction, or wrap at columns) or strip.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "animations": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "view": {
+     "type": "string",
+     "enum": [
+      "2d",
+      "3d"
+     ]
+    },
+    "subject": {
+     "type": "string"
+    },
+    "frame_width": {
+     "type": "number"
+    },
+    "frame_height": {
+     "type": "number"
+    },
+    "fps": {
+     "type": "number"
+    },
+    "directions": {
+     "type": "number",
+     "enum": [
+      1,
+      4,
+      8
+     ]
+    },
+    "filter": {
+     "type": "string",
+     "enum": [
+      "nearest",
+      "bilinear"
+     ]
+    },
+    "pixel_size": {
+     "type": "number"
+    },
+    "layout": {
+     "type": "string",
+     "enum": [
+      "grid",
+      "strip"
+     ]
+    },
+    "columns": {
+     "type": "number"
+    },
+    "padding": {
+     "type": "number"
+    },
+    "projection": {
+     "type": "string",
+     "enum": [
+      "orthographic",
+      "perspective"
+     ]
+    },
+    "elevation": {
+     "type": "number"
+    },
+    "base_angle": {
+     "type": "number"
+    },
+    "zoom": {
+     "type": "number"
+    },
+    "folder": {
+     "type": "string"
+    },
+    "effects": {
+     "type": "array",
+     "description": "Effects stack applied to every frame, in order: {type:'outline', color:'#000000', size:1-8, round, alpha} | {type:'dither', levels, strength, matrix:2|4|8} | {type:'posterize', levels} | {type:'palette', palette:'pico8'|'gameboy'|'nes'|'onebit'|'custom', custom:'#hex \u2026', dither} | {type:'adjust', contrast, brightness, saturation} | {type:'alpha', cutoff}; on:false disables one.",
+     "items": {
+      "type": "object"
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "set_rig_profile",
+  "description": "Set a character's rig profile (Humanoid, Quadruped, Insect, Prop, Custom), or clear it (no profile) to use the detected one. Animation packs are matched to characters by profile and bones.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string"
+    },
+    "profile": {
+     "type": "string",
+     "enum": [
+      "Humanoid",
+      "Quadruped",
+      "Insect",
+      "Prop",
+      "Custom"
+     ]
+    }
+   },
+   "required": [
+    "path"
+   ]
+  }
+ },
+ {
+  "name": "save_character_kit",
+  "description": "Save characters (top-level node paths; default: all) as a .skit character kit: their nodes, models / pictures and rigs, optionally with their animations (paths relative to each character).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "paths": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "file": {
+     "type": "string"
+    },
+    "with_animations": {
+     "type": "boolean"
+    },
+    "name": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "file"
+   ]
+  }
+ },
+ {
+  "name": "save_animation_pack",
+  "description": "Save the animations that move a character as a .sanim animation pack (rig profile + bone names + relative tracks; include_model keeps the model so humanoids with other bone names can be retargeted).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string"
+    },
+    "file": {
+     "type": "string"
+    },
+    "animations": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "include_model": {
+     "type": "boolean"
+    },
+    "name": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "path",
+    "file"
+   ]
+  }
+ },
+ {
+  "name": "import_kit",
+  "description": "Import a .skit (adds its characters, with_animations merges their animations by name) or apply a .sanim pack to target (mode auto: direct when profile and bones fit, retarget humanoids otherwise; names: copy by bone name (override); retarget).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "file": {
+     "type": "string"
+    },
+    "target": {
+     "type": "string"
+    },
+    "mode": {
+     "type": "string",
+     "enum": [
+      "auto",
+      "names",
+      "retarget"
+     ]
+    },
+    "with_animations": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "file"
+   ]
+  }
+ },
+ {
+  "name": "export_spritesheet_kit",
+  "description": "Batch render a spritesheet kit: every character (default: all in the view) renders the same animations and directions; an animation one character lacks is borrowed from a character with the same rig profile and bones. shared_camera (default true) frames every character with the same render camera (reference = the character whose framing is used), so sizes stay relative. Writes <character>/<animation>.png + .json + Godot SpriteFrames per character and kit_manifest.json.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "animations": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "view": {
+     "type": "string",
+     "enum": [
+      "2d",
+      "3d"
+     ]
+    },
+    "characters": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "shared_camera": {
+     "type": "boolean"
+    },
+    "reference": {
+     "type": "string"
+    },
+    "frame_width": {
+     "type": "number"
+    },
+    "frame_height": {
+     "type": "number"
+    },
+    "fps": {
+     "type": "number"
+    },
+    "directions": {
+     "type": "number",
+     "enum": [
+      1,
+      4,
+      8
+     ]
+    },
+    "filter": {
+     "type": "string",
+     "enum": [
+      "nearest",
+      "bilinear"
+     ]
+    },
+    "pixel_size": {
+     "type": "number"
+    },
+    "projection": {
+     "type": "string",
+     "enum": [
+      "orthographic",
+      "perspective"
+     ]
+    },
+    "elevation": {
+     "type": "number"
+    },
+    "base_angle": {
+     "type": "number"
+    },
+    "zoom": {
+     "type": "number"
+    },
+    "folder": {
+     "type": "string"
+    },
+    "effects": {
+     "type": "array",
+     "description": "Effects stack applied to every frame, in order: {type:'outline', color:'#000000', size:1-8, round, alpha} | {type:'dither', levels, strength, matrix:2|4|8} | {type:'posterize', levels} | {type:'palette', palette:'pico8'|'gameboy'|'nes'|'onebit'|'custom', custom:'#hex \u2026', dither} | {type:'adjust', contrast, brightness, saturation} | {type:'alpha', cutoff}; on:false disables one.",
+     "items": {
+      "type": "object"
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "set_easy_tree",
+  "description": "Build the Animation Tree from the simple setup (Easy Mode) instead of authoring nodes: preset loco (Idle/Walk/Run states switched by the conditions moving, stopped, running, walking) or blend (one Locomotion BlendSpace1D by speed_parameter: idle 0, walk at walk_speed, run 1), plus one-shots that play once on a condition and return. It writes ordinary states and transitions (exported to Godot as the same AnimationNodeStateMachine); states made by hand are kept, the ones it made before are replaced.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "preset": {
+     "type": "string",
+     "enum": [
+      "loco",
+      "blend"
+     ]
+    },
+    "idle": {
+     "type": "string"
+    },
+    "walk": {
+     "type": "string"
+    },
+    "run": {
+     "type": "string"
+    },
+    "walk_speed": {
+     "type": "number"
+    },
+    "speed_parameter": {
+     "type": "string"
+    },
+    "crossfade": {
+     "type": "number"
+    },
+    "keep_step": {
+     "type": "boolean"
+    },
+    "one_shots": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "animation": {
+        "type": "string"
+       },
+       "condition": {
+        "type": "string"
+       },
+       "return": {
+        "type": "boolean"
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ {
+  "name": "get_animation_tree",
+  "description": "The Animation Tree (Godot AnimationTree state machine): states (an animation, or a 1D blend space), transitions (switch mode, xfade time, advance mode, condition), the start state and the parameters.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "set_animation_tree",
+  "description": "Replace the Animation Tree. States: {name, animation} or {name, blend: {parameter, min, max, points: [{animation, position}]}}. Transitions: {from, to, switch_mode: immediate|sync|at_end, xfade_time (s), advance_mode: auto|enabled|disabled, condition (bool parameter name), priority}. start = a state name (default: the first). parameters = {name: value} for the starting values. Animations must exist.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "states": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     }
+    },
+    "transitions": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     }
+    },
+    "start": {
+     "type": "string"
+    },
+    "parameters": {
+     "type": "object"
+    }
+   },
+   "required": [
+    "states"
+   ]
+  }
+ },
+ {
+  "name": "export_project",
+  "description": "Export the project. target godot: a Godot 4 folder (.tscn scene with AnimationPlayer + AnimationTree, AnimationLibrary .tres, state machine .tres, models as .glb, 2D puppets as Polygon2D/Skeleton2D, humanoid BoneMap). blender / unreal: one .glb per model with every animation baked, plus .blend / .fbx made by the user's Blender when installed. Always writes spatula_export.json (state machine, humanoid bone map). The files go into '<folder>/<project> - <Target>'; folder defaults to the last export folder. what: scene (default, everything as one scene) | kit (one scene per character; characters with the same rig profile and bones share ONE animation library, deduplicated) | character (one character: path in 'character') | library (animation libraries only). with_animations false = characters and rigs only. Godot: sprite flips (flip_h / flip_v, animated or not) are written as negative scale (scale.x / scale.y = -1), so mirrored animations match on every node type, puppets included.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "target": {
+     "type": "string",
+     "enum": [
+      "godot",
+      "blender",
+      "unreal"
+     ]
+    },
+    "folder": {
+     "type": "string"
+    },
+    "include_reset": {
+     "type": "boolean"
+    },
+    "blender_conversion": {
+     "type": "boolean",
+     "description": "make .fbx (unreal) / .blend (blender) with Blender (default true)"
+    },
+    "what": {
+     "type": "string",
+     "enum": [
+      "scene",
+      "kit",
+      "character",
+      "library"
+     ]
+    },
+    "character": {
+     "type": "string"
+    },
+    "with_animations": {
+     "type": "boolean"
+    }
+   }
+  }
+ }
+]

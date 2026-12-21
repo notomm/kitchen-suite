@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' app: 'wasm-unsafe-eval'; font-src 'self' data:; worker-src 'self' blob:; media-src 'self' blob: data:; connect-src 'self' data: blob: app:">
+<title>Spatula</title>
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="/kitchen-ui/kitchen-ui.css"><!-- the suite's shared interface kit (packages/suite-core/ui) -->
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 206.42 195.64" aria-label="Spatula"><path fill="var(--acc)" d="M57.22,195.44h-1.6c-18.2-.2-32.6-4.3-42.6-12.2C.42,173.54-3.58,155.84,3.42,140.14c8.8-20.2,26-31.1,42.7-41.5,1.8-1.2,3.7-2.3,5.5-3.5,5.4-3.4,12.5-1.9,15.9,3.5s1.9,12.5-3.5,15.9c-1.9,1.2-3.8,2.4-5.7,3.6-15,9.4-27.9,17.5-33.8,31.2h0c-2.2,5-2.3,11.9,2.7,15.7l.2.2c5.8,4.6,15.7,7.2,28.6,7.3h1.2c23.4,0,34.1-11.4,37.7-16.4,11.8-16.6,14.1-37.5,16.4-59.5,2.3-21.4,4.7-43.5,16-63.6,5.7-10.4,14.5-19.8,24.2-25.8,12.8-7.9,26.3-9.4,38.2-4.2l.4.2c10.3,4.9,16.4,15.5,16.3,28.3,0,20-13.9,37.2-26,50-4.4,4.6-11.7,4.8-16.3.4-4.6-4.4-4.8-11.7-.4-16.3,8.5-8.9,19.7-22.2,19.7-34.2h0c0-2.7-.5-6-3.1-7.4-4.8-2-10.4-1-16.7,2.8-6.3,3.9-12.5,10.5-16.1,17.3v.2c-9.1,16-11.2,34.8-13.3,54.8-2.6,24-5.2,48.9-20.6,70.4-11.9,16.6-32.4,26.1-56.4,26.1v-.2Z"/></svg>
+  <span class="brand">Spatula</span>
+  <div class="seg menus"><button id="fileBtn" data-doc="files" title="New, open and save projects (.spat), import models and pictures, preferences">File ▾</button><button id="animBtn" data-doc="timeline" title="Play, stop, insert keys, Auto-key, go to keys, new animation, undo">Animation ▾</button><button id="viewBtn" data-doc="viewport" title="2D or 3D view, Simple or Advanced, camera views, grid, bones, status bar, the manual">View ▾</button><button id="windowBtn" data-doc="panels" title="Window: show, hide and arrange the panels of this workspace (Scene, Assets, Inspector, Animation, History)">Window ▾</button><button id="workspaceBtn" data-doc="workspaces" title="Workspace: switch workspace, make your own, rename, export or import one, take the tour">Workspace ▾</button></div>
+  <nav id="wsTabs"></nav>
+  <div class="spacer"></div>
+  <button id="advBtn" class="icb" data-doc="simple-advanced" title="Simple view shows what most people need; Advanced shows every property and track option"><span>Simple</span></button>
+  <span class="tiny" data-doc="projects"><span id="projName"></span><span id="saveState"></span></span>
+  <button id="saveBtn" class="icb" data-doc="projects" title="Save the project as a .spat file (Ctrl+S). The first time it asks for a name and place; after that it updates the same file. Ctrl+Shift+S saves a copy."><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></svg><span>Save</span></button>
+  <button id="mcpBtn" class="icb" data-doc="claude" title="Let Claude build animations in Spatula (MCP)"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg><span>Claude</span></button>
+  <button id="helpBtn" class="icb" data-doc="start" title="Open the Spatula manual (F1)"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span>Help</span></button>
+</header>
+<main>
+  <aside class="left dock" id="dockL" data-dock="L"><div class="dgroups"></div></aside>
+  <div id="center">
+    <div class="centre-row"><section id="mocapEd"></section><section id="treeEd"></section><section id="stage" data-doc="viewport"><div class="vtbar"></div><div id="vp"></div></section></div>
+    <div class="splitter" id="splitB"></div>
+    <aside class="dock" id="dockB" data-dock="B"><div class="dgroups"></div></aside>
+  </div>
+  <aside class="right dock" id="dockR" data-dock="R"><div class="dgroups"></div><div id="themePanel" hidden></div></aside>
+  <div class="splitter" id="splitL"></div><div class="splitter" id="splitR"></div>
+</main>
+<footer></footer>
+<div id="panelStore" hidden></div>
+<div id="floatLayer"></div><div id="dropHint"></div>
+<div class="modal" id="splash"></div>
+<div class="modal" id="bigModal"></div>
+<div class="modal" id="askModal"></div>
+<div class="modal" id="docsModal"></div>
+<div id="toasts"></div><div id="tip"></div><div id="tour"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

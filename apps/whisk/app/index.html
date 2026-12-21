@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'; connect-src 'self' data: blob:">
+<title>Whisk</title>
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="/kitchen-ui/kitchen-ui.css"><!-- the suite's shared interface kit (packages/suite-core/ui) -->
+</head>
+<body>
+<header>
+  <img class="logo" src="assets/mark.svg" alt="Whisk">
+  <div class="seg menus"><button id="fileBtn" data-doc="files" title="New, Open, Save, Save As, import models">File ▾</button><button id="exportBtn" data-doc="export" title="Quick export (Ctrl+E) and Export As (Ctrl+Shift+E): .glb .gltf .obj .fbx .blend">Export ▾</button><button id="selBtn" data-doc="selecting" title="Select all / none / invert, parts with the same texture or shader, a whole group, by texture">Select ▾</button><button id="viewMenuBtn" data-doc="navigation" title="Shading, views, grid, statistics and the status bar">View ▾</button><button id="windowBtn" data-doc="panels" title="Show or hide panels (Library, Prefabs, Textures, Inspector) and the docks, lock or reset the panels of this workspace">Window ▾</button><button id="wsBtn" data-doc="workspaces" title="Create and manage workspaces (your own panel layouts), Preferences, Customize Theme and plugins">Workspace ▾</button><span id="pluginMenuWrap"></span></div>
+  <nav id="wsTabs" data-doc="workspaces"></nav>
+  <div class="spacer"></div>
+  <span class="tiny" id="colName" data-doc="files"></span><span class="tiny" id="saveState" data-doc="files"></span>
+  <button id="saveBtn" data-doc="files" title="Save (Ctrl+S). The first time it asks for a name and format (.wsk by default); after that it updates the same file.">Save</button><button id="mcpBtn" data-doc="claude-code" title="Let Claude Code build and edit pieces in Whisk (MCP)">Claude Code</button><button id="fbBtn" title="Something broke or could be better? Write it down and copy a ready-made report (version, system, recent errors) to send to the developer">Feedback</button><button id="helpBtn" data-doc="start" title="Open the Whisk manual (F1)">? Help</button>
+</header>
+<main>
+  <aside class="left pdock" id="dockL" data-dock="L"><div class="dgroups"></div></aside>
+  <div id="center">
+  <section id="viewport"><div id="loading">starting…</div>
+    <div id="vbar">
+      <select id="modeSel" data-doc="modes" title="Interaction mode (Tab toggles Object / Edit Mode)"><option value="object">Object Mode</option><option value="edit">Edit Mode</option><option value="paint">Texture Paint</option></select>
+      <div class="seg" id="selModes" data-doc="edit-mode"><button data-sm="vert" title="Vertex select (1)">Vertex</button><button data-sm="edge" title="Edge select (2)">Edge</button><button data-sm="face" title="Face select (3)">Face</button></div>
+      <div class="seg" data-doc="selecting"><button id="pickBtn" title="What a click selects: single parts (double-click = the whole prefab group) or whole groups (double-click = one part)">Parts</button></div>
+      <div class="seg" data-doc="transform"><button data-mode="translate" class="on" title="Move (G)">Move</button><button data-mode="rotate" title="Rotate (R)">Rotate</button><button data-mode="scale" title="Scale (S) - in Object Mode it changes the part's size">Scale</button></div>
+      <div class="seg" data-doc="navigation"><button id="viewBtn" title="Perspective / orthographic (5)">Persp</button><button id="isoBtn" title="2.5D iso view (9)">Iso</button></div>
+      <div class="seg" data-doc="snapping"><button id="snapBtn" class="on" title="Snapping on/off (Shift+Tab). Hold Ctrl while transforming to invert it.">Snap</button><button id="snapOpt" title="What snaps (move / rotate / scale) and the steps">▾</button></div>
+      <label class="tiny" data-doc="snapping" title="Move snapping step"><select id="snapSel"><option value="0">off</option><option value="0.0625">1 px (6.25 cm)</option><option value="0.125">12.5 cm</option><option value="0.25" selected>25 cm</option><option value="0.5">50 cm</option><option value="1">1 m</option><option value="2">2 m</option></select></label>
+      <label class="tiny" data-doc="snapping" title="Grid cell size (GridMap cell)">Cell <select id="cellSel"><option value="1">1 m</option><option value="2" selected>2 m</option><option value="4">4 m</option></select></label>
+      <label class="tiny chk" data-doc="snapping" title="Show the ground grid"><input type="checkbox" id="gridChk" checked> Grid</label>
+      <div class="spacer"></div>
+      <button id="statsBtn" data-doc="stats" title="Statistics: polygons (faces), triangles and vertices of the selection and of the whole piece, like Blender's overlay">Stats</button>
+      <button id="xrayBtn" data-doc="shading" title="X-ray: see and select through the mesh (Alt+Z)">X-ray</button>
+      <div class="seg" id="shadeSeg" data-doc="shading"><button data-shade="textured" class="on" title="Textured shading (Z cycles)">Textured</button><button data-shade="solid" title="Solid: untextured clay look (Z cycles)">Solid</button><button data-shade="wire" title="Wireframe: polygon outlines only (Z cycles, Shift+Z)">Wire</button><button data-shade="mask" title="Mask: shows where effects work - the glow maps / shader masks in magenta over the dimmed texture">Mask</button></div><button id="wireMode" title="Wireframe edges: Quads shows the real polygons (quads / n-gons, like Blender), Tris shows every triangle the game engine draws">Quads</button>
+    </div>
+    <div id="paintBar" data-doc="texture-paint"></div>
+    <div id="texWS" data-doc="texture-editor"></div><div id="statsBox" data-doc="stats"></div>
+    <div id="fxWS" class="dock" data-doc="shaders"></div><div id="animWS" class="dock" data-doc="animation"></div>
+  </section>
+    <div class="splitter hz" id="splitB" title="Drag to resize the bottom panels · double-click to hide them"></div>
+    <div class="pdock bottom" id="dockB" data-dock="B"><div class="dgroups"></div></div>
+  </div>
+  <aside class="right pdock" id="dockR" data-dock="R"><div class="dgroups"></div><div id="themePanel" style="display:none" data-doc="theme"></div></aside>
+  <div class="splitter" id="splitL" title="Drag to resize · double-click to hide (T)"></div><div class="splitter" id="splitR" title="Drag to resize · double-click to hide (N)"></div>
+</main>
+<footer><span id="status"></span></footer>
+<div id="floatLayer"></div><div id="dropHint"></div>
+<!-- every panel lives here when it is not shown; the layout moves these nodes into docks / floating windows (never re-created) -->
+<div id="panelStore" hidden>
+  <div class="pnl" data-panel="library" id="tab-library" data-doc="library"></div>
+  <div class="pnl" data-panel="prefabs" id="tab-prefabs" data-doc="prefabs"></div>
+  <div class="pnl" data-panel="textures" id="tab-textures" data-doc="textures"></div>
+  <div class="pnl" data-panel="inspector" id="inspectorPanel"><div id="inspector" data-doc="inspector"></div><div id="pluginPanels" data-doc="plugins"></div><div id="bakePanel" data-doc="bake"></div></div>
+</div>
+<div id="docsModal" class="modal"></div><div id="splash" class="modal"></div><div id="tour"></div><div id="tip"></div><div id="bigModal" class="modal"></div><div id="askModal" class="modal"></div><div id="toasts"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
