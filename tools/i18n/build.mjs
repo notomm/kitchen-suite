@@ -32,7 +32,8 @@ const chapters = Object.fromEntries(Object.entries(MANUALS).map(([a, f]) => {
 const en = Object.fromEntries(NS.map((n) => { const f = path.join(DIR, builtIn, 'ui', `${n}.json`); return [n, fs.existsSync(f) ? readJson(f) : {}]; }));
 for (const [n, o] of Object.entries(en)) for (const [k, v] of Object.entries(o)) if (typeof v !== 'string' || !v.trim()) errors.push(`en/${n}.json: "${k}" is empty`);
 
-function sizeOf(files) { return files.reduce((t, f) => t + fs.statSync(path.join(DIR, f.loc, f.rel)).size, 0); }
+// counted with \n line endings, so a Windows checkout (\r\n) gives the same number as macOS and Linux
+function sizeOf(files) { return files.reduce((t, f) => t + Buffer.byteLength(fs.readFileSync(path.join(DIR, f.loc, f.rel), 'utf8').replace(/\r\n/g, '\n')), 0); }
 const languages = [];
 const builtInManifest = { format: 'kitchen-lang', locale: builtIn, version: VERSION, draft: false, credits: 'The original text.', builtIn: true,
   completion: { overall: 100, ui: Object.fromEntries(NS.map((n) => [n, 100])) } };
@@ -67,7 +68,7 @@ for (const L of locales) {
   }
   const prev = fs.existsSync(path.join(base, 'manifest.json')) ? readJson(path.join(base, 'manifest.json')) : {};
   const m = { format: 'kitchen-lang', formatVersion: 1, locale: L.code, name: L.name, native: L.native, dir: L.dir, version: VERSION,
-    draft: prev.draft !== false, credits: prev.credits || 'Initial AI-drafted translation (made with Claude). It needs review by a native speaker: corrections are very welcome.',
+    draft: prev.draft !== false, credits: prev.credits || 'Translated with AI help. It still needs review by a native speaker: corrections are very welcome.',
     reviewers: prev.reviewers || [], completion: { overall: Math.round((have / Math.max(1, total)) * 100), ui, manuals },
     files: files.map((f) => f.rel), size: sizeOf(files) };
   const out = path.join(base, 'manifest.json');

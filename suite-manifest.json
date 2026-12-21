@@ -150,7 +150,7 @@
       "completion": {
         "overall": 21
       },
-      "size": 120394
+      "size": 120431
     },
     {
       "locale": "es",
@@ -162,7 +162,7 @@
       "completion": {
         "overall": 21
       },
-      "size": 123510
+      "size": 123498
     },
     {
       "locale": "de",
@@ -174,7 +174,7 @@
       "completion": {
         "overall": 21
       },
-      "size": 123556
+      "size": 123545
     },
     {
       "locale": "fr",
@@ -186,7 +186,7 @@
       "completion": {
         "overall": 21
       },
-      "size": 127834
+      "size": 127865
     },
     {
       "locale": "pt-BR",
@@ -198,7 +198,7 @@
       "completion": {
         "overall": 21
       },
-      "size": 121409
+      "size": 121429
     },
     {
       "locale": "zh-CN",
@@ -210,7 +210,7 @@
       "completion": {
         "overall": 21
       },
-      "size": 114243
+      "size": 114255
     },
     {
       "locale": "ja",
@@ -222,7 +222,7 @@
       "completion": {
         "overall": 21
       },
-      "size": 145351
+      "size": 145414
     },
     {
       "locale": "ko",
@@ -234,7 +234,7 @@
       "completion": {
         "overall": 21
       },
-      "size": 127002
+      "size": 127018
     },
     {
       "locale": "ar",
@@ -246,7 +246,7 @@
       "completion": {
         "overall": 21
       },
-      "size": 150517
+      "size": 150521
     },
     {
       "locale": "tr",
@@ -258,7 +258,7 @@
       "completion": {
         "overall": 21
       },
-      "size": 124175
+      "size": 124174
     }
   ]
 }

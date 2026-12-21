@@ -131,7 +131,16 @@ The file is \`{ "key": "English text" }\`. Translate only the texts on the right
   Keep Godot and Unreal class names as they are (GPUParticles3D, AnimationPlayer, Niagara, CameraAttributesPractical).
 - Use the words that the ${lang.split(' (')[0]} versions of Blender and Godot use for 3D, animation and audio terms, when they translate them.
   Common terms that both programs leave in English (shader, rig, mesh, keyframe…) can stay in English.
-- Keep it short: buttons and labels have little room. A text that is a short label stays a short label.
+- Keep it short: buttons and labels have little room. **A one-word English label gets a one-word translation** whenever
+  the language allows it: "Textured" → one word for "texture", "Rendered" → "Render", "Material" (the material preview) →
+  "Materiale" in Italian. A two- or three-word label stays as short as you can make it. Never turn a label into a sentence.
+- Keep the English word when that is what people who speak the language actually use in 3D, animation, audio and game
+  software, instead of inventing a translation: Wireframe, X-ray, Shader, Mesh, Rig, Keyframe, Gizmo, Viewport, Mixer,
+  Preset, Plug-in, Layout, Shading, Rendering, Bake, Path tracing, MIDI, BPM, LOD, UV, HDRI, Normal map… If in doubt, use the
+  word Blender or Godot uses in their own version of the language.
+- **Never translate the names of the programs and of the suite**: Kitchen Suite, Kitchen Suite Manager, Whisk, Pan, Spatula,
+  Diffuser, Colander. They are names, even where they are also ordinary English words (a whisk, a pan, a spatula, a colander).
+  The names of workspaces, panels and menus are ordinary words and are translated.
 - Address the reader the way good software in this language does (for example informal "tu" in Italian, "du" in German,
   formal in Japanese and Korean).
 - Some texts are pieces of a longer sentence or the end of a word (they start with lowercase letters or have odd endings like

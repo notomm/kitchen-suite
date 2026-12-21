@@ -7,7 +7,7 @@
   "dir": "ltr",
   "version": "1.0.0-beta.1",
   "draft": true,
-  "credits": "Initial AI-drafted translation (made with Claude). It needs review by a native speaker: corrections are very welcome.",
+  "credits": "Translated with AI help (Claude, DeepSeek). It still needs review by a native speaker: corrections are very welcome.",
   "reviewers": [],
   "completion": {
     "overall": 21,
@@ -44,5 +44,5 @@
     "manuals/colander.html",
     "manuals/kitchen-suite-manager.html"
   ],
-  "size": 123556
+  "size": 123545
 }
