@@ -96,7 +96,7 @@ jobs:
         with: { ref: '${{ env.TAG }}', fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { path: assets, merge-multiple: true }
       - name: Language Packs
         run: node tools/i18n/build.mjs --pack && cp dist/languages/kitchen-lang-*.zip assets/ && ls -l dist/languages
