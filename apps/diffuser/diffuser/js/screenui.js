@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tommaso Monaco and the Kitchen Suite contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 // World panel (0.13): Adjustments, Screen shaders and the Sky shader, and the dialog that adds or edits
-// a Godot shader with its source and licence. godotshaders.com browsing lives in gsbrowser.js.
+// a Godot shader with its source and license. godotshaders.com browsing lives in gsbrowser.js.
 import { $, $$, h, esc, icon, menu, toast, confirmBox, openDialog, numField, section } from './ui.js';
 import { S } from './state.js';
 import { P, node, checkpoint, markDirty } from './doc.js';
@@ -123,7 +123,7 @@ export function shaderDialog({ code = '', name = '', source = null, adding = fal
     <div class="prop"><label>Name</label><input data-f="name" value="${esc(name || src.title || '')}" placeholder="What it does"><span></span></div>
     <div class="row" style="gap:8px;align-items:flex-start"><div class="grow">
       <div class="prop"><label>Author</label><input data-f="author" value="${esc(src.author || '')}"><span></span></div>
-      <div class="prop"><label data-tip="The licence the author gave it. It decides what you may do with it in your game.">Licence</label><select data-f="license">${Object.entries(SHADER_LICENSES).map(([k, x]) => `<option value="${k}" ${src.license === k ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select><span></span></div>
+      <div class="prop"><label data-tip="The license the author gave it. It decides what you may do with it in your game.">License</label><select data-f="license">${Object.entries(SHADER_LICENSES).map(([k, x]) => `<option value="${k}" ${src.license === k ? 'selected' : ''}>${esc(x.label)}</option>`).join('')}</select><span></span></div>
       <div class="prop"><label>Source page</label><input data-f="url" value="${esc(src.url || '')}" placeholder="https://"><span></span></div></div></div>
     <div data-lic class="warn-t" style="font-size:.9em;margin:4px 0"></div>
     <textarea data-f="code" spellcheck="false" style="width:100%;height:300px;font-family:var(--mono,monospace);font-size:12px;white-space:pre;tab-size:4" placeholder="shader_type canvas_item; …">${esc(code)}</textarea>

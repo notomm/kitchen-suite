@@ -173,7 +173,7 @@ function topbar() {
   $('#btn-save').onclick = () => F.save();
   $('#btn-claude').onclick = showClaude;
   $('#btn-help').onclick = (e) => menu(e, helpMenu(), { below: e.currentTarget });
-  K.init({ id: 'diffuser', name: 'Diffuser', version: APP.version, toast }); K.syncSuiteTheme(applySuiteChoice); K.topbar({ claude: $('#btn-claude'), help: $('#btn-help') });   // Claude · Report a bug · Help, as in every Kitchen program
+  K.init({ id: 'diffuser', name: 'Diffuser', version: APP.version, toast, i18nRoots: ['#topbar', '.menu', '#overlay-host', '#tooltip'] }); K.syncSuiteTheme(applySuiteChoice); K.topbar({ claude: $('#btn-claude'), help: $('#btn-help') });   // Claude · Report a bug · Help, as in every Kitchen program
   F.updateTitle();
 }
 function fileMenu() {

@@ -80,23 +80,71 @@ A fix merged into `main` during **dev** or **beta** comes out in the next `-beta
 taken, and everything else waits for the next cycle; a fix for the current stable version goes into `release/X.x` and
 comes out as a patch release (`vX.Y.Z+1`) after it has been in a beta or rc of `main` too.
 
+## How to Translate Kitchen Suite
+
+Kitchen Suite speaks English, Italiano, Español, Deutsch, Français, Português (Brasil), 简体中文, 日本語, 한국어, العربية and Türkçe. Every language
+other than English started as a **first draft made with AI**, so it is marked as a draft in the program and needs people who
+speak it. Fixing even a few words helps. You don't need to know how to program.
+
+**Where the words are.** Everything lives in [`packages/suite-core/i18n/`](packages/suite-core/i18n):
+
+```
+i18n/en/ui/common.json             English, the reference: strings every program shares
+i18n/en/ui/<program>.json          English strings of one program (whisk, pan, spatula, diffuser, colander, kitchen-suite-manager)
+i18n/<locale>/ui/*.json            the same files, translated ("key": "text")
+i18n/<locale>/manuals/<program>.html   translated manual chapters: <section data-chapter="id"> … </section>
+i18n/<locale>/manifest.json        written by the build tool: don't edit it by hand, except "reviewers"
+```
+
+**Fix a translation.**
+
+1. Open the file on GitHub (for example `packages/suite-core/i18n/it/ui/pan.json`), press the pencil, change the text after the
+   colon, and propose the change. That's all: GitHub makes the pull request for you.
+2. Keep everything in `{curly braces}` exactly as it is (`{name}`, `{n}`, `{version}`…): the program puts a value there. You can
+   move it inside the sentence. Keep HTML tags like `<b>` and `</b>` too.
+3. Keys you don't know how to translate can stay in English for now: the program shows English for anything missing.
+4. If you checked a whole file, add your name or GitHub handle to `"reviewers"` in that language's `manifest.json`. When a
+   language has been reviewed, a maintainer marks it as no longer a draft.
+
+**Translate the manuals.** Each program's manual is English HTML in `apps/<program>/…/docs`. Copy one chapter (from its
+`<h2 id="…">` to the next `<h2>`, or a whole `<section id="…">`) into `i18n/<locale>/manuals/<program>.html`, wrap it in
+`<section data-chapter="the-id">…</section>` and translate the text. Keep the HTML, the ids, the links and the pictures. Chapters
+you haven't translated stay in English, so a manual is never half empty. Today every language has the first chapters of each
+manual and the whole Manager manual.
+
+**Fill in a whole language with an AI (Gemini, ChatGPT…).** Many interface texts and manual chapters are still English in every
+language. Run `node tools/i18n/kit.mjs export <locale>` (for example `it`): it makes `translation-kits/<locale>/` with the missing
+texts cut into small files, a `PROMPT.md` with the rules to paste into the AI first, and a `START-HERE.md` with the steps. Paste
+the prompt, then one file at a time, and save each answer with the same name in `done/`. Then
+`node tools/i18n/kit.mjs import translation-kits/<locale>` checks every text and merges the good ones. Please have someone who
+speaks the language look at the result before you open the pull request, and say in it that it was made with an AI.
+Details: [docs/LOCALIZATION.md › Translation kits](docs/LOCALIZATION.md#translation-kits-translating-with-gemini-chatgpt-or-another-chat-ai).
+
+**Add a new language.** Open an issue first so we can add it to `i18n/locales.json` (code, English name, name in the language
+itself, and `"dir": "rtl"` for right-to-left scripts). Then copy `i18n/en/ui/` to `i18n/<locale>/ui/` and translate.
+
+**Check your work** (optional, the CI does it too): `node tools/i18n/build.mjs --check` tells you about missing placeholders,
+changed tags and keys that don't exist in English. `node tools/i18n/build.mjs --pack` builds the `kitchen-lang-<locale>.zip`
+files in `dist/languages/`, which you can install from a program's *Preferences ▸ Language ▸ Install from file…*.
+More details: [docs/LOCALIZATION.md](docs/LOCALIZATION.md).
+
 ## What we can't accept
 
 - Code you don't have the right to share, or that adds a franchise's names or assets (suite rule: no references to any franchise).
 - Telemetry or anything that sends user data without the user asking.
 - Large binary files without a reason (programs belong in Releases, not in Git).
 
-## Licence of contributions
+## License of contributions
 
 Kitchen Suite is free software under the **GNU General Public License v3.0 or later** ([LICENSE](LICENSE)). By sending a
-contribution you agree that it is published under that licence (and under the [plug-in exception](PLUGIN-EXCEPTION.md)),
+contribution you agree that it is published under that license (and under the [plug-in exception](PLUGIN-EXCEPTION.md)),
 and you confirm that you wrote it or have the right to submit it. Please add a `Signed-off-by: Your Name <email>` line
 to your commits (`git commit -s`), the [Developer Certificate of Origin](https://developercertificate.org/).
 
 - New source files start with the two-line header
   `SPDX-FileCopyrightText: 2026 Tommaso Monaco and the Kitchen Suite contributors` /
   `SPDX-License-Identifier: GPL-3.0-or-later` (as a comment in that language).
-- Third-party code, fonts, icons or media must be under a GPL-3.0-compatible licence (MIT, BSD, ISC, Apache-2.0, LGPL,
+- Third-party code, fonts, icons or media must be under a GPL-3.0-compatible license (MIT, BSD, ISC, Apache-2.0, LGPL,
   GPL-3.0, CC0, CC-BY 4.0 for media, SIL OFL for fonts). Add them to the program's third-party list. See
   [docs/LICENSING.md](docs/LICENSING.md) for the current list and what is not accepted.
 

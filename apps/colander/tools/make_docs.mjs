@@ -419,18 +419,18 @@ ${table(['Problem', 'What to do'], [
   ['The taskbar icon is the old one', 'Windows caches icons per path: unzip new versions into a new folder, or unpin and pin the shortcut again.'],
   ['Where is my data?', '<code>%APPDATA%\\Colander\\ColanderData</code> (File ▾ › Open data folder).']])}`],
 
-['More', 'credits', 'Credits and licences', `
+['More', 'credits', 'Credits and licenses', `
 <p>Colander ${VERSION} · © Tommaso Monaco and the Kitchen Suite contributors. Free software under the GNU GPL v3.0 or later (<code>LICENSE.txt</code>, with a plug-in exception in <code>PLUGIN-EXCEPTION.txt</code>).</p>
-<ul><li>Electron 33.4.11 and Chromium (MIT and the Chromium licences, in <code>LICENSE.electron.txt</code> and <code>LICENSES.chromium.html</code>).</li>
+<ul><li>Electron 33.4.11 and Chromium (MIT and the Chromium licenses, in <code>LICENSE.electron.txt</code> and <code>LICENSES.chromium.html</code>).</li>
 <li>FFmpeg 6.0 (the Windows build by gyan.dev, as distributed by the ffmpeg-static project), GNU GPL version 3, in <code>resources\\ffmpeg</code>; it runs as a separate program. Source: ffmpeg.org and github.com/FFmpeg/FFmpeg (tag n6.0).</li>
 <li>Icons: Lucide (ISC).</li>
 <li>The ViGEmBus calls follow Nefarius’ ViGEmClient (MIT). The ViGEmBus driver itself is not included: users install it.</li>
 <li>Fonts: Inter, Space Grotesk, JetBrains Mono, Silkscreen, Press Start 2P, VT323 from Fontsource (SIL Open Font License 1.1).</li></ul>
-<p>All licence texts are in <code>THIRD-PARTY LICENSES.txt</code> next to <code>Colander.exe</code>.</p>`],
+<p>All license texts are in <code>THIRD-PARTY LICENSES.txt</code> next to <code>Colander.exe</code>.</p>`],
 ];
 
 const groups = [...new Set(CH.map(c => c[0]))];
-const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Colander manual</title><link rel="stylesheet" href="/kitchen-ui/kitchen-docs.css">
+const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Colander manual</title><link rel="stylesheet" href="/kitchen-ui/kitchen-docs.css"><script src="/kitchen-ui/kitchen-docs.js" data-app="colander" defer></script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; style-src 'self' 'unsafe-inline' app:; img-src 'self' app: data:; font-src 'self' app:; script-src 'none'">
 <link rel="stylesheet" href="../css/fonts.css"><style>
 :root{--acc:#bc6f57;--ink:#1d1d1d;--mut:#666}

@@ -1,6 +1,6 @@
 Pan's interface icons come from three open-source icon sets (static/js/icons.js, built by tools/build_icons.js).
 
-1. Lucide (ISC) - https://lucide.dev - full licence: LUCIDE-LICENSE.txt
+1. Lucide (ISC) - https://lucide.dev - full license: LUCIDE-LICENSE.txt
 2. Tabler Icons (MIT) - https://tabler.io/icons - icon ids starting with tb-
 3. IconPark by ByteDance (Apache License 2.0) - https://github.com/bytedance/IconPark - icon ids starting with ip-. Pan uses the outline style; the SVG paths are unmodified apart from being inlined.
 

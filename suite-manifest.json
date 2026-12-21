@@ -138,5 +138,127 @@
         "prerelease": null
       }
     }
+  ],
+  "languages": [
+    {
+      "locale": "it",
+      "name": "Italian",
+      "native": "Italiano",
+      "dir": "ltr",
+      "version": "1.0.0-beta.1",
+      "draft": true,
+      "completion": {
+        "overall": 21
+      },
+      "size": 120394
+    },
+    {
+      "locale": "es",
+      "name": "Spanish",
+      "native": "Español",
+      "dir": "ltr",
+      "version": "1.0.0-beta.1",
+      "draft": true,
+      "completion": {
+        "overall": 21
+      },
+      "size": 123510
+    },
+    {
+      "locale": "de",
+      "name": "German",
+      "native": "Deutsch",
+      "dir": "ltr",
+      "version": "1.0.0-beta.1",
+      "draft": true,
+      "completion": {
+        "overall": 21
+      },
+      "size": 123556
+    },
+    {
+      "locale": "fr",
+      "name": "French",
+      "native": "Français",
+      "dir": "ltr",
+      "version": "1.0.0-beta.1",
+      "draft": true,
+      "completion": {
+        "overall": 21
+      },
+      "size": 127834
+    },
+    {
+      "locale": "pt-BR",
+      "name": "Portuguese (Brazil)",
+      "native": "Português (Brasil)",
+      "dir": "ltr",
+      "version": "1.0.0-beta.1",
+      "draft": true,
+      "completion": {
+        "overall": 21
+      },
+      "size": 121409
+    },
+    {
+      "locale": "zh-CN",
+      "name": "Chinese (Simplified)",
+      "native": "简体中文",
+      "dir": "ltr",
+      "version": "1.0.0-beta.1",
+      "draft": true,
+      "completion": {
+        "overall": 21
+      },
+      "size": 114243
+    },
+    {
+      "locale": "ja",
+      "name": "Japanese",
+      "native": "日本語",
+      "dir": "ltr",
+      "version": "1.0.0-beta.1",
+      "draft": true,
+      "completion": {
+        "overall": 21
+      },
+      "size": 145351
+    },
+    {
+      "locale": "ko",
+      "name": "Korean",
+      "native": "한국어",
+      "dir": "ltr",
+      "version": "1.0.0-beta.1",
+      "draft": true,
+      "completion": {
+        "overall": 21
+      },
+      "size": 127002
+    },
+    {
+      "locale": "ar",
+      "name": "Arabic",
+      "native": "العربية",
+      "dir": "rtl",
+      "version": "1.0.0-beta.1",
+      "draft": true,
+      "completion": {
+        "overall": 21
+      },
+      "size": 150517
+    },
+    {
+      "locale": "tr",
+      "name": "Turkish",
+      "native": "Türkçe",
+      "dir": "ltr",
+      "version": "1.0.0-beta.1",
+      "draft": true,
+      "completion": {
+        "overall": 21
+      },
+      "size": 124175
+    }
   ]
 }

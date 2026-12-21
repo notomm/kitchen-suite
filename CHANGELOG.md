@@ -9,11 +9,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 ## [Unreleased]
 
 ### Added
+- **Languages and Language Packs**: every program and the Manager can be used in English, Italiano, Español, Deutsch, Français, Português (Brasil), 简体中文, 日本語, 한국어, العربية (right-to-left) and Türkçe. A first-start picker (native names, no flags), *Preferences ▸ Language* in every program (installed and available packs with size and completion, keep or uninstall the previous pack, Uninstall, a clear restart note) and a Language page in the Manager with **Apply language to entire suite**. Packs (`kitchen-lang-<locale>.zip`) download once into `<appData>/Kitchen/languages`, are shared by every program, are attached to every release and listed in `suite-manifest.json`; until a release has them they come from the repository. Translated: every shared string, the whole Manager, each program's menus, Preferences, dialogs, start window and update and bug prompts, the first chapters of each manual and the whole Manager manual. **Every language except English is an initial AI draft waiting for review by native speakers** ([How to Translate Kitchen Suite](CONTRIBUTING.md#how-to-translate-kitchen-suite), [docs/LOCALIZATION.md](docs/LOCALIZATION.md)).
+- Translated read-mes in `docs/readmes/` and a language bar on every read-me.
+- **Português (Brasil)** joins the languages (interface, the first manual chapters, the Manager manual and the read-me; an AI draft like the others).
+- **Panel texts are translatable**: about 5,100 texts of every program's panels, tooltips and messages are now in the English files (`ui.*` keys, `tools/i18n/harvest.mjs --deep`) and the programs translate them as soon as a language has them. Until translators fill them in, those panels stay English in every language.
+- **Translation kits** (`tools/i18n/kit.mjs`): export what a language still needs as small files plus a ready prompt for Gemini, ChatGPT or any chat AI, and import the answers back with every key, placeholder, tag and picture checked ([docs/LOCALIZATION.md](docs/LOCALIZATION.md#translation-kits-translating-with-gemini-chatgpt-or-another-chat-ai)).
+- **Plug-ins can be localized**: `window.kitchenI18n.strings({ en: {…}, it: {…} })` in every program, and `"languages"` in `plugin.json` ([docs/PLUGINS.md](docs/PLUGINS.md#localizing-a-plug-in)).
+- **[docs/DOWNLOAD.md](docs/DOWNLOAD.md)**: direct downloads of the newest build of every program for every OS, updated by the release workflow; the read-me's Download buttons open it while there are only pre-releases.
 - **Kitchen Suite Manager** (`apps/kitchen-suite-manager`): install, update, open, verify, repair and uninstall each program; Stable / Release candidate / Beta channels for the suite or per program; plug-ins of every program and the official list; one theme for the whole suite (*Apply Theme to the Suite*, *Default Dark* / *Default Light*); recent projects with previews; backup / restore of preferences; tray, start at login, background update checks, works offline. Optional: every program still installs and updates on its own.
 - **Update check in every program** (Godot style): "Update to version X available. Would you like to install it right now?" with Install now · Later · Skip this version. Silent offline.
 - **Light themes**: every program now has a Light theme next to its Dark one, and every program's Dark and Light themes are available in every program (and in the Manager).
 - **Document icons** for `.wsk`, `.pan`, `.spat`, `.dfsr` and `.uitheme` on Windows, macOS (with UTIs) and Linux (MIME icons), and Linux file-manager thumbnails of the preview saved in a project.
-- `TRADEMARKS.md`, `PLUGIN-EXCEPTION.md`, `docs/LICENSING.md` (licence audit), `docs/FILE_TYPES.md`, `docs/BRANDING.md`.
+- `TRADEMARKS.md`, `PLUGIN-EXCEPTION.md`, `docs/LICENSING.md` (license audit), `docs/FILE_TYPES.md`, `docs/BRANDING.md`.
 - One monorepo for the whole suite: `apps/whisk`, `apps/pan`, `apps/spatula`, `apps/diffuser`, `apps/colander`.
 - `packages/suite-core`: shared, cross-platform code for data folders, desktop shortcuts, Start Menu / Linux menu entries,
   file associations, the Kitchen hub registry, Blender lookup, the macOS menu bar, suite branding and the **Kitchen Package** save container.
@@ -30,7 +37,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - `npm run docs:pdf` prints every manual; `tools/docs/run-shots.py` retakes screenshots with the suite's Electron.
 
 ### Changed
-- **Licence: Kitchen Suite is now free software under the GNU GPL v3.0 or later** (with a plug-in exception). Diffuser was MIT; Whisk, Pan, Spatula and Colander had no open licence. Source files carry SPDX headers.
+- A beta build of the Kitchen Suite Manager starts on the **Beta** channel (a stable build on Stable), so it finds the betas it belongs to.
+- The read-me's program cards: each logo now sits on the same line as the program's name and lines up with the text below it.
+- **License: Kitchen Suite is now free software under the GNU GPL v3.0 or later** (with a plug-in exception). Diffuser was MIT; Whisk, Pan, Spatula and Colander had no open license. Source files carry SPDX headers.
 - The README is a new showcase page.
 - Spatula's icon backdrop is now wine red (`#2a0e12`), also on `.spat` document icons.
 - The Claude Code connection is now off by default in every program (Whisk, Spatula and Diffuser used to start it on). The robot

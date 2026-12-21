@@ -1,0 +1,61 @@
+<!-- Kitchen Suite manual chapters (it). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="apps">
+<h2 id="apps">App</h2>
+<p>Una scheda per programma: la sua versione, la versione più recente sul suo canale, lo spazio che occupa su disco e un pulsante che dice cosa fare dopo: <b>Installa</b>, <b>Aggiorna</b> o <b>Apri</b>. <b>Aggiorna tutto</b> aggiorna ogni programma che ha una versione più recente. Il menu <b>⋯</b> contiene: <i>Mostra nella cartella</i>, <i>Verifica</i> (controlla che i file del programma siano al loro posto), <i>Ripara</i> (scarica di nuovo la stessa versione), <i>Novità</i>, il <i>Canale di rilascio</i> del programma e <i>Disinstalla</i>.</p>
+<table><tr><th>Computer</th><th>Cosa installa il Manager</th><th>Dove (Impostazioni ▸ Cartella di installazione)</th></tr>
+<tr><td>Windows</td><td>lo .zip portatile della release</td><td><code>%LOCALAPPDATA%\Programs\Kitchen Suite\&lt;Program&gt;</code></td></tr>
+<tr><td>macOS</td><td>lo .zip con <code>&lt;Program&gt;.app</code></td><td><code>~/Applications/Kitchen Suite</code></td></tr>
+<tr><td>Linux</td><td>l'AppImage</td><td><code>~/Applications</code></td></tr></table>
+<p>Anche i programmi che hai installato da solo (con l'installer di Windows, un .dmg o un .deb) vengono trovati, dopo che li hai avviati una volta: sono segnati come <i>installati a mano</i>. Disinstalla esegue il loro disinstallatore (Windows) o li sposta nel Cestino; un .deb si rimuove con il tuo gestore software. Disinstallare non cancella mai i tuoi progetti, le impostazioni o i plug-in.</p>
+<figure style="margin:12px 0"><img src="img/apps.jpg" alt="La pagina App: una scheda per programma, con versione, canale, dimensione e cosa fare dopo." style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">La pagina App: una scheda per programma, con versione, canale, dimensione e cosa fare dopo.</figcaption></figure>
+</section>
+
+<section data-chapter="channels">
+<h2 id="channels">Canali di rilascio</h2>
+<table><tr><th>Canale</th><th>Ricevi</th></tr>
+<tr><td><b>Stabile</b></td><td>solo le release finite (la "Latest release" di GitHub). L'impostazione predefinita.</td></tr>
+<tr><td><b>Release candidate</b></td><td>le release candidate (<code>-rc</code>) e le release stabili, la più recente delle due.</td></tr>
+<tr><td><b>Beta</b></td><td>tutto: beta, release candidate e release stabili, la più recente.</td></tr></table>
+<p>Finché Kitchen Suite è in beta, un Manager beta parte dal canale <b>Beta</b>, così c'è qualcosa da installare prima della prima versione stabile.</p>
+<p>Il canale in cima alla pagina App vale per tutta la suite; un programma può averne uno suo (⋯ ▸ Canale di rilascio). I programmi usano la stessa scelta per il loro controllo degli aggiornamenti.</p>
+</section>
+
+<section data-chapter="plugins">
+<h2 id="plugins">Plug-in</h2>
+<p>Gli <b>add-on</b> sono funzioni già presenti in un programma che attivi nelle sue Preferenze. I <b>plug-in</b> sono fatti a parte e li installi tu. Qui vedi i plug-in di ogni programma, li attivi o disattivi, li rimuovi, ne installi uno da un file (scegli prima il programma) e installi i <b>plug-in ufficiali</b> elencati nel <code>plugins-registry.json</code> della suite, scaricati da GitHub e verificati. Un programma usa una modifica dopo essere stato riavviato.</p>
+<figure style="margin:12px 0"><img src="img/plugins.jpg" alt="I plug-in di ogni programma in un unico posto, e l&#x27;elenco ufficiale." style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">I plug-in di ogni programma in un unico posto, e l'elenco ufficiale.</figcaption></figure>
+</section>
+
+<section data-chapter="themes">
+<h2 id="themes">Temi</h2>
+<p>Lo stesso pannello Personalizza tema dei programmi, per tutta la suite. Scegli un tema (o cambia colori, font, dimensione e arrotondamento), guarda l'anteprima e premi <b>Applica il tema alla suite</b>. <b>Default Dark</b> e <b>Default Light</b> danno a ogni programma il <i>suo</i> tema scuro o chiaro (ognuno con il proprio colore d'accento); qualsiasi altra scelta dà a tutti i programmi lo stesso tema. I programmi aperti cambiano quando ci torni. Dopo puoi comunque cambiare il tema di un singolo programma nella sua finestra Personalizza tema. I file tema (<code>.uitheme</code>) funzionano ovunque.</p>
+<figure style="margin:12px 0"><img src="img/themes.jpg" alt="Temi: lo stesso pannello Personalizza tema dei programmi, con Applica il tema alla suite." style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">Temi: lo stesso pannello Personalizza tema dei programmi, con Applica il tema alla suite.</figcaption></figure>
+</section>
+
+<section data-chapter="recent">
+<h2 id="recent">Progetti recenti</h2>
+<p>I file che hai salvato o aperto di recente nei programmi installati, con l'immagine salvata dentro il progetto quando c'è. Fai clic per aprire il file nel suo programma; clic destro per <i>Mostra nella cartella</i>.</p>
+<figure style="margin:12px 0"><img src="img/recent.jpg" alt="Progetti recenti, con l&#x27;immagine salvata dentro ogni progetto." style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">Progetti recenti, con l'immagine salvata dentro ogni progetto.</figcaption></figure>
+</section>
+
+<section data-chapter="settings">
+<h2 id="settings">Impostazioni</h2>
+<ul><li><b>Cartella di installazione</b>, <b>Canale di rilascio</b>, <b>Controlla aggiornamenti</b> (in background ogni 6 ore; offline non succede nulla).</li>
+<li><b>Avvia all'accesso</b> (si apre nascosto) e <b>Tieni nell'area di notifica / barra dei menu</b> (chiudere la finestra lo lascia in esecuzione).</li>
+<li><b>Backup / Ripristino</b>: un unico file <code>.kitchen-backup</code> con temi, impostazioni, workspace e scelte dei plug-in di ogni programma. Non contiene mai progetti, librerie, i plug-in stessi o dati segreti (token di Claude Code, chiavi API).</li></ul>
+<p>Offline, il Manager mostra l'ultimo elenco che ha visto: i programmi installati si aprono, plug-in e temi funzionano; installazioni e aggiornamenti aspettano una connessione.</p>
+</section>
+
+<section data-chapter="language">
+<h2 id="language">Lingua</h2>
+<p>Kitchen Suite può mostrare menu, Preferenze, finestre di dialogo e i primi capitoli di ogni manuale in English, Italiano, Español, Deutsch, Français, Português (Brasil), 简体中文, 日本語, 한국어, العربية e Türkçe. La prima volta che un programma si avvia chiede quale lingua usare (Impostazioni ▸ Lingua e il menu in cima alla pagina App la cambiano in seguito).</p>
+<p>La pagina <b>Lingua</b> elenca i <b>Language Pack</b> presenti su questo computer e quelli che puoi scaricare, con la loro dimensione e quanto di ciascuno è tradotto. Un pack si scarica una volta sola ed è condiviso da tutti i programmi. Con <b>Applica la lingua a tutta la suite</b> attivo, ogni programma usa la lingua che scegli qui; se è disattivo, ogni programma mantiene la sua scelta (Preferenze ▸ Lingua in ciascun programma). Un programma cambia lingua dopo il riavvio, e il Manager si offre di riavviarlo per te.</p>
+<p>Dopo aver installato un nuovo pack scegli se tenere quello precedente o disinstallarlo. I pack non in uso hanno un pulsante <b>Disinstalla</b>; l'inglese è integrato e c'è sempre. Senza connessione, o finché un pack non è pronto, Kitchen Suite resta in inglese.</p>
+<p>Ogni lingua diversa dall'inglese è una prima bozza fatta con l'IA e deve ancora essere controllata da un madrelingua. Le correzioni sono benvenute: vedi <a href="https://github.com/notomm/kitchen-suite/blob/main/CONTRIBUTING.md#how-to-translate-kitchen-suite">Come tradurre Kitchen Suite</a>.</p>
+</section>
+
+<section data-chapter="report-bug">
+<h2 id="report-bug">Segnala un bug</h2>
+<p>Il pulsante bug in alto a destra apre un breve modulo e poi una segnalazione già pronta su <a href="https://github.com/notomm/kitchen-suite/issues">github.com/notomm/kitchen-suite</a>, con la versione e il tuo sistema già compilati.</p>
+<p class="lead" style="margin-top:40px">Kitchen Suite Manager © Tommaso Monaco and the Kitchen Suite contributors · software libero sotto la GNU GPL v3.0 o successiva.</p>
+</section>

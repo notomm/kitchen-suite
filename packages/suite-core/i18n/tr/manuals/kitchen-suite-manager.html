@@ -1,0 +1,61 @@
+<!-- Kitchen Suite manual chapters (tr). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="apps">
+<h2 id="apps">Uygulamalar</h2>
+<p>Her program için bir kart: sürümü, kanalındaki en yeni sürüm, diskte kapladığı alan ve sonra ne yapılacağını söyleyen bir düğme: <b>Kur</b>, <b>Güncelle</b> ya da <b>Aç</b>. <b>Tümünü güncelle</b>, daha yeni sürümü olan her programı günceller. <b>⋯</b> menüsünde şunlar vardır: <i>Klasörde göster</i>, <i>Doğrula</i> (programın dosyalarının yerinde olup olmadığını denetler), <i>Onar</i> (aynı sürümü yeniden indirir), <i>Yenilikler</i>, programın <i>Sürüm kanalı</i> ve <i>Kaldır</i>.</p>
+<table><tr><th>Bilgisayar</th><th>Manager ne kurar</th><th>Nereye (Ayarlar ▸ Kurulum klasörü)</th></tr>
+<tr><td>Windows</td><td>sürümün taşınabilir .zip dosyası</td><td><code>%LOCALAPPDATA%\Programs\Kitchen Suite\&lt;Program&gt;</code></td></tr>
+<tr><td>macOS</td><td><code>&lt;Program&gt;.app</code> içeren .zip</td><td><code>~/Applications/Kitchen Suite</code></td></tr>
+<tr><td>Linux</td><td>AppImage</td><td><code>~/Applications</code></td></tr></table>
+<p>Kendi kurduğunuz programlar da (Windows yükleyicisi, bir .dmg ya da bir .deb ile) bir kez başlattıktan sonra bulunur: <i>elle kuruldu</i> olarak işaretlenirler. Kaldır, onların kendi kaldırıcısını çalıştırır (Windows) ya da onları Çöp Kutusu'na taşır; bir .deb yazılım merkezinizle kaldırılır. Kaldırmak projelerinizi, ayarlarınızı ya da eklentilerinizi asla silmez.</p>
+<figure style="margin:12px 0"><img src="img/apps.jpg" alt="Uygulamalar sayfası: her program için sürüm, kanal, boyut ve sonraki adımla bir kart." style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">Uygulamalar sayfası: her program için sürüm, kanal, boyut ve sonraki adımla bir kart.</figcaption></figure>
+</section>
+
+<section data-chapter="channels">
+<h2 id="channels">Sürüm kanalları</h2>
+<table><tr><th>Kanal</th><th>Aldıklarınız</th></tr>
+<tr><td><b>Kararlı</b></td><td>yalnızca bitmiş sürümler (GitHub'daki "Latest release"). Varsayılan.</td></tr>
+<tr><td><b>Sürüm adayı</b></td><td>sürüm adayları (<code>-rc</code>) ve kararlı sürümler, hangisi daha yeniyse.</td></tr>
+<tr><td><b>Beta</b></td><td>her şey: betalar, sürüm adayları ve kararlı sürümler, hangisi en yeniyse.</td></tr></table>
+<p>Kitchen Suite betadayken beta Manager <b>Beta</b> kanalıyla başlar; böylece ilk kararlı sürümden önce de kurulacak bir şey olur.</p>
+<p>Uygulamalar sayfasının üstündeki kanal tüm paket içindir; bir programın kendi kanalı olabilir (⋯ ▸ Sürüm kanalı). Programlar kendi güncelleme denetimleri için de aynı seçimi kullanır.</p>
+</section>
+
+<section data-chapter="plugins">
+<h2 id="plugins">Eklentiler</h2>
+<p><b>Ek özellikler</b>, bir programın içinde zaten bulunan ve Tercihler'inden açtığınız işlevlerdir. <b>Eklentiler</b> ise ayrı yapılır ve sizin tarafınızdan kurulur. Burada her programın eklentilerini görür, açar ya da kapatır, kaldırır, bir dosyadan eklenti kurar (önce programı seçin) ve paketin <code>plugins-registry.json</code> dosyasında listelenen, GitHub'dan indirilip doğrulanan <b>resmî eklentileri</b> kurarsınız. Bir program değişikliği yeniden başladıktan sonra kullanır.</p>
+<figure style="margin:12px 0"><img src="img/plugins.jpg" alt="Tüm programların eklentileri tek yerde ve resmî liste." style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">Tüm programların eklentileri tek yerde ve resmî liste.</figcaption></figure>
+</section>
+
+<section data-chapter="themes">
+<h2 id="themes">Temalar</h2>
+<p>Programlardaki Temayı Özelleştir paneli, tüm paket için. Bir tema seçin (ya da renkleri, yazı tipini, boyutu ve köşe yuvarlaklığını değiştirin), önizlemeye bakın ve <b>Temayı pakete uygula</b>'ya basın. <b>Default Dark</b> ve <b>Default Light</b> her programa <i>kendi</i> koyu ya da açık temasını verir (her birinin kendi vurgu rengiyle); başka her seçim tüm programlara aynı temayı verir. Açık programlar onlara döndüğünüzde değişir. Sonrasında bir programın temasını yine kendi Temayı Özelleştir penceresinden değiştirebilirsiniz. Tema dosyaları (<code>.uitheme</code>) her yerde çalışır.</p>
+<figure style="margin:12px 0"><img src="img/themes.jpg" alt="Temalar: programlardakiyle aynı Temayı Özelleştir paneli, Temayı pakete uygula ile." style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">Temalar: programlardakiyle aynı Temayı Özelleştir paneli, Temayı pakete uygula ile.</figcaption></figure>
+</section>
+
+<section data-chapter="recent">
+<h2 id="recent">Son projeler</h2>
+<p>Kurulu programlarda son zamanlarda kaydettiğiniz ya da açtığınız dosyalar, varsa projenin içine kaydedilmiş görselle birlikte. Dosyayı kendi programında açmak için tıklayın; <i>Klasörde göster</i> için sağ tıklayın.</p>
+<figure style="margin:12px 0"><img src="img/recent.jpg" alt="Son projeler, her projenin içine kaydedilmiş görselle birlikte." style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">Son projeler, her projenin içine kaydedilmiş görselle birlikte.</figcaption></figure>
+</section>
+
+<section data-chapter="settings">
+<h2 id="settings">Ayarlar</h2>
+<ul><li><b>Kurulum klasörü</b>, <b>Sürüm kanalı</b>, <b>Güncellemeleri denetle</b> (arka planda her 6 saatte bir; çevrimdışıyken hiçbir şey olmaz).</li>
+<li><b>Oturum açtığımda başlat</b> (gizli açılır) ve <b>Sistem tepsisinde / menü çubuğunda tut</b> (pencereyi kapatmak onu çalışır durumda bırakır).</li>
+<li><b>Yedekle / Geri yükle</b>: her programın temalarını, ayarlarını, çalışma alanlarını ve eklenti seçimlerini içeren tek bir <code>.kitchen-backup</code> dosyası. Asla projeleri, kitaplıkları, eklentilerin kendisini ya da gizli bilgileri (Claude Code belirteçleri, API anahtarları) içermez.</li></ul>
+<p>Çevrimdışıyken Manager gördüğü son listeyi gösterir: kurulu programlar açılır, eklentiler ve temalar çalışır; kurma ve güncelleme bağlantıyı bekler.</p>
+</section>
+
+<section data-chapter="language">
+<h2 id="language">Dil</h2>
+<p>Kitchen Suite menülerini, Tercihler'ini, iletişim kutularını ve her kılavuzun ilk bölümlerini English, Italiano, Español, Deutsch, Français, Português (Brasil), 简体中文, 日本語, 한국어, العربية ve Türkçe olarak gösterebilir. Bir program ilk açıldığında hangi dili kullanacağını sorar (Ayarlar ▸ Dil ve Uygulamalar sayfasının üstündeki menü daha sonra değiştirir).</p>
+<p><b>Dil</b> sayfası bu bilgisayardaki <b>Dil Paketleri</b>'ni ve indirebileceklerinizi, boyutları ve her birinin ne kadarının çevrildiğiyle birlikte listeler. Bir paket bir kez indirilir ve tüm programlar tarafından paylaşılır. <b>Dili tüm pakete uygula</b> açıkken her program burada seçtiğiniz dili kullanır; kapalıyken her program kendi seçimini korur (her programda Tercihler ▸ Dil). Bir program yeniden başladıktan sonra dil değiştirir ve Manager onu sizin için yeniden başlatmayı önerir.</p>
+<p>Yeni bir paket kurulduktan sonra öncekini tutmayı ya da kaldırmayı seçersiniz. Kullanımda olmayan paketlerin bir <b>Kaldır</b> düğmesi vardır; İngilizce yerleşiktir ve her zaman oradadır. Bağlantı yokken ya da bir paket hazır olana kadar Kitchen Suite İngilizce kalır.</p>
+<p>İngilizce dışındaki her dil, yapay zekâyla hazırlanmış ilk taslaktır ve hâlâ anadili konuşan birinin gözden geçirmesine ihtiyaç duyar. Düzeltmeler çok değerli: bkz. <a href="https://github.com/notomm/kitchen-suite/blob/main/CONTRIBUTING.md#how-to-translate-kitchen-suite">Kitchen Suite nasıl çevrilir</a>.</p>
+</section>
+
+<section data-chapter="report-bug">
+<h2 id="report-bug">Hata bildir</h2>
+<p>Sağ üstteki bug düğmesi kısa bir form açar, ardından sürüm ve sisteminiz önceden doldurulmuş hazır bir kaydı <a href="https://github.com/notomm/kitchen-suite/issues">github.com/notomm/kitchen-suite</a> üzerinde açar.</p>
+<p class="lead" style="margin-top:40px">Kitchen Suite Manager © Tommaso Monaco and the Kitchen Suite contributors · GNU GPL v3.0 veya sonrası altında özgür yazılım.</p>
+</section>

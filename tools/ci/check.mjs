@@ -83,5 +83,9 @@ for (const id of appIds()) {
 { const r = spawnSync(process.execPath, [path.join(ROOT, 'tools/release/bump.mjs'), '--check'], { encoding: 'utf8' });
   if (r.status !== 0) fail(r.stderr || r.stdout); else console.log('\n' + r.stdout.trim()); }
 
+// translations: same placeholders and tags as English, no unknown keys, manifests and i18n-en.js up to date
+{ const r = spawnSync(process.execPath, [path.join(ROOT, 'tools/i18n/build.mjs'), '--check'], { encoding: 'utf8' });
+  if (r.status !== 0) fail(r.stderr || r.stdout); else console.log(r.stdout.trim()); }
+
 console.log(failed ? `\n${failed} problem(s) found.` : '\nAll checks passed.');
 process.exit(failed ? 1 : 0);

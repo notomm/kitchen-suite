@@ -1,0 +1,24 @@
+<!-- Kitchen Suite manual chapters (pt-BR). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="start">
+<h2 id="start">1. Primeiros passos</h2>
+<p>O Whisk não precisa de instalação: descompacte a pasta e clique duas vezes em <code>Whisk.exe</code>. Na primeira vez, o Windows SmartScreen pode dizer “O Windows protegeu o computador” porque o app não tem assinatura de código: clique em <b>Mais informações → Executar assim mesmo</b>.</p>
+<h3 id="beta">Isto é um beta</h3>
+<p>O Whisk está em beta aberto: quase tudo funciona, algumas coisas vão quebrar. Salve com frequência (<kbd>Ctrl</kbd>+<kbd>S</kbd>); o Whisk também guarda uma cópia de recuperação (tela inicial › Recuperar a última sessão). Quando algo der errado ou parecer confuso, clique no botão <b>bug</b> no canto superior direito (<a href="#report-bug">Relatar um bug</a>): descreva o que você fez, e o Whisk abre no GitHub uma issue pronta com a versão, o seu sistema e os últimos erros. Nada é enviado automaticamente.</p>
+<p>No Windows, a primeira execução adiciona um atalho <b>Whisk</b> ao menu Iniciar, então pesquisar “Whisk” encontra o app pelo nome; ele sempre aponta para a última versão que você abriu. Para removê-lo, apague <i>Whisk</i> de <code>%APPDATA%\Microsoft\Windows\Start Menu\Programs</code>.</p>
+<h3 id="start-screen">A tela inicial</h3>
+<img class="shot" src="img/splash.jpg" alt="Tela inicial" style="max-width:760px">
+<p>Toda vez que o Whisk inicia, ele abre um <b>novo projeto</b> com o <b>cubo padrão</b> do Whisk (um cubo de 2 m, pronto para editar) e mostra a tela inicial, como o Blender ou o After Effects. Dali você pode começar pelo <b>Cubo padrão</b>, pelo exemplo <b>Piso otomano</b> (um piso de prédio de 4 × 4 m feito de prefabs) ou por um projeto <b>Vazio</b>, <b>Abrir…</b> um arquivo, <b>importar um pacote</b> (um kit que alguém te deu: solte o .wsk dele na área de soltar) ou escolher um <b>arquivo recente</b> ou uma coleção da biblioteca do Whisk. Feche a tela (ou aperte <kbd>Esc</kbd>) para continuar trabalhando no cubo. <kbd>Ctrl</kbd>+<kbd>N</kbd> e <b>Arquivo › Novo projeto…</b> mostram a tela de novo. Projetos novos que você não mexeu não são salvos em lugar nenhum, então nunca entulham a sua biblioteca. Nas Preferências você pode esconder a tela inicial ou fazer o Whisk reabrir o seu último projeto.</p>
+<h3 id="tour">O tour guiado</h3>
+<p>Na primeira vez que você abre o Whisk, um tour de um minuto destaca cada parte da interface: clique em <b>OK</b> para seguir, <b>Voltar</b> para voltar ou <b>Pular</b> para fechar. Comece de novo quando quiser em <b>Espaço de trabalho ▾ › Fazer o tour</b> ou na tela inicial.</p>
+<p>Seus primeiros cinco minutos:</p>
+<ol>
+<li>Escolha <b>Cubo padrão</b> ou <b>Piso otomano</b> na tela inicial.</li>
+<li><b>Orbite</b> com o botão esquerdo do mouse, <b>desloque</b> com o direito, dê <b>zoom</b> com a roda. Aperte <kbd>9</kbd> para a vista iso 2.5D.</li>
+<li>Abra a aba <b>Prefabs</b> à esquerda e arraste uma janela até uma parede: ela encaixa plana na face.</li>
+<li>Abra a aba <b>Texturas</b> e arraste uma textura até uma parte: a parte acende em laranja, solte para aplicar. Segure <kbd>Alt</kbd> para texturizar só as faces de cima.</li>
+<li>Clique com o botão direito em um ponto vazio da vista 3D para adicionar mais formas (esfera, cubo arredondado, cilindro…) ou prefabs.</li>
+<li>Aperte <kbd>Ctrl</kbd>+<kbd>E</kbd> (Exportação rápida) para ter um <code>.glb</code> para o Godot, e <kbd>Ctrl</kbd>+<kbd>S</kbd> para salvar o seu projeto como arquivo <code>.wsk</code>.</li>
+</ol>
+<img class="shot" src="img/layout.jpg" alt="Whisk no espaço de trabalho Layout"><p class="cap">O espaço de trabalho Layout: bibliotecas à esquerda, a viewport 3D no meio, o Inspetor e as configurações de bake à direita.</p>
+<div class="note">Pare o mouse sobre qualquer botão por um segundo: uma dica explica o que ele faz e tem um link <b>Abrir na documentação</b> para o capítulo certo deste manual. <kbd>F1</kbd> abre o manual a qualquer momento.</div>
+</section>

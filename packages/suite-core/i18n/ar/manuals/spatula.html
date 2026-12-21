@@ -1,0 +1,21 @@
+<!-- Kitchen Suite manual chapters (ar). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="start">
+<h2 id="start" class="first">1. مرحبًا</h2>
+<p>Spatula برنامج <b>لتجهيز الهياكل وتحريك</b> الدمى ثنائية الأبعاد والشخصيات والأغراض ثلاثية الأبعاد للألعاب. يشبه Blender وGodot، مع طبقات ومفاتيح After Effects السهلة، وحركاته هي <b>حركات AnimationPlayer في Godot</b>: المسارات والمفاتيح والتخفيف وأوضاع التكرار نفسها، فما تصنعه هنا يتصرف بالطريقة نفسها في لعبتك.</p>
+<p>هذا هو الإصدار 1.0.0-beta.1: البرنامج نفسه، واستيراد النماذج (<code>.glb</code> و<code>.gltf</code> و<code>.fbx</code> وملفات Whisk ‏<code>.wsk</code>) والصور (<code>.png</code> و<code>.ora</code> متعدد الطبقات)، ومنفذ العرض، والخط الزمني الكامل لـ AnimationPlayer، و<b>الدمى ثنائية الأبعاد</b> (عظام مرسومة على صورة واحدة تثنيها مثل Puppet Warp في After Effects)، و<b>الهيكلة ثلاثية الأبعاد</b>: هيكلة تلقائية بأسلوب Mixamo، وIK للأطراف، وAuto-Loop، وFloor Snapping / Foot Lock، وإعادة التوجيه (بما فيها حركات Mixamo)، و<b>التقاط الحركة من الفيديو</b> بنموذج يعمل على جهازك، و<b>Animation Tree</b> (آلة الحالات AnimationTree في Godot، مع معاينة مباشرة)، و<b>التصدير</b> إلى Godot 4 (مشهد جاهز) وBlender وUnreal Engine 5.</p>
+<h3>دقائقك الخمس الأولى</h3><ol>
+<li>في نافذة البدء اختر <b>شخصية ثلاثية الأبعاد</b> (أو <b>دمية ثنائية الأبعاد</b>).</li>
+<li>اضغط <kbd>Ctrl</kbd> + <kbd>I</kbd> واستورد نموذجًا أو صورة. يحتوي مجلد <code>examples</code> بجانب Spatula.exe على <code>arm.glb</code> (هيكل صغير مع حركة <i>Wave</i>)، و<code>kit.wsk</code> (طقم Whisk)، و<code>puppet.ora</code> (صورة متعددة الطبقات)، و<code>arm.png</code> (صورة واحدة لتهيكلها بالعظام)، و<code>figure.glb</code> (مجسّم للهيكلة التلقائية)، و<code>spatula-mascot.glb</code> / <code>.ai</code> / <code>.svg</code> / <code>.png</code> (التميمة، انظر <a href="#mascot">تعرّف إلى التميمة</a>) و<code>Walking.glb</code> (هيكل عظمي بأسماء عظام Mixamo ومشية تجريبية، لتجربة إعادة التوجيه).</li>
+<li>انقر على النموذج ثم اضغط <kbd>K</kbd>: يكتب Spatula مفاتيح الموضع والدوران والحجم عند رأس التشغيل.</li>
+<li>انقر أبعد على مسطرة الخط الزمني وحرّك النموذج بالمقبض: لأنه متحرك، يُكتب مفتاح جديد (قاعدة After Effects). اضغط <kbd>Space</kbd> للتشغيل.</li>
+<li>اضغط <kbd>Ctrl</kbd> + <kbd>S</kbd> لحفظ المشروع كملف <code>.spat</code>.</li></ol>
+<div class="tip">أبقِ الفأرة على أي زر لحظة: يشرحه تلميح، مع رابط <b>فتح في الدليل ›</b> إلى الجزء المناسب من هذا الدليل. يفتح <kbd>F1</kbd> الدليل في أي وقت.</div>
+</section>
+
+<section data-chapter="first-start">
+<h2 id="first-start" class="">3. التشغيل الأول</h2>
+<p>عند فتح Spatula أول مرة، تسأل نافذة <b>مرحبًا بك في Spatula</b> عن ثلاثة أشياء. يمكنك تغييرها كلها لاحقًا في التفضيلات.</p>
+<figure><img src="docs/img/welcome.jpg" alt=""><figcaption>نافذة الترحيب: الاختصار، وأنواع الملفات، ونموذج التقاط الحركة المحلي.</figcaption></figure>
+<ul><li><b>إضافة اختصار على سطح المكتب.</b></li><li><b>فتح مشاريع ‎.spat وسمات ‎.uitheme باستخدام Spatula</b> عند النقر المزدوج عليها.</li>
+<li><b>تثبيت نموذج التقاط الحركة المحلي</b> أو <b>عدم تثبيته الآن</b>. اقرأ <a href="#mocap-model">نموذج التقاط الحركة المحلي</a>: يُثبَّت ويعمل على جهازك، بلا استدعاءات API. إن تخطّيته، تبقى مساحة عمل <b>التقاط الحركة</b> معطّلة حتى تثبّته.</li></ul>
+</section>

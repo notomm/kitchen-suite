@@ -370,8 +370,8 @@ export async function exportGodot(folder, { onProgress, report = [] } = {}) {
   const nodesOut = []; const step = (msg) => onProgress?.(msg);
   // 0.13: global illumination; Godot's own LightmapGI replaces Diffuser's light map when chosen
   const GI = giSettings(); const godotLM = GI.mode === 'lightmap' && GI.lightmap_engine === 'godot';
-  const credits = [];   // imported shaders: who made them and under which licence
-  const withCredit = (sh, code) => { if (!sh?.source) return code; const L = SHADER_LICENSES[sh.source.license] || SHADER_LICENSES.other; credits.push(creditLine(sh)); return `// ${creditLine(sh)}\n// Licence: ${L.label}. Added to the project with Diffuser.\n${code}`; };
+  const credits = [];   // imported shaders: who made them and under which license
+  const withCredit = (sh, code) => { if (!sh?.source) return code; const L = SHADER_LICENSES[sh.source.license] || SHADER_LICENSES.other; credits.push(creditLine(sh)); return `// ${creditLine(sh)}\n// License: ${L.label}. Added to the project with Diffuser.\n${code}`; };
   const lm = godotLM ? null : currentLightmap(); const lmKeys = new Map();   // nodeId -> [keys]
   if (lm) for (const t of lightmapTargets()) if (lm.uvs[t.key]) { if (!lmKeys.has(t.nodeId)) lmKeys.set(t.nodeId, []); lmKeys.get(t.nodeId).push(t); }
   let lmRes = null;
@@ -611,7 +611,7 @@ export async function exportGodot(folder, { onProgress, report = [] } = {}) {
     }
   }
   if (fxList.length) report.push(['native', `${fxList.length} screen shader(s)`, `${canvasFx.length ? `${canvasFx.length} on a CanvasLayer (full-screen ColorRects${canvasFx.length > 1 ? ' with BackBufferCopy between them' : ''})` : ''}${canvasFx.length && quadFx.length ? '; ' : ''}${quadFx.length ? `${quadFx.length} on full-screen quads (MeshInstance3D)` : ''}.`]);
-  if (credits.length) out.add('diffuser/shaders/CREDITS.txt', `Shaders in this project made by others (kept with their licences):\n\n${[...new Set(credits)].map((c) => '- ' + c).join('\n')}\n`);
+  if (credits.length) out.add('diffuser/shaders/CREDITS.txt', `Shaders in this project made by others (kept with their licenses):\n\n${[...new Set(credits)].map((c) => '- ' + c).join('\n')}\n`);
   // animations
   const anims = P.doc.animations.slice(); const lib = [];
   const autoClips = Object.values(nodes()).filter((x) => x.type === 'Instance' && x.props.clip && x.props.clip !== '__auto');

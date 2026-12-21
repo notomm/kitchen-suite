@@ -108,10 +108,18 @@ every program for Windows, macOS and Linux, and publishes them on the Releases p
 3. Click **Push origin** (it pushes the tag; if the button says "Fetch origin", click *Repository ▸ Push*).
 4. On github.com ▸ **Actions**: the **Release** workflow runs (≈30–60 minutes). When it's green, **Releases** shows
    "Kitchen Suite 1.0.0-beta.1" marked **Pre-release**, with every program for every OS, release notes and `SHA256SUMS.txt`.
-5. Tell your beta testers. From now on, merge **only bug fixes** into `main` until the stable release.
+5. A minute later the workflow also commits an updated [`docs/DOWNLOAD.md`](docs/DOWNLOAD.md) to `main`: the page the read-me's
+   big **Download** buttons open, with a direct link to every program for every OS. Until the first tag it says the first beta
+   is on its way. Pull before you work again.
+6. Tell your beta testers. From now on, merge **only bug fixes** into `main` until the stable release.
    Each new round of fixes: tag `v1.0.0-beta.2`, `-beta.3` (run `npm run bump` first each time), …
 
 ### 2.3 Cut a release candidate
+
+The read-me's Download buttons point to `docs/DOWNLOAD.md` on purpose while there are only pre-releases: GitHub's
+"latest release" page skips pre-releases, so it would be empty. After the first release candidate you may point them back
+to `https://github.com/notomm/kitchen-suite/releases/latest` (in `README.md` and in `docs/readmes/*`), or keep the page:
+it always lists the newest build of every channel.
 
 When the betas look good: same steps, tag `v1.0.0-rc.1` (after `npm run bump -- 1.0.0-rc.1`). From now on, accept **only regression fixes**
 (things that worked before and broke). More fixes → `v1.0.0-rc.2`.
@@ -158,6 +166,7 @@ When the betas look good: same steps, tag `v1.0.0-rc.1` (after `npm run bump -- 
 | change a logo / the Manager icon / the document icons | `docs/BRANDING.md` (`make-manager-icon.py`, `make-file-icons.py`) |
 | change a theme preset (every program) | `packages/suite-core/ui/themes.mjs` |
 | change how programs check for updates | `packages/suite-core/src/updates.js`, `docs/UPDATE_CONTRACT.md` |
+| translate a language with Gemini or another chat AI | `node tools/i18n/kit.mjs export <locale>` ([docs/LOCALIZATION.md](docs/LOCALIZATION.md#translation-kits-translating-with-gemini-chatgpt-or-another-chat-ai)) |
 | list an official plug-in | `plugins-registry.json` ([docs/PLUGINS.md](docs/PLUGINS.md)) |
 | update a manual, its screenshots or PDF | [docs/manuals/README.md](docs/manuals/README.md) |
 | answer a bug report | Issues ▸ label `bug`; someone who ticked "I'd like to fix it" gets it assigned (CONTRIBUTING › Claiming a bug) |

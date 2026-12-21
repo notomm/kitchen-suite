@@ -44,8 +44,10 @@ let installer = null;
 const inst = () => installer || (installer = installerMod.create({ hubDir: HUB(), tempDir: app.getPath('temp'), shell, download: (a, d, o) => updates.download(a, d, { fetchImpl: fetchNet, ...o }) }));
 const KEY = updates.platformKey();
 
-/** The channel for one program: its own choice, else the suite's, else stable. */
-function channelOf(id) { const s = suiteSettings(); return (s.apps && s.apps[id] && s.apps[id].channel) || (s.updates && s.updates.channel) || 'stable'; }
+/** Until a channel is chosen, the Manager follows its own: a beta Manager offers betas (there may be no stable release yet). */
+const DEFAULT_CHANNEL = core.updates.channelOfVersion(VERSION) || 'stable';
+/** The channel for one program: its own choice, else the suite's, else the Manager's own channel. */
+function channelOf(id) { const s = suiteSettings(); return (s.apps && s.apps[id] && s.apps[id].channel) || (s.updates && s.updates.channel) || DEFAULT_CHANNEL; }
 
 /** Where a program is: what the Manager installed, else what the program wrote in the hub registry when it last ran. */
 function installedEntries() {
@@ -69,7 +71,7 @@ async function state({ force = false } = {}) {
       update: !!(i && latest && updates.cmp(latest.version, i.version) > 0) };
   });
   return { version: VERSION, key: KEY, platform: process.platform, online: c.online !== false, why: c.why || null, checked: c.at, apps, settings: s,
-    suite: { channel: (suite.updates && suite.updates.channel) || 'stable', check: !(suite.updates && suite.updates.check === false), theme: suite.theme || null } };
+    suite: { channel: (suite.updates && suite.updates.channel) || DEFAULT_CHANNEL, check: !(suite.updates && suite.updates.check === false), theme: suite.theme || null } };
 }
 
 // ---- window ----

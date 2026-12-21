@@ -1,0 +1,21 @@
+<!-- Kitchen Suite manual chapters (tr). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="start">
+<h2 id="start" class="first">1. Hoş geldiniz</h2>
+<p>Spatula, oyunlar için 2D kuklaları ve 3D karakter ile nesneleri <b>riglemek ve canlandırmak</b> için bir programdır. Blender ve Godot gibi hissettirir, After Effects'in kolay katmanları ve anahtarlarıyla birlikte; animasyonları da <b>Godot AnimationPlayer animasyonlarıdır</b>: aynı izler, anahtarlar, yumuşatmalar ve döngü modları, yani burada yaptığınız şey oyununuzda da aynı davranır.</p>
+<p>Bu 1.0.0-beta.1 sürümüdür: programın kendisi, model (<code>.glb</code>, <code>.gltf</code>, <code>.fbx</code>, Whisk <code>.wsk</code>) ve görsel (<code>.png</code>, katmanlı <code>.ora</code>) aktarımı, görünüm alanı, tam AnimationPlayer zaman çizelgesi, <b>2D kuklalar</b> (tek bir görselin üzerine çizilip onu After Effects'in Puppet Warp'ı gibi büken kemikler) ve <b>3D rigging</b>: Mixamo tarzı otomatik rig, uzuv IK, Auto-Loop, Floor Snapping / Foot Lock ve yeniden hedefleme (Mixamo animasyonları dahil), bilgisayarınızda çalışan bir modelle <b>videodan hareket yakalama</b>, <b>Animation Tree</b> (canlı önizlemeli Godot AnimationTree durum makinesi) ve Godot 4'e (hazır bir sahne), Blender'a ve Unreal Engine 5'e <b>dışa aktarma</b>.</p>
+<h3>İlk beş dakikanız</h3><ol>
+<li>Başlangıç penceresinde <b>3D karakter</b> (ya da <b>2D kukla</b>) seçin.</li>
+<li><kbd>Ctrl</kbd> + <kbd>I</kbd>'ya basıp bir model ya da görsel aktarın. Spatula.exe'nin yanındaki <code>examples</code> klasöründe <code>arm.glb</code> (<i>Wave</i> animasyonlu küçük bir rig), <code>kit.wsk</code> (bir Whisk kiti), <code>puppet.ora</code> (katmanlı bir görsel), <code>arm.png</code> (kemiklerle riglenecek tek bir görsel), <code>figure.glb</code> (otomatik rig için bir figür), <code>spatula-mascot.glb</code> / <code>.ai</code> / <code>.svg</code> / <code>.png</code> (maskot, bkz. <a href="#mascot">Maskotla tanışın</a>) ve <code>Walking.glb</code> (yeniden hedeflemeyi denemek için Mixamo kemik adlarına ve bir test yürüyüşüne sahip bir iskelet) bulunur.</li>
+<li>Modele tıklayın, ardından <kbd>K</kbd>'ye basın: Spatula oynatma kafasına konum, döndürme ve ölçek anahtarları yazar.</li>
+<li>Zaman çizelgesi cetvelinde daha ileriye tıklayın ve modeli gizmo ile taşıyın: canlandırıldığı için yeni bir anahtar yazılır (After Effects kuralı). Oynatmak için <kbd>Space</kbd>'e basın.</li>
+<li>Projeyi <code>.spat</code> dosyası olarak kaydetmek için <kbd>Ctrl</kbd> + <kbd>S</kbd>'ye basın.</li></ol>
+<div class="tip">Fareyi herhangi bir düğmenin üzerinde biraz bekletin: bir ipucu onu açıklar ve bu kılavuzun doğru bölümüne giden bir <b>Belgelerde aç ›</b> bağlantısı içerir. <kbd>F1</kbd> kılavuzu istediğiniz zaman açar.</div>
+</section>
+
+<section data-chapter="first-start">
+<h2 id="first-start" class="">3. İlk açılış</h2>
+<p>Spatula ilk kez açıldığında <b>Spatula'ya hoş geldiniz</b> penceresi üç şey sorar. Hepsini daha sonra Tercihler'den değiştirebilirsiniz.</p>
+<figure><img src="docs/img/welcome.jpg" alt=""><figcaption>Hoş geldiniz penceresi: kısayol, dosya türleri ve yerel hareket yakalama modeli.</figcaption></figure>
+<ul><li><b>Masaüstü kısayolu ekle.</b></li><li>Çift tıkladığınızda <b>.spat projelerini ve .uitheme temalarını Spatula ile aç</b>.</li>
+<li><b>Yerel hareket yakalama modelini kur</b> ya da <b>Şimdi kurma</b>. <a href="#mocap-model">Yerel hareket yakalama modeli</a>'ni okuyun: bilgisayarınıza kurulur ve orada çalışır, API çağrısı yoktur. Atlarsanız, kurana kadar <b>Mocap</b> çalışma alanı devre dışı kalır.</li></ul>
+</section>

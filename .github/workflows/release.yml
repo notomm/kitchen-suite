@@ -98,6 +98,8 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/download-artifact@v4
         with: { path: assets, merge-multiple: true }
+      - name: Language Packs
+        run: node tools/i18n/build.mjs --pack && cp dist/languages/kitchen-lang-*.zip assets/ && ls -l dist/languages
       - name: Checksums
         run: cd assets && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
       - name: Release notes
@@ -110,7 +112,7 @@ jobs:
           gh release create "$TAG" assets/* --title "Kitchen Suite ${{ needs.plan.outputs.version }}" --notes-file notes.md --generate-notes "${KIND[@]}" --verify-tag
 
   manifest:
-    name: Update suite-manifest.json and CHANGELOG.md on main
+    name: Update suite-manifest.json, docs/DOWNLOAD.md and CHANGELOG.md on main
     needs: [plan, publish]
     runs-on: ubuntu-latest
     steps:
@@ -122,6 +124,7 @@ jobs:
         run: |
           git checkout "$TAG" -- apps/*/kitchen.app.json apps/*/app/package.json apps/pan/desktop/package.json 2>/dev/null || true
           node tools/release/update-manifest.mjs --tag "$TAG"
+          node tools/release/download-page.mjs
           if [ "${{ needs.plan.outputs.channel }}" = "stable" ]; then node tools/release/changelog.mjs --release "${{ needs.plan.outputs.version }}"; fi
           git checkout main -- apps 2>/dev/null || true
       - name: Commit to main
@@ -129,9 +132,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add suite-manifest.json CHANGELOG.md
+          git add suite-manifest.json CHANGELOG.md docs/DOWNLOAD.md
           git diff --cached --quiet && echo "Nothing to update." && exit 0
-          git commit -m "Release $TAG: update suite-manifest.json${{ needs.plan.outputs.channel == 'stable' && ' and CHANGELOG.md' || '' }} [skip ci]"
+          git commit -m "Release $TAG: update suite-manifest.json, docs/DOWNLOAD.md${{ needs.plan.outputs.channel == 'stable' && ' and CHANGELOG.md' || '' }} [skip ci]"
           git push origin HEAD:main
       - uses: actions/upload-artifact@v4
         with: { name: manifest, path: suite-manifest.json }

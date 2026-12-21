@@ -100,7 +100,7 @@ function plan(t, mode, layers, vm) {
   const missing = [];
   if (t.platform === 'windows' && LAYERS.wine.hosts.includes(HOST)) missing.push(LAYERS.wine.get[HOST]);
   if (t.platform === 'linux' && HOST === 'windows') missing.push(LAYERS.wsl.get.windows);
-  if (t.platform === 'macos') missing.push('macOS builds run only on a Mac, or in a macOS virtual machine where Apple’s licence allows it.');
+  if (t.platform === 'macos') missing.push('macOS builds run only on a Mac, or in a macOS virtual machine where Apple’s license allows it.');
   missing.push(L.virtualbox?.found ? 'VirtualBox is installed: choose a VM in Preferences › Virtual machine (Guest Additions, a user account and the shared folder).' : LAYERS.virtualbox.get.any);
   const detectedOnly = layers.filter(l => l.found && !l.launch).map(l => l.name);
   return { ok: false, why: `No way to run a ${t.platformName} build on this ${{ windows: 'Windows', macos: 'macOS', linux: 'Linux' }[HOST]} computer was found.` + (detectedOnly.length ? ` (${detectedOnly.join(', ')} ${detectedOnly.length > 1 ? 'are' : 'is'} installed, but Colander can’t launch through ${detectedOnly.length > 1 ? 'them' : 'it'} yet.)` : ''), missing };

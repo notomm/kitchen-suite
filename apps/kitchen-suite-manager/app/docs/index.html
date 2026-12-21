@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Tommaso Monaco and the Kitchen Suite contributors
      SPDX-License-Identifier: GPL-3.0-or-later -->
 <html lang="en"><head><meta charset="utf-8"><title>Kitchen Suite Manager manual</title>
-<link rel="stylesheet" href="/kitchen-ui/kitchen-docs.css">
+<link rel="stylesheet" href="/kitchen-ui/kitchen-docs.css"><script src="/kitchen-ui/kitchen-docs.js" data-app="kitchen-suite-manager" defer></script>
 <style>
 body { margin: 0; font: 14px/1.6 'Inter', 'Segoe UI', system-ui, sans-serif; background: #1d1d1d; color: #e5e5e5; }
 main { max-width: 820px; margin: 0 auto; padding: 28px 32px 60px; }
@@ -19,7 +19,7 @@ nav a { margin-right: 12px; }
 </style></head><body><main>
 <h1>Kitchen Suite Manager</h1>
 <p class="lead">Version 1.0.0-beta.1 · installs, updates and manages the Kitchen Suite programs, their plug-ins and themes.</p>
-<nav><a href="#apps">Apps</a><a href="#channels">Channels</a><a href="#plugins">Plug-ins</a><a href="#themes">Themes</a><a href="#recent">Recent projects</a><a href="#settings">Settings</a><a href="#report-bug">Report a bug</a></nav>
+<nav><a href="#apps">Apps</a><a href="#channels">Channels</a><a href="#plugins">Plug-ins</a><a href="#themes">Themes</a><a href="#recent">Recent projects</a><a href="#settings">Settings</a><a href="#language">Language</a><a href="#report-bug">Report a bug</a></nav>
 
 <p>The Manager is <b>optional</b>. Every program (Whisk, Pan, Spatula, Diffuser, Colander) can still be downloaded from the
 <a href="https://github.com/notomm/kitchen-suite/releases">Releases page</a>, installed and updated on its own: each program checks
@@ -44,6 +44,7 @@ with your software centre. Uninstalling never deletes your projects, settings or
 <tr><td><b>Stable</b></td><td>only finished releases (GitHub "Latest release"). The default.</td></tr>
 <tr><td><b>Release candidate</b></td><td>release candidates (<code>-rc</code>) and stable releases, whichever is newer.</td></tr>
 <tr><td><b>Beta</b></td><td>everything: betas, release candidates and stable releases, whichever is newest.</td></tr></table>
+<p>While Kitchen Suite is in beta, a beta Manager starts on the <b>Beta</b> channel, so there is something to install before the first stable release.</p>
 <p>The channel at the top of the Apps page is for the whole suite; a program can have its own (⋯ ▸ Release channel). The programs use
 the same choice for their own update check.</p>
 
@@ -74,6 +75,21 @@ Click to open the file in its program; right-click for <i>Show in folder</i>.</p
 program. It never contains projects, libraries, plug-ins themselves or secrets (Claude Code tokens, API keys).</li></ul>
 <p>Offline, the Manager shows the last list it saw: installed programs open, plug-ins and themes work; installing and updating wait
 for a connection.</p>
+
+<h2 id="language">Language</h2>
+<p>Kitchen Suite can show its menus, Preferences, dialogs and the first chapters of every manual in English, Italiano, Español,
+Deutsch, Français, Português (Brasil), 简体中文, 日本語, 한국어, العربية and Türkçe. The first time a program starts it asks which language to use
+(Settings ▸ Language and the menu at the top of the Apps page change it later).</p>
+<p>The <b>Language</b> page lists the <b>Language Packs</b> on this computer and the ones you can download, with their size and how much
+of each is translated. A pack is downloaded once and shared by every program. With <b>Apply language to entire suite</b> on, every
+program uses the language you pick here; with it off, each program keeps its own choice (Preferences ▸ Language in each program).
+A program changes language after it restarts, and the Manager offers to restart it for you.</p>
+<p>After a new pack is installed you choose whether to keep the previous one or uninstall it. Packs that are not in use have an
+<b>Uninstall</b> button; English is built in and is always there. Without a connection, or before a pack is ready, Kitchen Suite
+stays in English.</p>
+<p>Every language other than English is a first draft made with AI and still needs a native speaker to check it. Corrections are
+very welcome: see <a href="https://github.com/notomm/kitchen-suite/blob/main/CONTRIBUTING.md#how-to-translate-kitchen-suite">How to
+translate Kitchen Suite</a>.</p>
 
 <h2 id="report-bug">Report a bug</h2>
 <p>The bug button at the top right opens a short form and then a ready-made issue on

@@ -9,10 +9,10 @@
   tools/extras/make_basemeshes.py and make_extras.txt (rigged and animated in Spatula). ratchet.skit: made with Spatula (CC0).
 
 ## Libraries (resources/spatula/vendor)
-- three.js r170 (MIT) - https://threejs.org - full licence: resources/spatula/vendor/THREE-LICENSE.txt
+- three.js r170 (MIT) - https://threejs.org - full license: resources/spatula/vendor/THREE-LICENSE.txt
   (three.module.js and the GLTFLoader, FBXLoader, OrbitControls, TransformControls, SkeletonUtils, BufferGeometryUtils,
   NURBS add-ons)
-- PDF.js 4.10.38 (Apache-2.0, Mozilla) - https://mozilla.github.io/pdf.js/ - reads the PDF part of Illustrator .ai files; full licence: resources/spatula/vendor/pdfjs/LICENSE
+- PDF.js 4.10.38 (Apache-2.0, Mozilla) - https://mozilla.github.io/pdf.js/ - reads the PDF part of Illustrator .ai files; full license: resources/spatula/vendor/pdfjs/LICENSE
 - fflate (MIT, (c) Arjun Barrameda) - https://github.com/101arrowz/fflate - bundled with three.js (vendor/jsm/libs)
 - webm-muxer 5.1.4 and mp4-muxer 5.2.2 (MIT, (c) 2022 Vanilagy) - https://github.com/Vanilagy - vendor/webm-muxer.mjs, vendor/mp4-muxer.mjs (Director ▸ Render video)
 

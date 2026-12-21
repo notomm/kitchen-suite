@@ -79,7 +79,7 @@ function header() {
   $('#fileBtn').onclick = (e) => fileMenu(e.currentTarget); $('#animBtn').onclick = (e) => animMenu(e.currentTarget); $('#viewBtn').onclick = (e) => viewMenu(e.currentTarget);
   $('#windowBtn').onclick = (e) => LY.windowMenu(e.currentTarget); $('#workspaceBtn').onclick = (e) => LY.workspaceMenu(e.currentTarget);
   $('#saveBtn').onclick = () => save(); $('#mcpBtn').onclick = () => claudeDialog(); $('#helpBtn').onclick = () => openDocs('start');
-  K.init({ id: 'spatula', name: 'Spatula', toast }); K.syncSuiteTheme(applySuiteChoice); K.topbar({ claude: $('#mcpBtn'), help: $('#helpBtn') });   // Claude · Report a bug · Help, as in every Kitchen program
+  K.init({ id: 'spatula', name: 'Spatula', toast, i18nRoots: ['header', '#wsTabs', '.menu', '.modal', '#tip', '#tour'] }); K.syncSuiteTheme(applySuiteChoice); K.topbar({ claude: $('#mcpBtn'), help: $('#helpBtn') });   // Claude · Report a bug · Help, as in every Kitchen program
   $('#advBtn').onclick = () => A.setAdvanced(!SET.advanced);
 }
 function fileMenu(btn) {

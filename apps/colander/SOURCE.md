@@ -5,8 +5,8 @@ Electron 33.4.11 + plain ES modules, no framework, no bundler, no build step (Ki
 - `app/` - desktop shell: `main.js` (window, `app://colander/`, IPC, Windows integration, hub registry), `preload.js` (`window.colander`), `core/target.js` (build inspection), `core/store.js` (data folder), `loading.html`, `assets/` (icons).
 - `colander/` - the interface: `index.html`, `css/`, `js/` (`app.js` wiring, `options.js` run setup, `panels.js` docks, `theme.js`, `ui.js`, `tour.js`, `icons.js`), `docs/manual.html` + `docs/img/`.
 - `tools/` - `build_win.sh` (Windows folder + zip), `winexe.mjs` (icon + version info), `build_icons.py` (logo, PNG, ICO), `build_icons.mjs` (Lucide subset), `make_docs.mjs` (manual + anchor check), `make_pdf.py` (PDF), `docshots.py` + `mock_bridge.js` (manual screenshots), `tests/` (browser and Electron click-throughs).
-- `vendor/ffmpeg/` - licence and source notes for the bundled FFmpeg (the 81 MB ffmpeg.exe itself is not in the source zip: see tools/build_win.sh for where it comes from).
-- `ship/` - README, licence and third-party licence texts copied next to `Colander.exe`.
+- `vendor/ffmpeg/` - license and source notes for the bundled FFmpeg (the 81 MB ffmpeg.exe itself is not in the source zip: see tools/build_win.sh for where it comes from).
+- `ship/` - README, license and third-party license texts copied next to `Colander.exe`.
 - `docs/` - `Colander Manual.pdf` and the updated `Kitchen_Suite_Guide.md`.
 
 Run from source: put the Linux/Windows Electron 33.4.11 next to it, or `npx electron@33.4.11 app` (the page is read from `../colander`).

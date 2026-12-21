@@ -27,6 +27,7 @@ const branding = require('./branding');
 const plugins = require('./plugins');
 const updates = require('./updates');
 const themes = require('./themes');
+const i18n = require('./i18n');
 const { pathToFileURL } = require('url');
 const osm = require('os');
 
@@ -55,8 +56,22 @@ function install(o) {
   const takePendingOpen = () => pendingOpen.splice(0);
   if (o.onOpenFiles) app.whenReady().then(() => { if (pendingOpen.length) setTimeout(() => o.onOpenFiles(takePendingOpen()), 0); });
 
+  // Strings the main process shows itself (file dialogs, the macOS menu): same files and fallback as the pages.
+  const hubDir = () => paths.hubDir({ electronApp: app });
+  let L = null;
+  const tr = (key, vars = {}) => {
+    if (!L) { try { L = i18n.strings({ hubDir: hubDir(), id }); } catch { L = { en: {}, tr: {} }; } }
+    const [ns, k] = key.includes(':') ? key.split(':') : ['common', key];
+    let s = (L.tr[ns] && L.tr[ns][k]) || (L.en[ns] && L.en[ns][k]) || k;
+    return String(s).replace(/\{(\w+)\}/g, (m, v) => (v in vars ? String(vars[v]) : m));
+  };
+
   const api = {
     id, name, version, appUserModelId,
+    /** Translate a key ("menu.edit" or "<app>:key") in the program's language. */
+    t: tr,
+    /** The language this program shows: { locale, dir, native, missing }. */
+    language: () => { const s = i18n.strings({ hubDir: hubDir(), id }); return { locale: s.locale, dir: s.dir, native: s.native, missing: s.missing }; },
     platform: platform.current(),
     paths: P,
     dataDir: () => paths.dataDir(name, { electronApp: app }),
@@ -113,7 +128,7 @@ function install(o) {
       if (process.platform !== 'darwin' || !Menu) return;
       Menu.setApplicationMenu(Menu.buildFromTemplate([
         { role: 'appMenu' },
-        { label: 'Edit', submenu: [{ role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' }] },
+        { label: tr('menu.edit'), submenu: [{ role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' }] },
         { role: 'windowMenu' },
       ]));
     },
@@ -158,8 +173,8 @@ function install(o) {
     H('kitchen:plugins:install', async (mode = 'file') => {
       try {
         const r = await dialog.showOpenDialog(win(), mode === 'folder'
-          ? { title: `Install a ${name} plug-in folder (with plugin.json)`, properties: ['openDirectory'] }
-          : { title: `Install a ${name} plug-in`, properties: ['openFile'], filters: [{ name: 'Plug-in (.zip, .js)', extensions: ['zip', 'js', 'mjs'] }] });
+          ? { title: tr('plugins.install_folder_title', { app: name }), properties: ['openDirectory'] }
+          : { title: tr('plugins.install_file_title', { app: name }), properties: ['openFile'], filters: [{ name: tr('plugins.file_filter'), extensions: ['zip', 'js', 'mjs'] }] });
         if (r.canceled || !r.filePaths[0]) return { ok: false, canceled: true };
         const meta = plugins.installSource(pluginOpts(), plugins.readSource(r.filePaths[0], id));
         return { ok: true, id: meta.id, name: meta.name };
@@ -226,6 +241,29 @@ function install(o) {
         hub.writeEntry({ ...e, updated: new Date().toISOString() }, { electronApp: app }); return { ok: true };
       } catch (e) { return { ok: false, why: e.message }; }
     });
+    // ---- languages (one choice for the suite or per program; packs shared in <appData>/Kitchen/languages) ----
+    const fetchAny = (u, x) => (net || require('electron').net).fetch(u, x);
+    H('kitchen:i18n:strings', () => i18n.strings({ hubDir: hubDir(), id }));
+    H('kitchen:i18n:manual', (appId) => i18n.manual({ hubDir: hubDir(), id: appId || id }));
+    H('kitchen:i18n:state', () => {
+      const c = i18n.chosen({ hubDir: hubDir(), id }), sys = i18n.match(app.getLocale && app.getLocale());
+      return { ...c, system: sys, locales: i18n.locales(), installed: i18n.installed({ hubDir: hubDir() }), inUse: i18n.inUse({ hubDir: hubDir() }), app: id };
+    });
+    H('kitchen:i18n:available', (force) => i18n.available({ hubDir: hubDir(), fetchImpl: fetchAny, force: !!force }));
+    H('kitchen:i18n:install', async (locale) => {
+      const w = win() || (BrowserWindow && BrowserWindow.getAllWindows()[0]);
+      try { return await i18n.install({ hubDir: hubDir(), locale, fetchImpl: fetchAny, onProgress: (p) => { try { w && w.webContents.send('kitchen:i18n:progress', { locale, p }); } catch { /* closed */ } } }); }
+      catch (e) { return { ok: false, why: e.message }; }
+    });
+    H('kitchen:i18n:installFile', async () => {
+      const r = await dialog.showOpenDialog(win(), { title: tr('lang.install_file_title'), properties: ['openFile'], filters: [{ name: tr('lang.pack_filter'), extensions: ['zip', 'klang'] }] });
+      if (r.canceled || !r.filePaths[0]) return { ok: false, canceled: true };
+      try { return i18n.installFile({ hubDir: hubDir(), file: r.filePaths[0] }); } catch (e) { return { ok: false, why: e.message }; }
+    });
+    H('kitchen:i18n:uninstall', (locale) => { try { return i18n.uninstall({ hubDir: hubDir(), locale, inUse: i18n.inUse({ hubDir: hubDir() }) }); } catch (e) { return { ok: false, why: e.message }; } });
+    H('kitchen:i18n:choose', (locale, scope, clearApps) => { try { const r = i18n.choose({ hubDir: hubDir(), id, locale, scope, clearApps }); L = null; api.applyPlatformMenu(); return { ok: true, ...r }; } catch (e) { return { ok: false, why: e.message }; } });
+    // a language change needs a fresh start; quitting goes through the program's own "save your work?" questions
+    H('kitchen:i18n:restart', () => { app.relaunch(); app.quit(); return { ok: true }; });
     H('kitchen:desktopShortcut', (make) => api.desktopShortcut(make));
     H('kitchen:associateFiles', (on) => api.associateFiles(on !== false));
     H('kitchen:findBlender', (remembered) => api.findBlender(remembered));

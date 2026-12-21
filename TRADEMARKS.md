@@ -1,11 +1,11 @@
 # Kitchen Suite names and logos
 
 The **code** of Kitchen Suite is free software under the GNU General Public License, version 3 or later
-([LICENSE](LICENSE)). You may study, change and share it, and sell copies, as that licence allows.
+([LICENSE](LICENSE)). You may study, change and share it, and sell copies, as that license allows.
 
 The **names and logos** are a different matter. "Kitchen Suite", "Whisk", "Pan", "Spatula", "Diffuser", "Colander",
 "Kitchen Suite Manager", the program icons and the "K" logo identify the official releases published at github.com/notomm/kitchen-suite.
-The GPL is a copyright licence; it does not give permission to use these marks.
+The GPL is a copyright license; it does not give permission to use these marks.
 
 **You may**, without asking:
 - say that your work is *based on*, *compatible with* or *a plug-in for* Kitchen Suite or one of its programs;

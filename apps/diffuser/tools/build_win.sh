@@ -14,7 +14,7 @@ APP=Diffuser; VER_SHORT="1.0.0-beta.1"; VERSION="1.0.0-beta.1"; ELECTRON=33.4.11
 NAME="$APP $VER_SHORT beta"
 DIST="$ROOT/dist"; STAGE="$DIST/$NAME"
 EZIP="${1:-$ROOT/cache/electron-v$ELECTRON-win32-x64.zip}"
-# LuxCoreRender (0.10): pyluxcore from PyPI (Apache-2.0) on a standalone CPython 3.12 (python-build-standalone, PSF + bundled licences)
+# LuxCoreRender (0.10): pyluxcore from PyPI (Apache-2.0) on a standalone CPython 3.12 (python-build-standalone, PSF + bundled licenses)
 LUXVER=2.11.2; PYB="cpython-3.12.8+20241206-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
 PYZIP="$ROOT/cache/$PYB"; LUXWHL="$ROOT/cache/pyluxcore-$LUXVER-cp312-cp312-win_amd64.whl"
 # FFmpeg (0.12): BtbN's LGPL Windows build (LGPL v3), only ffmpeg.exe, for Ogg Theora (Godot) and HAP (Unreal) videos

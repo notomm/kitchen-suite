@@ -411,7 +411,7 @@ function exportMix() { const L = Proj.P.doc.mixer.loop; return exportBufferDialo
 // ================================================================ preferences
 async function openPrefs(tab = 'general') {
   const m = $('#bigModal'), pr = Proj.P.doc.prefs || {};
-  const tabs = [{ id: 'general', label: 'General' }, { id: 'project', label: 'This project' }, { id: 'addons', label: 'Add-ons' }, { id: 'plugins', label: 'Plug-ins' }];
+  const tabs = [{ id: 'general', label: 'General' }, { id: 'project', label: 'This project' }, K.languageTab(), { id: 'addons', label: 'Add-ons' }, { id: 'plugins', label: 'Plug-ins' }];
   let body = '';
   if (tab === 'general') {
     let devices = []; try { devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput'); } catch { }
@@ -432,6 +432,8 @@ async function openPrefs(tab = 'general') {
     body = `<div class="hint">These settings are saved inside this project (.pan) only. A new project always starts with them switched back on.</div>
       <div class="opts"><span>Raw sounds</span><label class="chk" style="margin:0"><input type="checkbox" id="ppRaw" ${pr.rawPrompt !== false ? 'checked' : ''}> Ask whether to keep raw imported, downloaded and recorded sounds in the kit</label>
       <span>When not asking</span><select id="ppRawDef"><option value="kit" ${pr.rawDefault === 'kit' ? 'selected' : ''}>add them to the kit</option><option value="ignore" ${pr.rawDefault === 'ignore' ? 'selected' : ''}>add them to the kit's Ignore folder</option><option value="none" ${pr.rawDefault === 'none' ? 'selected' : ''}>don't add them</option></select></div>`;
+  } else if (tab === 'language') {
+    body = K.languagePane({ rerender: () => openPrefs('language') });
   } else if (tab === 'addons') {
     // Add-ons: built into Pan, switched on here (suite rule). Plug-ins (external) are on the next tab.
     body = K.addonsPane({ addons: [{ id: 'eleven', name: 'ElevenLabs', icon: 'sparkles', on: !!SET.addon_eleven,
@@ -650,7 +652,7 @@ async function init() {
   $('#panFile').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) Proj.openFileObject(f); };
   $('#fileBtn').onclick = fileMenu; $('#soundBtn').onclick = soundMenu; $('#viewBtn').onclick = viewMenu; $('#windowBtn').onclick = (e) => Layout.windowMenu(e.currentTarget); $('#workspaceBtn').onclick = (e) => Layout.workspaceMenu(e.currentTarget);
   $('#saveBtn').onclick = () => Proj.save(); $('#mcpBtn').onclick = openMcpDialog; $('#helpBtn').onclick = () => openDocs('');
-  K.init({ id: 'pan', name: 'Pan', toast }); K.syncSuiteTheme(applySuiteChoice); K.topbar({ claude: $('#mcpBtn'), help: $('#helpBtn') });   // Claude · Report a bug · Help, as in every Kitchen program
+  K.init({ id: 'pan', name: 'Pan', toast, i18nRoots: ['header', '#wsTabs', '.menu', '#splash', '#bigModal', '#askModal', '#busyModal', '#docsModal .pe-head', '#tip', '#tour'] }); K.syncSuiteTheme(applySuiteChoice); K.topbar({ claude: $('#mcpBtn'), help: $('#helpBtn') });   // Claude · Report a bug · Help, as in every Kitchen program
 
   [['#playBtn', 'play', 'Play'], ['#randBtn', 'dice-5', 'Random'], ['#mutBtn', 'wand-sparkles', 'Mutate'], ['#qexpBtn', 'download', 'Quick WAV'], ['#saveSoundBtn', 'star', 'Save as preset'], ['#addKitBtn', 'package', 'Add to kit'], ['#kitAddSound', 'plus', 'Add sound'], ['#kitAddFolder', 'folder-plus', 'New folder'], ['#kitExport', 'package', 'Export kit…']].forEach(([id, i, t]) => { const el = $(id); if (el) el.innerHTML = ic(i, 14) + t; });
   $('#playBtn').onclick = play; $('#wave').onclick = play; $('#randBtn').onclick = randomSound; $('#mutBtn').onclick = mutate; $('#seedBtn').onclick = newSeed;

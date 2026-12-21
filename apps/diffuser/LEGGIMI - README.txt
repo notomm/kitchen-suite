@@ -34,7 +34,7 @@ NEW IN 0.13 - WORLD AUTHORING
   - Screen shaders: Godot post-processing shaders on the whole picture, shown in
     Material shading and in renders, with their parameters. Add them from
     godotshaders.com (desktop app), a .gdshader file or pasted code. Their author
-    and licence stay with them and go into the export (CREDITS.txt).
+    and license stay with them and go into the export (CREDITS.txt).
   - Adjustments (brightness, contrast, saturation) and sky shaders.
   - Godot export: all of the above 1:1. Unreal export: a Post Process Volume,
     height fog and Sky Light; Godot-only shaders are left out, with a warning.

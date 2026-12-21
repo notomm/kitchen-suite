@@ -21,7 +21,7 @@ mv "$DIR/electron.exe" "$DIR/Colander.exe"; rm -f "$DIR/resources/default_app.as
 echo "· desktop shell"; mkdir -p "$DIR/resources/app"; cp -r "$ROOT/app/"{main.js,preload.js,overlay.js,mcp.js,loading.html,package.json,assets,core} "$DIR/resources/app/"
 echo "· interface"; cp -r "$ROOT/colander" "$DIR/resources/colander"
 echo "· ffmpeg (recording)"; mkdir -p "$DIR/resources/ffmpeg"; cp "$FFMPEG" "$DIR/resources/ffmpeg/ffmpeg.exe"; cp "$ROOT/vendor/ffmpeg/"*.txt "$DIR/resources/ffmpeg/"
-echo "· docs + licences"
+echo "· docs + licenses"
 cp "$ROOT/docs/Colander Manual.pdf" "$DIR/"
 cp "$ROOT/ship/README.txt" "$DIR/LEGGIMI - README.txt"; cp "$ROOT/ship/LICENSE.txt" "$DIR/LICENSE.txt"; cp "$ROOT/ship/THIRD-PARTY LICENSES.txt" "$DIR/"
 echo "· icon + version info"; (cd "$ROOT/tools" && node winexe.mjs "$DIR/Colander.exe" "$ROOT/app/assets/icon.ico" "$VER")

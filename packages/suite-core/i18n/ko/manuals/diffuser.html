@@ -1,0 +1,32 @@
+<!-- Kitchen Suite manual chapters (ko). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="welcome">
+<h2 id="welcome" class=""><span class="n">1.</span>환영합니다</h2>
+<p><b>Diffuser</b>는 게임용 실시간 시각 효과를 만듭니다. 불, 연기, 액체, 불꽃, 마법, 빛 번짐, 떠 있는 아이템, 회전하는 포털 같은 것들입니다. <b>Blender</b>(작업 공간, 뷰포트, <kbd>G</kbd> <kbd>R</kbd> <kbd>S</kbd>)와 <b>Godot</b>(노드 트리, 인스펙터, AnimationPlayer 타임라인)에서 이미 아는 것을 가져온, 친근한 Houdini 대안입니다.</p>
+<p>Diffuser는 <b>Whisk</b>(3D 키트), <b>Pan</b>(사운드)과 함께 <b>Kitchen Suite</b>의 일부입니다. 모양, 저장 방식, 동작이 같고 Whisk 키트를 바로 엽니다.</p>
+<h3>0.13 버전으로 할 수 있는 일</h3>
+<ul><li>Godot의 노드 유형(메시, 엠프티, 카메라, 조명)을 쓰는 3D 뷰포트.</li>
+<li>Godot의 <code>GPUParticles3D</code>와 똑같은 <b>파티클 이펙트</b>. 어트랙터와 콜라이더, 바로 쓸 수 있는 프리셋 10개, Blender나 Houdini 스타일의 <b>노드 그래프</b>. <a href="#particles">파티클 이펙트</a> 참고.</li>
+<li>어떤 메시에든 쓰는 <b>Godot 셰이더</b>: <code>.gdshader</code> 코드를 쓰거나, 셰이더 노드를 연결하거나, 완성된 이펙트를 고르세요. <a href="#shaders">셰이더</a> 참고.</li>
+<li>렌더링 뷰포트와 정지 이미지 렌더용 <b>패스 트레이서</b>, AI 노이즈 제거 포함. <a href="#render">렌더링</a> 참고.</li>
+<li><b>동영상 렌더</b>(MP4, WebM, GIF, PNG 시퀀스, 게임 엔진용 플립북 스프라이트 시트). 실시간 머티리얼, 구운 조명, 패스 트레이서, 내 Blender의 Cycles 네 가지 엔진과 모션 블러. <a href="#video">동영상 렌더링</a> 참고.</li>
+<li><b>월드 제작</b>(0.13 신규): 모든 조명, 조명 세트, 전역 조명(VoxelGI, SDFGI, 라이트맵)을 하늘, HDRI, 앰비언트 오클루전, 안개, 렌더 설정과 나란히 두는 월드 작업 공간. 화면 전체에 거는 Godot 후처리 셰이더(godotshaders.com, 파일, 붙여 넣은 코드에서. 라이선스와 제작자 유지). 그리고 월드 전체를 Godot로, 가능하면 Unreal로도 내보내기. <a href="#world-authoring">월드 제작</a> 참고.</li>
+<li><b>게임 엔진용 렌더</b>(0.12 신규): 컷신, 배경, 플립북 텍스처, 360° HDR 하늘을 Godot 4와 Unreal Engine 5가 재생하는 형식(Ogg Theora, 알파가 있는 HAP, MP4, PNG와 EXR 시퀀스)으로 렌더하고, 이를 사용하는 Godot 씬이나 Unreal 가져오기 스크립트도 함께 제공. <a href="#game">게임 엔진용 렌더</a> 참고.</li>
+<li><b>실제 액체</b>(0.11 신규): 액체를 측정된 점도, 밀도, 표면 장력으로 표현. 물, 우유, 올리브유, 메이플 시럽, 꿀, 진흙, 녹은 강철, 현무암 용암 프리셋, 실제 크기에서 제대로 동작하게 하는 <b>배율</b>, 프로젝트마다 보관되는 내 프리셋, 머티리얼 라이브러리의 대응 PBR 머티리얼. <a href="#liquid-physics">액체</a> 참고.</li>
+<li><b>LuxCoreRender 내장</b>(0.10 신규): Diffuser에 포함된 프로덕션 렌더러로 Blender가 필요 없습니다. CPU(또는 GPU)에서 편향 없는 빛, 유리와 액체를 통과하는 커스틱, 양방향 광 경로, 실제 디스플레이스먼트, AI 노이즈 제거. 다른 엔진과 같은 머티리얼, 조명, 월드, 카메라로 이미지와 동영상을 만듭니다. <a href="#render-luxcore">LuxCoreRender</a> 참고.</li>
+<li><b>PBR 머티리얼</b>(0.9 신규): 모든 메시에 완전한 물리 기반 머티리얼(기본 색, 메탈릭, 거칠기, 스페큘러, 노멀, 높이, 앰비언트 오클루전, 방출, 불투명도, 굴절, 클리어코트, 텍스처 맵 포함), 프로젝트마다 머티리얼 라이브러리, Godot·Blender·Unreal로 함께 가는 머티리얼. 선택 애드온 <b>PBR Maker</b>는 프리셋(금, 대리석, 킨츠기, 돌, 금속, 유리, 액체…)과 메시로 끌어 놓기가 있는 머티리얼 작업 공간을 추가합니다. <a href="#materials">머티리얼</a>과 <a href="#pbr-maker">PBR Maker</a> 참고.</li>
+<li><b>Whisk·Blender 연동</b>(0.8 신규): 똑똑한 <code>.wsk</code> 가져오기(키트 라이브러리와 레벨을 따로 선택), 조각별로 뷰포트에 끌어 놓는 Whisk 키트, <code>.wsk</code>로 다시 내보내기, <code>.blend</code>에서 애니메이션 전체 가져오기(모든 액션, 아마추어, 씬 타임라인. 가져올 수 없는 것은 보고서로 안내). <a href="#whisk">Whisk 키트</a>와 <a href="#blender">Blender 파일</a> 참고.</li>
+<li><b>HDRI와 화면 효과</b>(0.7 신규): HDRI로 씬을 비추고(Poly Haven의 CC0 HDRI 15개 내장, 또는 내 .hdr / .exr), 셰이딩 보기·렌더·동영상에서 앰비언트 오클루전, 반사, 안개, 피사계 심도를 켭니다. <a href="#world-hdri">HDRI</a>와 <a href="#world-post">화면 효과</a> 참고.</li>
+<li><b>Quick FX</b>(0.6 신규): 클릭 한 번으로 만드는 게임 이펙트(치유 오라, 폭발, 화염 분출, 마법 방패, 반짝임, 연기, 타격, 독구름, 물 튀김 등)를 픽셀 아트나 하이비트 스타일로 만드는 작업 공간, 내 파티클 스프라이트를 그리는 스프라이트 편집기, 바로 쓸 수 있는 Godot 씬(3D 또는 2D)으로 원클릭 내보내기. <a href="#quickfx">Quick FX</a> 참고.</li>
+<li><b>액체</b>(0.5 신규): Houdini FLIP이나 Blender Mantaflow 같은 FLIP 솔버. 바꾸는 동안 실시간으로 미리 보고, 물보라·거품·기포가 있는 매끄러운 메시로 굽습니다. 프리셋 7개(물, 꿀, 용암, 기름, 진흙, 튀김, 우유), 유입구, 배수구, 자동 콜라이더. <a href="#liquids">액체</a> 참고.</li>
+<li><b>설정 없는 충돌</b>: 보이는 메시가 액체, 가스, 파티클을 스스로 막습니다(청록색 윤곽으로 표시). 메시마다 스위치 하나, 굽기 전마다 점검. <a href="#colliders">콜라이더</a> 참고.</li>
+<li>Houdini Pyro처럼 격자 위에서 시뮬레이션하는 <b>가스와 불</b>: 연기 기둥, 모닥불, 횃불, 폭발. <a href="#gas">가스와 불</a> 참고.</li>
+<li><b>빠른 굽기</b>: 시뮬레이션을 프레임으로 고정하고, <b>구운 조명</b>(반사광이 있는 라이트맵)으로 이미지를 즉시 보여 줍니다. <a href="#bake">굽기</a> 참고.</li>
+<li>Godot 4, Unreal Engine 5, Blender, Houdini(.abc + .vdb), glTF, FBX로 <b>내보내기</b>. 그대로 옮겨지는 것과 변환되는 것을 알려 줍니다. Unreal은 Godot 셰이더를 Unreal 머티리얼로, 파티클을 살아 있는 Niagara 시스템으로 받습니다(업데이트 6 신규). <a href="#export">내보내기</a> 참고.</li>
+<li><b>.blend</b> 파일(내 Blender를 통해), Whisk <b>.wsk</b> 키트, <b>.glb</b>, <b>.gltf</b>, <b>.obj</b>, <b>.fbx</b>, <b>.stl</b>, <b>.ply</b> 모델을 애니메이션과 함께 가져오기.</li>
+<li>Godot <b>AnimationPlayer</b>를 그대로 옮긴 애니메이션: 위치, 회전, 크기, 속성, 베지어, 애니메이션 재생 트랙, 이징, 루프 모드, 자동 재생.</li>
+<li>프로젝트를 하나의 <b>.dfsr</b> 파일로 저장. 복구 사본, 실행 취소와 다시 실행.</li></ul>
+<h3>다음 계획</h3>
+<p>이로써 "The Fluid Update"(0.5~0.7)가 완성되었습니다. <a href="#roadmap">로드맵</a> 참고.</p>
+<figure class=""><img src="img/layout.jpg" alt=""><figcaption>레이아웃 작업 공간: 왼쪽에 씬 패널, 가운데에 뷰포트, 오른쪽에 인스펙터, 아래에 애니메이션 타임라인.</figcaption></figure>
+<div class="tip">아무 버튼 위에나 마우스를 0.5초 올려 두세요. 팁이 설명해 주고, 이 설명서의 해당 페이지로 가는 <b>문서에서 열기 ›</b>가 있습니다. <kbd>F1</kbd>로 언제든 설명서를 엽니다.</div>
+</section>

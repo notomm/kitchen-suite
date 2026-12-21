@@ -1042,7 +1042,7 @@ async function openPrefs(focus = '') {
     <div class="hint">Claude can only read Run Bundles and save critiques; it can’t start, stop or delete anything.</div>` : ''}` : '';
   // the suite's shared Preferences frame (packages/suite-core/ui). All sections are built at once and the side tabs
   // only show one, so every control below keeps its wiring; Add-ons (built in) and Plug-ins (installed) are the suite's panes.
-  const TABS = [{ id: 'general', label: 'General' }, { id: 'testing', label: 'Testing setup', icon: 'cpu' }, { id: 'addons', label: 'Add-ons' }, { id: 'plugins', label: 'Plug-ins' }];
+  const TABS = [{ id: 'general', label: 'General' }, { id: 'testing', label: 'Testing setup', icon: 'cpu' }, K.languageTab(), { id: 'addons', label: 'Add-ons' }, { id: 'plugins', label: 'Plug-ins' }];
   const tab = focus === 'ai' ? 'addons' : TABS.some(t => t.id === focus) ? focus : PREF_TAB;
   const ui = K.prefs(m, { tabs: TABS, tab, onTab: (t) => showPane(t), body: `<section data-pane="general">
     <div class="sect sm">General</div>
@@ -1078,7 +1078,8 @@ async function openPrefs(focus = '') {
     <div class="row"><button id="pScan">${ic('search', 14)} Scan for editors again</button><span class="hint" style="margin:0">Downloads, Desktop, Program Files, Steam, scoop, winget, the Epic launcher’s list…</span></div>
     <div class="hint" style="margin-top:0">The editor runs the project as a game (Godot: --path; Unreal: -game). Unexported projects start slower (imports, shader compiling) and can differ from the export. On weak or virtual graphics cards use the Low GPU mode, or Headless (no window: only crashes and logs are tested).</div>
     <div class="sect sm" data-doc="gamepad">Virtual gamepad</div><div class="box" id="pPad">${padStatus ? esc(padStatus.text) : 'Checking…'}</div>` : ''}</section>
-    <section data-pane="addons"></section><section data-pane="plugins"></section>` });
+    <section data-pane="language"></section><section data-pane="addons"></section><section data-pane="plugins"></section>` });
+  $('[data-pane=language]', m).appendChild(K.languagePane({ rerender: () => openPrefs('language') }));
   const showPane = (t) => { PREF_TAB = t; $$('[data-pane]', m).forEach(p => (p.hidden = p.dataset.pane !== t)); $$('[data-kptab]', m).forEach(b => b.classList.toggle('on', b.dataset.kptab === t)); };
   $('[data-pane=addons]', m).appendChild(K.addonsPane({ addons: NATIVE ? [{ id: 'ai', name: 'AI playtest critique', icon: 'sparkles', on: !!(S.ai?.provider || S.ai?.mcp?.enabled),
     summary: 'Writes a <b>predictive AI opinion</b> of a run with OpenRouter or Claude Code. Off until you add a key or connect Claude.',
@@ -1218,7 +1219,7 @@ async function boot() {
   $('#helpBtn').onclick = () => openDocs();
   $('#mcpBtn').onclick = openClaude;
   // Claude · Report a bug · Help, as in every Kitchen program; bug reports include Colander's build, last run and console
-  K.init({ id: 'colander', name: 'Colander', version: S.info?.version, toast, bugExtra: async () => (await feedbackText('Bug', '')).split('---\n')[1] || '' }); K.syncSuiteTheme(applySuiteChoice);
+  K.init({ id: 'colander', name: 'Colander', version: S.info?.version, toast, i18nRoots: ['.topbar', '#wsTabs', '.menu', '.modal', '#tip', '#tour'], bugExtra: async () => (await feedbackText('Bug', '')).split('---\n')[1] || '' }); K.syncSuiteTheme(applySuiteChoice);
   K.topbar({ claude: $('#mcpBtn'), help: $('#helpBtn'), bug: $('#fbBtn') });
   // plug-ins (ColanderData/plugins): each switched-on module's activate(api) runs once at start
   K.loadSuitePlugins({ app: 'colander', version: VERSION, toast, kitchen: window.kitchen, onRunEvent: (cb) => NATIVE?.run.onEvent(cb) }, '/plugins/');

@@ -1,0 +1,21 @@
+<!-- Kitchen Suite manual chapters (ja). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="start">
+<h2 id="start" class="first">1. ようこそ</h2>
+<p>Spatula は、ゲーム用の 2D パペットや 3D キャラクター・小道具を<b>リギングしてアニメーションさせる</b>プログラムです。Blender や Godot のような使い心地に、After Effects の手軽なレイヤーとキーを組み合わせています。そのアニメーションは <b>Godot の AnimationPlayer アニメーション</b>そのもの（同じトラック、キー、イージング、ループモード）なので、ここで作ったものはゲームでも同じように動きます。</p>
+<p>これはバージョン 1.0.0-beta.1 です：プログラム本体、モデル（<code>.glb</code>、<code>.gltf</code>、<code>.fbx</code>、Whisk の <code>.wsk</code>）と画像（<code>.png</code>、レイヤー付き <code>.ora</code>）の読み込み、ビューポート、AnimationPlayer の完全なタイムライン、<b>2D パペット</b>（1 枚の画像に描いたボーンで、After Effects のパペットワープのように画像を曲げます）と <b>3D リギング</b>（Mixamo 風の自動リグ、手足の IK、Auto-Loop、Floor Snapping / Foot Lock、リターゲット（Mixamo アニメーション対応））、あなたのコンピューター上で動くモデルによる<b>動画からのモーションキャプチャ</b>、<b>Animation Tree</b>（ライブプレビュー付きの Godot の AnimationTree ステートマシン）、そして Godot 4（すぐ使えるシーン）、Blender、Unreal Engine 5 への<b>書き出し</b>。</p>
+<h3>最初の 5 分間</h3><ol>
+<li>スタートウィンドウで <b>3D キャラクター</b>（または <b>2D パペット</b>）を選びます。</li>
+<li><kbd>Ctrl</kbd> + <kbd>I</kbd> を押してモデルや画像を読み込みます。Spatula.exe の隣の <code>examples</code> フォルダーには <code>arm.glb</code>（<i>Wave</i> アニメーション付きの小さなリグ）、<code>kit.wsk</code>（Whisk のキット）、<code>puppet.ora</code>（レイヤー付きの画像）、<code>arm.png</code>（ボーンでリギングする 1 枚の画像）、<code>figure.glb</code>（自動リグ用の人形）、<code>spatula-mascot.glb</code> / <code>.ai</code> / <code>.svg</code> / <code>.png</code>（マスコット、<a href="#mascot">マスコットの紹介</a>を参照）、<code>Walking.glb</code>（Mixamo のボーン名とテスト用の歩きを持つスケルトン、リターゲットのお試し用）があります。</li>
+<li>モデルをクリックしてから <kbd>K</kbd> を押すと、Spatula が再生ヘッドに位置・回転・スケールのキーを書き込みます。</li>
+<li>タイムラインのルーラーの少し先をクリックし、ギズモでモデルを動かします。アニメーションしているので新しいキーが書き込まれます（After Effects のルール）。<kbd>Space</kbd> で再生します。</li>
+<li><kbd>Ctrl</kbd> + <kbd>S</kbd> でプロジェクトを <code>.spat</code> ファイルとして保存します。</li></ol>
+<div class="tip">ボタンの上にマウスを少し置くと、ツールチップが説明し、このマニュアルの該当箇所への <b>ドキュメントで開く ›</b> リンクが表示されます。<kbd>F1</kbd> でいつでもマニュアルを開けます。</div>
+</section>
+
+<section data-chapter="first-start">
+<h2 id="first-start" class="">3. 初回起動</h2>
+<p>Spatula を初めて開くと、<b>Spatula へようこそ</b> ウィンドウが 3 つのことを尋ねます。あとで環境設定からすべて変更できます。</p>
+<figure><img src="docs/img/welcome.jpg" alt=""><figcaption>ようこそウィンドウ：ショートカット、ファイルの種類、ローカルのモーションキャプチャモデル。</figcaption></figure>
+<ul><li><b>デスクトップにショートカットを追加。</b></li><li>ダブルクリックしたときに <b>.spat プロジェクトと .uitheme テーマを Spatula で開く</b>。</li>
+<li><b>ローカルのモーションキャプチャモデルをインストール</b>または<b>今はインストールしない</b>。<a href="#mocap-model">ローカルのモーションキャプチャモデル</a>を読んでください。モデルはあなたのコンピューターにインストールされて実行され、API 呼び出しはありません。スキップすると、インストールするまで<b>モーキャプ</b>ワークスペースは無効です。</li></ul>
+</section>

@@ -1,0 +1,21 @@
+<!-- Kitchen Suite manual chapters (fr). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="start">
+<h2 id="start" class="first">1. Bienvenue</h2>
+<p>Spatula est un programme pour <b>rigger et animer</b> des marionnettes 2D ainsi que des personnages et objets 3D pour les jeux. Il rappelle Blender et Godot, avec les calques et les clés simples d'After Effects, et ses animations sont des <b>animations AnimationPlayer de Godot</b> : mêmes pistes, clés, accélérations et modes de boucle, donc ce que vous faites ici se comporte de la même façon dans votre jeu.</p>
+<p>Ceci est la version 1.0.0-beta.1 : le programme lui-même, l'import de modèles (<code>.glb</code>, <code>.gltf</code>, <code>.fbx</code>, Whisk <code>.wsk</code>) et d'images (<code>.png</code>, <code>.ora</code> à calques), la vue, la timeline AnimationPlayer complète, les <b>marionnettes 2D</b> (des os dessinés sur une seule image qui la plient comme l'outil Marionnette d'After Effects) et le <b>rigging 3D</b> : un rig automatique façon Mixamo, l'IK des membres, Auto-Loop, Floor Snapping / Foot Lock et le reciblage (animations Mixamo comprises), la <b>capture de mouvement depuis une vidéo</b> avec un modèle qui tourne sur votre ordinateur, l'<b>Animation Tree</b> (la machine à états AnimationTree de Godot, avec aperçu en direct) et l'<b>export</b> vers Godot 4 (une scène prête), Blender et Unreal Engine 5.</p>
+<h3>Vos cinq premières minutes</h3><ol>
+<li>Dans la fenêtre d'accueil, choisissez <b>Personnage 3D</b> (ou <b>Marionnette 2D</b>).</li>
+<li>Appuyez sur <kbd>Ctrl</kbd> + <kbd>I</kbd> et importez un modèle ou une image. Le dossier <code>examples</code> à côté de Spatula.exe contient <code>arm.glb</code> (un petit rig avec une animation <i>Wave</i>), <code>kit.wsk</code> (un kit Whisk), <code>puppet.ora</code> (une image à calques), <code>arm.png</code> (une image à rigger avec des os), <code>figure.glb</code> (une figure pour le rig automatique), <code>spatula-mascot.glb</code> / <code>.ai</code> / <code>.svg</code> / <code>.png</code> (la mascotte, voir <a href="#mascot">Voici la mascotte</a>) et <code>Walking.glb</code> (un squelette avec les noms d'os de Mixamo et une marche de test, pour essayer le reciblage).</li>
+<li>Cliquez sur le modèle, puis appuyez sur <kbd>K</kbd> : Spatula écrit des clés de position, de rotation et d'échelle à la tête de lecture.</li>
+<li>Cliquez plus loin sur la règle de la timeline et déplacez le modèle avec le gizmo : comme il est animé, une nouvelle clé est écrite (la règle d'After Effects). Appuyez sur <kbd>Space</kbd> pour lire.</li>
+<li>Appuyez sur <kbd>Ctrl</kbd> + <kbd>S</kbd> pour enregistrer le projet en fichier <code>.spat</code>.</li></ol>
+<div class="tip">Laissez la souris un instant sur un bouton : une infobulle l'explique, avec un lien <b>Ouvrir dans la doc ›</b> vers la bonne partie de ce manuel. <kbd>F1</kbd> ouvre le manuel à tout moment.</div>
+</section>
+
+<section data-chapter="first-start">
+<h2 id="first-start" class="">3. Le premier lancement</h2>
+<p>La première fois que Spatula s'ouvre, la fenêtre <b>Bienvenue dans Spatula</b> pose trois questions. Vous pourrez tout changer plus tard dans les Préférences.</p>
+<figure><img src="docs/img/welcome.jpg" alt=""><figcaption>La fenêtre de bienvenue : raccourci, types de fichiers et le modèle local de capture de mouvement.</figcaption></figure>
+<ul><li><b>Ajouter un raccourci sur le bureau.</b></li><li><b>Ouvrir les projets .spat et les thèmes .uitheme avec Spatula</b> quand vous double-cliquez dessus.</li>
+<li><b>Installer le modèle local de capture de mouvement</b> ou <b>Ne pas l'installer maintenant</b>. Lisez <a href="#mocap-model">Le modèle local de capture de mouvement</a> : il est installé et exécuté sur votre ordinateur, sans appel d'API. Si vous le passez, l'espace de travail <b>Mocap</b> reste désactivé jusqu'à ce que vous l'installiez.</li></ul>
+</section>

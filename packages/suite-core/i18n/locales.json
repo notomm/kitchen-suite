@@ -1,0 +1,17 @@
+{
+  "$comment": "The languages Kitchen Suite knows about. English is built into every program; the others are Language Packs (kitchen-lang-<code>.zip). Order = the order in pickers. Names are shown in their own language (no flags).",
+  "builtIn": "en",
+  "locales": [
+    { "code": "en", "name": "English", "native": "English", "dir": "ltr" },
+    { "code": "it", "name": "Italian", "native": "Italiano", "dir": "ltr" },
+    { "code": "es", "name": "Spanish", "native": "Español", "dir": "ltr" },
+    { "code": "de", "name": "German", "native": "Deutsch", "dir": "ltr" },
+    { "code": "fr", "name": "French", "native": "Français", "dir": "ltr" },
+    { "code": "pt-BR", "name": "Portuguese (Brazil)", "native": "Português (Brasil)", "dir": "ltr" },
+    { "code": "zh-CN", "name": "Chinese (Simplified)", "native": "简体中文", "dir": "ltr" },
+    { "code": "ja", "name": "Japanese", "native": "日本語", "dir": "ltr" },
+    { "code": "ko", "name": "Korean", "native": "한국어", "dir": "ltr" },
+    { "code": "ar", "name": "Arabic", "native": "العربية", "dir": "rtl" },
+    { "code": "tr", "name": "Turkish", "native": "Türkçe", "dir": "ltr" }
+  ]
+}

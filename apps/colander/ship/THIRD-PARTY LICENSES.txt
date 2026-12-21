@@ -6,7 +6,7 @@ THIRD-PARTY LICENSES - Colander
 
 1b. FFmpeg 6.0 (GNU GPL version 3) - resources\ffmpeg\ffmpeg.exe, run as a separate program to record the screen.
    Windows build by gyan.dev, as distributed by the ffmpeg-static project (release b6.0).
-   Full licence text and where to get the source: resources\ffmpeg\LICENSE-GPLv3.txt and resources\ffmpeg\README.txt.
+   Full license text and where to get the source: resources\ffmpeg\LICENSE-GPLv3.txt and resources\ffmpeg\README.txt.
 
 2. Lucide icons (ISC) - https://lucide.dev - bundled as inline SVG in resources/colander/js/icons.js
 

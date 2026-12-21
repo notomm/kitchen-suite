@@ -1,0 +1,24 @@
+<!-- Kitchen Suite manual chapters (fr). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="start">
+<h2 id="start">1. Prise en main</h2>
+<p>Whisk ne demande aucune installation : décompressez le dossier et double-cliquez sur <code>Whisk.exe</code>. La première fois, Windows SmartScreen peut afficher « Windows a protégé votre ordinateur » car l'application n'est pas signée : cliquez sur <b>Informations complémentaires → Exécuter quand même</b>.</p>
+<h3 id="beta">Ceci est une bêta</h3>
+<p>Whisk est en bêta ouverte : presque tout fonctionne, certaines choses vont casser. Enregistrez souvent (<kbd>Ctrl</kbd>+<kbd>S</kbd>) ; Whisk garde aussi une copie de récupération (écran d'accueil › Récupérer la dernière session). Quand quelque chose ne va pas ou n'est pas clair, appuyez sur le bouton <b>bug</b> en haut à droite (<a href="#report-bug">Signaler un bug</a>) : décrivez ce que vous avez fait, et Whisk ouvre sur GitHub un rapport tout prêt avec la version, votre système et les dernières erreurs. Rien n'est jamais envoyé automatiquement.</p>
+<p>Sous Windows, le premier lancement ajoute un raccourci <b>Whisk</b> au menu Démarrer : en cherchant « Whisk », vous trouvez l'application par son nom ; il pointe toujours vers la dernière version ouverte. Pour le retirer, supprimez <i>Whisk</i> de <code>%APPDATA%\Microsoft\Windows\Start Menu\Programs</code>.</p>
+<h3 id="start-screen">L'écran d'accueil</h3>
+<img class="shot" src="img/splash.jpg" alt="Écran d'accueil" style="max-width:760px">
+<p>À chaque lancement, Whisk ouvre un <b>nouveau projet</b> avec le <b>cube par défaut</b> de Whisk (un cube de 2 m, prêt à modifier) et affiche l'écran d'accueil, comme Blender ou After Effects. De là, vous pouvez partir du <b>Cube par défaut</b>, de l'exemple <b>Sol ottoman</b> (un sol de bâtiment de 4 × 4 m fait de prefabs) ou d'un projet <b>Vide</b>, <b>Ouvrir…</b> un fichier, <b>importer un pack</b> (un kit qu'on vous a donné : déposez son .wsk sur la zone de dépôt), ou choisir un <b>fichier récent</b> ou une collection de la bibliothèque Whisk. Fermez-le (ou appuyez sur <kbd>Échap</kbd>) pour continuer sur le cube. <kbd>Ctrl</kbd>+<kbd>N</kbd> et <b>Fichier › Nouveau projet…</b> l'affichent à nouveau. Les nouveaux projets non modifiés ne sont enregistrés nulle part, ils n'encombrent donc jamais votre bibliothèque. Dans les Préférences, vous pouvez masquer l'écran d'accueil ou faire rouvrir à Whisk votre dernier projet.</p>
+<h3 id="tour">La visite guidée</h3>
+<p>Au premier lancement de Whisk, une visite d'une minute met en avant chaque partie de l'interface : appuyez sur <b>OK</b> pour continuer, <b>Retour</b> pour revenir ou <b>Passer</b> pour la fermer. Relancez-la à tout moment depuis <b>Espace de travail ▾ › Faire la visite</b> ou l'écran d'accueil.</p>
+<p>Vos cinq premières minutes :</p>
+<ol>
+<li>Choisissez <b>Cube par défaut</b> ou <b>Sol ottoman</b> sur l'écran d'accueil.</li>
+<li><b>Orbitez</b> avec le bouton gauche de la souris, <b>déplacez</b> la vue avec le bouton droit, <b>zoomez</b> avec la molette. Appuyez sur <kbd>9</kbd> pour la vue iso 2.5D.</li>
+<li>Ouvrez l'onglet <b>Prefabs</b> à gauche et faites glisser une fenêtre sur un mur : elle se colle à plat sur la face.</li>
+<li>Ouvrez l'onglet <b>Textures</b> et faites glisser une texture sur une partie : la partie s'allume en orange, relâchez pour l'appliquer. Maintenez <kbd>Alt</kbd> pour ne texturer que les faces du dessus.</li>
+<li>Faites un clic droit sur un endroit vide de la vue 3D pour ajouter d'autres formes (sphère, cube arrondi, cylindre…) ou des prefabs.</li>
+<li>Appuyez sur <kbd>Ctrl</kbd>+<kbd>E</kbd> (Export rapide) pour obtenir un <code>.glb</code> pour Godot, et sur <kbd>Ctrl</kbd>+<kbd>S</kbd> pour enregistrer votre projet en fichier <code>.wsk</code>.</li>
+</ol>
+<img class="shot" src="img/layout.jpg" alt="Whisk dans l'espace de travail Disposition"><p class="cap">L'espace de travail Disposition : les bibliothèques à gauche, la vue 3D au centre, l'Inspecteur et les réglages de précalcul à droite.</p>
+<div class="note">Survolez un bouton pendant une seconde : une infobulle l'explique et propose un lien <b>Ouvrir dans la doc</b> vers le bon chapitre de ce manuel. <kbd>F1</kbd> ouvre le manuel à tout moment.</div>
+</section>

@@ -1,0 +1,30 @@
+<!-- Kitchen Suite manual chapters (ko). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="welcome">
+<h2>1. 시작하기</h2>
+<p>Colander는 완성된 게임 빌드를 원숭이처럼 테스트합니다. 게임을 시작하고, 아무 키나 누르고, 게임 창 안에서 마우스를 움직이고 클릭하면서 무슨 일이 일어나는지 지켜봅니다. 게임이 충돌하거나 멈추면 Colander가 동영상, 전체 로그, 스크린샷, 짧은 요약을 남기므로 무엇 때문에 그렇게 됐는지 정확히 볼 수 있습니다. 구멍을 찾아내서 이름이 Colander(체)입니다.</p>
+<p>모든 일은 내 컴퓨터에서 일어납니다. 검사에는 AI를 쓰지 않고, 계정도 없으며, 아무것도 업로드하지 않습니다. 유일한 예외는 선택 사항인 <a href="#ai-testing">AI 플레이테스트 비평</a>으로, 직접 OpenRouter 키를 추가하거나 Claude를 연결하기 전까지 꺼져 있습니다.</p>
+<div class="warn"><b>이것은 1.0.0-beta.1 버전입니다</b>: 차례로 실행되는 결정적 검사 6가지(Smoke, Asset / Log Audit, Input / Bounds, Monkey, Leak Watch, Soak), 일시 정지 / 계속, Colander가 컴퓨터를 쓰는 동안 화면 위쪽에 표시되는 라벨, 버전 확인이 있는 즐겨찾는 엔진, Run Bundle 정리, 선택 사항인 AI 비평. 실행(네이티브, Wine·WSL·VirtualBox를 통해, 또는 내보내지 않은 Godot / Unreal 프로젝트를 편집기로), 시드 기반 키보드·마우스·게임패드 입력, 충돌과 멈춤 감지, 실시간 미리 보기, 동영상, 실행마다 Run Bundle 폴더.</div>
+<h3 id="first-start">처음 실행</h3>
+<p>Colander는 설치가 필요 없습니다. 폴더의 압축을 풀고 <code>Colander.exe</code>를 두 번 클릭하세요. 처음에는 프로그램에 코드 서명이 없어서 Windows SmartScreen이 “Windows의 PC 보호”라고 표시할 수 있습니다. <b>추가 정보 › 실행</b>을 클릭하세요. <code>Colander.exe</code>만 따로 다른 곳에 복사하지 마세요. 옆에 있는 파일이 필요합니다. 대신 바탕 화면 바로 가기를 쓰세요.</p>
+<p><b>환영</b> 대화 상자에서 바탕 화면 바로 가기와 테마 파일(<code>.uitheme</code>)을 Colander로 열지 고를 수 있습니다. 둘 다 나중에 환경설정에서 바꿀 수 있습니다.</p>
+<figure><img src="img/welcome.jpg" alt=""><figcaption>처음 실행할 때의 환영 대화 상자.</figcaption></figure>
+<h3 id="start-window">시작 창</h3>
+<p>Colander는 열 때마다 시작 창을 보여 줍니다: <b>빌드 선택…</b>, 놓기 영역, <b>최근 빌드</b>, <b>마지막 실행 복구</b>(있을 때), 둘러보기, 설명서. <kbd>Esc</kbd>나 <b>닫기</b>를 누르면 기본 작업 공간으로 갑니다. <b>시작할 때 이 창 보기</b>를 해제하면 건너뛰고, 보기 ▾ › 시작 창으로 다시 볼 수 있습니다.</p>
+<figure><img src="img/start-window.jpg" alt=""><figcaption>시작 창.</figcaption></figure>
+<h3 id="first-test">첫 테스트, 단계별로</h3>
+<ol><li>게임의 <code>.exe</code>를 창에 놓으세요(또는 <kbd>Ctrl</kbd>+<kbd>O</kbd>).</li>
+<li><b>디버그 옵션</b>에서 프리셋을 고르세요. 처음에는 <i>스모크 테스트</i>가 좋습니다.</li>
+<li><b>실행 시작</b>(또는 <kbd>Space</kbd>)을 누르세요. <b>실행</b> 패널의 타이머와 <b>콘솔</b>의 게임 메시지를 지켜보세요.</li>
+<li>끝나면 <b>보고서</b> 패널에 <i>통과</i>, <i>충돌</i>, <i>멈춤</i> 중 하나가 표시되고, 버튼으로 로그와 녹화를 열 수 있습니다.</li></ol>
+<h3 id="engine-howto">Godot나 Unreal 게임 테스트하기</h3>
+<p>방법은 두 가지입니다. 둘 다 같은 방식으로 시작합니다. Colander 창에 무언가를 끌어 놓으세요.</p>
+<table><tr><th></th><th>빠르게: 프로젝트 자체</th><th>정확하게: 내보낸 게임</th></tr><tr><td>놓는 것</td><td>프로젝트 폴더(<code>project.godot</code>나 <code>.uproject</code>가 있는 폴더)</td><td>내보낸 게임: <code>.exe</code> 또는 그것이 들어 있는 폴더</td></tr><tr><td>필요한 것</td><td>Godot나 Unreal 편집기(Colander가 찾아 줍니다)</td><td>내보내기(클릭 몇 번, 아래 참고)</td></tr><tr><td>적합한 용도</td><td>작업 중의 일상적인 테스트</td><td>플레이어가 받게 될 것: 출시 전에 테스트</td></tr></table>
+<p><b>빠른 방법.</b> 프로젝트 폴더를 놓으세요. 처음에는 Colander가 프로젝트라고 알려 주고, 컴퓨터에서 찾은 Godot나 Unreal 편집기를 프로젝트와 같은 버전부터 보여 줍니다. <b>이 Godot 사용</b>(또는 <b>이 Unreal Engine 사용</b>)을 클릭한 다음 <b>실행 시작</b>을 누르세요. 아무것도 찾지 못했다면 <b>선택…</b>을 클릭하고 편집기 프로그램(예: 내려받은 <code>Godot_v4.2-stable_win64.exe</code>, 또는 <code>Epic Games › UE_5.x › Engine › Binaries › Win64</code>의 <code>UnrealEditor.exe</code>)을 고르세요. Colander가 기억합니다.</p>
+<figure><img src="img/project-setup.jpg" alt=""><figcaption>Godot 프로젝트를 놓은 모습: Colander가 Godot를 찾아 두 방법을 설명합니다.</figcaption></figure>
+<p><b>정확한 방법, Godot:</b> Godot에서 <b>프로젝트 › 내보내기…</b>를 열고, <b>추가…</b>를 클릭해 <b>Windows Desktop</b>(또는 내 시스템)을 고르고, <b>Export Console Wrapper</b>를 체크하고(Colander가 게임 메시지를 볼 수 있도록), <b>프로젝트 내보내기…</b>를 클릭해 폴더에 저장하세요. 그 <code>.exe</code>나 폴더를 Colander에 놓으세요.</p>
+<p><b>정확한 방법, Unreal:</b> Unreal에서 <b>Platforms › Windows › Package Project</b>를 고르고 폴더를 지정한 뒤 기다리세요. 그 폴더를 Colander에 놓으면 안에 있는 게임을 찾습니다.</p>
+<div class="tip">무엇을 가지고 있는지 모르겠다면? 그냥 놓아 보세요. Colander가 게임인지, 프로젝트인지, 다른 것인지 알려 주고 다음에 할 일을 안내합니다.</div>
+<h3 id="tour">둘러보기</h3>
+<p>Colander를 처음 실행하면 2분짜리 둘러보기가 창의 각 부분을 보여 줍니다. <b>확인</b>으로 다음, <b>뒤로</b>로 이전, <b>건너뛰기</b>로 닫습니다. 작업 공간 ▾ › 둘러보기, 시작 창, 환경설정에서 다시 시작할 수 있습니다.</p>
+<figure><img src="img/tour.jpg" alt=""><figcaption>둘러보기의 한 단계.</figcaption></figure>
+</section>

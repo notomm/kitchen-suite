@@ -1,0 +1,30 @@
+<!-- Kitchen Suite manual chapters (pt-BR). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="welcome">
+<h2>1. Primeiros passos</h2>
+<p>O Colander testa um build pronto do seu jogo do jeito que um macaco faria: ele abre o jogo, aperta teclas aleatórias, mexe e clica com o mouse dentro da janela do jogo e observa o que acontece. Quando o jogo trava ou congela, o Colander guarda o vídeo, o log completo, uma captura de tela e um resumo curto, para você ver exatamente o que levou àquilo. Ele se chama Colander (escorredor) porque encontra os buracos.</p>
+<p>Tudo acontece no seu computador. As verificações não usam IA, não há conta e nada é enviado. A única exceção é a <a href="#ai-testing">crítica de playtest com IA</a> opcional, que fica desligada até você mesmo adicionar uma chave do OpenRouter ou conectar o Claude.</p>
+<div class="warn"><b>Esta é a versão 1.0.0-beta.1</b>: seis verificações determinísticas rodando uma depois da outra (Smoke, Asset / Log Audit, Input / Bounds, Monkey, Leak Watch, Soak), Pausar / Retomar, um aviso no topo da tela enquanto o Colander usa o computador, motores favoritos com verificação de versão, limpeza de Run Bundles, uma crítica com IA opcional; execução (nativa, pelo Wine, WSL ou VirtualBox, ou um projeto Godot / Unreal não exportado pelo editor dele), entrada de teclado, mouse e gamepad com semente, detecção de travamentos e congelamentos, uma Prévia ao vivo, vídeo e uma pasta Run Bundle para cada teste.</div>
+<h3 id="first-start">A primeira execução</h3>
+<p>O Colander não precisa de instalação: descompacte a pasta e clique duas vezes em <code>Colander.exe</code>. Na primeira vez, o Windows SmartScreen pode dizer “O Windows protegeu o computador” porque o programa não tem assinatura de código: clique em <b>Mais informações › Executar assim mesmo</b>. Nunca copie o <code>Colander.exe</code> sozinho para outro lugar: ele precisa dos arquivos ao lado. Use o atalho da área de trabalho.</p>
+<p>A janela de <b>Boas-vindas</b> oferece um atalho na área de trabalho e abrir os arquivos de tema (<code>.uitheme</code>) com o Colander. As duas coisas podem ser mudadas depois nas Preferências.</p>
+<figure><img src="img/welcome.jpg" alt=""><figcaption>A janela de boas-vindas na primeira execução.</figcaption></figure>
+<h3 id="start-window">A janela inicial</h3>
+<p>Toda vez que o Colander abre, ele mostra a janela inicial: <b>Escolher build…</b>, uma área de soltar, seus <b>builds recentes</b>, <b>Recuperar o último teste</b> (quando houver), o tour e o manual. Aperte <kbd>Esc</kbd> ou <b>Fechar</b> para ir ao espaço de trabalho Principal. Desmarque <b>Mostrar esta janela ao iniciar</b> para pulá-la; Exibir ▾ › Janela inicial mostra de novo.</p>
+<figure><img src="img/start-window.jpg" alt=""><figcaption>A janela inicial.</figcaption></figure>
+<h3 id="first-test">Seu primeiro teste, passo a passo</h3>
+<ol><li>Solte o <code>.exe</code> do seu jogo na janela (ou aperte <kbd>Ctrl</kbd>+<kbd>O</kbd>).</li>
+<li>Escolha uma predefinição em <b>Opções de depuração</b>: <i>Teste de fumaça</i> é uma boa primeira escolha.</li>
+<li>Clique em <b>Iniciar teste</b> (ou <kbd>Space</kbd>). Acompanhe o cronômetro no painel <b>Teste</b> e as mensagens do jogo no <b>Console</b>.</li>
+<li>No fim, o painel <b>Relatório</b> mostra <i>aprovado</i>, <i>travou</i> ou <i>congelou</i>, e botões abrem o log e a gravação.</li></ol>
+<h3 id="engine-howto">Testando seu jogo Godot ou Unreal</h3>
+<p>Há dois jeitos. Os dois começam igual: arraste algo para a janela do Colander.</p>
+<table><tr><th></th><th>Rápido: o próprio projeto</th><th>Exato: o jogo exportado</th></tr><tr><td>O que você solta</td><td>A pasta do projeto (a que tem o <code>project.godot</code>, ou o <code>.uproject</code>)</td><td>O jogo exportado: o <code>.exe</code> ou a pasta onde ele está</td></tr><tr><td>O que você precisa</td><td>Seu editor do Godot ou da Unreal (o Colander encontra)</td><td>Uma exportação (alguns cliques, veja abaixo)</td></tr><tr><td>Bom para</td><td>Testes do dia a dia enquanto você trabalha</td><td>O que seus jogadores recebem: teste antes de lançar</td></tr></table>
+<p><b>Jeito rápido.</b> Solte a pasta do projeto. Na primeira vez, o Colander diz que é um projeto e mostra os editores do Godot ou da Unreal que encontrou no seu computador, primeiro o da mesma versão do projeto. Clique em <b>Usar este Godot</b> (ou <b>Usar esta Unreal Engine</b>) e depois em <b>Iniciar teste</b>. Se ele não encontrou nada, clique em <b>Escolher…</b> e selecione o programa do editor (por exemplo o <code>Godot_v4.2-stable_win64.exe</code> que você baixou, ou o <code>UnrealEditor.exe</code> em <code>Epic Games › UE_5.x › Engine › Binaries › Win64</code>). O Colander lembra.</p>
+<figure><img src="img/project-setup.jpg" alt=""><figcaption>Soltando um projeto Godot: o Colander encontrou o Godot e explica os dois jeitos.</figcaption></figure>
+<p><b>Jeito exato, Godot:</b> no Godot, abra <b>Projeto › Exportar…</b>, clique em <b>Adicionar…</b> e escolha <b>Windows Desktop</b> (ou o seu sistema), marque <b>Export Console Wrapper</b> (para o Colander ver as mensagens do jogo), clique em <b>Exportar projeto…</b> e salve em uma pasta. Solte o <code>.exe</code> ou essa pasta no Colander.</p>
+<p><b>Jeito exato, Unreal:</b> na Unreal, escolha <b>Platforms › Windows › Package Project</b>, escolha uma pasta e espere. Solte essa pasta no Colander: ele encontra o jogo lá dentro.</p>
+<div class="tip">Não sabe o que você tem? É só soltar. O Colander diz se é um jogo, um projeto ou outra coisa, e o que fazer depois.</div>
+<h3 id="tour">O tour guiado</h3>
+<p>Na primeira vez que você abre o Colander, um tour de dois minutos mostra cada parte da janela. Clique em <b>OK</b> para seguir, <b>Voltar</b> para voltar ou <b>Pular</b> para fechar. Comece de novo em Espaço de trabalho ▾ › Fazer o tour, na janela inicial ou nas Preferências.</p>
+<figure><img src="img/tour.jpg" alt=""><figcaption>Um passo do tour guiado.</figcaption></figure>
+</section>

@@ -1,0 +1,48 @@
+{
+  "format": "kitchen-lang",
+  "formatVersion": 1,
+  "locale": "es",
+  "name": "Spanish",
+  "native": "Español",
+  "dir": "ltr",
+  "version": "1.0.0-beta.1",
+  "draft": true,
+  "credits": "Initial AI-drafted translation (made with Claude). It needs review by a native speaker: corrections are very welcome.",
+  "reviewers": [],
+  "completion": {
+    "overall": 21,
+    "ui": {
+      "common": 100,
+      "whisk": 17,
+      "pan": 22,
+      "spatula": 14,
+      "diffuser": 12,
+      "colander": 16,
+      "kitchen-suite-manager": 100
+    },
+    "manuals": {
+      "whisk": 4,
+      "pan": 4,
+      "spatula": 3,
+      "diffuser": 2,
+      "colander": 7,
+      "kitchen-suite-manager": 100
+    }
+  },
+  "files": [
+    "ui/common.json",
+    "ui/whisk.json",
+    "ui/pan.json",
+    "ui/spatula.json",
+    "ui/diffuser.json",
+    "ui/colander.json",
+    "ui/kitchen-suite-manager.json",
+    "manuals/whisk.html",
+    "manuals/pan.html",
+    "manuals/spatula.html",
+    "manuals/diffuser.html",
+    "manuals/colander.html",
+    "manuals/kitchen-suite-manager.html"
+  ],
+  "size": 123510
+}

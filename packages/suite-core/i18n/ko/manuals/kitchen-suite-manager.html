@@ -1,0 +1,61 @@
+<!-- Kitchen Suite manual chapters (ko). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="apps">
+<h2 id="apps">앱</h2>
+<p>프로그램마다 카드 한 장: 버전, 해당 채널의 최신 버전, 디스크 사용량, 다음에 할 일을 알려 주는 버튼(<b>설치</b>, <b>업데이트</b>, <b>열기</b>). <b>모두 업데이트</b>는 새 버전이 있는 모든 프로그램을 업데이트합니다. <b>⋯</b> 메뉴에는 <i>폴더에서 보기</i>, <i>확인</i>(프로그램 파일이 제자리에 있는지 검사), <i>복구</i>(같은 버전을 다시 다운로드), <i>새로운 기능</i>, 프로그램의 <i>릴리스 채널</i>, <i>제거</i>가 있습니다.</p>
+<table><tr><th>컴퓨터</th><th>Manager가 설치하는 것</th><th>위치(설정 ▸ 설치 폴더)</th></tr>
+<tr><td>Windows</td><td>릴리스의 포터블 .zip</td><td><code>%LOCALAPPDATA%\Programs\Kitchen Suite\&lt;Program&gt;</code></td></tr>
+<tr><td>macOS</td><td><code>&lt;Program&gt;.app</code>이 든 .zip</td><td><code>~/Applications/Kitchen Suite</code></td></tr>
+<tr><td>Linux</td><td>AppImage</td><td><code>~/Applications</code></td></tr></table>
+<p>직접 설치한 프로그램(Windows 설치 프로그램, .dmg, .deb)도 한 번 실행한 뒤에는 찾아지며, <i>직접 설치함</i>으로 표시됩니다. 제거는 프로그램 자체의 제거 프로그램을 실행하거나(Windows) 휴지통으로 옮깁니다. .deb는 소프트웨어 센터에서 제거하세요. 제거해도 프로젝트, 설정, 플러그인은 절대 지워지지 않습니다.</p>
+<figure style="margin:12px 0"><img src="img/apps.jpg" alt="앱 페이지: 프로그램마다 카드 한 장, 버전·채널·크기·다음 할 일 표시." style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">앱 페이지: 프로그램마다 카드 한 장, 버전·채널·크기·다음 할 일 표시.</figcaption></figure>
+</section>
+
+<section data-chapter="channels">
+<h2 id="channels">릴리스 채널</h2>
+<table><tr><th>채널</th><th>받는 것</th></tr>
+<tr><td><b>안정</b></td><td>완성된 릴리스만(GitHub의 "Latest release"). 기본값.</td></tr>
+<tr><td><b>릴리스 후보</b></td><td>릴리스 후보(<code>-rc</code>)와 안정 릴리스 중 더 새로운 것.</td></tr>
+<tr><td><b>베타</b></td><td>모두: 베타, 릴리스 후보, 안정 릴리스 중 가장 새로운 것.</td></tr></table>
+<p>Kitchen Suite가 베타인 동안 베타 Manager는 <b>베타</b> 채널로 시작하므로, 첫 안정 릴리스 전에도 설치할 것이 있습니다.</p>
+<p>앱 페이지 위쪽의 채널은 스위트 전체에 적용됩니다. 프로그램마다 따로 채널을 둘 수도 있습니다(⋯ ▸ 릴리스 채널). 프로그램들도 자체 업데이트 확인에 같은 선택을 씁니다.</p>
+</section>
+
+<section data-chapter="plugins">
+<h2 id="plugins">플러그인</h2>
+<p><b>애드온</b>은 프로그램에 이미 들어 있어 환경설정에서 켜는 기능입니다. <b>플러그인</b>은 따로 만들어지며 직접 설치합니다. 여기서는 모든 프로그램의 플러그인을 보고, 켜거나 끄고, 제거하고, 파일에서 설치하고(먼저 프로그램을 고르세요), 스위트의 <code>plugins-registry.json</code>에 있는 <b>공식 플러그인</b>을 GitHub에서 내려받아 확인한 뒤 설치할 수 있습니다. 변경 사항은 프로그램을 다시 시작한 뒤 적용됩니다.</p>
+<figure style="margin:12px 0"><img src="img/plugins.jpg" alt="모든 프로그램의 플러그인을 한곳에서, 그리고 공식 목록." style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">모든 프로그램의 플러그인을 한곳에서, 그리고 공식 목록.</figcaption></figure>
+</section>
+
+<section data-chapter="themes">
+<h2 id="themes">테마</h2>
+<p>프로그램과 같은 테마 사용자 지정 패널을 스위트 전체에 씁니다. 테마를 고르고(또는 색상, 글꼴, 크기, 둥글기를 바꾸고) 미리 보기를 본 다음 <b>스위트에 테마 적용</b>을 누르세요. <b>Default Dark</b>와 <b>Default Light</b>는 각 프로그램에 <i>각자의</i> 어두운 또는 밝은 테마(각자의 강조 색)를 줍니다. 그 밖의 선택은 모든 프로그램에 같은 테마를 줍니다. 열려 있는 프로그램은 그 프로그램으로 돌아갈 때 바뀝니다. 그 뒤에도 각 프로그램의 테마 사용자 지정 창에서 따로 바꿀 수 있습니다. 테마 파일(<code>.uitheme</code>)은 어디서나 작동합니다.</p>
+<figure style="margin:12px 0"><img src="img/themes.jpg" alt="테마: 프로그램과 같은 테마 사용자 지정 패널과 스위트에 테마 적용." style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">테마: 프로그램과 같은 테마 사용자 지정 패널과 스위트에 테마 적용.</figcaption></figure>
+</section>
+
+<section data-chapter="recent">
+<h2 id="recent">최근 프로젝트</h2>
+<p>설치된 프로그램에서 최근에 저장하거나 연 파일을, 프로젝트 안에 저장된 그림이 있으면 함께 보여 줍니다. 클릭하면 해당 프로그램에서 파일을 열고, 오른쪽 클릭으로 <i>폴더에서 보기</i>를 할 수 있습니다.</p>
+<figure style="margin:12px 0"><img src="img/recent.jpg" alt="최근 프로젝트, 각 프로젝트 안에 저장된 그림과 함께." style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">최근 프로젝트, 각 프로젝트 안에 저장된 그림과 함께.</figcaption></figure>
+</section>
+
+<section data-chapter="settings">
+<h2 id="settings">설정</h2>
+<ul><li><b>설치 폴더</b>, <b>릴리스 채널</b>, <b>업데이트 확인</b>(6시간마다 백그라운드에서. 오프라인이면 아무 일도 없음).</li>
+<li><b>로그인할 때 시작</b>(숨김 상태로 열림)과 <b>시스템 트레이 / 메뉴 막대에 유지</b>(창을 닫아도 계속 실행).</li>
+<li><b>백업 / 복원</b>: 모든 프로그램의 테마, 설정, 작업 공간, 플러그인 선택을 담은 <code>.kitchen-backup</code> 파일 하나. 프로젝트, 라이브러리, 플러그인 자체, 비밀 정보(Claude Code 토큰, API 키)는 절대 들어가지 않습니다.</li></ul>
+<p>오프라인일 때 Manager는 마지막으로 본 목록을 보여 줍니다. 설치된 프로그램은 열리고 플러그인과 테마도 작동합니다. 설치와 업데이트는 연결될 때까지 기다립니다.</p>
+</section>
+
+<section data-chapter="language">
+<h2 id="language">언어</h2>
+<p>Kitchen Suite는 메뉴, 환경설정, 대화 상자, 각 설명서의 첫 장들을 English, Italiano, Español, Deutsch, Français, Português (Brasil), 简体中文, 日本語, 한국어, العربية, Türkçe로 보여 줄 수 있습니다. 프로그램은 처음 실행할 때 어떤 언어를 쓸지 묻습니다(나중에 설정 ▸ 언어나 앱 페이지 위쪽 메뉴에서 바꿀 수 있습니다).</p>
+<p><b>언어</b> 페이지에는 이 컴퓨터에 있는 <b>언어 팩</b>과 내려받을 수 있는 언어 팩이 크기와 번역된 비율과 함께 나옵니다. 팩은 한 번만 내려받으면 모든 프로그램이 함께 씁니다. <b>스위트 전체에 언어 적용</b>을 켜면 모든 프로그램이 여기서 고른 언어를 쓰고, 끄면 각 프로그램이 자기 선택(각 프로그램의 환경설정 ▸ 언어)을 유지합니다. 프로그램은 다시 시작한 뒤에 언어가 바뀌며, Manager가 대신 다시 시작해 주겠다고 제안합니다.</p>
+<p>새 팩을 설치한 뒤에는 이전 팩을 남길지 제거할지 고릅니다. 사용하지 않는 팩에는 <b>제거</b> 버튼이 있습니다. 영어는 내장되어 있어 항상 있습니다. 연결이 없거나 팩이 준비되기 전에는 Kitchen Suite가 영어로 유지됩니다.</p>
+<p>영어가 아닌 모든 언어는 AI로 만든 초안이며 아직 원어민의 검토가 필요합니다. 수정은 언제나 환영합니다: <a href="https://github.com/notomm/kitchen-suite/blob/main/CONTRIBUTING.md#how-to-translate-kitchen-suite">Kitchen Suite 번역 방법</a>을 참고하세요.</p>
+</section>
+
+<section data-chapter="report-bug">
+<h2 id="report-bug">버그 신고</h2>
+<p>오른쪽 위의 bug 버튼을 누르면 짧은 양식이 열리고, 이어서 버전과 시스템 정보가 채워진 이슈가 <a href="https://github.com/notomm/kitchen-suite/issues">github.com/notomm/kitchen-suite</a>에 준비됩니다.</p>
+<p class="lead" style="margin-top:40px">Kitchen Suite Manager © Tommaso Monaco and the Kitchen Suite contributors · GNU GPL v3.0 이상으로 배포되는 자유 소프트웨어.</p>
+</section>

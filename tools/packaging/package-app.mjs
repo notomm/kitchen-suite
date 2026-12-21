@@ -70,9 +70,9 @@ function stage(app) {
     if (!fs.existsSync(src)) { console.warn(`  ! component "${c}" is not prepared for ${host.key}: run  npm run prepare:components -- ${app.id}  (building without it)`); continue; }
     fs.cpSync(src, res, { recursive: true, verbatimSymlinks: true });
   }
-  // 5. read-me, licences and the manual next to the program (Windows / Linux folder root; inside Contents/ on macOS)
+  // 5. read-me, licenses and the manual next to the program (Windows / Linux folder root; inside Contents/ on macOS)
   fs.mkdirSync(beside, { recursive: true });
-  // every program is GPL-3.0-or-later: the licence text and the trademark note go next to it
+  // every program is GPL-3.0-or-later: the license text and the trademark note go next to it
   fs.copyFileSync(path.join(ROOT, 'LICENSE'), path.join(beside, 'LICENSE.txt'));
   fs.copyFileSync(path.join(ROOT, 'TRADEMARKS.md'), path.join(beside, 'TRADEMARKS.txt'));
   fs.copyFileSync(path.join(ROOT, 'PLUGIN-EXCEPTION.md'), path.join(beside, 'PLUGIN-EXCEPTION.txt'));
@@ -112,7 +112,7 @@ function config(app, s) {
     npmRebuild: false,
     directories: { app: s.shell, output: path.join(s.base, 'out'), buildResources: path.join(s.st, 'build') },
     files: ['**/*'],
-    // Licence, readme and manual sit beside the executable on Windows and Linux. On macOS loose files in
+    // License, readme and manual sit beside the executable on Windows and Linux. On macOS loose files in
     // Spatula.app/Contents/ break code signing ("code object is not signed at all"), so there they go in Resources.
     extraResources: [{ from: s.res, to: '.', filter: ['**/*'] }, ...(host.os === 'macos' ? [{ from: s.beside, to: '.', filter: ['**/*'] }] : [])],
     extraFiles: host.os === 'macos' ? [] : [{ from: s.beside, to: '.', filter: ['**/*'] }],

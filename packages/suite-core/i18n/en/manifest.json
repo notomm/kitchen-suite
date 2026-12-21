@@ -1,0 +1,20 @@
+{
+  "format": "kitchen-lang",
+  "locale": "en",
+  "version": "1.0.0-beta.1",
+  "draft": false,
+  "credits": "The original text.",
+  "builtIn": true,
+  "completion": {
+    "overall": 100,
+    "ui": {
+      "common": 100,
+      "whisk": 100,
+      "pan": 100,
+      "spatula": 100,
+      "diffuser": 100,
+      "colander": 100,
+      "kitchen-suite-manager": 100
+    }
+  }
+}

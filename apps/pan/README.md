@@ -10,7 +10,7 @@ Workspaces, in order: **Voice · SFX · Cries · Quick FX · MIDI · Mixer · Cu
 - **MIDI**: piano roll, play and record from the computer keyboard or a MIDI controller, synth / drum-kit instruments, instruments made from your Voice, SFX and Cries sounds (sampler), .mid import/export, and a **track generator** (style, key, chords, BPM, instruments → editable MIDI tracks).
 - **Quick FX**: drop, import or record one sound and give it a "look" in one click (Pan Retro, Game Boy, Radio, Cave, Robot…), plus trim, normalize, noise reduction and a stem splitter.
 - **Mixer**: audio and MIDI tracks, clips (move, trim, fades, split, copy, speed/pitch, reverse, **time stretch**), multi-track recording from audio interfaces (In 1 / In 2 / In 1+2), monitoring through the effects, **guitar/bass amps and pedals** (amp + cabinet, fuzz, chorus, flanger, phaser, wah, gate), tempo/snap/cycle/metronome, channel strips, master bus, **channel patches**, **Simple / Advanced view**, a **Pitch & Time editor** (Melodyne-style notes, formant, time), undo, bounce to WAV/MP3.
-- **Library**: search Freesound (free API key) and Wikimedia Commons and drag sounds straight in; author and licence are kept.
+- **Library**: search Freesound (free API key) and Wikimedia Commons and drag sounds straight in; author and license are kept.
 - **Import** Ableton Live projects (clips, mix, common effects) and Logic Pro / GarageBand projects (audio files + tempo), always with a warning about what gets simplified.
 - **Projects**: `.pan` files with all their audio inside, a start window with recent projects, and crash recovery.
 - **Kits**: collections of sounds (recipes, audio and MIDI) with nested folders and **Ignore folders** (kept in the project, never exported). **Export kit** writes a folder of WAV, MP3 or MIDI files with the same sub-folders. **Import folder** turns a folder on your computer back into a kit (audio and MIDI only). **File > Quick export as WAV** (Ctrl+E) saves one sound in two clicks.
@@ -29,7 +29,7 @@ The ready-made build is **`Pan 1.0.0-beta.1 (Windows).zip`**: unzip it and doubl
 
 ### Build it yourself
     tools/build_win.sh electron-v33.4.11-win32-x64.zip cpython-3.12.8+20241206-x86_64-pc-windows-msvc-install_only_stripped.tar.gz OUT [node_modules with resedit]
-It unzips Electron, renames it to Pan.exe, copies `desktop/` to `resources/app`, the Python sources, `static/` and `examples/` to `resources/pan`, the standalone Python to `resources/python`, then sets Pan.exe's icon and version info (`tools/winexe.mjs`, "Pan" as the program name). Add `desktop/ship/LEGGIMI - README.txt`, `Pan Manual.pdf` (print `static/docs.html`) and the licence files, and zip.
+It unzips Electron, renames it to Pan.exe, copies `desktop/` to `resources/app`, the Python sources, `static/` and `examples/` to `resources/pan`, the standalone Python to `resources/python`, then sets Pan.exe's icon and version info (`tools/winexe.mjs`, "Pan" as the program name). Add `desktop/ship/LEGGIMI - README.txt`, `Pan Manual.pdf` (print `static/docs.html`) and the license files, and zip.
 
 To try the desktop shell from the sources: `cd desktop && npx electron@33.4.11 .` (it runs `../pan.py` with your Python).
 
@@ -69,6 +69,6 @@ Pan has a built-in splitter (approximate). Choosing **Demucs** in *Split stems* 
 - `examples/plugins/`: two example plug-ins
 - `tools/`: dev tools (icon builder + emoji map); not needed to run Pan
 - `static/js/layout.js` (panels, docks, workspaces), `panels.js` (Inputs, Meter, Tuner), `tour.js`, `icons.js` (generated)
-- `pan.spec`, `build_exe.bat`, `icon.ico`: packaging. See `THIRD_PARTY.md` for licences.
+- `pan.spec`, `build_exe.bat`, `icon.ico`: packaging. See `THIRD_PARTY.md` for licenses.
 
 To add a voice: `PRESETS` in `tts_presets.py`. To add a parameter help text: `helptext.py`, and add the line to the parameter table in `static/docs.html`.

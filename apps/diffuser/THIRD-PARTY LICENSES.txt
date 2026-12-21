@@ -4,7 +4,7 @@ Diffuser bundles the following software. Everything is used offline; nothing is
 fetched from the internet.
 
 * Electron 33.4.11 (MIT): see LICENSE.electron.txt. Electron includes Chromium and
-  Node.js, whose licences are listed in LICENSES.chromium.html.
+  Node.js, whose licenses are listed in LICENSES.chromium.html.
 
 ------------------------------------------------------------------
 three.js r170 (MIT) - resources/diffuser/vendor/three

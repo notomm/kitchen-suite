@@ -1,0 +1,30 @@
+<!-- Kitchen Suite manual chapters (tr). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="welcome">
+<h2>1. Başlarken</h2>
+<p>Colander, oyununuzun bitmiş bir derlemesini bir maymunun yapacağı gibi test eder: oyunu başlatır, rastgele tuşlara basar, oyun penceresinin içinde fareyi hareket ettirip tıklar ve ne olduğunu izler. Oyun çöktüğünde ya da donduğunda Colander videoyu, tam günlüğü, bir ekran görüntüsünü ve kısa bir özeti saklar; böylece buna neyin yol açtığını tam olarak görürsünüz. Delikleri bulduğu için adı Colander'dır (süzgeç).</p>
+<p>Her şey bilgisayarınızda olur. Denetimler yapay zekâ kullanmaz, hesap yoktur ve hiçbir şey yüklenmez. Tek istisna, siz bir OpenRouter anahtarı ekleyene ya da Claude'u bağlayana kadar kapalı kalan isteğe bağlı <a href="#ai-testing">yapay zekâ ile oyun testi eleştirisi</a>dir.</p>
+<div class="warn"><b>Bu 1.0.0-beta.1 sürümüdür</b>: art arda çalışan altı belirlenimci denetim (Smoke, Asset / Log Audit, Input / Bounds, Monkey, Leak Watch, Soak), Duraklat / Sürdür, Colander bilgisayarı kullanırken ekranın üstünde bir etiket, sürüm denetimli favori motorlar, Run Bundle temizliği, isteğe bağlı bir yapay zekâ eleştirisi; başlatma (yerel olarak, Wine, WSL ya da VirtualBox üzerinden veya dışa aktarılmamış bir Godot / Unreal projesini düzenleyicisiyle), tohumlu klavye, fare ve oyun kumandası girdisi, çökme ve donma algılama, canlı Önizleme, video ve her çalıştırma için bir Run Bundle klasörü.</div>
+<h3 id="first-start">İlk açılış</h3>
+<p>Colander kurulum gerektirmez: klasörü zip'ten çıkarın ve <code>Colander.exe</code> dosyasına çift tıklayın. İlk seferde program kod imzalı olmadığı için Windows SmartScreen “Windows bilgisayarınızı korudu” diyebilir: <b>Ek bilgi › Yine de çalıştır</b>'a tıklayın. <code>Colander.exe</code>'yi asla tek başına başka bir yere kopyalamayın: yanındaki dosyalara ihtiyacı var. Bunun yerine masaüstü kısayolunu kullanın.</p>
+<p><b>Hoş geldiniz</b> penceresi bir masaüstü kısayolu ve tema dosyalarını (<code>.uitheme</code>) Colander ile açmayı önerir. İkisi de daha sonra Tercihler'den değiştirilebilir.</p>
+<figure><img src="img/welcome.jpg" alt=""><figcaption>İlk açılıştaki Hoş geldiniz penceresi.</figcaption></figure>
+<h3 id="start-window">Başlangıç penceresi</h3>
+<p>Colander her açıldığında başlangıç penceresini gösterir: <b>Derleme seç…</b>, bir bırakma alanı, <b>son derlemeleriniz</b>, <b>Son çalıştırmayı kurtar</b> (varsa), tur ve kılavuz. Ana çalışma alanına gitmek için <kbd>Esc</kbd>'ye ya da <b>Kapat</b>'a basın. Atlamak için <b>Bu pencereyi başlangıçta göster</b> işaretini kaldırın; Görünüm ▾ › Başlangıç penceresi onu yeniden gösterir.</p>
+<figure><img src="img/start-window.jpg" alt=""><figcaption>Başlangıç penceresi.</figcaption></figure>
+<h3 id="first-test">Adım adım ilk testiniz</h3>
+<ol><li>Oyununuzun <code>.exe</code> dosyasını pencereye bırakın (ya da <kbd>Ctrl</kbd>+<kbd>O</kbd>'ya basın).</li>
+<li><b>Hata ayıklama seçenekleri</b>'nde bir ön ayar seçin: <i>Duman testi</i> iyi bir ilk seçimdir.</li>
+<li><b>Çalıştırmayı başlat</b>'a (ya da <kbd>Space</kbd>'e) basın. <b>Çalıştır</b> panelindeki zamanlayıcıyı ve <b>Konsol</b>'daki oyun mesajlarını izleyin.</li>
+<li>Bittiğinde <b>Rapor</b> paneli <i>geçti</i>, <i>çöktü</i> ya da <i>dondu</i> gösterir; düğmeler günlüğü ve kaydı açar.</li></ol>
+<h3 id="engine-howto">Godot ya da Unreal oyununuzu test etmek</h3>
+<p>İki yol var. İkisi de aynı şekilde başlar: Colander'ın penceresine bir şey sürükleyin.</p>
+<table><tr><th></th><th>Hızlı: projenin kendisi</th><th>Kesin: dışa aktarılmış oyun</th></tr><tr><td>Ne bırakırsınız</td><td>Proje klasörü (<code>project.godot</code> ya da <code>.uproject</code> içeren klasör)</td><td>Dışa aktarılmış oyun: <code>.exe</code> ya da içinde bulunduğu klasör</td></tr><tr><td>Neye ihtiyacınız var</td><td>Godot ya da Unreal düzenleyiciniz (Colander onu bulur)</td><td>Bir dışa aktarma (birkaç tık, aşağıya bakın)</td></tr><tr><td>Ne için iyi</td><td>Çalışırken günlük testler</td><td>Oyuncularınızın alacağı şey: yayından önce test edin</td></tr></table>
+<p><b>Hızlı yol.</b> Proje klasörünü bırakın. İlk seferde Colander bunun bir proje olduğunu söyler ve bilgisayarınızda bulduğu Godot ya da Unreal düzenleyicilerini, projeyle aynı sürümdekini başa koyarak gösterir. <b>Bu Godot'yu kullan</b>'a (ya da <b>Bu Unreal Engine'i kullan</b>'a), ardından <b>Çalıştırmayı başlat</b>'a tıklayın. Hiçbir şey bulamadıysa <b>Seç…</b>'e tıklayıp düzenleyici programını seçin (örneğin indirdiğiniz <code>Godot_v4.2-stable_win64.exe</code> ya da <code>Epic Games › UE_5.x › Engine › Binaries › Win64</code> içindeki <code>UnrealEditor.exe</code>). Colander bunu hatırlar.</p>
+<figure><img src="img/project-setup.jpg" alt=""><figcaption>Bir Godot projesi bırakılıyor: Colander Godot'yu buldu ve iki yolu açıklıyor.</figcaption></figure>
+<p><b>Kesin yol, Godot:</b> Godot'da <b>Proje › Dışa Aktar…</b>'ı açın, <b>Ekle…</b>'ye tıklayıp <b>Windows Desktop</b>'ı (ya da sisteminizi) seçin, <b>Export Console Wrapper</b>'ı işaretleyin (Colander oyunun mesajlarını görsün diye), <b>Projeyi Dışa Aktar…</b>'a tıklayıp bir klasöre kaydedin. <code>.exe</code>'yi ya da o klasörü Colander'a bırakın.</p>
+<p><b>Kesin yol, Unreal:</b> Unreal'da <b>Platforms › Windows › Package Project</b>'i seçin, bir klasör seçip bekleyin. O klasörü Colander'a bırakın: içindeki oyunu bulur.</p>
+<div class="tip">Elinizdekinin ne olduğundan emin değil misiniz? Bırakın gitsin. Colander size bunun bir oyun mu, bir proje mi yoksa başka bir şey mi olduğunu ve sonra ne yapacağınızı söyler.</div>
+<h3 id="tour">Rehberli tur</h3>
+<p>Colander'ı ilk kez başlattığınızda iki dakikalık bir tur pencerenin her bölümünü gösterir. Devam etmek için <b>Tamam</b>'a, geri dönmek için <b>Geri</b>'ye ya da kapatmak için <b>Atla</b>'ya basın. Çalışma alanı ▾ › Turu başlat, başlangıç penceresi ya da Tercihler'den yeniden başlatın.</p>
+<figure><img src="img/tour.jpg" alt=""><figcaption>Rehberli turun bir adımı.</figcaption></figure>
+</section>

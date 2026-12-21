@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tommaso Monaco and the Kitchen Suite contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Animation and character packs from outside Spatula (Preferences ▸ Libraries): a checklist of free packs whose licence lets
+// Animation and character packs from outside Spatula (Preferences ▸ Libraries): a checklist of free packs whose license lets
 // anyone use and share them (CC0), downloaded from their official pages on OpenGameArt only when the user asks, unpacked into
-// SpatulaData\Library\Packs\<id> with a pack.json (name, author, licence, source, files), and listed in the Kits panel, where
+// SpatulaData\Library\Packs\<id> with a pack.json (name, author, license, source, files), and listed in the Kits panel, where
 // their models are added to the project and their animations retargeted onto the selected character.
 // Two "starter" packs (Quaternius' Universal Animation Libraries) come first; a build that ships them in resources\starter
 // installs them without downloading.
@@ -26,7 +26,7 @@ export const CATALOG = [
   { id: 'kenney-anim3', name: 'Kenney Animated Characters 3', by: 'Kenney', license: 'CC0 1.0 (public domain)', kind: 'characters',
     page: 'https://opengameart.org/node/142537', file: 'kenney_animated-characters-3.zip', about: 'A rigged human with 4 skins and 3 animations.' },
 ];
-const KEEP = /\.(glb|gltf|bin|fbx|png|jpe?g|txt|md|pdf)$/i;   // models, their pictures and the licence/readme files
+const KEEP = /\.(glb|gltf|bin|fbx|png|jpe?g|txt|md|pdf)$/i;   // models, their pictures and the license/readme files
 export const PACKS = { list: [], busy: null, progress: null };
 const subs = new Set(); export const onPacks = (f) => { subs.add(f); return () => subs.delete(f); };
 const changed = () => subs.forEach(f => { try { f(PACKS); } catch { } });

@@ -1,0 +1,24 @@
+<!-- Kitchen Suite manual chapters (ko). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="start">
+<h2 id="start">1. 시작하기</h2>
+<p>Whisk는 설치가 필요 없습니다. 폴더의 압축을 풀고 <code>Whisk.exe</code>를 두 번 클릭하세요. 처음에는 앱에 코드 서명이 없어서 Windows SmartScreen이 “Windows의 PC 보호”라고 표시할 수 있습니다. <b>추가 정보 → 실행</b>을 클릭하세요.</p>
+<h3 id="beta">베타 버전입니다</h3>
+<p>Whisk는 공개 베타입니다. 대부분은 작동하지만 일부는 고장 날 수 있습니다. 자주 저장하세요(<kbd>Ctrl</kbd>+<kbd>S</kbd>). Whisk는 복구 사본도 보관합니다(시작 화면 › 마지막 세션 복구). 문제가 생기거나 헷갈릴 때는 오른쪽 위의 <b>bug</b> 버튼(<a href="#report-bug">버그 신고</a>)을 누르세요. 무엇을 했는지 적으면 Whisk가 버전, 시스템, 최근 오류가 들어간 이슈를 GitHub에 준비해 줍니다. 자동으로 전송되는 것은 없습니다.</p>
+<p>Windows에서는 처음 실행할 때 시작 메뉴에 <b>Whisk</b> 바로 가기가 추가되어, “Whisk”로 검색하면 이름으로 앱을 찾을 수 있습니다. 항상 마지막으로 연 버전을 가리킵니다. 없애려면 <code>%APPDATA%\Microsoft\Windows\Start Menu\Programs</code>에서 <i>Whisk</i>를 삭제하세요.</p>
+<h3 id="start-screen">시작 화면</h3>
+<img class="shot" src="img/splash.jpg" alt="시작 화면" style="max-width:760px">
+<p>Whisk는 실행할 때마다 Whisk <b>기본 큐브</b>(바로 편집할 수 있는 2m 큐브)로 <b>새 프로젝트</b>를 열고, Blender나 After Effects처럼 시작 화면을 보여 줍니다. 여기서 <b>기본 큐브</b>, <b>오스만 바닥</b> 예제(프리팹으로 만든 4 × 4m 건물 바닥), <b>비어 있는</b> 프로젝트로 시작하거나, 파일을 <b>열기…</b>, <b>번들 가져오기</b>(누군가 준 키트: .wsk를 놓기 영역에 놓으세요), 또는 <b>최근 파일</b>이나 Whisk 라이브러리의 컬렉션을 고를 수 있습니다. 닫으면(또는 <kbd>Esc</kbd>) 큐브로 계속 작업합니다. <kbd>Ctrl</kbd>+<kbd>N</kbd>과 <b>파일 › 새 프로젝트…</b>로 다시 볼 수 있습니다. 손대지 않은 새 프로젝트는 어디에도 저장되지 않으므로 라이브러리가 어지러워지지 않습니다. 환경설정에서 시작 화면을 숨기거나 대신 마지막 프로젝트를 다시 열게 할 수 있습니다.</p>
+<h3 id="tour">둘러보기</h3>
+<p>Whisk를 처음 실행하면 1분짜리 둘러보기가 인터페이스의 각 부분을 차례로 보여 줍니다. <b>확인</b>으로 다음, <b>뒤로</b>로 이전, <b>건너뛰기</b>로 닫습니다. <b>작업 공간 ▾ › 둘러보기</b>나 시작 화면에서 언제든 다시 볼 수 있습니다.</p>
+<p>처음 5분:</p>
+<ol>
+<li>시작 화면에서 <b>기본 큐브</b>나 <b>오스만 바닥</b>을 고르세요.</li>
+<li>마우스 왼쪽 버튼으로 <b>궤도 회전</b>, 오른쪽 버튼으로 <b>이동</b>, 휠로 <b>확대/축소</b>합니다. <kbd>9</kbd>를 누르면 2.5D 아이소 보기가 됩니다.</li>
+<li>왼쪽의 <b>프리팹</b> 탭을 열고 창문을 벽으로 끌어 오세요. 면에 평평하게 붙습니다.</li>
+<li><b>텍스처</b> 탭을 열고 텍스처를 부품으로 끌어 오세요. 부품이 주황색으로 빛나면 놓아서 적용합니다. <kbd>Alt</kbd>를 누르고 있으면 윗면에만 텍스처를 입힙니다.</li>
+<li>3D 보기의 빈 곳을 오른쪽 클릭하면 도형(구, 둥근 큐브, 원기둥…)이나 프리팹을 더 추가할 수 있습니다.</li>
+<li><kbd>Ctrl</kbd>+<kbd>E</kbd>(빠른 내보내기)로 Godot용 <code>.glb</code>를 얻고, <kbd>Ctrl</kbd>+<kbd>S</kbd>로 프로젝트를 <code>.wsk</code> 파일로 저장하세요.</li>
+</ol>
+<img class="shot" src="img/layout.jpg" alt="레이아웃 작업 공간의 Whisk"><p class="cap">레이아웃 작업 공간: 왼쪽에 라이브러리, 가운데에 3D 뷰포트, 오른쪽에 인스펙터와 굽기 설정.</p>
+<div class="note">아무 버튼 위에나 마우스를 1초 올려 두세요. 도움말이 설명해 주고, 이 설명서의 해당 장으로 가는 <b>문서에서 열기</b> 링크가 있습니다. <kbd>F1</kbd>로 언제든 설명서를 엽니다.</div>
+</section>

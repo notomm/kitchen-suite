@@ -254,7 +254,7 @@ function fetchModelNode(url, signal, send, hops = 0) {
 let dl = null;
 ipcMain.handle('modelStatus', (e, deep) => modelStatus(!!deep));
 // ---------------------------------------------------------------- animation and character packs (Preferences ▸ Libraries)
-// Only free packs whose licence allows it (CC0), from their official pages on OpenGameArt; the zip is downloaded here, unpacked by
+// Only free packs whose license allows it (CC0), from their official pages on OpenGameArt; the zip is downloaded here, unpacked by
 // the window, and kept in SpatulaData\Library\Packs\<id>. Nothing is downloaded unless the user asks.
 const PACKS = path.join(DATA, 'Library', 'Packs');
 let packDl = null;
@@ -327,7 +327,7 @@ ipcMain.handle('faceModelInstallFile', async (e, p) => { try { return { ok: true
 ipcMain.handle('faceModelRemove', () => { try { fs.rmSync(FACE_DIR, { recursive: true, force: true }); } catch (e) { } return faceStatus(); });
 
 // the optional lip-sync model (Director ▸ Lip-sync, AI): HeadAudio by met4citizen (MIT), downloaded from the npm registry only when
-// the user installs it; the package file is checked against its known SHA-256 and only the 3 runtime files and the licence are kept
+// the user installs it; the package file is checked against its known SHA-256 and only the 3 runtime files and the license are kept
 const LIP_DIR = path.join(DATA, 'models-lipsync'), LIP_MAN = path.join(LIP_DIR, 'manifest.json');
 const LIP = { id: 'headaudio', name: 'HeadAudio viseme detector (met4citizen)', version: '1.1.0', license: 'MIT', approxMB: 0.14, url: 'https://registry.npmjs.org/@met4citizen/headaudio/-/headaudio-1.1.0.tgz',
   sha256: '44e1b4e17ab86e92b5eef0fc2f6fac723ea641e2a72da08c335079c604ea2453', files: ['dist/headaudio.min.mjs', 'dist/headworklet.min.mjs', 'dist/model-en-mixed.bin', 'LICENSE'] };

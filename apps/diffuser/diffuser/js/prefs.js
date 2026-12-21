@@ -12,7 +12,7 @@ import { claudeBody } from './mcp.js';
 import * as K from '/kitchen-ui/kitchen-ui.js';   // the suite's shared interface kit (packages/suite-core/ui)
 
 const TABS = [
-  ['general', 'General', 'settings'], ['viewport', 'Viewport', 'box'], ['animation', 'Animation', 'film'], ['files', 'Files & Blender', 'folder'],
+  ['general', 'General', 'settings'], ['language', 'Language', 'languages'], ['viewport', 'Viewport', 'box'], ['animation', 'Animation', 'film'], ['files', 'Files & Blender', 'folder'],
   ['windows', 'This computer', 'monitor'], ['addons', 'Add-ons', 'puzzle'], ['plugins', 'Plug-ins', 'plug'], ['claude', 'Claude', 'bot'],
 ];
 export async function showPrefs(tab = 'general') {
@@ -26,6 +26,7 @@ export async function showPrefs(tab = 'general') {
   const show = async (t) => {
     $$('[data-kptab]', ui.root).forEach((x) => x.classList.toggle('on', x.dataset.kptab === t));
     content.innerHTML = ''; content.dataset.doc = 'preferences';
+    if (t === 'language') { content.append(K.languagePane({ rerender: () => show('language') })); return; }
     if (t === 'general') {
       content.append(
         chk('showStart', 'Show the start window when Diffuser opens'),

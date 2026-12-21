@@ -64,7 +64,7 @@ function editorHTML(sh) { const pr = sh.kind === 'preset' ? PRESETS[sh.preset] :
      <label class="chk" title="Unshaded like Whisk's baked look (Godot render_mode unshaded). Untick for lit materials with real emission / glow."><input type="checkbox" id="fxUnlit" ${sh.unlit !== false ? 'checked' : ''}> unshaded</label>
      <div class="spacer"></div><button id="fxUse" title="Put this shader on the selected parts">Use on selection</button><button id="fxSave" title="Save the .gdshader file">Save .gdshader…</button>
      <button id="fxPause" title="Pause / play shader time (TIME)">${FX.paused ? '▶' : '⏸'}</button><canvas id="fxPrev" width="64" height="64" title="Preview on the selected part's texture"></canvas></div>
-     ${sh.source ? `<div class="hint">From <a href="#" id="fxSrc">${D.esc(sh.source.url || sh.source.site)}</a>${sh.source.author ? ' by ' + D.esc(sh.source.author) : ''} · licence: ${D.esc(sh.source.license || '?')} - keep the credit if you ship it.</div>` : ''}
+     ${sh.source ? `<div class="hint">From <a href="#" id="fxSrc">${D.esc(sh.source.url || sh.source.site)}</a>${sh.source.author ? ' by ' + D.esc(sh.source.author) : ''} · license: ${D.esc(sh.source.license || '?')} - keep the credit if you ship it.</div>` : ''}
      ${pr ? `<div class="muted">${D.esc(pr.desc)}</div>` : ''}${autoLine(sh)}`;
   const tabs = `<div class="seg fx-tabs">${[['godot', 'Godot .gdshader'], ['unreal', 'Unreal'], ['blender', 'Blender / PBR']].map(([k, n]) => `<button data-view="${k}" class="${VIEW === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   let body = '';
@@ -212,7 +212,7 @@ const GS = 'https://godotshaders.com';
 async function net(url, as) { const W = window.whisk; if (!W || !W.netGet) throw new Error('The godotshaders.com browser needs the desktop app (paste the code into a code shader instead)'); return W.netGet(url, as); }
 export function openBrowser() { const m = $('#bigModal'); const st = { q: 'hologram', list: [], busy: false, err: '' };
   const draw = () => { m.innerHTML = `<div class="mini wide gsb"><b>godotshaders.com</b>
-    <div class="muted">Search the community library and import a shader as an editable code shader. Most are CC0 or MIT - the licence and author are kept with the shader. Spatial (3D) shaders work best; 2D canvas_item ones are previewed but baked on export.</div>
+    <div class="muted">Search the community library and import a shader as an editable code shader. Most are CC0 or MIT - the license and author are kept with the shader. Spatial (3D) shaders work best; 2D canvas_item ones are previewed but baked on export.</div>
     <div class="row"><input id="gsQ" value="${D.esc(st.q)}" placeholder="search (hologram, conveyor, water, neon…)"><button class="primary" id="gsGo">Search</button><button id="gsSpatial" title="Newest 3D (spatial) shaders">Browse 3D</button></div>
     <div class="row"><input id="gsUrl" placeholder="…or paste a godotshaders.com/shader/… link"><button id="gsOpen">Import link</button></div>
     ${st.err ? `<div class="hint warnhint">${D.esc(st.err)}</div>` : ''}${st.busy ? '<div class="muted">loading…</div>' : ''}

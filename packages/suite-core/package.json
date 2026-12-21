@@ -8,5 +8,5 @@
   "author": "The Kitchen Suite contributors",
   "engines": { "node": ">=20" },
   "files": ["index.js", "src", "ui", "branding", "README.md"],
-  "scripts": { "test": "node --test test/suite-core.test.js" }
+  "scripts": { "test": "node --test test/suite-core.test.js test/i18n.test.js" }
 }

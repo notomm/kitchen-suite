@@ -1,0 +1,61 @@
+<!-- Kitchen Suite manual chapters (ja). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="apps">
+<h2 id="apps">アプリ</h2>
+<p>プログラムごとに 1 枚のカード：そのバージョン、チャンネル上の最新バージョン、ディスク使用量、そして次に何をするかを示すボタン（<b>インストール</b>、<b>アップデート</b>、<b>開く</b>）。<b>すべてアップデート</b>は新しいバージョンがあるすべてのプログラムを更新します。<b>⋯</b> メニューには <i>フォルダーに表示</i>、<i>検証</i>（プログラムのファイルがそろっているか確認）、<i>修復</i>（同じバージョンを再ダウンロード）、<i>新機能</i>、そのプログラムの<i>リリースチャンネル</i>、<i>アンインストール</i>があります。</p>
+<table><tr><th>コンピューター</th><th>Manager がインストールするもの</th><th>場所（設定 ▸ インストール先フォルダー）</th></tr>
+<tr><td>Windows</td><td>リリースのポータブル .zip</td><td><code>%LOCALAPPDATA%\Programs\Kitchen Suite\&lt;Program&gt;</code></td></tr>
+<tr><td>macOS</td><td><code>&lt;Program&gt;.app</code> 入りの .zip</td><td><code>~/Applications/Kitchen Suite</code></td></tr>
+<tr><td>Linux</td><td>AppImage</td><td><code>~/Applications</code></td></tr></table>
+<p>自分でインストールしたプログラム（Windows のインストーラー、.dmg、.deb）も、一度起動すれば見つかり、<i>手動でインストール</i>と表示されます。アンインストールはそのプログラム自身のアンインストーラーを実行する（Windows）か、ゴミ箱へ移します。.deb はソフトウェアセンターで削除してください。アンインストールしても、プロジェクト、設定、プラグインが削除されることはありません。</p>
+<figure style="margin:12px 0"><img src="img/apps.jpg" alt="アプリページ：プログラムごとのカードに、バージョン、チャンネル、サイズ、次にすることを表示。" style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">アプリページ：プログラムごとのカードに、バージョン、チャンネル、サイズ、次にすることを表示。</figcaption></figure>
+</section>
+
+<section data-chapter="channels">
+<h2 id="channels">リリースチャンネル</h2>
+<table><tr><th>チャンネル</th><th>受け取るもの</th></tr>
+<tr><td><b>安定版</b></td><td>完成したリリースのみ（GitHub の "Latest release"）。既定。</td></tr>
+<tr><td><b>リリース候補</b></td><td>リリース候補（<code>-rc</code>）と安定版のうち新しいほう。</td></tr>
+<tr><td><b>ベータ</b></td><td>すべて：ベータ、リリース候補、安定版のうち最新のもの。</td></tr></table>
+<p>Kitchen Suite がベータの間は、ベータ版の Manager は<b>ベータ</b>チャンネルで始まります。最初の安定版が出る前でもインストールできるものがあるようにするためです。</p>
+<p>アプリページ上部のチャンネルはスイート全体に適用されます。プログラムごとに独自のチャンネルも設定できます（⋯ ▸ リリースチャンネル）。各プログラムも自分のアップデート確認に同じ選択を使います。</p>
+</section>
+
+<section data-chapter="plugins">
+<h2 id="plugins">プラグイン</h2>
+<p><b>アドオン</b>はプログラムに最初から入っていて、環境設定でオンにする機能です。<b>プラグイン</b>は別に作られ、あなたがインストールするものです。ここでは各プログラムのプラグインを確認し、オン / オフ、削除、ファイルからのインストール（先にプログラムを選びます）、そしてスイートの <code>plugins-registry.json</code> に載っている<b>公式プラグイン</b>のインストール（GitHub からダウンロードして検証）ができます。変更はプログラムの再起動後に反映されます。</p>
+<figure style="margin:12px 0"><img src="img/plugins.jpg" alt="すべてのプログラムのプラグインを 1 か所に。公式リストも。" style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">すべてのプログラムのプラグインを 1 か所に。公式リストも。</figcaption></figure>
+</section>
+
+<section data-chapter="themes">
+<h2 id="themes">テーマ</h2>
+<p>各プログラムと同じテーマのカスタマイズパネルを、スイート全体に対して使えます。テーマを選ぶ（または色、フォント、サイズ、角の丸みを変える）、プレビューを確認し、<b>テーマをスイートに適用</b>を押します。<b>Default Dark</b> と <b>Default Light</b> は、各プログラムに<i>それぞれ</i>のダーク / ライトテーマ（それぞれ独自のアクセントカラー）を与えます。それ以外を選ぶと、すべてのプログラムが同じテーマになります。開いているプログラムは、そこに戻ったときに切り替わります。その後も、各プログラムのテーマのカスタマイズウィンドウで個別に変更できます。テーマファイル（<code>.uitheme</code>）はどこでも使えます。</p>
+<figure style="margin:12px 0"><img src="img/themes.jpg" alt="テーマ：各プログラムと同じテーマのカスタマイズパネルと「テーマをスイートに適用」。" style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">テーマ：各プログラムと同じテーマのカスタマイズパネルと「テーマをスイートに適用」。</figcaption></figure>
+</section>
+
+<section data-chapter="recent">
+<h2 id="recent">最近のプロジェクト</h2>
+<p>インストール済みのプログラムで最近保存したり開いたりしたファイルを、プロジェクト内に保存された画像（ある場合）とともに表示します。クリックするとそのプログラムでファイルを開き、右クリックで<i>フォルダーに表示</i>できます。</p>
+<figure style="margin:12px 0"><img src="img/recent.jpg" alt="最近のプロジェクト。各プロジェクト内に保存された画像付き。" style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">最近のプロジェクト。各プロジェクト内に保存された画像付き。</figcaption></figure>
+</section>
+
+<section data-chapter="settings">
+<h2 id="settings">設定</h2>
+<ul><li><b>インストール先フォルダー</b>、<b>リリースチャンネル</b>、<b>アップデートを確認</b>（6 時間ごとにバックグラウンドで確認。オフラインでは何もしません）。</li>
+<li><b>ログイン時に起動</b>（非表示で開く）と <b>システムトレイ / メニューバーに常駐</b>（ウィンドウを閉じても動き続けます）。</li>
+<li><b>バックアップ / 復元</b>：各プログラムのテーマ、設定、ワークスペース、プラグインの選択をまとめた 1 つの <code>.kitchen-backup</code> ファイル。プロジェクト、ライブラリ、プラグイン本体、秘密情報（Claude Code のトークン、API キー）は決して含みません。</li></ul>
+<p>オフラインのとき、Manager は最後に取得した一覧を表示します。インストール済みのプログラムは開け、プラグインとテーマも使えます。インストールとアップデートは接続を待ちます。</p>
+</section>
+
+<section data-chapter="language">
+<h2 id="language">言語</h2>
+<p>Kitchen Suite は、メニュー、環境設定、ダイアログ、各マニュアルの最初の章を English、Italiano、Español、Deutsch、Français、Português (Brasil)、简体中文、日本語、한국어、العربية、Türkçe で表示できます。プログラムは初回起動時に使う言語を尋ねます（あとで 設定 ▸ 言語 やアプリページ上部のメニューから変更できます）。</p>
+<p><b>言語</b>ページには、このコンピューターにある<b>言語パック</b>とダウンロードできる言語パックが、サイズと翻訳済みの割合とともに表示されます。パックは一度ダウンロードすれば、すべてのプログラムで共有されます。<b>言語をスイート全体に適用</b>をオンにすると、すべてのプログラムがここで選んだ言語を使います。オフにすると、各プログラムは自分の選択（各プログラムの 環境設定 ▸ 言語）を保ちます。言語は再起動後に切り替わり、Manager が再起動を提案します。</p>
+<p>新しいパックをインストールしたあと、前のパックを残すかアンインストールするかを選べます。使っていないパックには<b>アンインストール</b>ボタンがあります。英語は内蔵されていて常に使えます。接続がないとき、またはパックの準備ができるまでは、Kitchen Suite は英語のままです。</p>
+<p>英語以外の言語はすべて AI で作った初稿で、まだネイティブスピーカーによる確認が必要です。修正は大歓迎です。<a href="https://github.com/notomm/kitchen-suite/blob/main/CONTRIBUTING.md#how-to-translate-kitchen-suite">Kitchen Suite の翻訳方法</a>をご覧ください。</p>
+</section>
+
+<section data-chapter="report-bug">
+<h2 id="report-bug">バグを報告</h2>
+<p>右上の bug ボタンを押すと短いフォームが開き、続いて <a href="https://github.com/notomm/kitchen-suite/issues">github.com/notomm/kitchen-suite</a> にバージョンとシステム情報を入力済みの報告が用意されます。</p>
+<p class="lead" style="margin-top:40px">Kitchen Suite Manager © Tommaso Monaco and the Kitchen Suite contributors · GNU GPL v3.0 以降のもとで配布される自由ソフトウェア。</p>
+</section>

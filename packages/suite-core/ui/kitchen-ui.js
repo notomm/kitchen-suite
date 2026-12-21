@@ -13,9 +13,14 @@
 //   manualWindow()  marks a manual window so it gets the one shared look
 //   checkForUpdates() Godot-style update prompt in the start window (Install now · Later · Skip this version)
 //   syncSuiteTheme()  applies the theme the Kitchen Suite Manager set for the whole suite
+//   languagePane()  Preferences ▸ Language: switch, install or uninstall Language Packs (docs/LOCALIZATION.md)
+//   t() / watchI18n() translations (i18n.js); init() loads them and shows the first-start language picker
 // Styling: kitchen-ui.css (uses the theme colours every program already defines: --panel, --acc, --text …).
 import { icon, ICONS } from './icons.js';
-export { icon };
+import { initI18n, t, tx, lang, localize, watchI18n, pluginStrings } from './i18n.js';
+export { icon, t, tx, lang, localize, watchI18n, pluginStrings };
+// for plug-ins, which can't always import this file: window.kitchenI18n.strings({ en: {…}, it: {…} }) (docs/PLUGINS.md)
+window.kitchenI18n = { t, tx, lang, strings: pluginStrings, localize };
 
 const REPO = 'notomm/kitchen-suite';
 const K = () => window.kitchen || null;
@@ -37,6 +42,12 @@ export async function init(o) {
   STATE.toast = o.toast || null; STATE.extra = o.bugExtra || null;
   try { STATE.info = K() ? await K().info() : null; if (STATE.info && !STATE.app.version) STATE.app.version = STATE.info.version; } catch { STATE.info = null; }
   document.documentElement.classList.add('k-suite');
+  await initI18n(o.id);
+  // the parts every program shares are translated wherever they appear (each program adds its own menus and dialogs)
+  // the menus, dialogs and Preferences, plus (unless a program says i18nDeep: false) every panel of the page: their texts are the
+  // "ui.*" strings of the program's English file (tools/i18n/harvest.mjs --deep)
+  watchI18n(['.k-prefs-nav', '.k-prefs-head', '.k-tb', '.k-dlg', '.k-update', '.k-dochead', '.k-prefs-body', ...(o.i18nRoots || []), ...(o.i18nDeep === false ? [] : ['body'])]);
+  if (o.languagePicker !== false) firstStartLanguage();
   // after the window is up, never before: offline or not, the program starts at full speed
   if (o.updates !== false) setTimeout(() => checkForUpdates({ bootWindow: o.bootWindow }), o.updateDelay ?? 2500);
   return STATE.info;
@@ -51,7 +62,7 @@ const toast = (m, kind) => (STATE.toast ? STATE.toast(m, kind) : console.log(m))
  */
 export function topbar({ claude, help, bug = null, onBug = null }) {
   if (!help) return null;   // the Kitchen Suite Manager has no Claude Code server: its cluster is Report a bug · Help
-  const box = el('<div class="k-tb" role="group" aria-label="Claude Code, report a bug, help"></div>');
+  const box = el(`<div class="k-tb" role="group" aria-label="${esc(t('topbar.group'))}"></div>`);
   (claude || help).parentNode.insertBefore(box, claude || help);
   const bugBtn = bug || el(`<button id="kBugBtn" data-doc="report-bug"></button>`);
   const prep = (b, ic, label) => {
@@ -59,11 +70,11 @@ export function topbar({ claude, help, bug = null, onBug = null }) {
     if (!b.title && !b.dataset.tip) b.title = label;
     box.appendChild(b);
   };
-  if (claude) { prep(claude, 'bot', 'Claude Code'); claude.classList.add('k-claude'); }
-  prep(bugBtn, 'bug', 'Report a bug');
-  const bugTip = 'Report a bug: describe what happened, and it opens a ready-made issue on GitHub (nothing is sent by itself)';
+  if (claude) { prep(claude, 'bot', t('topbar.claude')); claude.classList.add('k-claude'); }
+  prep(bugBtn, 'bug', t('topbar.bug'));
+  const bugTip = t('topbar.bug_tip');
   if (claude && claude.dataset.tip !== undefined) { bugBtn.dataset.tip = bugTip; bugBtn.removeAttribute('title'); } else bugBtn.title = bugTip;
-  prep(help, 'circle-help', 'Help');
+  prep(help, 'circle-help', t('topbar.help'));
   // a fresh listener (the old Feedback dialogs are replaced by the shared Bug Report)
   bugBtn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); (onBug || openBugReport)(); };
   // the cluster ends 10 px from the window's right edge in every program, whatever padding its top bar has
@@ -79,7 +90,7 @@ export function setClaudeState(state, tip = '') {
   if (state === 'off' || !state) { d && d.remove(); return; }
   if (!d) { d = document.createElement('i'); d.className = 'k-dot'; b.appendChild(d); }
   d.classList.toggle('wait', state === 'waiting');
-  d.title = tip || (state === 'on' ? 'Claude is connected' : 'On, waiting for Claude Code');
+  d.title = tip || (state === 'on' ? t('claude.connected') : t('claude.waiting'));
 }
 
 // ---------------------------------------------------------------- generic overlay dialog (used by the bug report)
@@ -96,10 +107,10 @@ function overlay(inner, { wide = false, onClose } = {}) {
 }
 
 /** The suite's own yes/no question (programs never use the browser's confirm()). Resolves true / false. */
-export function confirmBox(title, text = '', ok = 'OK') {
+export function confirmBox(title, text = '', ok = t('dlg.ok')) {
   return new Promise((res) => {
     const { box, close } = overlay(`<div><div class="k-dlg-head"><b>${esc(title)}</b></div>${text ? `<p class="k-muted">${esc(text)}</p>` : ''}
-      <div class="k-row k-end"><button data-n>Cancel</button><button class="primary k-primary" data-y autofocus>${esc(ok)}</button></div></div>`, { onClose: () => res(false) });
+      <div class="k-row k-end"><button data-n>${esc(t('dlg.cancel'))}</button><button class="primary k-primary" data-y autofocus>${esc(ok)}</button></div></div>`, { onClose: () => res(false) });
     box.querySelector('[data-n]').onclick = () => close();
     box.querySelector('[data-y]').onclick = () => { res(true); close(); };
   });
@@ -137,30 +148,30 @@ export async function openBugReport() {
   let extra = ''; try { extra = STATE.extra ? await STATE.extra() : ''; } catch { extra = ''; }
   const sys = systemText() + (extra ? `\n\n${extra}` : '') + (STATE.errors.length ? `\n\nRecent errors:\n${STATE.errors.join('\n')}` : '');
   const { box, close } = overlay(`<div class="k-bug">
-    <div class="k-dlg-head">${icon('bug', 18)}<b>Report a bug in ${esc(a.name)}</b><span class="k-grow"></span><button class="k-x" data-x aria-label="Close">${icon('x', 16)}</button></div>
-    <p class="k-muted">Tell us what went wrong. <b>Open on GitHub</b> opens a ready-made issue in your browser on <b>github.com/${REPO}</b> (you need a free GitHub account); nothing is sent until you press <i>Submit</i> there. No account? <b>Copy report</b> and send it to the developer.</p>
-    <label class="k-field"><span>Short title</span><input data-f="title" maxlength="100" placeholder="e.g. Export to Godot crashes with an empty kit" autofocus></label>
-    <label class="k-field"><span>What did you do, and what happened?</span><textarea data-f="steps" rows="5" placeholder="1. Open …&#10;2. Click …&#10;3. The window …"></textarea></label>
-    <label class="k-field"><span>What did you expect instead?</span><textarea data-f="expected" rows="2"></textarea></label>
-    <details class="k-sys"><summary>System information that is included (${esc(a.name)} ${esc(a.version)}, ${esc(osLabel() || 'your system')})</summary><pre>${esc(sys)}</pre></details>
-    <label class="k-check"><input type="checkbox" data-f="fix"> I'd like to fix this myself and send a pull request</label>
-    <div class="k-row k-end"><button data-copy>${icon('copy', 14)} Copy report</button><button data-x>Cancel</button><button class="primary k-primary" data-go>${icon('external-link', 14)} Open on GitHub</button></div>
+    <div class="k-dlg-head">${icon('bug', 18)}<b>${esc(t('bug.title', { app: a.name }))}</b><span class="k-grow"></span><button class="k-x" data-x aria-label="${esc(t('dlg.close'))}">${icon('x', 16)}</button></div>
+    <p class="k-muted">${t('bug.intro', { repo: REPO })}</p>
+    <label class="k-field"><span>${esc(t('bug.field_title'))}</span><input data-f="title" maxlength="100" placeholder="${esc(t('bug.title_placeholder'))}" autofocus></label>
+    <label class="k-field"><span>${esc(t('bug.field_steps'))}</span><textarea data-f="steps" rows="5" placeholder="${esc(t('bug.steps_placeholder'))}"></textarea></label>
+    <label class="k-field"><span>${esc(t('bug.field_expected'))}</span><textarea data-f="expected" rows="2"></textarea></label>
+    <details class="k-sys"><summary>${esc(t('bug.system', { app: a.name, version: a.version, os: osLabel() || t('bug.your_system') }))}</summary><pre dir="ltr">${esc(sys)}</pre></details>
+    <label class="k-check"><input type="checkbox" data-f="fix"> ${esc(t('bug.fix'))}</label>
+    <div class="k-row k-end"><button data-copy>${icon('copy', 14)} ${esc(t('bug.copy'))}</button><button data-x>${esc(t('dlg.cancel'))}</button><button class="primary k-primary" data-go>${icon('external-link', 14)} ${esc(t('bug.open'))}</button></div>
   </div>`, { wide: true });
   const v = (k) => box.querySelector(`[data-f=${k}]`);
   const data = () => ({ title: v('title').value.trim(), steps: v('steps').value.trim(), expected: v('expected').value.trim(), extra: sys, fix: v('fix').checked });
   const text = () => { const d = data(); return `${d.title || 'Bug report'}\n\nWhat happened:\n${d.steps}\n\nExpected:\n${d.expected}\n\n${sys}${d.fix ? '\n\nI would like to fix it myself.' : ''}`; };
   box.querySelectorAll('[data-x]').forEach((b) => (b.onclick = close));
-  box.querySelector('[data-copy]').onclick = async () => { try { await navigator.clipboard.writeText(text()); toast('Report copied: paste it into a message or an issue'); } catch { toast('Could not copy the report', 'warn'); } };
+  box.querySelector('[data-copy]').onclick = async () => { try { await navigator.clipboard.writeText(text()); toast(t('bug.copied')); } catch { toast(t('bug.copy_failed'), 'warn'); } };
   box.querySelector('[data-go]').onclick = async () => {
     const d = data(); if (!d.steps) { v('steps').focus(); v('steps').classList.add('k-need'); return; }
     const url = issueUrl(d);
     const r = K() ? await K().openIssue(url) : (window.open(url, '_blank'), { ok: true });
-    if (r && r.ok === false) toast(r.why || 'Could not open the browser', 'warn'); else { toast('GitHub opened in your browser: check the form and press Submit'); close(); }
+    if (r && r.ok === false) toast(r.why || t('bug.browser_failed'), 'warn'); else { toast(t('bug.opened')); close(); }
   };
 }
 
 // ---------------------------------------------------------------- Preferences frame
-const SECTION_ICONS = { general: 'settings', interface: 'layout-dashboard', project: 'package', addons: 'puzzle', plugins: 'plug', claude: 'bot', windows: 'monitor',
+const SECTION_ICONS = { language: 'languages', general: 'settings', interface: 'layout-dashboard', project: 'package', addons: 'puzzle', plugins: 'plug', claude: 'bot', windows: 'monitor',
   system: 'monitor', files: 'folder-open', viewport: 'monitor', general: 'settings', animation: 'film', mocap: 'cpu', packs: 'library', libraries: 'library', viewport: 'monitor', testing: 'sparkles', theme: 'palette', help: 'circle-help' };
 /**
  * Renders the shared Preferences window into the program's modal element.
@@ -174,10 +185,10 @@ export function prefs(host, o) {
   if (own) { host = document.querySelector('.k-prefs-host') || document.body.appendChild(el('<div class="k-overlay k-prefs-host"></div>')); }
   const tabs = o.tabs.map((t) => `<button class="k-ptab ${t.id === o.tab ? 'on' : ''}" data-kptab="${esc(t.id)}">${icon(ICONS[t.icon] ? t.icon : SECTION_ICONS[t.id] || 'settings', 15)}<span>${esc(t.label)}</span></button>`).join('');
   host.innerHTML = `<div class="mini k-prefs" data-doc="${esc(o.doc || 'preferences')}" role="dialog" aria-modal="true">
-    <div class="k-prefs-head"><b>${esc(o.title || 'Preferences')}</b><span class="k-grow"></span><button class="k-x" data-kclose aria-label="Close">${icon('x', 16)}</button></div>
+    <div class="k-prefs-head"><b>${esc(o.title || t('prefs.title'))}</b><span class="k-grow"></span><button class="k-x" data-kclose aria-label="${esc(t('dlg.close'))}">${icon('x', 16)}</button></div>
     <nav class="k-prefs-nav">${tabs}</nav>
     <div class="k-prefs-body"></div>
-    <div class="k-prefs-foot">${o.footer || ''}<span class="k-grow"></span><button class="primary k-primary" data-kclose data-x>Done</button></div></div>`;
+    <div class="k-prefs-foot">${o.footer || ''}<span class="k-grow"></span><button class="primary k-primary" data-kclose data-x>${esc(t('prefs.done'))}</button></div></div>`;
   host.classList.add('open');
   const root = host.firstElementChild, body = root.querySelector('.k-prefs-body');
   if (typeof o.body === 'string') body.innerHTML = o.body; else if (o.body) body.appendChild(o.body);
@@ -197,16 +208,16 @@ export function prefs(host, o) {
  */
 export function addonsPane(o) {
   const root = el(`<div class="k-pane">
-    <p class="k-muted">${o.intro || `Add-ons are parts of ${esc(STATE.app.name)} that are <b>already included</b> in the download. They are off until you switch them on here, like Blender's add-ons. Nothing is downloaded.`}</p>
+    <p class="k-muted">${o.intro || t('addons.intro', { app: esc(STATE.app.name) })}</p>
     <div class="k-cards"></div></div>`);
   const list = root.querySelector('.k-cards');
-  if (!o.addons.length) list.appendChild(el(`<div class="k-empty">${icon('puzzle', 18)}<span>${esc(STATE.app.name)} has no add-ons yet. Built-in features that you switch on will appear here.</span></div>`));
+  if (!o.addons.length) list.appendChild(el(`<div class="k-empty">${icon('puzzle', 18)}<span>${esc(t('addons.empty', { app: STATE.app.name }))}</span></div>`));
   for (const a of o.addons) {
     const card = el(`<div class="k-card ${a.on ? 'on' : ''}" data-addon="${esc(a.id)}">
-      <div class="k-card-head"><label class="k-switch"><input type="checkbox" ${a.on ? 'checked' : ''}><i></i></label>${icon(a.icon || 'puzzle', 16)}<b>${esc(a.name)}</b><span class="k-badge">built in</span></div>
+      <div class="k-card-head"><label class="k-switch"><input type="checkbox" ${a.on ? 'checked' : ''}><i></i></label>${icon(a.icon || 'puzzle', 16)}<b>${esc(a.name)}</b><span class="k-badge">${esc(t('addons.built_in'))}</span></div>
       <div class="k-muted">${a.summary}</div>${a.details ? `<div class="k-small">${a.details}</div>` : ''}
       ${a.settings ? `<div class="k-card-settings">${a.settings}</div>` : ''}
-      <div class="k-row k-reload" hidden><span class="k-muted k-grow">Reload ${esc(STATE.app.name)} to add or remove its panels. Save your work first.</span><button class="primary k-primary">${icon('refresh-cw', 14)} Reload now</button></div></div>`);
+      <div class="k-row k-reload" hidden><span class="k-muted k-grow">${esc(t('addons.reload_note', { app: STATE.app.name }))}</span><button class="primary k-primary">${icon('refresh-cw', 14)} ${esc(t('addons.reload_now'))}</button></div></div>`);
     const box = card.querySelector('input');
     box.onchange = async () => { card.classList.toggle('on', box.checked); try { await a.toggle(box.checked); } catch (e) { toast(e.message || String(e), 'warn'); }
       if (a.needsReload) card.querySelector('.k-reload').hidden = false; };
@@ -225,30 +236,30 @@ export function pluginsPane(o) {
   const app = STATE.app.name, native = !!K() && o.canInstall !== false;
   const root = el(`<div class="k-pane">
     <div class="k-before"></div>
-    <div class="k-warn">${icon('triangle-alert', 16)}<span><b>Plug-ins are programs written by other people.</b> They can do anything ${esc(app)} can. Only install plug-ins you trust.</span></div>
-    <div class="k-sect">Installed</div><div class="k-plist"><div class="k-muted">Loading…</div></div>
+    <div class="k-warn">${icon('triangle-alert', 16)}<span>${t('plugins.warn', { app: esc(app) })}</span></div>
+    <div class="k-sect">${esc(t('plugins.installed'))}</div><div class="k-plist"><div class="k-muted">${esc(t('plugins.loading'))}</div></div>
     <div class="k-row k-wrap">
-      <button class="primary k-primary" data-inst ${native ? '' : 'disabled'}>${icon('upload', 14)} Install plug-in…</button>
-      <button data-instdir ${native ? '' : 'disabled'}>${icon('folder-open', 14)} Install folder…</button>
-      <button data-folder ${native ? '' : 'disabled'}>${icon('folder-open', 14)} Open plug-ins folder</button>
-      <span class="k-grow"></span><button data-reload>${icon('refresh-cw', 14)} Reload ${esc(app)} to apply</button></div>
-    <div class="k-small k-muted">${o.folderNote || `A plug-in is a <b>.zip</b> or a folder with a <code>plugin.json</code>, or a single <b>.js</b> file. Changes apply after reloading ${esc(app)}.`}</div>
-    <div class="k-sect">Official plug-ins <span class="k-grow"></span><button class="k-link" data-refresh>${icon('refresh-cw', 13)} Refresh</button></div>
-    <div class="k-official"><div class="k-muted">Press Refresh to see the official plug-ins (needs the internet).</div></div>
-    <div class="k-small k-muted">Official plug-ins live in their own GitHub repositories and are listed in the Kitchen Suite plug-in registry. <button class="k-link" data-howto>How to make one</button></div>
+      <button class="primary k-primary" data-inst ${native ? '' : 'disabled'}>${icon('upload', 14)} ${esc(t('plugins.install'))}</button>
+      <button data-instdir ${native ? '' : 'disabled'}>${icon('folder-open', 14)} ${esc(t('plugins.install_folder'))}</button>
+      <button data-folder ${native ? '' : 'disabled'}>${icon('folder-open', 14)} ${esc(t('plugins.open_folder'))}</button>
+      <span class="k-grow"></span><button data-reload>${icon('refresh-cw', 14)} ${esc(t('plugins.reload', { app }))}</button></div>
+    <div class="k-small k-muted">${o.folderNote || t('plugins.folder_note', { app: esc(app) })}</div>
+    <div class="k-sect">${esc(t('plugins.official'))} <span class="k-grow"></span><button class="k-link" data-refresh>${icon('refresh-cw', 13)} ${esc(t('plugins.refresh'))}</button></div>
+    <div class="k-official"><div class="k-muted">${esc(t('plugins.official_hint'))}</div></div>
+    <div class="k-small k-muted">${esc(t('plugins.registry_note'))} <button class="k-link" data-howto>${esc(t('plugins.howto'))}</button></div>
   </div>`);
   if (o.before) { const b = root.querySelector('.k-before'); typeof o.before === 'string' ? (b.innerHTML = o.before) : b.appendChild(o.before); }
   const plist = root.querySelector('.k-plist');
   const draw = async () => {
     let items = []; try { items = await o.list(); } catch (e) { plist.innerHTML = `<div class="k-muted">${esc(e.message || e)}</div>`; return; }
-    plist.innerHTML = items.length ? '' : `<div class="k-empty">${icon('plug', 18)}<span>No plug-ins installed yet.</span></div>`;
+    plist.innerHTML = items.length ? '' : `<div class="k-empty">${icon('plug', 18)}<span>${esc(t('plugins.none'))}</span></div>`;
     for (const p of items) {
       const row = el(`<div class="k-plug ${p.error ? 'bad' : ''}"><label class="k-switch"><input type="checkbox" ${p.enabled ? 'checked' : ''} ${p.error ? 'disabled' : ''}><i></i></label>
         <div class="k-grow"><b>${esc(p.name || p.id)}</b> <span class="k-muted">${esc(p.version || '')}${p.author ? ' · ' + esc(p.author) : ''}</span><div class="k-small k-muted">${esc(p.error || p.description || '')}</div></div>
-        <button class="k-ghost" data-rm title="Uninstall">${icon('trash-2', 14)}</button></div>`);
-      row.querySelector('input').onchange = async (e) => { await o.setEnabled(p.id, e.target.checked); toast(`Reload ${app} to apply`); };
+        <button class="k-ghost" data-rm title="${esc(t('plugins.uninstall'))}">${icon('trash-2', 14)}</button></div>`);
+      row.querySelector('input').onchange = async (e) => { await o.setEnabled(p.id, e.target.checked); toast(t('plugins.reload', { app })); };
       row.querySelector('[data-rm]').onclick = async () => {
-        if (!(await confirmBox(`Uninstall the plug-in “${p.name || p.id}”?`, 'Its files are removed from the plug-ins folder.', 'Uninstall'))) return;
+        if (!(await confirmBox(t('plugins.uninstall_q', { name: p.name || p.id }), t('plugins.uninstall_text'), t('plugins.uninstall')))) return;
         await (o.remove ? o.remove(p.id) : K().plugins.remove(p.id)); o.rerender();
       };
       plist.appendChild(row);
@@ -256,9 +267,9 @@ export function pluginsPane(o) {
   };
   const installed = async (r) => {
     if (!r || r.canceled) return;
-    if (!r.ok) return toast(r.why || 'The plug-in could not be installed', 'warn');
+    if (!r.ok) return toast(r.why || t('plugins.install_failed'), 'warn');
     try { await o.setEnabled(r.id, true); } catch { /* the app may switch new plug-ins on by itself */ }
-    toast(`Installed “${r.name}”: reload ${app} to use it`); o.rerender();
+    toast(t('plugins.installed_toast', { name: r.name, app })); o.rerender();
   };
   root.querySelector('[data-inst]').onclick = async () => installed(await K().plugins.install('file'));
   root.querySelector('[data-instdir]').onclick = async () => installed(await K().plugins.install('folder'));
@@ -267,15 +278,15 @@ export function pluginsPane(o) {
   root.querySelector('[data-howto]').onclick = () => (K() ? K().openRepo('blob/main/docs/PLUGINS.md') : window.open(`https://github.com/${REPO}/blob/main/docs/PLUGINS.md`));
   const off = root.querySelector('.k-official');
   root.querySelector('[data-refresh]').onclick = async () => {
-    if (!K()) { off.innerHTML = '<div class="k-muted">Official plug-ins are installed by the desktop program.</div>'; return; }
-    off.innerHTML = '<div class="k-muted">Loading the official list…</div>';
+    if (!K()) { off.innerHTML = `<div class="k-muted">${esc(t('plugins.desktop_only'))}</div>`; return; }
+    off.innerHTML = `<div class="k-muted">${esc(t('plugins.loading_official'))}</div>`;
     const r = await K().plugins.official();
-    if (!r.plugins.length) { off.innerHTML = `<div class="k-empty">${icon('package', 18)}<span>${esc(r.ok ? `No official plug-ins for ${app} yet.` : r.why)}</span></div>`; return; }
+    if (!r.plugins.length) { off.innerHTML = `<div class="k-empty">${icon('package', 18)}<span>${esc(r.ok ? t('plugins.none_official', { app }) : r.why)}</span></div>`; return; }
     off.innerHTML = '';
     for (const p of r.plugins) {
       const row = el(`<div class="k-plug"><div class="k-grow"><b>${esc(p.name)}</b> <span class="k-muted">${esc(p.version || '')}${p.author ? ' · ' + esc(p.author) : ''}</span>
         <div class="k-small k-muted">${esc(p.description || '')}</div>${p.repository ? `<button class="k-link k-small" data-repo>github.com/${esc(p.repository)}</button>` : ''}</div>
-        <button class="primary k-primary" data-get>${icon('download', 14)} Install</button></div>`);
+        <button class="primary k-primary" data-get>${icon('download', 14)} ${esc(t('plugins.install_one'))}</button></div>`);
       row.querySelector('[data-get]').onclick = async (e) => { e.target.disabled = true; installed(await K().plugins.installOfficial(p.id)); };
       const rp = row.querySelector('[data-repo]'); if (rp) rp.onclick = () => window.open(`https://github.com/${p.repository}`, '_blank');
       off.appendChild(row);
@@ -295,7 +306,7 @@ export async function loadSuitePlugins(api, base = 'plugins/') {
   for (const p of await K().plugins.list()) {
     if (!p.enabled || p.error) continue;
     try { const m = await import(`${base}${encodeURIComponent(p.id)}/${p.main}`); if (typeof m.activate === 'function') await m.activate({ ...api, plugin: p }); out.push(p.id); }
-    catch (e) { remember(`plug-in ${p.id}: ${e.message}`); toast(`The plug-in “${p.name}” could not start: ${e.message}`, 'warn'); }
+    catch (e) { remember(`plug-in ${p.id}: ${e.message}`); toast(t('plugins.start_failed', { name: p.name, why: e.message }), 'warn'); }
   }
   return out;
 }
@@ -307,6 +318,8 @@ export function themePanel(elm) { elm && elm.classList.add('k-themepanel'); }
 export function manualWindow(elm) { if (!elm) return; elm.classList.add('k-docwin'); const h = elm.firstElementChild; h && h.classList.add('k-dochead'); }
 /** The sentence every theme panel uses. */
 export const THEME_HINT = 'Pick a theme or change anything: the whole interface updates live and is remembered. Theme files (.uitheme) work in every Kitchen Suite program.';
+/** THEME_HINT in the program's language. */
+export const themeHint = () => t('theme.hint');
 
 // ---------------------------------------------------------------- updates (Godot-style; docs/UPDATE_CONTRACT.md)
 // the start window's dialog box (not its full-screen backdrop): Whisk/Pan/Colander #splash > .mini, Spatula #splash .splash, Diffuser .start
@@ -338,26 +351,26 @@ const sizeText = (b) => (b > 1e6 ? `${(b / 1e6).toFixed(0)} MB` : b > 1e3 ? `${(
 export async function checkForUpdates({ bootWindow: bw, force = false } = {}) {
   const k = K(); if (!k || !k.updates) return null;
   let r; try { r = await k.updates.check(force); } catch { return null; }
-  if (!r || r.status !== 'available') { if (force) toast(r && r.status === 'none' ? `${STATE.app.name} is up to date.` : 'Could not check for updates (offline?).'); return r; }
+  if (!r || r.status !== 'available') { if (force) toast(r && r.status === 'none' ? t('update.up_to_date', { app: STATE.app.name }) : t('update.offline')); return r; }
   document.querySelector('.k-update')?.remove();
   const host = bootWindow(bw);
   const card = el(`<div class="k-update ${host ? 'k-update-in' : 'k-update-float'}" role="status" aria-live="polite">
     <span class="k-update-ic">${icon('download', 18)}</span>
-    <div class="k-update-tx"><b>Update to version ${esc(r.version)} available.</b> Would you like to install it right now?
-      <span class="k-update-sub">${esc(STATE.app.name)} ${esc(r.current)} → ${esc(r.version)} · ${esc(r.channel === 'stable' ? 'stable' : r.channel)} channel${r.asset && r.asset.size ? ' · ' + sizeText(r.asset.size) : ''} · <a href="#" data-u="notes">What's new</a></span>
+    <div class="k-update-tx"><b>${esc(t('update.title', { version: r.version }))}</b> ${esc(t('update.question'))}
+      <span class="k-update-sub">${esc(t('update.sub', { app: STATE.app.name, current: r.current, version: r.version, channel: t('update.channel.' + (r.channel || 'stable')) }))}${r.asset && r.asset.size ? ' · ' + sizeText(r.asset.size) : ''} · <a href="#" data-u="notes">${esc(t('update.whats_new'))}</a></span>
       <div class="k-update-bar" hidden><i></i></div></div>
-    <div class="k-update-btns"><button class="primary" data-u="install">Install now</button><button data-u="later">Later</button><button data-u="skip" class="k-link">Skip this version</button></div></div>`);
+    <div class="k-update-btns"><button class="primary" data-u="install">${esc(t('update.install'))}</button><button data-u="later">${esc(t('update.later'))}</button><button data-u="skip" class="k-link">${esc(t('update.skip'))}</button></div></div>`);
   document.body.appendChild(card); if (host) placeCard(card, host);
   const close = () => card.remove();
   card.querySelector('[data-u=later]').onclick = close;
   card.querySelector('[data-u=notes]').onclick = (e) => { e.preventDefault(); k.updates.open(); };
-  card.querySelector('[data-u=skip]').onclick = async () => { await k.updates.skip(r.version); close(); toast(`Version ${r.version} skipped. You will be told about the next one.`); };
+  card.querySelector('[data-u=skip]').onclick = async () => { await k.updates.skip(r.version); close(); toast(t('update.skipped', { version: r.version })); };
   card.querySelector('[data-u=install]').onclick = async (e) => {
-    const b = e.currentTarget, bar = card.querySelector('.k-update-bar'); b.disabled = true; b.textContent = 'Downloading…'; bar.hidden = false;
+    const b = e.currentTarget, bar = card.querySelector('.k-update-bar'); b.disabled = true; b.textContent = t('update.downloading'); bar.hidden = false;
     const off = k.updates.onProgress((p) => { bar.firstElementChild.style.width = `${Math.round(p * 100)}%`; });
     const res = await k.updates.install(); off();
-    if (res && res.ok) { b.textContent = res.how === 'opened' ? 'Opened' : 'Restarting…'; if (res.how === 'opened') toast(`The ${r.version} download is open: finish the installation, then start ${STATE.app.name} again.`); }
-    else { b.disabled = false; b.textContent = 'Install now'; bar.hidden = true; toast(`Could not install the update: ${(res && res.why) || 'unknown error'}. The release page opens instead.`, 'warn'); k.updates.open(); }
+    if (res && res.ok) { b.textContent = res.how === 'opened' ? t('update.opened') : t('update.restarting'); if (res.how === 'opened') toast(t('update.open_toast', { version: r.version, app: STATE.app.name })); }
+    else { b.disabled = false; b.textContent = t('update.install'); bar.hidden = true; toast(t('update.failed', { why: (res && res.why) || t('update.unknown_error') }), 'warn'); k.updates.open(); }
   };
   return r;
 }
@@ -382,3 +395,158 @@ export function syncSuiteTheme(apply) {
 
 /** Tells the Kitchen Suite Manager which files this program opened last (Recent projects). Paths or { path, name, time }. */
 export function reportRecent(list) { const k = K(); if (k && k.hub) k.hub.recent(list).catch(() => {}); }
+
+// ---------------------------------------------------------------- languages (docs/LOCALIZATION.md)
+const TRANSLATE_DOC = 'blob/main/CONTRIBUTING.md#how-to-translate-kitchen-suite';
+const native = (st, code) => ((st && st.locales || []).find((l) => l.code === code) || {}).native || code;
+const openTranslateDoc = () => (K() ? K().openRepo(TRANSLATE_DOC) : window.open(`https://github.com/${REPO}/${TRANSLATE_DOC}`, '_blank'));
+
+/** Asks for a restart (the language is applied everywhere on the next start). */
+export async function askRestart(language) {
+  const k = K(); const name = STATE.app.name;
+  const yes = await confirmBox(t('lang.restart_title'), t('lang.restart_text', { app: name, language }), t('lang.restart_now'));
+  if (yes && k && k.i18n) await k.i18n.restart(); else toast(t('lang.restart_needed', { app: name, language }));
+}
+
+/** Downloads a pack with a small progress toast. Returns true when it is installed. */
+async function installPack(locale, language, onProgress) {
+  const k = K(); toast(t('lang.downloading', { language }));
+  const off = k.i18n.onProgress((p) => p.locale === locale && onProgress && onProgress(p.p));
+  const r = await k.i18n.install(locale); off();
+  if (!r || !r.ok) { toast(t('lang.install_failed', { language, why: (r && r.why) || t('update.unknown_error') }), 'warn'); return false; }
+  toast(t('lang.installed_toast', { language })); return true;
+}
+
+/**
+ * Switches to `locale` (installing it first if needed). When a non-English pack stops being used, asks whether to keep it.
+ * scope 'app' | 'suite'; clearApps = the Manager's "Apply language to entire suite".
+ */
+export async function switchLanguage(locale, { scope = 'app', clearApps = false, restart = true, onProgress } = {}) {
+  const k = K(); if (!k || !k.i18n) return false;
+  const before = await k.i18n.state(), language = native(before, locale);
+  if (!before.installed.some((p) => p.locale === locale) && !(await installPack(locale, language, onProgress))) return false;
+  const prev = lang().locale;
+  const r = await k.i18n.choose(locale, scope, clearApps); if (!r || !r.ok) { toast((r && r.why) || 'error', 'warn'); return false; }
+  const after = await k.i18n.state();
+  if (prev !== 'en' && prev !== locale && after.installed.some((p) => p.locale === prev) && !after.inUse.includes(prev)) {
+    const prevName = native(after, prev);
+    const keep = await new Promise((res) => {
+      const { box, close } = overlay(`<div><div class="k-dlg-head">${icon('languages', 18)}<b>${esc(t('lang.keep_q', { language: prevName }))}</b></div>
+        <p class="k-muted">${esc(t('lang.keep_text'))}</p>
+        <div class="k-row k-end k-wrap"><button data-rm>${icon('trash-2', 14)} ${esc(t('lang.remove'))}</button><button class="primary k-primary" data-keep autofocus>${esc(t('lang.keep'))}</button></div></div>`, { onClose: () => res(true) });
+      box.querySelector('[data-keep]').onclick = () => { res(true); close(); };
+      box.querySelector('[data-rm]').onclick = () => { res(false); close(); };
+    });
+    if (!keep) await k.i18n.uninstall(prev);
+  }
+  if (restart && locale !== prev) await askRestart(language);
+  return true;
+}
+
+const fmtSize = (b) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : b > 1e3 ? `${Math.round(b / 1e3)} kB` : b ? `${b} B` : '');
+/**
+ * Preferences ▸ Language. The same pane in every program and in the Manager (suiteToggle: true adds
+ * "Apply language to entire suite").
+ * @param {{rerender?:()=>void, suiteToggle?:boolean}} o
+ */
+export function languagePane(o = {}) {
+  const k = K(), app = STATE.app.name, cur = lang();
+  const root = el(`<div class="k-pane k-lang"><div class="k-lang-now"></div><div class="k-lang-scope"></div>
+    <div class="k-sect">${esc(t('lang.installed'))}</div><div class="k-lang-inst"><div class="k-muted">${esc(t('plugins.loading'))}</div></div>
+    <div class="k-sect">${esc(t('lang.available'))} <span class="k-grow"></span><button class="k-link" data-refresh>${icon('refresh-cw', 13)} ${esc(t('lang.refresh'))}</button></div>
+    <div class="k-lang-av"><div class="k-muted">${esc(t('lang.loading'))}</div></div>
+    <div class="k-row k-wrap"><button data-file ${k ? '' : 'disabled'}>${icon('upload', 14)} ${esc(t('lang.install_file'))}</button><span class="k-grow"></span><button class="k-link" data-howto>${esc(t('lang.translate_link'))}</button></div></div>`);
+  root.querySelector('[data-howto]').onclick = openTranslateDoc;
+  if (!k || !k.i18n) { root.querySelector('.k-lang-av').innerHTML = `<div class="k-muted">${esc(t('plugins.desktop_only'))}</div>`; return root; }
+  let st = null, scope = 'app';
+  const scopeBox = root.querySelector('.k-lang-scope');
+  const rerender = () => (o.rerender ? o.rerender() : draw(false));
+  const use = async (locale, btn) => {
+    if (btn) btn.disabled = true;
+    const bar = btn && btn.closest('.k-lang-row') && btn.closest('.k-lang-row').querySelector('.k-update-bar');
+    if (bar) bar.hidden = false;
+    const ok = await switchLanguage(locale, { scope: o.suiteToggle ? 'suite' : scope, clearApps: !!(o.suiteToggle && root.querySelector('[data-all]') && root.querySelector('[data-all]').checked),
+      onProgress: (p) => { if (bar) bar.firstElementChild.style.width = `${Math.round(p * 100)}%`; } });
+    if (!ok && btn) btn.disabled = false;
+    rerender();
+  };
+  const row = (p, kind) => {
+    const active = st.locale ? p.locale === st.locale : p.locale === 'en';
+    const pct = p.completion && typeof p.completion.overall === 'number' ? p.completion.overall : null;
+    const meta = [p.locale === 'en' ? t('lang.built_in') : '', pct !== null && p.locale !== 'en' ? t('lang.complete', { n: pct }) : '', fmtSize(p.bytes || p.size || 0)].filter(Boolean).join(' · ');
+    const r = el(`<div class="k-plug k-lang-row ${active ? 'on' : ''}"><div class="k-grow"><b lang="${esc(p.locale)}" dir="${esc(p.dir || 'ltr')}">${esc(p.native)}</b> <span class="k-muted">${esc(p.name || '')}</span>
+      ${active ? `<span class="k-badge">${esc(t('lang.in_use'))}</span>` : ''}${p.draft ? `<span class="k-badge k-draft">${esc(t('lang.draft'))}</span>` : ''}
+      <div class="k-small k-muted">${esc(meta)}</div><div class="k-update-bar" hidden><i></i></div></div>
+      ${kind === 'inst' && !active ? `<button class="primary k-primary" data-use>${esc(t('lang.use'))}</button>` : ''}
+      ${kind === 'inst' && !active && p.locale !== 'en' && !st.inUse.includes(p.locale) ? `<button class="k-ghost" data-rm title="${esc(t('lang.uninstall'))}">${icon('trash-2', 14)}</button>` : ''}
+      ${kind === 'av' ? `<button class="primary k-primary" data-get>${icon('download', 14)} ${esc(t('lang.install_use'))}</button>` : ''}</div>`);
+    const u = r.querySelector('[data-use]'); if (u) u.onclick = () => use(p.locale, u);
+    const g = r.querySelector('[data-get]'); if (g) g.onclick = () => use(p.locale, g);
+    const d = r.querySelector('[data-rm]'); if (d) d.onclick = async () => {
+      if (!(await confirmBox(t('lang.uninstall_q', { language: p.native }), t('lang.uninstall_text'), t('lang.uninstall')))) return;
+      const x = await k.i18n.uninstall(p.locale); if (x && x.ok === false) toast(x.why, 'warn'); rerender();
+    };
+    return r;
+  };
+  const draw = async (force) => {
+    st = await k.i18n.state();
+    const now = root.querySelector('.k-lang-now'), shownName = native(st, cur.locale);
+    now.innerHTML = `<p>${icon('languages', 16)}<span>${t('lang.current', { app: esc(app), language: esc(shownName) })}</span></p>`
+      + (cur.missing ? `<div class="k-warn">${icon('triangle-alert', 16)}<span>${t('lang.missing', { language: esc(native(st, cur.missing)), app: esc(app) })}</span></div>` : '')
+      + (cur.draft ? `<div class="k-note">${t('lang.draft_note')}</div>` : '');
+    const tr = now.querySelector('[data-k=translate]'); if (tr) tr.onclick = (e) => { e.preventDefault(); openTranslateDoc(); };
+    if (o.suiteToggle) scopeBox.innerHTML = `<label class="k-check"><input type="checkbox" data-all checked> <span><b>${esc(t('lang.apply_suite'))}</b><br><span class="k-small k-muted">${esc(t('lang.apply_suite_note'))}</span></span></label>`;
+    else {
+      scope = st.scope === 'suite' || !st.scope ? 'suite' : 'app';
+      scopeBox.innerHTML = `<div class="k-row k-wrap"><span class="k-muted">${esc(t('lang.scope'))}</span>
+        <label class="k-check"><input type="radio" name="kls" value="app" ${scope === 'app' ? 'checked' : ''}> ${esc(t('lang.scope_app', { app }))}</label>
+        <label class="k-check"><input type="radio" name="kls" value="suite" ${scope === 'suite' ? 'checked' : ''}> ${esc(t('lang.scope_suite'))}</label></div>`;
+      scopeBox.querySelectorAll('input').forEach((i) => (i.onchange = () => { scope = i.value; }));
+    }
+    const inst = root.querySelector('.k-lang-inst'); inst.innerHTML = '';
+    for (const p of st.installed) inst.appendChild(row({ ...p, native: native(st, p.locale), name: (st.locales.find((l) => l.code === p.locale) || {}).name, dir: (st.locales.find((l) => l.code === p.locale) || {}).dir }, 'inst'));
+    const av = root.querySelector('.k-lang-av');
+    if (!force) av.innerHTML = `<div class="k-muted">${esc(t('lang.loading'))}</div>`;
+    const a = await k.i18n.available(!!force);
+    const have = new Set(st.installed.map((p) => p.locale)), more = (a.packs || []).filter((p) => !have.has(p.locale));
+    av.innerHTML = a.offline && !more.length ? `<div class="k-empty">${icon('triangle-alert', 18)}<span>${esc(t('lang.offline'))}</span></div>` : more.length ? '' : `<div class="k-muted">${esc(t('lang.none_more'))}</div>`;
+    for (const p of more) av.appendChild(row(p, 'av'));
+  };
+  root.querySelector('[data-refresh]').onclick = () => draw(true);
+  root.querySelector('[data-file]').onclick = async () => { const r = await k.i18n.installFile(); if (r && r.ok) { toast(t('lang.installed_toast', { language: r.locale })); rerender(); } else if (r && !r.canceled) toast(r.why, 'warn'); };
+  draw(false);
+  return root;
+}
+/** The Language tab every program adds to its Preferences. */
+export const languageTab = () => ({ id: 'language', label: t('prefs.tab.language'), icon: 'languages' });
+
+/**
+ * First start: no language chosen yet (in this program or by the Manager for the whole suite) → a small picker on top of
+ * the start window, in each language's own name. English is instant; another language downloads its pack, then the
+ * page reloads in that language. Offline, the program continues in English and says how to install the pack later.
+ */
+export async function firstStartLanguage({ force = false } = {}) {
+  const k = K(); if (!k || !k.i18n) return;
+  let st; try { st = await k.i18n.state(); } catch { return; }
+  if (st.locale && !force) return;
+  const pick = st.system || 'en';
+  const opts = st.locales.map((l) => `<button class="k-langopt ${l.code === pick ? 'on' : ''}" data-l="${esc(l.code)}" lang="${esc(l.code)}" dir="${esc(l.dir)}">${esc(l.native)}</button>`).join('');
+  const ov = el(`<div class="k-overlay k-firstlang"><div class="k-dlg" role="dialog" aria-modal="true">
+    <div class="k-dlg-head">${icon('languages', 18)}<b>Choose your language</b></div>
+    <div class="k-langgrid">${opts}</div>
+    <p class="k-small k-muted">${esc(t('lang.pick_sub'))} ${esc(t('lang.pick_draft'))}</p>
+    <div class="k-update-bar" hidden><i></i></div>
+    <div class="k-row k-end"><button class="primary k-primary" data-go>${esc(t('lang.pick_continue'))}</button></div></div></div>`);
+  document.body.appendChild(ov);
+  let sel = pick;
+  ov.querySelectorAll('[data-l]').forEach((b) => (b.onclick = () => { sel = b.dataset.l; ov.querySelectorAll('[data-l]').forEach((x) => x.classList.toggle('on', x === b)); }));
+  ov.querySelector('[data-go]').onclick = async (e) => {
+    const go = e.currentTarget; go.disabled = true;
+    if (sel === 'en') { await k.i18n.choose('en', 'suite'); ov.remove(); return; }
+    const bar = ov.querySelector('.k-update-bar'); bar.hidden = false;
+    const ok = await installPack(sel, native(st, sel), (p) => { bar.firstElementChild.style.width = `${Math.round(p * 100)}%`; });
+    await k.i18n.choose(sel, 'suite');
+    if (ok) { location.reload(); return; }
+    toast(t('lang.offline_fallback', { language: native(st, sel), app: STATE.app.name }), 'warn'); ov.remove();
+  };
+}

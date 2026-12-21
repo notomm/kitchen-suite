@@ -13,13 +13,13 @@ import { P, node, checkpoint, markDirty } from './doc.js';
 import { parseGdshader, prepareUserCode, findFunction, COMMON_HDR, FRAG_OUT, FX } from './whisk/fx.js';
 import { texture as imageTexture } from './pbr.js';
 
-// ---------- licences of imported shaders (godotshaders.com's four, and the rest) ----------
+// ---------- licenses of imported shaders (godotshaders.com's four, and the rest) ----------
 export const SHADER_LICENSES = {
   cc0: { label: 'CC0 (public domain)', tip: 'No conditions: use it anywhere.' },
-  mit: { label: 'MIT', tip: 'Keep the copyright and licence notice with the shader (Diffuser writes it into the exported file and CREDITS.txt).' },
+  mit: { label: 'MIT', tip: 'Keep the copyright and license notice with the shader (Diffuser writes it into the exported file and CREDITS.txt).' },
   gpl3: { label: 'GNU GPL v3', warn: 'GPL v3: a game that ships this shader must make the shader\'s source available under the GPL. Check that fits your game before you release it.' },
-  shadertoy: { label: 'Shadertoy port', warn: 'A Shadertoy port keeps the original shader\'s licence: unless its author chose another, that is CC BY-NC-SA 3.0, which forbids commercial use and requires crediting the original author. Check the original on shadertoy.com.' },
-  other: { label: 'Other / not stated', warn: 'The licence isn\'t known: check the shader\'s page before you ship it.' },
+  shadertoy: { label: 'Shadertoy port', warn: 'A Shadertoy port keeps the original shader\'s license: unless its author chose another, that is CC BY-NC-SA 3.0, which forbids commercial use and requires crediting the original author. Check the original on shadertoy.com.' },
+  other: { label: 'Other / not stated', warn: 'The license isn\'t known: check the shader\'s page before you ship it.' },
 };
 export function licenseOf(text) {
   const t = String(text || '');

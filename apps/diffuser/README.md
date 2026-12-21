@@ -36,7 +36,7 @@ The page also runs in a plain browser (`python3 -m http.server` in `diffuser/`, 
       js/luxcore.js   LuxCoreRender scene writer (SDL, PLY, textures, world .hdr) (0.10)
       js/liquidpresets.js   liquid presets: built-in real liquids and the user's own (0.11)
       js/gameout.js   renders for game engines: Godot / Unreal formats, 360° panoramas, the Godot scene and Unreal import script (0.12)
-      js/screenfx.js   screen shaders: Godot canvas_item / spatial post-processing shaders translated to full-screen passes, Godot 3 conversion, licences (0.13)
+      js/screenfx.js   screen shaders: Godot canvas_item / spatial post-processing shaders translated to full-screen passes, Godot 3 conversion, licenses (0.13)
       js/screenui.js   World panel: Adjustments, Screen shaders, Sky shader; the add / edit shader dialog (0.13)
       js/gsbrowser.js   godotshaders.com browser: list / search / shader page parsing, fetched by app/main.js (gs-fetch, that site only) (0.13)
       js/lightingui.js   Lighting panel: lights, light rigs, global illumination settings (0.13)

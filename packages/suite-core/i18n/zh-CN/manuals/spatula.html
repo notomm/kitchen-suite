@@ -1,0 +1,21 @@
+<!-- Kitchen Suite manual chapters (zh-CN). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="start">
+<h2 id="start" class="first">1. 欢迎</h2>
+<p>Spatula 是一个为游戏中的 2D 木偶以及 3D 角色和道具进行<b>绑定和动画制作</b>的程序。它用起来像 Blender 和 Godot，又有 After Effects 那样简单的图层和关键帧；它的动画就是 <b>Godot AnimationPlayer 动画</b>：同样的轨道、关键帧、缓动和循环模式，所以你在这里做的内容在游戏中的表现完全一致。</p>
+<p>这是 1.0.0-beta.1 版本：程序本身，模型（<code>.glb</code>、<code>.gltf</code>、<code>.fbx</code>、Whisk <code>.wsk</code>）和图片（<code>.png</code>、分层 <code>.ora</code>）的导入，视口，完整的 AnimationPlayer 时间轴，<b>2D 木偶</b>（画在单张图片上的骨骼，像 After Effects 的操控变形那样弯曲图片）和 <b>3D 绑定</b>：Mixamo 风格的自动绑定、肢体 IK、Auto-Loop、Floor Snapping / Foot Lock 和重定向（包括 Mixamo 动画），用在你电脑上运行的模型<b>从视频进行动作捕捉</b>，<b>Animation Tree</b>（Godot 的 AnimationTree 状态机，带实时预览），以及<b>导出</b>到 Godot 4（现成的场景）、Blender 和 Unreal Engine 5。</p>
+<h3>你的前五分钟</h3><ol>
+<li>在开始窗口中选择 <b>3D 角色</b>（或 <b>2D 木偶</b>）。</li>
+<li>按 <kbd>Ctrl</kbd> + <kbd>I</kbd> 导入模型或图片。Spatula.exe 旁边的 <code>examples</code> 文件夹中有 <code>arm.glb</code>（带 <i>Wave</i> 动画的小型骨架）、<code>kit.wsk</code>（一个 Whisk 套件）、<code>puppet.ora</code>（分层图片）、<code>arm.png</code>（一张可用骨骼绑定的图片）、<code>figure.glb</code>（用于自动绑定的人形）、<code>spatula-mascot.glb</code> / <code>.ai</code> / <code>.svg</code> / <code>.png</code>（吉祥物，见<a href="#mascot">认识吉祥物</a>）和 <code>Walking.glb</code>（带 Mixamo 骨骼名称和测试走路动画的骨架，用于试用重定向）。</li>
+<li>单击模型，然后按 <kbd>K</kbd>：Spatula 会在播放头处写入位置、旋转和缩放关键帧。</li>
+<li>在时间轴标尺上靠后的位置单击，再用操纵器移动模型：因为它已有动画，所以会写入一个新关键帧（After Effects 的规则）。按 <kbd>Space</kbd> 播放。</li>
+<li>按 <kbd>Ctrl</kbd> + <kbd>S</kbd> 将项目保存为 <code>.spat</code> 文件。</li></ol>
+<div class="tip">把鼠标在任意按钮上停一会儿：会出现说明提示，并带有指向本手册相应部分的 <b>在文档中打开 ›</b> 链接。随时按 <kbd>F1</kbd> 打开手册。</div>
+</section>
+
+<section data-chapter="first-start">
+<h2 id="first-start" class="">3. 首次启动</h2>
+<p>第一次打开 Spatula 时，<b>欢迎使用 Spatula</b> 窗口会询问三件事。之后都可以在偏好设置中更改。</p>
+<figure><img src="docs/img/welcome.jpg" alt=""><figcaption>欢迎窗口：快捷方式、文件类型和本地动作捕捉模型。</figcaption></figure>
+<ul><li><b>添加桌面快捷方式。</b></li><li>双击时<b>用 Spatula 打开 .spat 项目和 .uitheme 主题</b>。</li>
+<li><b>安装本地动作捕捉模型</b>或<b>暂不安装</b>。请阅读<a href="#mocap-model">本地动作捕捉模型</a>：它安装并运行在你的电脑上，不调用任何 API。如果跳过，<b>动作捕捉</b>工作区会一直禁用，直到你安装它。</li></ul>
+</section>

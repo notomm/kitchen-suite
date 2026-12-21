@@ -1,0 +1,32 @@
+<!-- Kitchen Suite manual chapters (zh-CN). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="welcome">
+<h2 id="welcome" class=""><span class="n">1.</span>欢迎</h2>
+<p><b>Diffuser</b> 为游戏制作实时视觉特效：火焰、烟雾、液体、火花、魔法、光晕、悬浮的拾取物和旋转的传送门。它是 Houdini 的一个友好替代品，沿用了你在 <b>Blender</b>（工作区、视口、<kbd>G</kbd> <kbd>R</kbd> <kbd>S</kbd>）和 <b>Godot</b>（节点树、检查器和 AnimationPlayer 时间轴）中已经熟悉的东西。</p>
+<p>Diffuser 与 <b>Whisk</b>（3D 套件）和 <b>Pan</b>（声音）同属 <b>Kitchen Suite</b>：外观、保存方式和操作都与它们一致，并且可以直接打开 Whisk 套件。</p>
+<h3>0.13 版本能做什么</h3>
+<ul><li>一个带有 Godot 节点类型的 3D 视口：网格、空物体、摄像机和灯光。</li>
+<li>与 Godot <code>GPUParticles3D</code> 完全一致的<b>粒子特效</b>，带有吸引器和碰撞体、十个现成预设，以及 Blender 或 Houdini 风格的<b>节点图</b>。见<a href="#particles">粒子特效</a>。</li>
+<li>可用于任何网格的 <b>Godot 着色器</b>：编写 <code>.gdshader</code> 代码、连接着色器节点或选择现成效果。见<a href="#shaders">着色器</a>。</li>
+<li>用于渲染视口和静帧渲染的<b>路径追踪器</b>，带 AI 降噪。见<a href="#render">渲染</a>。</li>
+<li><b>视频渲染</b>（MP4、WebM、GIF、PNG 序列以及供游戏引擎使用的翻页精灵表），有四种引擎：实时材质、烘焙光照、路径追踪器或你 Blender 中的 Cycles，外加运动模糊。见<a href="#video">渲染视频</a>。</li>
+<li><b>世界创作</b>（0.13 新增）：一个“世界”工作区，所有灯光、灯光组和全局光照（VoxelGI、SDFGI、光照贴图）与天空、HDRI、环境光遮蔽、雾和渲染设置放在一起；作用于整个画面的 Godot 后期处理着色器（来自 godotshaders.com、文件或粘贴的代码，保留其许可和作者）；并将整个世界导出到 Godot，在可能的情况下也导出到 Unreal。见<a href="#world-authoring">世界创作</a>。</li>
+<li><b>面向游戏引擎的渲染</b>（0.12 新增）：以 Godot 4 和 Unreal Engine 5 可播放的格式（Ogg Theora、带 Alpha 的 HAP、MP4、PNG 和 EXR 序列）渲染过场动画、背景、翻页纹理和 360° HDR 天空，并附带使用它们的 Godot 场景或 Unreal 导入脚本。见<a href="#game">面向游戏引擎的渲染</a>。</li>
+<li><b>真实液体</b>（0.11 新增）：液体由实测的黏度、密度和表面张力描述，有水、牛奶、橄榄油、枫糖浆、蜂蜜、泥浆、钢水和玄武岩熔岩等预设，用<b>比例</b>让它们在真实尺寸下表现正确，你自己的预设会为每个项目保留，并配有材质库中对应的 PBR 材质。见<a href="#liquid-physics">液体</a>。</li>
+<li><b>内置 LuxCoreRender</b>（0.10 新增）：随 Diffuser 附带的生产级渲染器，无需 Blender：在 CPU（或 GPU）上进行无偏光照计算，玻璃和液体的焦散，双向光路，真实置换，AI 降噪器；可渲染图片和视频，使用与其他引擎相同的材质、灯光、世界和摄像机。见<a href="#render-luxcore">LuxCoreRender</a>。</li>
+<li><b>PBR 材质</b>（0.9 新增）：每个网格都有完整的基于物理的材质（基础色、金属度、粗糙度、高光、法线、高度、环境光遮蔽、自发光、不透明度、折射、清漆，支持纹理贴图），每个项目都有材质库，材质可以带到 Godot、Blender 和 Unreal。可选的 <b>PBR Maker</b> 附加组件会添加一个带预设（金、大理石、金缮、石头、金属、玻璃、液体…）的“材质”工作区，并支持拖放到网格上。见<a href="#materials">材质</a>和 <a href="#pbr-maker">PBR Maker</a>。</li>
+<li><b>与 Whisk 和 Blender 互通</b>（0.8 新增）：智能的 <code>.wsk</code> 导入（套件库和关卡分别选择），可逐件拖入视口的 Whisk 套件，导出回 <code>.wsk</code>，以及从 <code>.blend</code> 完整导入动画（每个动作、骨架、场景时间轴，并报告无法带过来的内容）。见 <a href="#whisk">Whisk 套件</a>和 <a href="#blender">Blender 文件</a>。</li>
+<li><b>HDRI 和屏幕效果</b>（0.7 新增）：用 HDRI 照亮场景（15 个来自 Poly Haven 的内置 CC0 HDRI，或你自己的 .hdr / .exr），并在着色视图、渲染和视频中开启环境光遮蔽、反射、雾和景深。见 <a href="#world-hdri">HDRI</a> 和<a href="#world-post">屏幕效果</a>。</li>
+<li><b>Quick FX</b>（0.6 新增）：一个一键生成游戏特效的工作区（治疗光环、爆炸、火焰喷发、魔法护盾、闪光、烟团、受击、毒云、水花等），有像素风和 hi-bit 风格，一个用来绘制自己粒子精灵的精灵编辑器，并可一键导出为现成的 Godot 场景（3D 或 2D）。见 <a href="#quickfx">Quick FX</a>。</li>
+<li><b>液体</b>（0.5 新增）：类似 Houdini FLIP 或 Blender Mantaflow 的 FLIP 解算器，修改时实时预览，并烘焙为带水花、泡沫和气泡的平滑网格。七个预设（水、蜂蜜、熔岩、油、泥浆、水花、牛奶），以及入流、排水口和自动碰撞体。见<a href="#liquids">液体</a>。</li>
+<li><b>无需设置的碰撞</b>：可见网格会自动阻挡液体、气体和粒子（青色轮廓显示哪些网格），每个网格一个开关，并在每次烘焙前进行检查。见<a href="#colliders">碰撞体</a>。</li>
+<li>在网格上模拟的<b>气体和火焰</b>，类似 Houdini Pyro：烟柱、篝火、火把、爆炸。见<a href="#gas">气体和火焰</a>。</li>
+<li><b>快速烘焙</b>：把模拟冻结成帧；以及<b>烘焙光照</b>（带反弹光的光照贴图），让画面立即呈现。见<a href="#bake">烘焙</a>。</li>
+<li><b>导出</b>到 Godot 4、Unreal Engine 5、Blender、Houdini（.abc + .vdb）、glTF 和 FBX，并列出哪些是 1:1、哪些会被转换。Unreal 会把 Godot 着色器作为 Unreal 材质，把粒子作为实时 Niagara 系统（第 6 次更新新增）。见<a href="#export">导出</a>。</li>
+<li>导入 <b>.blend</b> 文件（通过你的 Blender）、Whisk <b>.wsk</b> 套件，以及 <b>.glb</b>、<b>.gltf</b>、<b>.obj</b>、<b>.fbx</b>、<b>.stl</b>、<b>.ply</b> 模型及其动画。</li>
+<li>用 Godot <b>AnimationPlayer</b> 的 1:1 复刻来制作动画：位置、旋转、缩放、属性、贝塞尔和动画播放轨道，缓动、循环模式和自动播放。</li>
+<li>项目保存为单个 <b>.dfsr</b> 文件，支持恢复副本、撤销和重做。</li></ul>
+<h3>接下来</h3>
+<p>至此 "The Fluid Update"（0.5 至 0.7）全部完成。见<a href="#roadmap">路线图</a>。</p>
+<figure class=""><img src="img/layout.jpg" alt=""><figcaption>布局工作区：左侧是场景面板，中间是视口，右侧是检查器，底部是动画时间轴。</figcaption></figure>
+<div class="tip">把鼠标在任意按钮上停留半秒：会出现说明提示，其中的 <b>在文档中打开 ›</b> 会带你到本手册的相应页面。随时按 <kbd>F1</kbd> 打开手册。</div>
+</section>

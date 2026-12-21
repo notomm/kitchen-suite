@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Whisk manual</title><link rel="stylesheet" href="/kitchen-ui/kitchen-docs.css">
+<title>Whisk manual</title><link rel="stylesheet" href="/kitchen-ui/kitchen-docs.css"><script src="/kitchen-ui/kitchen-docs.js" data-app="whisk" defer></script>
 <style>
 :root { --acc: #2f8fb0; --acc-l: #e6f3f8; --text: #1f2328; --muted: #5d6670; --line: #dfe3e8; --code: #f3f5f7; }
 * { box-sizing: border-box; }
@@ -61,7 +61,7 @@ td:first-child { white-space: nowrap; } table.api td:first-child { white-space: 
 <h2 id="start">1. Getting started</h2>
 <p>Whisk needs no installation: unzip the folder and double-click <code>Whisk.exe</code>. The first time, Windows SmartScreen may say “Windows protected your PC” because the app is not code-signed: click <b>More info → Run anyway</b>.</p>
 <h3 id="beta">This is a beta</h3>
-<p>Whisk 0.1 is the first beta: most things work, some will break. Save often (<kbd>Ctrl</kbd>+<kbd>S</kbd>); Whisk also keeps a recovery copy (start screen › Recover last session). When something goes wrong or is confusing, press the <b>bug</b> button at the top right (<a href="#report-bug">Report a bug</a>): describe what you did, and Whisk opens a ready-made issue on GitHub with the version, your system and the last errors. Nothing is ever sent automatically.</p>
+<p>Whisk is in open beta: most things work, some will break. Save often (<kbd>Ctrl</kbd>+<kbd>S</kbd>); Whisk also keeps a recovery copy (start screen › Recover last session). When something goes wrong or is confusing, press the <b>bug</b> button at the top right (<a href="#report-bug">Report a bug</a>): describe what you did, and Whisk opens a ready-made issue on GitHub with the version, your system and the last errors. Nothing is ever sent automatically.</p>
 <p>On Windows the first start adds a <b>Whisk</b> shortcut to the Start menu, so searching “Whisk” finds the app by its name; it always points to the version you opened last. To remove it, delete <i>Whisk</i> from <code>%APPDATA%\Microsoft\Windows\Start Menu\Programs</code>.</p>
 <h3 id="start-screen">The start screen</h3>
 <img class="shot" src="img/splash.jpg" alt="Start screen" style="max-width:760px">
@@ -319,7 +319,7 @@ td:first-child { white-space: nowrap; } table.api td:first-child { white-space: 
 <h3 id="shader-nodes">Node shaders</h3>
 <p><b>＋ New › Node shader</b> builds a shader from nodes, like Godot's VisualShader: inputs (UV, Time, face shading, world position, normal, view), constants, parameters, Texture, Scroll UV (panner), Tiling &amp; offset, maths (add, multiply, mix, sine wave, step, smoothstep, pixel steps…), split / join and the Output (albedo, alpha, emission). Drag a node by its title, drag from an output dot to an input dot to connect, click an input to disconnect, right-click the canvas (or <b>＋ Add node ▾</b>) to add. The Godot code is generated as you go; <b>Convert to code…</b> turns it into a code shader.</p>
 <h3 id="godotshaders">godotshaders.com</h3>
-<p><b>godotshaders.com</b> (in the Shading panel or the Textures tab) searches the community library at <a href="https://godotshaders.com">godotshaders.com</a> and imports a shader as an editable code shader, with its author, link and licence kept next to it (most are CC0 or MIT - keep the credit if you ship it). You can also paste a <code>godotshaders.com/shader/…</code> link. 3D (spatial) shaders work best; 2D (canvas_item) ones are previewed but baked on export, because Godot can't put them on meshes.</p>
+<p><b>godotshaders.com</b> (in the Shading panel or the Textures tab) searches the community library at <a href="https://godotshaders.com">godotshaders.com</a> and imports a shader as an editable code shader, with its author, link and license kept next to it (most are CC0 or MIT - keep the credit if you ship it). You can also paste a <code>godotshaders.com/shader/…</code> link. 3D (spatial) shaders work best; 2D (canvas_item) ones are previewed but baked on export, because Godot can't put them on meshes.</p>
 <h3 id="shader-export">What happens on export</h3>
 <table><tr><th>Export</th><th>Shader materials</th></tr>
 <tr><td>Godot library (MeshLibrary)</td><td>Kept: every shader becomes a <code>.gdshader</code> in <code>shaders/</code> with its textures in <code>textures/</code>; <code>make_meshlibrary.gd</code> puts them back on the meshes.</td></tr>

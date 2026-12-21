@@ -1,0 +1,24 @@
+<!-- Kitchen Suite manual chapters (zh-CN). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="start">
+<h2 id="start">1. 入门</h2>
+<p>Whisk 无需安装：解压文件夹，然后双击 <code>Whisk.exe</code>。第一次运行时，Windows SmartScreen 可能会提示“Windows 已保护你的电脑”，因为该应用没有代码签名：请点击 <b>更多信息 → 仍要运行</b>。</p>
+<h3 id="beta">这是测试版</h3>
+<p>Whisk 处于公开测试阶段：大多数功能都能用，有些会出问题。请经常保存（<kbd>Ctrl</kbd>+<kbd>S</kbd>）；Whisk 也会保留一份恢复副本（开始屏幕 › 恢复上次会话）。遇到问题或感到困惑时，请按右上角的 <b>bug</b> 按钮（<a href="#report-bug">报告问题</a>）：描述你做了什么，Whisk 会在 GitHub 上打开一个已填好版本、系统信息和最近错误的问题报告。任何内容都不会自动发送。</p>
+<p>在 Windows 上，首次启动会在“开始”菜单中添加一个 <b>Whisk</b> 快捷方式，这样搜索“Whisk”就能按名称找到它；它总是指向你最后打开的版本。要删除它，请从 <code>%APPDATA%\Microsoft\Windows\Start Menu\Programs</code> 中删除 <i>Whisk</i>。</p>
+<h3 id="start-screen">开始屏幕</h3>
+<img class="shot" src="img/splash.jpg" alt="开始屏幕" style="max-width:760px">
+<p>Whisk 每次启动都会用 Whisk 的<b>默认立方体</b>（一个 2 米的立方体，可直接编辑）打开一个<b>新项目</b>，并显示开始屏幕，就像 Blender 或 After Effects 一样。在那里你可以从<b>默认立方体</b>、<b>奥斯曼地面</b>示例（一块用预制件搭成的 4 × 4 米建筑地面）或<b>空白</b>项目开始，<b>打开…</b>一个文件，<b>导入资源包</b>（别人给你的套件：把它的 .wsk 拖到放置区），或选择一个<b>最近的文件</b>或 Whisk 库中的集合。关闭它（或按 <kbd>Esc</kbd>）即可继续在立方体上工作。<kbd>Ctrl</kbd>+<kbd>N</kbd> 和 <b>文件 › 新建项目…</b> 会再次显示它。未改动的新项目不会保存在任何地方，所以不会弄乱你的库。在偏好设置中，你可以隐藏开始屏幕，或让 Whisk 改为重新打开上一个项目。</p>
+<h3 id="tour">导览</h3>
+<p>第一次启动 Whisk 时，一段一分钟的导览会依次突出显示界面的各个部分：按 <b>确定</b> 继续，<b>返回</b> 后退，或按 <b>跳过</b> 关闭。之后可随时从 <b>工作区 ▾ › 开始导览</b> 或开始屏幕重新开始。</p>
+<p>你的前五分钟：</p>
+<ol>
+<li>在开始屏幕上选择<b>默认立方体</b>或<b>奥斯曼地面</b>。</li>
+<li>用鼠标左键<b>环绕</b>，右键<b>平移</b>，滚轮<b>缩放</b>。按 <kbd>9</kbd> 切换到 2.5D 等距视图。</li>
+<li>打开左侧的<b>预制件</b>标签页，把一扇窗户拖到墙上：它会平贴吸附到面上。</li>
+<li>打开<b>纹理</b>标签页，把一种纹理拖到某个组件上：组件会亮起橙色，松开即可应用。按住 <kbd>Alt</kbd> 只给顶面上纹理。</li>
+<li>在 3D 视图的空白处右键单击，可添加更多形状（球体、圆角立方体、圆柱体…）或预制件。</li>
+<li>按 <kbd>Ctrl</kbd>+<kbd>E</kbd>（快速导出）得到一个给 Godot 用的 <code>.glb</code>，按 <kbd>Ctrl</kbd>+<kbd>S</kbd> 将项目保存为 <code>.wsk</code> 文件。</li>
+</ol>
+<img class="shot" src="img/layout.jpg" alt="布局工作区中的 Whisk"><p class="cap">布局工作区：左侧是各种库，中间是 3D 视口，右侧是检查器和烘焙设置。</p>
+<div class="note">把鼠标停在任意按钮上一秒钟：会出现一个提示说明它的作用，并带有指向本手册相应章节的 <b>在文档中打开</b> 链接。随时按 <kbd>F1</kbd> 打开手册。</div>
+</section>

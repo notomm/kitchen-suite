@@ -907,7 +907,8 @@ function viewMenu(e) { const sh = ED.shading;
 function openPrefs(tab = 'interface') { const focusLang = tab === 'shaders'; if (focusLang) tab = 'interface';
   const m = $('#bigModal'); const w = WS.cur; const W = window.whisk;
   // the suite's shared Preferences frame, Add-ons (built in) and Plug-ins (installed) panes: packages/suite-core/ui
-  const TABS = [{ id: 'interface', label: 'Interface' }, { id: 'addons', label: 'Add-ons' }, { id: 'plugins', label: 'Plug-ins' }];
+  const TABS = [{ id: 'interface', label: 'Interface' }, K.languageTab(), { id: 'addons', label: 'Add-ons' }, { id: 'plugins', label: 'Plug-ins' }];
+  if (tab === 'language') { K.prefs(m, { tabs: TABS, tab, onTab: (t) => openPrefs(t), body: K.languagePane({ rerender: () => openPrefs('language') }) }); return; }
   if (tab === 'plugins') { K.prefs(m, { tabs: TABS, tab, onTab: (t) => openPrefs(t), body: K.pluginsPane({ canInstall: !!W?.pluginsList,
       list: async () => (W?.pluginsList ? W.pluginsList() : []), setEnabled: (id, on) => W.pluginEnable(id, on), remove: (id) => W.pluginRemove(id),
       rerender: () => openPrefs('plugins'), onReload: async () => { await saveNow(); location.reload(); },
@@ -1156,7 +1157,7 @@ function wireToolbar() {
   $('#cellSel').onchange = (e) => { ED.grid.cell = +e.target.value; E.buildGrid(); WS.cur.cell = +e.target.value; wsChanged(); };
   $('#wsBtn').onclick = (e) => { e.stopPropagation(); wsMenu(below(e.currentTarget)); }; $('#windowBtn').onclick = (e) => { e.stopPropagation(); Layout.windowMenu(below(e.currentTarget)); }; $('#viewMenuBtn').onclick = (e) => { e.stopPropagation(); viewMenu(below(e.currentTarget)); }; Layout.setupSplitters(); $('#helpBtn').onclick = () => openDocs(); $('#helpBtn').innerHTML = ic('circle-help', 15) + '<span>Help</span>'; $('#mcpBtn').innerHTML = ic('bot', 15) + '<span>Claude Code</span>'; $('#saveBtn').innerHTML = ic('save', 15) + '<span>Save</span>'; $('#mcpBtn').onclick = openMcpDialog; $('#saveBtn').onclick = saveDoc;
   // Claude · Report a bug · Help, as in every Kitchen program; bug reports include Whisk's system information and recent errors
-  K.init({ id: 'whisk', name: 'Whisk', version: APP_VERSION, toast, bugExtra: () => systemInfo() }); K.syncSuiteTheme(applySuiteChoice); K.topbar({ claude: $('#mcpBtn'), help: $('#helpBtn'), bug: $('#fbBtn') });
+  K.init({ id: 'whisk', name: 'Whisk', version: APP_VERSION, toast, bugExtra: () => systemInfo(), i18nRoots: ['header', '#wsTabs', '.menu', '#splash', '#bigModal', '#askModal', '#docsModal .pe-head', '#tip', '#tour'] }); K.syncSuiteTheme(applySuiteChoice); K.topbar({ claude: $('#mcpBtn'), help: $('#helpBtn'), bug: $('#fbBtn') });
   const below = (b) => { const r = b.getBoundingClientRect(); return { clientX: r.left, clientY: r.bottom + 2 }; };
   $('#fileBtn').onclick = (e) => { e.stopPropagation(); fileMenu(below(e.currentTarget)); }; $('#exportBtn').onclick = (e) => { e.stopPropagation(); exportMenu(below(e.currentTarget)); };
   $('#paintBar').innerHTML = `<b>Paint</b><div class="seg">${[['pen', 'paintbrush', 'Brush: paint pixels (P)'], ['fill', 'paint-bucket', 'Fill the whole face (F)'], ['erase', 'eraser', 'Eraser: remove paint, show the texture again (E)'], ['pick', 'pipette', 'Eyedropper: pick a colour from the model (I)']].map(([k, i, t]) => `<button class="icb" data-ptool="${k}" title="${t}">${ic(i, 17)}</button>`).join('')}</div>

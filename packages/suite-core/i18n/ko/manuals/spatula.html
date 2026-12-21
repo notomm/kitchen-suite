@@ -1,0 +1,21 @@
+<!-- Kitchen Suite manual chapters (ko). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="start">
+<h2 id="start" class="first">1. 환영합니다</h2>
+<p>Spatula는 게임용 2D 인형과 3D 캐릭터·소품을 <b>리깅하고 애니메이션하는</b> 프로그램입니다. Blender와 Godot 같은 느낌에 After Effects의 쉬운 레이어와 키를 더했고, 애니메이션은 <b>Godot AnimationPlayer 애니메이션</b> 그대로입니다. 같은 트랙, 키, 이징, 루프 모드를 쓰므로 여기서 만든 것이 게임에서도 똑같이 동작합니다.</p>
+<p>이것은 1.0.0-beta.1 버전입니다: 프로그램 자체, 모델(<code>.glb</code>, <code>.gltf</code>, <code>.fbx</code>, Whisk <code>.wsk</code>)과 그림(<code>.png</code>, 레이어가 있는 <code>.ora</code>) 가져오기, 뷰포트, 완전한 AnimationPlayer 타임라인, <b>2D 인형</b>(그림 한 장 위에 그린 본으로 After Effects의 퍼펫 워프처럼 그림을 구부림)과 <b>3D 리깅</b>: Mixamo 스타일 자동 리그, 팔다리 IK, Auto-Loop, Floor Snapping / Foot Lock, 리타깃(Mixamo 애니메이션 포함), 내 컴퓨터에서 실행되는 모델로 하는 <b>동영상 모션 캡처</b>, <b>Animation Tree</b>(실시간 미리 보기가 있는 Godot의 AnimationTree 상태 머신), 그리고 Godot 4(바로 쓸 수 있는 씬), Blender, Unreal Engine 5로 <b>내보내기</b>.</p>
+<h3>처음 5분</h3><ol>
+<li>시작 창에서 <b>3D 캐릭터</b>(또는 <b>2D 인형</b>)를 고르세요.</li>
+<li><kbd>Ctrl</kbd> + <kbd>I</kbd>를 눌러 모델이나 그림을 가져오세요. Spatula.exe 옆의 <code>examples</code> 폴더에는 <code>arm.glb</code>(<i>Wave</i> 애니메이션이 있는 작은 리그), <code>kit.wsk</code>(Whisk 키트), <code>puppet.ora</code>(레이어 그림), <code>arm.png</code>(본으로 리깅할 그림 한 장), <code>figure.glb</code>(자동 리깅용 인물), <code>spatula-mascot.glb</code> / <code>.ai</code> / <code>.svg</code> / <code>.png</code>(마스코트, <a href="#mascot">마스코트 소개</a> 참고), <code>Walking.glb</code>(Mixamo 본 이름과 테스트 걷기가 있는 스켈레톤, 리타깃 체험용)가 있습니다.</li>
+<li>모델을 클릭한 다음 <kbd>K</kbd>를 누르면 Spatula가 재생 헤드에 위치, 회전, 크기 키를 기록합니다.</li>
+<li>타임라인 눈금자의 조금 뒤를 클릭하고 기즈모로 모델을 움직이세요. 애니메이션이 있으므로 새 키가 기록됩니다(After Effects 규칙). <kbd>Space</kbd>로 재생합니다.</li>
+<li><kbd>Ctrl</kbd> + <kbd>S</kbd>로 프로젝트를 <code>.spat</code> 파일로 저장하세요.</li></ol>
+<div class="tip">아무 버튼 위에나 마우스를 잠시 올려 두세요. 도움말이 설명해 주고, 이 설명서의 해당 부분으로 가는 <b>문서에서 열기 ›</b> 링크가 있습니다. <kbd>F1</kbd>로 언제든 설명서를 엽니다.</div>
+</section>
+
+<section data-chapter="first-start">
+<h2 id="first-start" class="">3. 처음 실행</h2>
+<p>Spatula를 처음 열면 <b>Spatula에 오신 것을 환영합니다</b> 창이 세 가지를 묻습니다. 모두 나중에 환경설정에서 바꿀 수 있습니다.</p>
+<figure><img src="docs/img/welcome.jpg" alt=""><figcaption>환영 창: 바로 가기, 파일 형식, 로컬 모션 캡처 모델.</figcaption></figure>
+<ul><li><b>바탕 화면 바로 가기 추가.</b></li><li>두 번 클릭하면 <b>.spat 프로젝트와 .uitheme 테마를 Spatula로 열기</b>.</li>
+<li><b>로컬 모션 캡처 모델 설치</b> 또는 <b>지금 설치하지 않기</b>. <a href="#mocap-model">로컬 모션 캡처 모델</a>을 읽어 보세요. 내 컴퓨터에 설치되어 실행되며 API 호출이 없습니다. 건너뛰면 설치할 때까지 <b>모캡</b> 작업 공간이 비활성화됩니다.</li></ul>
+</section>

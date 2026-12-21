@@ -1,5 +1,7 @@
 <div align="center">
 
+<p align="center"><sub><b>English</b> · <a href="docs/readmes/README.it.md">Italiano</a> · <a href="docs/readmes/README.es.md">Español</a> · <a href="docs/readmes/README.de.md">Deutsch</a> · <a href="docs/readmes/README.fr.md">Français</a> · <a href="docs/readmes/README.pt-BR.md">Português (Brasil)</a> · <a href="docs/readmes/README.zh-CN.md">简体中文</a> · <a href="docs/readmes/README.ja.md">日本語</a> · <a href="docs/readmes/README.ko.md">한국어</a> · <a href="docs/readmes/README.ar.md">العربية</a> · <a href="docs/readmes/README.tr.md">Türkçe</a></sub></p>
+
 <img src="packages/suite-core/branding/kitchen-suite-manager/icon-256.png" width="112" alt="Kitchen Suite">
 
 # Kitchen Suite
@@ -7,14 +9,15 @@
 **Free, open tools for making games.**<br>
 3D kits, sound, animation, effects and testing: five focused programs that work together, on Windows, macOS and Linux.
 
-[![Licence: GPL v3](https://img.shields.io/badge/licence-GPL--3.0--or--later-5665bf?style=flat-square)](LICENSE)
+[![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0--or--later-5665bf?style=flat-square)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/notomm/kitchen-suite?include_prereleases&sort=semver&style=flat-square&label=release&color=5665bf)](https://github.com/notomm/kitchen-suite/releases)
 ![Platforms](https://img.shields.io/badge/platforms-Windows%20·%20macOS%20·%20Linux-555?style=flat-square)
 [![CI](https://img.shields.io/github/actions/workflow/status/notomm/kitchen-suite/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/notomm/kitchen-suite/actions)
 
-<a href="https://github.com/notomm/kitchen-suite/releases/latest"><img src="https://img.shields.io/badge/Download-Kitchen%20Suite%20Manager-5665bf?style=for-the-badge" alt="Download Kitchen Suite Manager"></a>
+<a href="docs/DOWNLOAD.md"><img src="https://img.shields.io/badge/Download-Kitchen%20Suite%20Manager-5665bf?style=for-the-badge" alt="Download Kitchen Suite Manager"></a>
 &nbsp;
-<a href="https://github.com/notomm/kitchen-suite/releases"><img src="https://img.shields.io/badge/Or%20pick%20one-program-333?style=for-the-badge" alt="All releases"></a>
+<a href="docs/DOWNLOAD.md#all-programs"><img src="https://img.shields.io/badge/Or%20pick%20one-program-333?style=for-the-badge" alt="All releases"></a>
+
 
 </div>
 
@@ -32,20 +35,16 @@
 <table>
 <tr>
 <td width="50%" valign="top">
-<img src="packages/suite-core/branding/whisk/icon-256.png" width="44" align="left" hspace="10">
 
-### Whisk
+### <sub><img src="docs/images/readme/icons/whisk.png" width="44" height="42" alt=""></sub> Whisk
 Low-poly pixel-art 3D **modular kits** for Godot, Unreal and Blender. Model, paint, shade and export a whole level kit.<br>
 <sub><code>.wsk</code> · <a href="apps/whisk/docs/Whisk%20Manual.pdf">manual</a></sub>
-<br clear="left">
 </td>
 <td width="50%" valign="top">
-<img src="packages/suite-core/branding/pan/icon-256.png" width="44" align="left" hspace="10">
 
-### Pan
+### <sub><img src="docs/images/readme/icons/pan.png" width="44" height="42" alt=""></sub> Pan
 **Sound** for games: effects, voices, creature cries, MIDI music, recording and a full mixer. Works offline.<br>
 <sub><code>.pan</code> · <a href="apps/pan/docs/Pan%20Manual.pdf">manual</a></sub>
-<br clear="left">
 </td>
 </tr>
 <tr>
@@ -54,20 +53,16 @@ Low-poly pixel-art 3D **modular kits** for Godot, Unreal and Blender. Model, pai
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="packages/suite-core/branding/spatula/icon-256.png" width="44" align="left" hspace="10">
 
-### Spatula
+### <sub><img src="docs/images/readme/icons/spatula.png" width="44" height="42" alt=""></sub> Spatula
 2D and 3D **rigging and animation**, auto-rig, retargeting, sprite sheets and motion capture from video.<br>
 <sub><code>.spat</code> · <a href="apps/spatula/docs/Spatula%20Manual.pdf">manual</a></sub>
-<br clear="left">
 </td>
 <td width="50%" valign="top">
-<img src="packages/suite-core/branding/diffuser/icon-256.png" width="44" align="left" hspace="10">
 
-### Diffuser
+### <sub><img src="docs/images/readme/icons/diffuser.png" width="44" height="42" alt=""></sub> Diffuser
 Real-time **VFX**: particles, liquids, gas, shaders, path tracing and renders for Godot and Unreal.<br>
 <sub><code>.dfsr</code> · <a href="apps/diffuser/docs/Diffuser%20Manual.pdf">manual</a></sub>
-<br clear="left">
 </td>
 </tr>
 <tr>
@@ -76,20 +71,16 @@ Real-time **VFX**: particles, liquids, gas, shaders, path tracing and renders fo
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="packages/suite-core/branding/colander/icon-256.png" width="44" align="left" hspace="10">
 
-### Colander
+### <sub><img src="docs/images/readme/icons/colander.png" width="44" height="42" alt=""></sub> Colander
 Zero-AI **monkey testing** of compiled game and app builds: random input, crash and freeze reports, video.<br>
 <sub><a href="apps/colander/docs/Colander%20Manual.pdf">manual</a></sub>
-<br clear="left">
 </td>
 <td width="50%" valign="top">
-<img src="packages/suite-core/branding/kitchen-suite-manager/icon-256.png" width="44" align="left" hspace="10">
 
-### Kitchen Suite Manager
+### <sub><img src="docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
 The hub: **install, update and launch** every program, switch release channels, manage plug-ins, one theme for all.<br>
 <sub>optional · <a href="apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">manual</a></sub>
-<br clear="left">
 </td>
 </tr>
 <tr>
@@ -134,6 +125,8 @@ on its own.
 - **Themes**: the same *Customize Theme* panel as the programs, every program's Dark and Light theme, *Default Dark* / *Default Light*
   (each program's own), and **Apply Theme to the Suite**. Each program can still choose its own.
 - **Recent projects** from every program, with the preview saved inside each project. **Backup / restore** of all preferences.
+- **Languages**: pick the language of the whole suite (English, Italiano, Español, Deutsch, Français, Português (Brasil), 简体中文, 日本語, 한국어,
+  العربية, Türkçe), or one per program. Language Packs download once and are shared by every program.
 - Starts with your computer if you like, waits in the tray, checks for updates in the background, and works offline.
 
 ## Godot-style open-source releases
@@ -164,7 +157,10 @@ and the Manager can install them. How to make and publish one: [docs/PLUGINS.md]
 
 ## Contribute
 
-Kitchen Suite is built in the open, and help is welcome: bug reports, fixes, translations of the manuals, plug-ins.
+Kitchen Suite is built in the open, and help is welcome: bug reports, fixes, translations, plug-ins.
+
+- **Speak another language?** Every language other than English is a first draft made with AI, waiting for a native speaker.
+  Fixing a few words is a great first contribution: see [How to translate Kitchen Suite](CONTRIBUTING.md#how-to-translate-kitchen-suite).
 
 - **Found a bug?** Press the **bug** button at the top right of any program: it opens a ready-made issue here. Want to fix it?
   Tick *I'd like to fix this myself*, then follow [CONTRIBUTING.md](CONTRIBUTING.md) (claim it, send a pull request; it ships in the
@@ -179,7 +175,7 @@ Kitchen Suite is built in the open, and help is welcome: bug reports, fixes, tra
   ```
 
 - Guides: [all the manuals](docs/manuals/README.md) · [MAINTAINER_GUIDE.md](MAINTAINER_GUIDE.md) · [docs/KITCHEN_SUITE_GUIDE.md](docs/KITCHEN_SUITE_GUIDE.md) (style and
-  architecture) · [docs/PORTING.md](docs/PORTING.md) · [docs/FILE_TYPES.md](docs/FILE_TYPES.md) · [docs/UPDATE_CONTRACT.md](docs/UPDATE_CONTRACT.md) ·
+  architecture) · [docs/PORTING.md](docs/PORTING.md) · [docs/FILE_TYPES.md](docs/FILE_TYPES.md) · [docs/UPDATE_CONTRACT.md](docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](docs/LOCALIZATION.md) ·
   [Code of Conduct](CODE_OF_CONDUCT.md)
 
 <details>
@@ -217,15 +213,15 @@ without needing AI to fill the gaps.
   ElevenLabs account and key), Colander's AI critique of a test run (with your own key or Claude), and the Claude Code connection
   behind the robot button (lets the Claude Code you installed yourself use the program; it stays on your computer and installs
   nothing). You can use every program fully without ever touching them.
-- **Free and open for good.** The GPL licence means no one can take Kitchen Suite closed. We want it shaped more and more by real
+- **Free and open for good.** The GPL license means no one can take Kitchen Suite closed. We want it shaped more and more by real
   people: artists, developers, translators, testers. See [Contribute](#contribute).
 
-## Licence
+## License
 
 Kitchen Suite is **free software**: you can use, study, share and change it under the
-[GNU General Public License v3.0 or later](LICENSE). Plug-ins may use any licence thanks to the
+[GNU General Public License v3.0 or later](LICENSE). Plug-ins may use any license thanks to the
 [plug-in exception](PLUGIN-EXCEPTION.md). The names and logos (Kitchen Suite, Whisk, Pan, Spatula, Diffuser, Colander, the K) identify
 the official releases: modified versions need their own name and icons, see [TRADEMARKS.md](TRADEMARKS.md).
-Third-party parts keep their own licences: [docs/LICENSING.md](docs/LICENSING.md).
+Third-party parts keep their own licenses: [docs/LICENSING.md](docs/LICENSING.md).
 
 <p align="center"><sub>Made by the Kitchen Suite contributors.</sub></p>

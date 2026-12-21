@@ -64,3 +64,10 @@ desktop.ini
 .env
 .env.*
 mcp.json
+
+# translation kits (tools/i18n/kit.mjs): work folders, imported into packages/suite-core/i18n
+translation-kits/
+
+# the owner's private instructions for AI assistants (kept on this computer only)
+CLAUDE.md
+AGENTS.md

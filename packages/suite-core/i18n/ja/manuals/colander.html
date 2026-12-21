@@ -1,0 +1,30 @@
+<!-- Kitchen Suite manual chapters (ja). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="welcome">
+<h2>1. はじめに</h2>
+<p>Colander は、完成したゲームのビルドをサルのようにテストします。ゲームを起動し、ランダムにキーを押し、ゲームウィンドウ内でマウスを動かしてクリックし、何が起きるかを見守ります。ゲームがクラッシュしたりフリーズしたりすると、Colander は動画、完全なログ、スクリーンショット、短い要約を残すので、何が原因だったのかを正確に確認できます。穴を見つけるので Colander（ざる）という名前です。</p>
+<p>すべてあなたのコンピューター上で行われます。チェックに AI は使わず、アカウントもなく、何もアップロードされません。唯一の例外は任意の <a href="#ai-testing">AI プレイテスト講評</a>で、あなたが OpenRouter のキーを追加するか Claude を接続するまではオフのままです。</p>
+<div class="warn"><b>これはバージョン 1.0.0-beta.1 です</b>：順番に実行される 6 つの決定論的チェック（Smoke、Asset / Log Audit、Input / Bounds、Monkey、Leak Watch、Soak）、一時停止 / 再開、Colander がコンピューターを使っている間の画面上部の表示、バージョンチェック付きのお気に入りエンジン、Run Bundle の整理、任意の AI 講評。起動（ネイティブ、Wine、WSL、VirtualBox 経由、または書き出していない Godot / Unreal プロジェクトをエディター経由で）、シード付きのキーボード・マウス・ゲームパッド入力、クラッシュとフリーズの検出、ライブプレビュー、動画、実行ごとの Run Bundle フォルダー。</div>
+<h3 id="first-start">初回起動</h3>
+<p>Colander はインストール不要です。フォルダーを展開して <code>Colander.exe</code> をダブルクリックしてください。初回は、プログラムにコード署名がないため Windows SmartScreen が「Windows によって PC が保護されました」と表示することがあります。<b>詳細情報 › 実行</b> をクリックしてください。<code>Colander.exe</code> だけを別の場所にコピーしないでください。隣にあるファイルが必要です。代わりにデスクトップのショートカットを使ってください。</p>
+<p><b>ようこそ</b>ダイアログでは、デスクトップのショートカットと、テーマファイル（<code>.uitheme</code>）を Colander で開く設定を選べます。どちらもあとで環境設定から変更できます。</p>
+<figure><img src="img/welcome.jpg" alt=""><figcaption>初回起動時のようこそダイアログ。</figcaption></figure>
+<h3 id="start-window">スタートウィンドウ</h3>
+<p>Colander は開くたびにスタートウィンドウを表示します：<b>ビルドを選ぶ…</b>、ドロップゾーン、<b>最近のビルド</b>、<b>前回の実行を復元</b>（ある場合）、ツアー、マニュアル。<kbd>Esc</kbd> または <b>閉じる</b> でメインワークスペースへ移ります。<b>起動時にこのウィンドウを表示</b>のチェックを外すと省略され、表示 ▾ › スタートウィンドウ で再び表示できます。</p>
+<figure><img src="img/start-window.jpg" alt=""><figcaption>スタートウィンドウ。</figcaption></figure>
+<h3 id="first-test">はじめてのテスト、ステップごとに</h3>
+<ol><li>ゲームの <code>.exe</code> をウィンドウにドロップします（または <kbd>Ctrl</kbd>+<kbd>O</kbd>）。</li>
+<li><b>デバッグオプション</b>でプリセットを選びます。最初は<i>スモークテスト</i>がおすすめです。</li>
+<li><b>実行を開始</b>（または <kbd>Space</kbd>）を押します。<b>実行</b>パネルのタイマーと<b>コンソール</b>のゲームのメッセージを確認しましょう。</li>
+<li>終わると<b>レポート</b>パネルに<i>合格</i>、<i>クラッシュ</i>、<i>フリーズ</i>のいずれかが表示され、ボタンでログと録画を開けます。</li></ol>
+<h3 id="engine-howto">Godot や Unreal のゲームをテストする</h3>
+<p>方法は 2 つあります。どちらも始め方は同じで、Colander のウィンドウに何かをドラッグします。</p>
+<table><tr><th></th><th>手軽：プロジェクトそのもの</th><th>正確：書き出したゲーム</th></tr><tr><td>ドロップするもの</td><td>プロジェクトフォルダー（<code>project.godot</code> や <code>.uproject</code> があるフォルダー）</td><td>書き出したゲーム：<code>.exe</code> またはそれが入っているフォルダー</td></tr><tr><td>必要なもの</td><td>Godot または Unreal のエディター（Colander が見つけます）</td><td>書き出し（数クリック、下記参照）</td></tr><tr><td>向いている用途</td><td>作業中の日々のテスト</td><td>プレイヤーが受け取るもの：リリース前にテスト</td></tr></table>
+<p><b>手軽な方法。</b>プロジェクトフォルダーをドロップします。初回は、Colander がそれをプロジェクトだと伝え、コンピューター上で見つけた Godot や Unreal のエディターを、プロジェクトと同じバージョンのものを先頭にして表示します。<b>この Godot を使う</b>（または <b>この Unreal Engine を使う</b>）をクリックし、<b>実行を開始</b> を押します。何も見つからなかった場合は <b>選ぶ…</b> をクリックしてエディターのプログラム（たとえばダウンロードした <code>Godot_v4.2-stable_win64.exe</code>、または <code>Epic Games › UE_5.x › Engine › Binaries › Win64</code> にある <code>UnrealEditor.exe</code>）を選びます。Colander はそれを覚えます。</p>
+<figure><img src="img/project-setup.jpg" alt=""><figcaption>Godot プロジェクトをドロップしたところ：Colander が Godot を見つけ、2 つの方法を説明しています。</figcaption></figure>
+<p><b>正確な方法、Godot：</b>Godot で <b>プロジェクト › エクスポート…</b> を開き、<b>追加…</b> をクリックして <b>Windows Desktop</b>（またはあなたのシステム）を選び、<b>Export Console Wrapper</b> にチェックを入れ（Colander がゲームのメッセージを見られるように）、<b>プロジェクトのエクスポート…</b> をクリックしてフォルダーに保存します。その <code>.exe</code> かフォルダーを Colander にドロップします。</p>
+<p><b>正確な方法、Unreal：</b>Unreal で <b>Platforms › Windows › Package Project</b> を選び、フォルダーを指定して待ちます。そのフォルダーを Colander にドロップすると、中のゲームを見つけます。</p>
+<div class="tip">手元にあるものが何かわからない？とにかくドロップしてみてください。Colander がゲームなのか、プロジェクトなのか、それ以外なのか、そして次に何をすればよいかを教えてくれます。</div>
+<h3 id="tour">ガイドツアー</h3>
+<p>初めて Colander を起動すると、2 分間のツアーがウィンドウの各部分を紹介します。<b>OK</b> で次へ、<b>戻る</b> で前へ、<b>スキップ</b> で閉じます。ワークスペース ▾ › ツアーを見る、スタートウィンドウ、環境設定からやり直せます。</p>
+<figure><img src="img/tour.jpg" alt=""><figcaption>ガイドツアーの 1 ステップ。</figcaption></figure>
+</section>

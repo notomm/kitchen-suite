@@ -70,7 +70,7 @@ IN 0.5.1 BETA
 
 IN 0.5 BETA
   - Record video switch in the Run panel. FFmpeg stays a separate program in resources\ffmpeg
-    (GPLv3, with its licence and source notes).
+    (GPLv3, with its license and source notes).
   - Preview panel: a live copy of the game window (2 pictures a second) with the run's status, or
     "Text/Logs only". The game keeps its own window (docking it inside Colander isn't safe for input focus).
   - The recording follows the game window when it moves or changes size (video.mp4, video-2.mp4, ...),
@@ -122,4 +122,4 @@ COMMAND LINE
   Colander.exe --theme "My.uitheme"   load a theme
   Colander.exe --version              print the version
 
-Licences: LICENSE.txt and THIRD-PARTY LICENSES.txt.
+Licenses: LICENSE.txt and THIRD-PARTY LICENSES.txt.

@@ -32,7 +32,7 @@
       _cb: null, _t: [],
       onEvent(cb) { this._cb = cb; },
       async start(cfg) {
-        if (/\.dmg$/i.test(cfg.path)) return { ok: false, why: 'No way to run a macOS build on this Windows computer was found.', missing: ['macOS builds run only on a Mac, or in a macOS virtual machine where Apple’s licence allows it.', 'VirtualBox is installed: choose a VM in Preferences › Virtual machine (Guest Additions, a user account and the shared folder).'], layers: [{ name: 'WSL', found: true }, { name: 'VirtualBox', found: true }] };
+        if (/\.dmg$/i.test(cfg.path)) return { ok: false, why: 'No way to run a macOS build on this Windows computer was found.', missing: ['macOS builds run only on a Mac, or in a macOS virtual machine where Apple’s license allows it.', 'VirtualBox is installed: choose a VM in Preferences › Virtual machine (Guest Additions, a user account and the shared folder).'], layers: [{ name: 'WSL', found: true }, { name: 'VirtualBox', found: true }] };
         const cb = (e) => this._cb && this._cb(e), t0 = Date.now() - (window.MOCK_AGE || 0);
         cb({ type: 'state', state: 'starting' }); cb({ type: 'info', text: `Launching: "${cfg.path}" ${cfg.args.join(' ')}  (in ${cfg.path.replace(/\\[^\\]+$/, '')})` });
         setTimeout(() => { cb({ type: 'state', state: 'running', startedAt: t0 }); cb({ type: 'info', text: 'Started (process 18244).' });

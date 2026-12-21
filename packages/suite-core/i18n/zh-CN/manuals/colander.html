@@ -1,0 +1,30 @@
+<!-- Kitchen Suite manual chapters (zh-CN). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="welcome">
+<h2>1. 入门</h2>
+<p>Colander 会像一只猴子那样测试你游戏的成品构建：启动游戏，随机按键，在游戏窗口内移动并点击鼠标，然后观察发生了什么。当游戏崩溃或卡死时，Colander 会保留视频、完整日志、一张截图和一段简短总结，让你清楚看到是什么导致了问题。它叫 Colander（滤锅），因为它能找到漏洞。</p>
+<p>一切都在你的电脑上进行。这些检查不使用 AI，没有账户，也不会上传任何内容。唯一的例外是可选的 <a href="#ai-testing">AI 试玩评析</a>，在你自己添加 OpenRouter 密钥或连接 Claude 之前，它一直处于关闭状态。</p>
+<div class="warn"><b>这是 1.0.0-beta.1 版本</b>：六项依次运行的确定性检查（Smoke、Asset / Log Audit、Input / Bounds、Monkey、Leak Watch、Soak），暂停 / 继续，Colander 使用电脑时屏幕顶部的提示标签，带版本检查的常用引擎，Run Bundle 清理，可选的 AI 评析；启动方式（原生、通过 Wine、WSL 或 VirtualBox，或通过编辑器运行未导出的 Godot / Unreal 项目），带种子的键盘、鼠标和手柄输入，崩溃和卡死检测，实时预览，视频，以及每次运行一个 Run Bundle 文件夹。</div>
+<h3 id="first-start">首次启动</h3>
+<p>Colander 无需安装：解压文件夹，然后双击 <code>Colander.exe</code>。第一次运行时，Windows SmartScreen 可能会提示“Windows 已保护你的电脑”，因为该程序没有代码签名：请点击 <b>更多信息 › 仍要运行</b>。切勿把 <code>Colander.exe</code> 单独复制到别处：它需要旁边的文件。请改用桌面快捷方式。</p>
+<p><b>欢迎</b>对话框会提供桌面快捷方式，以及用 Colander 打开主题文件（<code>.uitheme</code>）的选项。两者之后都可以在偏好设置中更改。</p>
+<figure><img src="img/welcome.jpg" alt=""><figcaption>首次启动时的欢迎对话框。</figcaption></figure>
+<h3 id="start-window">开始窗口</h3>
+<p>Colander 每次打开都会显示开始窗口：<b>选择构建…</b>、一个放置区、你<b>最近的构建</b>、<b>恢复上次运行</b>（如果有）、导览和手册。按 <kbd>Esc</kbd> 或 <b>关闭</b> 进入“主界面”工作区。取消勾选 <b>启动时显示此窗口</b> 即可跳过它；视图 ▾ › 开始窗口 会再次显示它。</p>
+<figure><img src="img/start-window.jpg" alt=""><figcaption>开始窗口。</figcaption></figure>
+<h3 id="first-test">你的第一次测试，一步一步来</h3>
+<ol><li>把你游戏的 <code>.exe</code> 拖到窗口上（或按 <kbd>Ctrl</kbd>+<kbd>O</kbd>）。</li>
+<li>在<b>调试选项</b>中选择一个预设：<i>冒烟测试</i>是不错的首选。</li>
+<li>按 <b>开始运行</b>（或 <kbd>Space</kbd>）。留意<b>运行</b>面板中的计时器和<b>控制台</b>中的游戏消息。</li>
+<li>结束后，<b>报告</b>面板会显示<i>通过</i>、<i>崩溃</i>或<i>卡死</i>，并有按钮打开日志和录像。</li></ol>
+<h3 id="engine-howto">测试你的 Godot 或 Unreal 游戏</h3>
+<p>有两种方式。两种都以同样的方式开始：把东西拖到 Colander 的窗口上。</p>
+<table><tr><th></th><th>快速：项目本身</th><th>精确：导出的游戏</th></tr><tr><td>拖入什么</td><td>项目文件夹（包含 <code>project.godot</code> 或 <code>.uproject</code> 的那个）</td><td>导出的游戏：<code>.exe</code> 或它所在的文件夹</td></tr><tr><td>需要什么</td><td>你的 Godot 或 Unreal 编辑器（Colander 会找到它）</td><td>一次导出（点几下即可，见下文）</td></tr><tr><td>适合</td><td>工作时的日常测试</td><td>玩家实际拿到的版本：发布前测试它</td></tr></table>
+<p><b>快速方式。</b>拖入项目文件夹。第一次时，Colander 会说明这是一个项目，并列出它在你电脑上找到的 Godot 或 Unreal 编辑器，与项目版本相同的排在最前。点击 <b>使用这个 Godot</b>（或 <b>使用这个 Unreal Engine</b>），然后点击 <b>开始运行</b>。如果什么都没找到，点击 <b>选择…</b> 并选取编辑器程序（例如你下载的 <code>Godot_v4.2-stable_win64.exe</code>，或 <code>Epic Games › UE_5.x › Engine › Binaries › Win64</code> 中的 <code>UnrealEditor.exe</code>）。Colander 会记住它。</p>
+<figure><img src="img/project-setup.jpg" alt=""><figcaption>拖入一个 Godot 项目：Colander 找到了 Godot，并解释了两种方式。</figcaption></figure>
+<p><b>精确方式，Godot：</b>在 Godot 中打开 <b>项目 › 导出…</b>，点击 <b>添加…</b> 并选择 <b>Windows Desktop</b>（或你的系统），勾选 <b>Export Console Wrapper</b>（这样 Colander 能看到游戏的消息），点击 <b>导出项目…</b> 并保存到一个文件夹。把 <code>.exe</code> 或该文件夹拖到 Colander 上。</p>
+<p><b>精确方式，Unreal：</b>在 Unreal 中选择 <b>Platforms › Windows › Package Project</b>，选择一个文件夹并等待。把该文件夹拖到 Colander 上：它会在里面找到游戏。</p>
+<div class="tip">不确定手上是什么？直接拖进来就行。Colander 会告诉你它是游戏、项目还是别的东西，以及下一步该做什么。</div>
+<h3 id="tour">导览</h3>
+<p>第一次启动 Colander 时，一段两分钟的导览会展示窗口的各个部分。按 <b>确定</b> 继续，<b>返回</b> 后退，或按 <b>跳过</b> 关闭。可从 工作区 ▾ › 开始导览、开始窗口或偏好设置中重新开始。</p>
+<figure><img src="img/tour.jpg" alt=""><figcaption>导览中的一步。</figcaption></figure>
+</section>

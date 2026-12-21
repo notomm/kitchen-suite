@@ -1,0 +1,61 @@
+<!-- Kitchen Suite manual chapters (zh-CN). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="apps">
+<h2 id="apps">应用</h2>
+<p>每个程序一张卡片：它的版本、其渠道上的最新版本、占用的磁盘空间，以及一个告诉你下一步做什么的按钮：<b>安装</b>、<b>更新</b>或<b>打开</b>。<b>全部更新</b>会更新所有有新版本的程序。<b>⋯</b> 菜单中有：<i>在文件夹中显示</i>、<i>验证</i>（检查程序文件是否齐全）、<i>修复</i>（重新下载同一版本）、<i>新功能</i>、程序的<i>发布渠道</i>和<i>卸载</i>。</p>
+<table><tr><th>电脑</th><th>Manager 安装什么</th><th>位置（设置 ▸ 安装文件夹）</th></tr>
+<tr><td>Windows</td><td>发布版的便携 .zip</td><td><code>%LOCALAPPDATA%\Programs\Kitchen Suite\&lt;Program&gt;</code></td></tr>
+<tr><td>macOS</td><td>包含 <code>&lt;Program&gt;.app</code> 的 .zip</td><td><code>~/Applications/Kitchen Suite</code></td></tr>
+<tr><td>Linux</td><td>AppImage</td><td><code>~/Applications</code></td></tr></table>
+<p>你自己安装的程序（用 Windows 安装程序、.dmg 或 .deb）在你启动过一次之后也会被找到：它们会标记为<i>手动安装</i>。卸载会运行它们自己的卸载程序（Windows）或将其移到废纸篓；.deb 请用你的软件中心移除。卸载从不删除你的项目、设置或插件。</p>
+<figure style="margin:12px 0"><img src="img/apps.jpg" alt="应用页面：每个程序一张卡片，显示版本、渠道、大小和下一步操作。" style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">应用页面：每个程序一张卡片，显示版本、渠道、大小和下一步操作。</figcaption></figure>
+</section>
+
+<section data-chapter="channels">
+<h2 id="channels">发布渠道</h2>
+<table><tr><th>渠道</th><th>你会收到</th></tr>
+<tr><td><b>稳定版</b></td><td>仅完成的发布版（GitHub 的 "Latest release"）。默认选项。</td></tr>
+<tr><td><b>候选版</b></td><td>候选版（<code>-rc</code>）和稳定版，取较新的那个。</td></tr>
+<tr><td><b>测试版</b></td><td>全部：测试版、候选版和稳定版，取最新的那个。</td></tr></table>
+<p>在 Kitchen Suite 处于测试阶段期间，测试版 Manager 默认使用<b>测试版</b>渠道，这样在第一个稳定版发布之前也有东西可以安装。</p>
+<p>应用页面顶部的渠道适用于整个套件；某个程序也可以有自己的渠道（⋯ ▸ 发布渠道）。各程序检查更新时也使用同样的选择。</p>
+</section>
+
+<section data-chapter="plugins">
+<h2 id="plugins">插件</h2>
+<p><b>附加组件</b>是程序中已有、可在其偏好设置中开启的功能。<b>插件</b>则是单独制作、由你来安装的。在这里你可以看到每个程序的插件，开启或关闭它们，移除它们，从文件安装插件（先选择程序），以及安装套件 <code>plugins-registry.json</code> 中列出的<b>官方插件</b>，它们从 GitHub 下载并经过校验。程序重启后才会应用更改。</p>
+<figure style="margin:12px 0"><img src="img/plugins.jpg" alt="所有程序的插件集中在一处，以及官方列表。" style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">所有程序的插件集中在一处，以及官方列表。</figcaption></figure>
+</section>
+
+<section data-chapter="themes">
+<h2 id="themes">主题</h2>
+<p>与各程序中相同的“自定义主题”面板，作用于整个套件。选择一个主题（或修改颜色、字体、大小和圆角），查看预览，然后按 <b>将主题应用到整个套件</b>。<b>Default Dark</b> 和 <b>Default Light</b> 会给每个程序<i>各自</i>的深色或浅色主题（每个都有自己的强调色）；其他任何选择都会给所有程序同一个主题。已打开的程序会在你切回它们时更新。之后你仍可以在某个程序自己的“自定义主题”窗口中单独更改它的主题。主题文件（<code>.uitheme</code>）在任何地方都适用。</p>
+<figure style="margin:12px 0"><img src="img/themes.jpg" alt="主题：与各程序中相同的“自定义主题”面板，带“将主题应用到整个套件”。" style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">主题：与各程序中相同的“自定义主题”面板，带“将主题应用到整个套件”。</figcaption></figure>
+</section>
+
+<section data-chapter="recent">
+<h2 id="recent">最近的项目</h2>
+<p>你最近在已安装程序中保存或打开的文件，若项目内存有图片则一并显示。单击即可在对应程序中打开文件；右键单击可选择<i>在文件夹中显示</i>。</p>
+<figure style="margin:12px 0"><img src="img/recent.jpg" alt="最近的项目，显示每个项目中保存的图片。" style="width:100%;border-radius:8px;border:1px solid #3a3a3a" loading="lazy"><figcaption style="color:#a0a0a0;font-size:12.5px">最近的项目，显示每个项目中保存的图片。</figcaption></figure>
+</section>
+
+<section data-chapter="settings">
+<h2 id="settings">设置</h2>
+<ul><li><b>安装文件夹</b>、<b>发布渠道</b>、<b>检查更新</b>（每 6 小时在后台检查一次；离线时不做任何事）。</li>
+<li><b>登录时启动</b>（以隐藏方式打开）和<b>保留在系统托盘 / 菜单栏</b>（关闭窗口后仍保持运行）。</li>
+<li><b>备份 / 恢复</b>：一个 <code>.kitchen-backup</code> 文件，包含每个程序的主题、设置、工作区和插件选择。它从不包含项目、库、插件本身或机密信息（Claude Code 令牌、API 密钥）。</li></ul>
+<p>离线时，Manager 会显示它上次看到的列表：已安装的程序可以打开，插件和主题照常工作；安装和更新会等到有网络连接时再进行。</p>
+</section>
+
+<section data-chapter="language">
+<h2 id="language">语言</h2>
+<p>Kitchen Suite 可以用 English、Italiano、Español、Deutsch、Français、Português (Brasil)、简体中文、日本語、한국어、العربية 和 Türkçe 显示菜单、偏好设置、对话框以及每本手册的前几章。程序第一次启动时会询问要使用哪种语言（之后可在 设置 ▸ 语言 或应用页面顶部的菜单中更改）。</p>
+<p><b>语言</b>页面列出这台电脑上的<b>语言包</b>以及可以下载的语言包，并显示它们的大小和翻译完成度。语言包只需下载一次，所有程序共用。开启<b>将语言应用到整个套件</b>后，每个程序都使用你在这里选择的语言；关闭时，每个程序保留自己的选择（各程序中的 偏好设置 ▸ 语言）。程序重启后才会切换语言，Manager 会提出为你重启它。</p>
+<p>安装新的语言包后，你可以选择保留之前的语言包还是卸载它。未在使用的语言包有一个<b>卸载</b>按钮；英语是内置的，始终存在。没有网络连接时，或在语言包准备好之前，Kitchen Suite 会保持英语。</p>
+<p>除英语外的每种语言都是用 AI 生成的初稿，仍需母语人士审校。非常欢迎你帮忙修正：请参阅<a href="https://github.com/notomm/kitchen-suite/blob/main/CONTRIBUTING.md#how-to-translate-kitchen-suite">如何翻译 Kitchen Suite</a>。</p>
+</section>
+
+<section data-chapter="report-bug">
+<h2 id="report-bug">报告问题</h2>
+<p>右上角的 bug 按钮会打开一个简短的表单，然后在 <a href="https://github.com/notomm/kitchen-suite/issues">github.com/notomm/kitchen-suite</a> 上打开一个已填好版本和系统信息的问题报告。</p>
+<p class="lead" style="margin-top:40px">Kitchen Suite Manager © Tommaso Monaco and the Kitchen Suite contributors · 基于 GNU GPL v3.0 或更高版本的自由软件。</p>
+</section>

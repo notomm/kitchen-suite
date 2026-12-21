@@ -1,0 +1,30 @@
+<!-- Kitchen Suite manual chapters (it). Initial AI-drafted translation: corrections by native speakers are welcome. -->
+<section data-chapter="welcome">
+<h2>1. Per iniziare</h2>
+<p>Colander mette alla prova una build finita del tuo gioco come farebbe una scimmia: avvia il gioco, preme tasti a caso, muove e fa clic con il mouse dentro la finestra del gioco e guarda cosa succede. Quando il gioco va in crash o si blocca, Colander conserva il video, il log completo, uno screenshot e un breve riepilogo, così vedi esattamente cosa ci ha portato. Si chiama Colander (scolapasta) perché trova i buchi.</p>
+<p>Tutto avviene sul tuo computer. I controlli non usano IA, non c'è un account e non viene caricato nulla. L'unica eccezione è la <a href="#ai-testing">critica di playtest con IA</a> facoltativa, che resta disattivata finché non aggiungi tu una chiave OpenRouter o colleghi Claude.</p>
+<div class="warn"><b>Questa è la versione 1.0.0-beta.1</b>: sei controlli deterministici eseguiti uno dopo l'altro (Smoke, Asset / Log Audit, Input / Bounds, Monkey, Leak Watch, Soak), Pausa / Riprendi, un'etichetta in cima allo schermo mentre Colander usa il computer, motori preferiti con controllo della versione, pulizia dei Run Bundle, una critica IA facoltativa; avvio (nativo, tramite Wine, WSL o VirtualBox, o un progetto Godot / Unreal non esportato tramite il suo editor), input da tastiera, mouse e gamepad con seme, rilevamento di crash e blocchi, un'Anteprima dal vivo, video e una cartella Run Bundle per ogni test.</div>
+<h3 id="first-start">Il primo avvio</h3>
+<p>Colander non richiede installazione: estrai la cartella e fai doppio clic su <code>Colander.exe</code>. La prima volta Windows SmartScreen può dire “PC protetto da Windows” perché il programma non è firmato: fai clic su <b>Ulteriori informazioni › Esegui comunque</b>. Non copiare mai <code>Colander.exe</code> da solo in un altro posto: ha bisogno dei file che gli stanno accanto. Usa invece il collegamento sul desktop.</p>
+<p>La finestra di <b>Benvenuto</b> offre un collegamento sul desktop e l'apertura dei file tema (<code>.uitheme</code>) con Colander. Entrambe le scelte si possono cambiare più tardi nelle Preferenze.</p>
+<figure><img src="img/welcome.jpg" alt=""><figcaption>La finestra di benvenuto al primo avvio.</figcaption></figure>
+<h3 id="start-window">La finestra iniziale</h3>
+<p>Ogni volta che Colander si apre mostra la finestra iniziale: <b>Scegli build…</b>, una zona di rilascio, le tue <b>build recenti</b>, <b>Recupera l'ultimo test</b> (quando ce n'è uno), il tour e il manuale. Premi <kbd>Esc</kbd> o <b>Chiudi</b> per andare al workspace Principale. Togli la spunta da <b>Mostra questa finestra all'avvio</b> per saltarla; Vista ▾ › Finestra iniziale la mostra di nuovo.</p>
+<figure><img src="img/start-window.jpg" alt=""><figcaption>La finestra iniziale.</figcaption></figure>
+<h3 id="first-test">Il tuo primo test, passo per passo</h3>
+<ol><li>Trascina il <code>.exe</code> del tuo gioco sulla finestra (o premi <kbd>Ctrl</kbd>+<kbd>O</kbd>).</li>
+<li>Scegli un preset in <b>Opzioni di debug</b>: <i>Test di fumo</i> è una buona prima scelta.</li>
+<li>Premi <b>Lancia il test</b> (o <kbd>Space</kbd>). Guarda il timer nel pannello <b>Test</b> e i messaggi del gioco nella <b>Console</b>.</li>
+<li>Alla fine, il pannello <b>Rapporto</b> mostra <i>superato</i>, <i>crash</i> o <i>blocco</i>, e dei pulsanti aprono il log e la registrazione.</li></ol>
+<h3 id="engine-howto">Testare il tuo gioco Godot o Unreal</h3>
+<p>Ci sono due modi. Entrambi iniziano allo stesso modo: trascina qualcosa sulla finestra di Colander.</p>
+<table><tr><th></th><th>Rapido: il progetto stesso</th><th>Esatto: il gioco esportato</th></tr><tr><td>Cosa trascini</td><td>La cartella del progetto (quella con <code>project.godot</code>, o con il <code>.uproject</code>)</td><td>Il gioco esportato: il <code>.exe</code> o la cartella che lo contiene</td></tr><tr><td>Cosa ti serve</td><td>Il tuo editor Godot o Unreal (Colander lo trova)</td><td>Un'esportazione (pochi clic, vedi sotto)</td></tr><tr><td>Adatto per</td><td>I test di tutti i giorni mentre lavori</td><td>Ciò che ricevono i tuoi giocatori: provalo prima di un'uscita</td></tr></table>
+<p><b>Modo rapido.</b> Trascina la cartella del progetto. La prima volta Colander dice che è un progetto e mostra gli editor Godot o Unreal che ha trovato sul tuo computer, per primo quello con la stessa versione del progetto. Fai clic su <b>Usa questo Godot</b> (o <b>Usa questo Unreal Engine</b>), poi su <b>Lancia il test</b>. Se non ha trovato nulla, fai clic su <b>Scegli…</b> e seleziona il programma dell'editor (per esempio il <code>Godot_v4.2-stable_win64.exe</code> che hai scaricato, o <code>UnrealEditor.exe</code> in <code>Epic Games › UE_5.x › Engine › Binaries › Win64</code>). Colander se lo ricorda.</p>
+<figure><img src="img/project-setup.jpg" alt=""><figcaption>Trascinando un progetto Godot: Colander ha trovato Godot e spiega entrambi i modi.</figcaption></figure>
+<p><b>Modo esatto, Godot:</b> in Godot apri <b>Progetto › Esporta…</b>, fai clic su <b>Aggiungi…</b> e scegli <b>Windows Desktop</b> (o il tuo sistema), spunta <b>Export Console Wrapper</b> (così Colander vede i messaggi del gioco), fai clic su <b>Esporta progetto…</b> e salva in una cartella. Trascina il <code>.exe</code> o quella cartella su Colander.</p>
+<p><b>Modo esatto, Unreal:</b> in Unreal scegli <b>Platforms › Windows › Package Project</b>, scegli una cartella e aspetta. Trascina quella cartella su Colander: troverà il gioco al suo interno.</p>
+<div class="tip">Non sai cosa hai? Trascinalo e basta. Colander ti dice se è un gioco, un progetto o altro, e cosa fare dopo.</div>
+<h3 id="tour">Il tour guidato</h3>
+<p>La prima volta che avvii Colander, un tour di due minuti mostra ogni parte della finestra. Premi <b>OK</b> per andare avanti, <b>Indietro</b> per tornare indietro o <b>Salta</b> per chiuderlo. Puoi rifarlo da Workspace ▾ › Fai il tour, dalla finestra iniziale o dalle Preferenze.</p>
+<figure><img src="img/tour.jpg" alt=""><figcaption>Un passo del tour guidato.</figcaption></figure>
+</section>

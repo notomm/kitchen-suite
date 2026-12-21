@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tommaso Monaco and the Kitchen Suite contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 // godotshaders.com browser (0.13): lists, search and shader pages, fetched by the desktop app one page per
-// click. The code goes through the shader dialog with its author, licence and page, so attribution stays
+// click. The code goes through the shader dialog with its author, license and page, so attribution stays
 // with it (exports write it next to the shader). Parsing goes by the site's links and text, not its styling:
 // shader links are https://godotshaders.com/shader/<slug>/, the code is the block that holds "shader_type".
 import { $, $$, h, esc, icon, toast, openDialog } from './ui.js';
@@ -50,7 +50,7 @@ export function parseShader(html, url) {
   // the code: the longest block that holds a shader_type line (a <pre> and its <code> hold the same text)
   const blocks = [...doc.querySelectorAll('pre, code, textarea')].map((e) => e.textContent || '').filter((t) => /\bshader_type\s+\w+\s*;/.test(t));
   const code = blocks.sort((a, b) => b.length - a.length)[0]?.replace(/\r\n/g, '\n').trim() || '';
-  // the licence: the page's sentence ("… are under MIT license …"), a badge's alt text, or the code's header
+  // the license: the page's sentence ("… are under MIT license …"), a badge's alt text, or the code's header
   const body = clean(doc.body?.textContent || '');
   const sent = /(?:shader code|code)[^.]{0,80}?\bunder\s+(?:the\s+)?([A-Za-z0-9 .\-]{2,30}?)\s+licen[sc]e/i.exec(body) || /\b(CC0|MIT|GNU GPL v\.?\s?3|Shadertoy port)\b[^.]{0,30}licen[sc]e/i.exec(body);
   const badge = [...doc.querySelectorAll('img[alt]')].map((i) => i.getAttribute('alt')).find((a) => /\b(CC0|MIT|GPL|Shadertoy)\b/i.test(a || ''));
@@ -66,7 +66,7 @@ const thumbs = new Map();
 export function openShaderBrowser() {
   if (!bridge.native) { toast('Browsing godotshaders.com needs the desktop app. In the browser version, open the shader\'s page, copy its code and use Add a shader › Paste code.', 'warn'); return; }
   const d = openDialog(`<h3>${icon('globe')}Godot shaders from godotshaders.com</h3>
-    <p class="expl">Shaders shared by the Godot community. Each keeps its author's licence: Diffuser stores the author, licence and page with it and writes them next to the shader when you export. Pictures and videos on the site are not under the shader's licence and are only shown here.</p>
+    <p class="expl">Shaders shared by the Godot community. Each keeps its author's license: Diffuser stores the author, license and page with it and writes them next to the shader when you export. Pictures and videos on the site are not under the shader's license and are only shown here.</p>
     <div class="row" style="gap:6px;margin-bottom:8px"><input data-q placeholder="Search shaders" value="${esc(state.query)}" class="grow"><select data-t>${GS_TYPES.map(([k, l]) => `<option value="${k}" ${state.type === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select><button data-a="go">${icon('scan')}Search</button></div>
     <div data-body style="min-height:360px;max-height:60vh;overflow:auto"></div>
     <div class="btns"><button data-a="prev">${icon('chevron-left')}Previous</button><span data-pg class="muted grow" style="text-align:center"></span><button data-a="next">Next${icon('chevron-right')}</button><button data-a="close">Close</button></div>`, { wide: true, onKey: (e) => { if (e.key === 'Escape') d.close(); } });

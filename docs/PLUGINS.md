@@ -34,7 +34,8 @@ my-plugin/
   "main": "main.js",
   "apps": ["spatula"],
   "repository": "your-github-name/kitchen-plugin-my-plugin",
-  "min_app_version": "1.0.0-beta.1"
+  "min_app_version": "1.0.0-beta.1",
+  "languages": ["en", "it"]
 }
 ```
 
@@ -46,6 +47,45 @@ my-plugin/
   Colander loads `export function activate(api)` and gives it `toast`, `version`, `kitchen` and `onRunEvent`.
 
 Plug-ins run with the same rights as the program. Programs show that warning above the list, every time.
+
+### Where a plug-in's code goes
+
+- **While you make it**: anywhere on your computer *outside* this repository (for example `C:\dev\kitchen-plugins\my-plugin`).
+  Install it with Preferences ▸ Plug-ins ▸ *Install plug-in folder…*, change the files, then reload the program.
+- **When it's ready**: its own GitHub repository, named `kitchen-plugin-<name>` (see *Publishing an official plug-in* below).
+  The plug-in is not committed to `kitchen-suite`; only its entry in `plugins-registry.json` is.
+- **Examples that ship with a program** are the exception: they live in `apps/<program>/plugin-examples/` (Pan and Diffuser:
+  `apps/<program>/examples/plugins/`) and are committed here.
+
+Plug-ins don't have to keep the Godot and Unreal exports working the way the main programs do: a plug-in that only helps
+inside the editor (a VJ workspace for Diffuser, say) is fine. If a plug-in *does* add something to a project that is exported,
+say in its description what the exports do with it.
+
+## Localizing a plug-in
+
+A plug-in brings its own words. Every program gives plug-ins `window.kitchenI18n.strings()`, which picks the program's current
+language, then its base language (`pt` for `pt-BR`), then English:
+
+```js
+const T = window.kitchenI18n.strings({
+  en: { add: 'Add a ring of sparks', count: 'This scene has {n} node(s).' },
+  it: { add: 'Aggiungi un anello di scintille', count: 'Questa scena ha {n} nodi.' },
+  // de, es, fr, pt-BR, zh-CN, ja, ko, ar, tr… (the codes in packages/suite-core/i18n/locales.json)
+});
+diffuser.addMenuItem(T('add'), …);
+el.innerHTML = `<p>${T('count', { n })}</p>`;
+```
+
+- Keep English complete: it is the fallback for every missing word. `T.locale` and `T.dir` (`rtl` for Arabic) tell you the
+  language the program shows.
+- For many words, keep each language in its own file next to `main.js` (`i18n/it.json`…) and bundle them into `main.js` when you
+  make the release zip, or `import` them as JSON modules where the program allows it: plug-ins are loaded from different kinds
+  of address in each program, so a `fetch` of a file next to `main.js` is not guaranteed to work.
+- List the languages in `plugin.json`, so people know before they install: `"languages": ["en", "it"]`.
+- To translate a plug-in with an AI, paste the `en` table into the chat with the rules of a translation kit's `PROMPT.md`
+  (keep the keys and `{placeholders}`), and paste the answer back as a new language.
+- The plug-in's words are not part of the Language Packs: they travel with the plug-in. See the example
+  `apps/diffuser/examples/plugins/hello-diffuser/main.js`.
 
 ## Publishing an official plug-in
 
@@ -76,5 +116,3 @@ plug-ins ▸ Refresh) and installs straight from GitHub.
 Downloads are accepted from GitHub only, and a wrong checksum means nothing is installed. The list is read from the
 `main` branch, so a merged entry appears in every program without a new release.
 
-> While the kitchen-suite repository is **private**, the programs can't read the list (GitHub answers "not found") and
-> show "The official plug-in list is not published yet." Making the repository public turns it on.
