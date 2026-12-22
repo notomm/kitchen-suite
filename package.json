@@ -1,6 +1,6 @@
 {
   "name": "kitchen-suite",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "private": true,
   "description": "Kitchen Suite: free, open tools for making games (Whisk, Pan, Spatula, Diffuser, Colander).",
   "author": "The Kitchen Suite contributors",

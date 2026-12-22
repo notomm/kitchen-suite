@@ -1,4 +1,4 @@
-SPATULA 1.0.0-beta.1 - 2D and 3D rigging and animation for games (Windows x64)
+SPATULA 1.0.0-beta.2 - 2D and 3D rigging and animation for games (Windows x64)
 ==========================================================================
 
 Start: double-click Spatula.exe (no installation, keep the whole folder together).
