@@ -86,7 +86,7 @@ jobs:
           grep -E "Uncaught|Cannot find module|ReferenceError|TypeError" start.log && { cat start.log; exit 1; } || true
           if [ "$code" != "124" ]; then echo "The app exited by itself (code $code) instead of staying open:"; cat start.log; exit 1; fi
           echo "Still running after 20 s: OK"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.app }}-${{ runner.os }}
           if-no-files-found: error
@@ -149,5 +149,5 @@ jobs:
           git diff --cached --quiet && echo "Nothing to update." && exit 0
           git commit -m "Release $TAG: update suite-manifest.json, docs/DOWNLOAD.md${{ needs.plan.outputs.channel == 'stable' && ' and CHANGELOG.md' || '' }} [skip ci]"
           git push origin HEAD:main
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: manifest, path: suite-manifest.json }
