@@ -93,6 +93,49 @@ every program for Windows, macOS and Linux, and publishes them on the Releases p
 > Commit that ("Version 1.0.0-beta.2"), push, then tag **that** commit `v1.0.0-beta.2`. The release workflow refuses a
 > tag that doesn't match `version.json`, and CI fails if any file disagrees (`npm run version:check` shows which).
 
+### 2.0 The release bot (the easy way)
+
+You don't have to decide when to release or type any command: **the release bot** does the deciding and the preparing,
+and you only say yes or no.
+
+**Every Monday morning** (or whenever you run it: Actions ▸ *Release bot* ▸ *Run workflow*) it looks at the project and
+follows the rules of "Dev, beta, RC or stable?":
+
+| It sees | It proposes |
+|---|---|
+| new commits since the last beta | the next beta |
+| a beta out 14 days, no open issue labelled `critical` or `regression` | the first release candidate |
+| new commits since the last RC | the next RC |
+| an RC out 7 days, unchanged, no `critical` / `regression` issue | the stable release |
+| after a stable release: new commits, the changelog has only fixes | a patch (1.0.1), straight to stable |
+| after a stable release: the changelog has **Added** entries (or **Removed** / breaking ones) | the first beta of the next minor (or major) version |
+
+It never proposes anything while the checks on `main` are red, or while the last version hasn't been published.
+
+**When a version is due,** it opens a pull request called **"Release X"**, assigned to you. It holds the version bump
+and a short summary of the new features and bug fixes, written by AI from `CHANGELOG.md` and the commits. The AI is
+GitHub Models, free inside GitHub Actions, so no API key is needed; if it's unavailable, the summary is the changelog's own
+lines. The full lists are underneath.
+
+- **Merge** it (from your phone too): the bot tags the merged commit and starts the release. That's all.
+- **Close** it: nothing happens. It asks again next week if the version is still due.
+
+While a "Release" pull request is open, the bot doesn't open another one.
+
+**Labels.** The bot creates the labels `critical` and `regression`. Put them on issues that should stop a release (crashes,
+lost work, broken exports, things that used to work). Remove the label when it's fixed.
+
+**One-time setup** (on github.com ▸ Settings):
+1. *Actions ▸ General ▸ Workflow permissions*: tick **Allow GitHub Actions to create and approve pull requests**, then Save.
+   Without it the bot can't open its pull request (its run says so).
+2. If you add a tag rule in *Rules ▸ Rulesets* that restricts who can create `v*` tags, GitHub Actions must be allowed to
+   create them too, or the bot's tag step fails and you tag by hand (2.2). The simplest is not to restrict tag creation.
+3. GitHub pauses scheduled workflows in repositories with no activity for 60 days. If that happens, Actions shows a
+   button to turn the release bot back on.
+
+The rules (the 14 and 7 days, the labels) are at the top of `tools/release/release-bot.mjs`. Everything below in this
+chapter is the manual way, which still works and is what the bot does for you.
+
 ### 2.1 Before any release (checklist)
 
 1. You're on the right branch (`main` for beta/rc/new stable; `release/X.x` for a patch), and you've **pulled**.

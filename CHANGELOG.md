@@ -15,6 +15,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - **Panel texts are translatable**: about 5,100 texts of every program's panels, tooltips and messages are now in the English files (`ui.*` keys, `tools/i18n/harvest.mjs --deep`) and the programs translate them as soon as a language has them. Until translators fill them in, those panels stay English in every language.
 - **Translation kits** (`tools/i18n/kit.mjs`): export what a language still needs as small files plus a ready prompt for Gemini, ChatGPT or any chat AI, and import the answers back with every key, placeholder, tag and picture checked ([docs/LOCALIZATION.md](docs/LOCALIZATION.md#translation-kits-translating-with-gemini-chatgpt-or-another-chat-ai)).
 - **Plug-ins can be localized**: `window.kitchenI18n.strings({ en: {…}, it: {…} })` in every program, and `"languages"` in `plugin.json` ([docs/PLUGINS.md](docs/PLUGINS.md#localizing-a-plug-in)).
+- **Release bot** (`.github/workflows/release-bot.yml`): every Monday it checks whether a new beta, release candidate or stable version is due and opens a "Release X" pull request with the version bump and a short AI-written summary of what's new (GitHub Models, no API key). Merging it publishes the release; closing it waits ([MAINTAINER_GUIDE.md › 2.0](MAINTAINER_GUIDE.md)).
 - **[docs/DOWNLOAD.md](docs/DOWNLOAD.md)**: direct downloads of the newest build of every program for every OS, updated by the release workflow; the read-me's Download buttons open it while there are only pre-releases.
 - **Kitchen Suite Manager** (`apps/kitchen-suite-manager`): install, update, open, verify, repair and uninstall each program; Stable / Release candidate / Beta channels for the suite or per program; plug-ins of every program and the official list; one theme for the whole suite (*Apply Theme to the Suite*, *Default Dark* / *Default Light*); recent projects with previews; backup / restore of preferences; tray, start at login, background update checks, works offline. Optional: every program still installs and updates on its own.
 - **Update check in every program** (Godot style): "Update to version X available. Would you like to install it right now?" with Install now · Later · Skip this version. Silent offline.
@@ -37,6 +38,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - `npm run docs:pdf` prints every manual; `tools/docs/run-shots.py` retakes screenshots with the suite's Electron.
 
 ### Changed
+- CI builds the programs on Windows and Linux on every push; macOS builds run in every release and when CI is run by hand (GitHub's free Mac machines are scarce).
 - A beta build of the Kitchen Suite Manager starts on the **Beta** channel (a stable build on Stable), so it finds the betas it belongs to.
 - The read-me's program cards: each logo now sits on the same line as the program's name and lines up with the text below it.
 - **License: Kitchen Suite is now free software under the GNU GPL v3.0 or later** (with a plug-in exception). Diffuser was MIT; Whisk, Pan, Spatula and Colander had no open license. Source files carry SPDX headers.
@@ -59,6 +61,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - Manuals: new Report a bug chapter, fresh screenshots, PDFs printed again.
 
 ### Fixed
+- **The programs of 1.0.0-beta.1 didn't start** ("ENOENT … i18n/locales.json"): the language list and the English strings were left out of the packaged apps. Every release build now also starts each program on Linux for 20 seconds before anything is published.
+- `npm run bump` also updates the Language Packs' version, so a bumped version passes the checks.
 - macOS: Cmd+C / Cmd+V / Cmd+Q work (a minimal menu bar), and files opened from Finder reach the running app.
 - Linux: Blender is also found in snap, Flatpak, Steam and `/opt` installs.
 - Manuals: long lines and wide tables no longer push Whisk's and Pan's manual sideways (cut-off text).

@@ -12,7 +12,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "npm run test:core && npm run test:manager && npm run check",
+    "test": "npm run test:core && npm run test:manager && npm run test:release && npm run check",
     "test:core": "npm test --workspace @kitchen-suite/suite-core",
     "check": "node tools/ci/check.mjs",
     "check:app": "node tools/ci/check.mjs --app",
@@ -30,7 +30,8 @@
     "docs:pdf": "electron tools/docs/pdf",
     "docs:shots": "python3 tools/docs/run-shots.py",
     "start:manager": "electron apps/kitchen-suite-manager/app",
-    "test:manager": "node --test apps/kitchen-suite-manager/test/manager.test.js"
+    "test:manager": "node --test apps/kitchen-suite-manager/test/manager.test.js",
+    "test:release": "node --test tools/release/release-bot.test.mjs"
   },
   "devDependencies": {
     "electron": "33.4.11",

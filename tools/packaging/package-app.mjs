@@ -42,6 +42,9 @@ function stage(app) {
   const core = path.join(shell, 'kitchen-suite-core');
   for (const f of ['package.json', 'index.js', 'src', 'ui', 'README.md']) copy(path.join(CORE_DIR, f), path.join(core, f));   // ui = the shared interface kit
   copy(path.join(CORE_DIR, 'branding', app.id), path.join(core, 'branding', app.id));
+  // the language list and the built-in English strings (src/i18n.js reads them at start; other languages are downloaded packs)
+  copy(path.join(CORE_DIR, 'i18n', 'locales.json'), path.join(core, 'i18n', 'locales.json'));
+  copy(path.join(CORE_DIR, 'i18n', 'en'), path.join(core, 'i18n', 'en'));
   // 2b. document icons of the app's file types (packages/suite-core/branding/file-icons): build resources for the
   //     installers (<ext>.ico / <ext>.icns, the names electron-builder looks for), resources/file-icons for the
   //     per-user registration done by the running program (Windows DefaultIcon, Linux icon theme), <ext>.icns in

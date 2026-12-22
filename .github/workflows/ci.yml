@@ -1,6 +1,8 @@
 # CI: runs on every push and pull request to main (and release/* branches).
 # 1. "test"  — suite-core unit tests + the suite's code checks, on Windows, macOS and Linux.
-# 2. "build" — packages every app as a folder on every OS (proves it still builds), and on Linux starts it for 20 s.
+# 2. "build" — packages every app as a folder on Windows and Linux (proves it still builds), and on Linux starts it for 20 s.
+#    macOS builds only when run by hand (Actions ▸ CI ▸ Run workflow) and in every release: GitHub's free Mac machines
+#    are few, and six of them on every push kept the checks waiting or failing for reasons that weren't ours.
 # The release workflow reuses the "test" part (workflow_call) before it builds anything.
 name: CI
 
@@ -52,7 +54,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["windows-latest","macos-latest","ubuntu-latest"]' || '["windows-latest","ubuntu-latest"]') }}
         app: [whisk, pan, spatula, diffuser, colander, kitchen-suite-manager]
     runs-on: ${{ matrix.os }}
     steps:

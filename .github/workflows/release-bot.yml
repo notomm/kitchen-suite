@@ -1,0 +1,77 @@
+# The release bot: every Monday it checks whether a new version is due (the rules are at the top of
+# tools/release/release-bot.mjs) and, if so, opens a pull request "Release X" with the version bump and a short
+# summary of what's new. The owner merges it to publish (release-on-merge.yml does the rest) or closes it to wait.
+# Nothing is ever published without that merge. You can also run it by hand: Actions ▸ Release bot ▸ Run workflow.
+name: Release bot
+
+on:
+  schedule:
+    - cron: '37 6 * * 1'     # Mondays 06:37 UTC (07:37 in Italy in winter, 08:37 in summer)
+  workflow_dispatch:
+
+permissions:
+  contents: write            # push the release-bot/v… branch
+  pull-requests: write       # open the pull request
+  issues: write              # read critical/regression issues, create the labels it uses
+  actions: write             # start the checks on the pull request
+  models: read               # GitHub Models, for the summary (free, no API key)
+
+concurrency:
+  group: release-bot
+  cancel-in-progress: false
+
+jobs:
+  propose:
+    name: Is a new version due?
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+
+      - name: Labels the bot watches
+        run: |
+          gh label create critical   --color b60205 --description "Serious bug: stops a beta from becoming an RC, and an RC from becoming stable" 2>/dev/null || true
+          gh label create regression --color d93f0b --description "Worked before, broken now: blocks the next RC or stable release" 2>/dev/null || true
+          gh label create release    --color 5665bf --description "A release proposed by the release bot" 2>/dev/null || true
+
+      - name: Already waiting for you?
+        id: open
+        run: |
+          n=$(gh pr list --state open --json headRefName -q '[.[] | select(.headRefName | startswith("release-bot/"))] | length')
+          echo "count=$n" >> "$GITHUB_OUTPUT"
+          if [ "$n" != "0" ]; then echo "A release pull request is already open: merge or close it first." | tee -a "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Decide
+        id: plan
+        if: steps.open.outputs.count == '0'
+        run: |
+          node tools/release/release-bot.mjs plan --out "$RUNNER_TEMP/bot"
+          NEXT=$(node -p "require(process.env.RUNNER_TEMP + '/bot/decision.json').next || ''")
+          WHY=$(node -p "require(process.env.RUNNER_TEMP + '/bot/decision.json').why")
+          echo "next=$NEXT" >> "$GITHUB_OUTPUT"
+          { echo "### Release bot"; if [ -n "$NEXT" ]; then echo "Proposing **$NEXT**: $WHY"; else echo "Nothing to propose: $WHY"; fi; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open the pull request
+        if: steps.plan.outputs.next != ''
+        env:
+          NEXT: ${{ steps.plan.outputs.next }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          BRANCH="release-bot/v$NEXT"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          node tools/release/bump.mjs "$NEXT"
+          git add -A
+          git commit -m "Version $NEXT"
+          git push --force origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" --title "Release $NEXT" --body-file "$RUNNER_TEMP/bot/pr-body.md" \
+            --label release --assignee "$OWNER" \
+          || { echo "::error::Could not open the pull request. Turn on Settings › Actions › General › Workflow permissions › 'Allow GitHub Actions to create and approve pull requests'."; exit 1; }
+          # a pull request opened by a workflow doesn't start the checks by itself: start them, so you see green before you merge
+          gh workflow run ci.yml --ref "$BRANCH" || true

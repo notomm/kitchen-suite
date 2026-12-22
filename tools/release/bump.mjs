@@ -107,5 +107,7 @@ if (check) {
   if (missing.length) { console.error('Some places could not be updated:\n  ' + missing.join('\n  ')); process.exit(1); }
   const { spawnSync } = await import('node:child_process');
   spawnSync(process.execPath, [path.join(ROOT, 'tools/release/update-manifest.mjs')], { stdio: 'inherit' });
+  // the Language Packs carry the suite version in their manifest.json (and suite-manifest.json lists them)
+  spawnSync(process.execPath, [path.join(ROOT, 'tools/i18n/build.mjs')], { stdio: 'inherit' });
   console.log(`\nVersion ${version} is set everywhere.\nNext: commit, then tag the commit v${version} and push (MAINTAINER_GUIDE.md › Making releases).`);
 }
