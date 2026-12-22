@@ -590,7 +590,7 @@ const W_ = () => window.whisk;
 const joinPath = (dir, name) => dir.replace(/[\\/]+$/, '') + (/\\/.test(dir) ? '\\' : '/') + name;
 const dirOf = (p) => p.replace(/[\\/][^\\/]*$/, '');
 const baseOf = (p) => p.split(/[\\/]/).pop();
-function updateTitle() { if (!COL) return; const t = (DIRTY ? '* ' : '') + 'Whisk 1.0.0-beta.3 — ' + COL.name + (COL.wskPath ? '  (' + baseOf(COL.wskPath) + ')' : ''); document.title = t; W_()?.setTitle?.(t);
+function updateTitle() { if (!COL) return; const t = (DIRTY ? '* ' : '') + 'Whisk 1.0.0-beta.4 — ' + COL.name + (COL.wskPath ? '  (' + baseOf(COL.wskPath) + ')' : ''); document.title = t; W_()?.setTitle?.(t);
   $('#colName').innerHTML = '<b>' + esc(COL.name) + '</b>' + (COL.wskPath ? ' · ' + esc(baseOf(COL.wskPath)) : '');
   $('#colName').title = COL.wskPath ? 'Project file: ' + COL.wskPath : 'Not saved to a file yet - press Save (Ctrl+S) to choose a name and place';
   const st = $('#saveState'); st.textContent = DIRTY ? (COL.wskPath ? '● unsaved changes' : '● not saved yet') : (COL.wskPath ? 'saved' : ''); st.classList.toggle('dirty', DIRTY); }
@@ -966,7 +966,7 @@ function wireTips() {
   for (const ev of ['mousedown', 'wheel', 'keydown']) document.addEventListener(ev, (e) => { if (!tip.contains(e.target)) { clearTimeout(timer); hide(); } }, true);
 }
 // ---------------- plugins ----------------
-const APP_VERSION = '1.0.0-beta.3'; const VERSION_LABEL = '1.0.0-beta.3';
+const APP_VERSION = '1.0.0-beta.4'; const VERSION_LABEL = '1.0.0-beta.4';
 function pluginAPI(p) { const tag = (x) => x;
   return { version: APP_VERSION, plugin: { id: p.id, name: p.name }, THREE, toast, ask, confirm: confirmBox,
     addMenuItem: (label, run, shortcut = '') => { PLUGINS.menu.push([label, run, shortcut]); renderPluginMenu(); },
