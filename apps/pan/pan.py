@@ -50,7 +50,7 @@ import synth
 import tts
 import tts_presets as tlib
 
-VERSION = "1.0.0-beta.2"
+VERSION = "1.0.0-beta.3"
 FROZEN = getattr(sys, "frozen", False)
 BUNDLE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))   # read-only resources
 STATIC = BUNDLE / "static"

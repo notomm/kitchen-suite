@@ -7,7 +7,7 @@
   const kinds = { exe: ['exe', 'Windows program', 'windows', 'x64'], dmg: ['dmg', 'macOS disk image', 'macos', 'unknown'], appimage: ['appimage', 'Linux AppImage', 'linux', 'x64'] };
   const AI = { hasKey: true, model: 'google/gemini-2.5-flash', provider: 'openrouter', ready: true, mcp: { enabled: false } };
   window.colander = {
-    boot: async () => ({ settings, lastRun, ai: AI, info: { name: 'Colander', version: '1.0.0-beta.2', host: 'windows', hostName: 'Windows', documents: 'C:\\Users\\Alex\\Documents', data: 'C:\\Users\\Alex\\AppData\\Roaming\\Colander\\ColanderData', firstRun: first, screens: [{ i: 0, w: 2560, h: 1440, primary: true }, { i: 1, w: 1920, h: 1080, primary: false }] } }),
+    boot: async () => ({ settings, lastRun, ai: AI, info: { name: 'Colander', version: '1.0.0-beta.3', host: 'windows', hostName: 'Windows', documents: 'C:\\Users\\Alex\\Documents', data: 'C:\\Users\\Alex\\AppData\\Roaming\\Colander\\ColanderData', firstRun: first, screens: [{ i: 0, w: 2560, h: 1440, primary: true }, { i: 1, w: 1920, h: 1080, primary: false }] } }),
     setSettings: async (p) => { Object.assign(settings, p); return true; }, setLastRun: async (r) => { lastRun = r; return true; },
     inspect: async (p) => {
       if (/project\.godot$|Bazaar$/.test(p)) return { ok: true, project: 'godot', kind: 'godot-project', kindLabel: 'Godot project', engine: 'godot', path: 'C:\\Projects\\NeonBazaar', name: 'Neon Bazaar', platform: 'windows', platformName: 'Windows', arch: 'any', size: 0, native: true, host: 'windows', hostName: 'Windows', notes: [], projectInfo: { version: '4.2', mainScene: 'res://main.tscn' } };

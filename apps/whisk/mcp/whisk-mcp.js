@@ -59,7 +59,7 @@ const TOOLS = [
 
 function send(msg) { process.stdout.write(JSON.stringify(msg) + '\n'); }
 async function handle(m) {
-  if (m.method === 'initialize') return send({ jsonrpc: '2.0', id: m.id, result: { protocolVersion: (m.params && m.params.protocolVersion) || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'whisk', version: '1.0.0-beta.2' },
+  if (m.method === 'initialize') return send({ jsonrpc: '2.0', id: m.id, result: { protocolVersion: (m.params && m.params.protocolVersion) || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'whisk', version: '1.0.0-beta.3' },
     instructions: 'Whisk is a low-poly pixel-art modular kit editor (2.5D pixel-art style) for Godot GridMaps. Units are metres, Y up, piece front = +Z, grid cell 2x2 m, levels 1 m, building floors 4x4x3 m. Use whisk_status first, screenshot often to check your work.' } });
   if (m.method === 'ping') return send({ jsonrpc: '2.0', id: m.id, result: {} });
   if (m.method === 'tools/list') return send({ jsonrpc: '2.0', id: m.id, result: { tools: TOOLS } });

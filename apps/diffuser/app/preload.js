@@ -9,7 +9,7 @@ const on = (ch) => (fn) => ipcRenderer.on(ch, (_e, d) => fn(d));
 const pkgVersion = (() => { try { return process.argv.find((a) => a.startsWith('--diffuser-version='))?.split('=')[1]; } catch { return null; } })();
 
 contextBridge.exposeInMainWorld('diffuser', {
-  version: pkgVersion || '1.0.0-beta.2',
+  version: pkgVersion || '1.0.0-beta.3',
   platform: process.platform,
   openDialog: inv('open-dialog'), saveDialog: inv('save-dialog'), folderDialog: inv('folder-dialog'),
   readFile: inv('read-file'), exists: inv('exists'), writeFile: inv('write-file'),
