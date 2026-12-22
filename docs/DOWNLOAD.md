@@ -2,10 +2,9 @@
 
 # Download Kitchen Suite
 
-> [!NOTE]
-> **The first beta is on its way.** No version has been published yet. As soon as the first beta is released, this page
-> lists a direct download for every program on Windows, macOS and Linux. Meanwhile you can
-> [watch the repository](https://github.com/notomm/kitchen-suite) (Watch ▸ Custom ▸ Releases) to be told, or [build from source](../README.md#contribute).
+> [!IMPORTANT]
+> Kitchen Suite is in **open beta**: everything works, but expect rough edges. Please report what breaks with the **bug**
+> button in any program or on [GitHub](https://github.com/notomm/kitchen-suite/issues).
 
 ## Kitchen Suite Manager
 
@@ -14,17 +13,17 @@ downloaded on its own (below).
 
 | | Windows 10/11 (x64) | macOS (Apple Silicon) | Linux (x64) |
 |---|---|---|---|
-| **Kitchen Suite Manager** | not released yet | | |
+| **Kitchen Suite Manager** 1.0.0-beta.1 | [Installer](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Kitchen-Suite-Manager-1.0.0-beta.1-windows-x64-setup.exe) · [portable .zip](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Kitchen-Suite-Manager-1.0.0-beta.1-windows-x64.zip) | [.dmg](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Kitchen-Suite-Manager-1.0.0-beta.1-macos-arm64.dmg) · [.zip](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Kitchen-Suite-Manager-1.0.0-beta.1-macos-arm64.zip) | [AppImage](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Kitchen-Suite-Manager-1.0.0-beta.1-linux-x64.AppImage) · [.deb](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Kitchen-Suite-Manager-1.0.0-beta.1-linux-x64.deb) · [.tar.gz](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Kitchen-Suite-Manager-1.0.0-beta.1-linux-x64.tar.gz) |
 
 ## All programs
 
 | | Windows 10/11 (x64) | macOS (Apple Silicon) | Linux (x64) |
 |---|---|---|---|
-| **Colander** | not released yet | | |
-| **Diffuser** | not released yet | | |
-| **Pan** | not released yet | | |
-| **Spatula** | not released yet | | |
-| **Whisk** | not released yet | | |
+| **Colander** 1.0.0-beta.1 | [Installer](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Colander-1.0.0-beta.1-windows-x64-setup.exe) · [portable .zip](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Colander-1.0.0-beta.1-windows-x64.zip) | [.dmg](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Colander-1.0.0-beta.1-macos-arm64.dmg) · [.zip](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Colander-1.0.0-beta.1-macos-arm64.zip) | [AppImage](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Colander-1.0.0-beta.1-linux-x64.AppImage) · [.deb](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Colander-1.0.0-beta.1-linux-x64.deb) · [.tar.gz](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Colander-1.0.0-beta.1-linux-x64.tar.gz) |
+| **Diffuser** 1.0.0-beta.1 | [Installer](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Diffuser-1.0.0-beta.1-windows-x64-setup.exe) · [portable .zip](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Diffuser-1.0.0-beta.1-windows-x64.zip) | [.dmg](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Diffuser-1.0.0-beta.1-macos-arm64.dmg) · [.zip](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Diffuser-1.0.0-beta.1-macos-arm64.zip) | [AppImage](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Diffuser-1.0.0-beta.1-linux-x64.AppImage) · [.deb](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Diffuser-1.0.0-beta.1-linux-x64.deb) · [.tar.gz](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Diffuser-1.0.0-beta.1-linux-x64.tar.gz) |
+| **Pan** 1.0.0-beta.1 | [Installer](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Pan-1.0.0-beta.1-windows-x64-setup.exe) · [portable .zip](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Pan-1.0.0-beta.1-windows-x64.zip) | [.dmg](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Pan-1.0.0-beta.1-macos-arm64.dmg) · [.zip](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Pan-1.0.0-beta.1-macos-arm64.zip) | [AppImage](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Pan-1.0.0-beta.1-linux-x64.AppImage) · [.deb](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Pan-1.0.0-beta.1-linux-x64.deb) · [.tar.gz](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Pan-1.0.0-beta.1-linux-x64.tar.gz) |
+| **Spatula** 1.0.0-beta.1 | [Installer](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Spatula-1.0.0-beta.1-windows-x64-setup.exe) · [portable .zip](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Spatula-1.0.0-beta.1-windows-x64.zip) | [.dmg](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Spatula-1.0.0-beta.1-macos-arm64.dmg) · [.zip](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Spatula-1.0.0-beta.1-macos-arm64.zip) | [AppImage](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Spatula-1.0.0-beta.1-linux-x64.AppImage) · [.deb](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Spatula-1.0.0-beta.1-linux-x64.deb) · [.tar.gz](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Spatula-1.0.0-beta.1-linux-x64.tar.gz) |
+| **Whisk** 1.0.0-beta.1 | [Installer](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Whisk-1.0.0-beta.1-windows-x64-setup.exe) · [portable .zip](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Whisk-1.0.0-beta.1-windows-x64.zip) | [.dmg](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Whisk-1.0.0-beta.1-macos-arm64.dmg) · [.zip](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Whisk-1.0.0-beta.1-macos-arm64.zip) | [AppImage](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Whisk-1.0.0-beta.1-linux-x64.AppImage) · [.deb](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Whisk-1.0.0-beta.1-linux-x64.deb) · [.tar.gz](https://github.com/notomm/kitchen-suite/releases/download/v1.0.0-beta.1/Whisk-1.0.0-beta.1-linux-x64.tar.gz) |
 
 ## Which file do I need?
 
@@ -33,4 +32,4 @@ downloaded on its own (below).
 - **macOS**: the **.dmg**, then drag the program to Applications. The first time, right-click it and choose *Open* (not notarized yet).
 - **Linux**: the **AppImage** (make it executable and run it), or the **.deb** on Debian and Ubuntu.
 
-All releases, when there are some: [github.com/notomm/kitchen-suite/releases](https://github.com/notomm/kitchen-suite/releases)
+Release notes: [v1.0.0-beta.1](https://github.com/notomm/kitchen-suite/releases/tag/v1.0.0-beta.1) (beta) · [all releases](https://github.com/notomm/kitchen-suite/releases)
