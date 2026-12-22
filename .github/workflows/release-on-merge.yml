@@ -1,6 +1,7 @@
 # When you merge a pull request made by the release bot ("Release X"), this tags the merged commit vX and starts the
 # release workflow, which builds every program and publishes the release. Closing the pull request instead does nothing.
-name: Publish a merged release
+name: Release bot (tag a merged release)
+run-name: "Tag merged pull request · ${{ github.event.pull_request.title }}"
 
 on:
   pull_request:
@@ -33,7 +34,8 @@ jobs:
           git push origin "$TAG" || { echo "::error::Could not push the tag $TAG (a tag rule in Settings › Rules may block GitHub Actions). Tag the commit by hand to publish."; exit 1; }
           # a tag pushed by a workflow doesn't start other workflows by itself, so start the release explicitly
           gh workflow run release.yml --ref main -f tag="$TAG"
-          echo "Tagged $TAG and started the release: see Actions › Release." >> "$GITHUB_STEP_SUMMARY"
+          echo "Tagged $TAG and started the release: see Actions › Release (build and publish)." >> "$GITHUB_STEP_SUMMARY"
       - name: Clean up the branch
         if: always()
-        run: git push origin --delete "${{ github.event.pull_request.head.ref }}" || true
+        env: { HEAD_REF: '${{ github.event.pull_request.head.ref }}' }
+        run: git push origin --delete "$HEAD_REF" || true

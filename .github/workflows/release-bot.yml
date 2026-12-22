@@ -2,7 +2,8 @@
 # tools/release/release-bot.mjs) and, if so, opens a pull request "Release X" with the version bump and a short
 # summary of what's new. The owner merges it to publish (release-on-merge.yml does the rest) or closes it to wait.
 # Nothing is ever published without that merge. You can also run it by hand: Actions ▸ Release bot ▸ Run workflow.
-name: Release bot
+name: Release bot (weekly check)
+run-name: "Release bot · is a new version due?"
 
 on:
   schedule:

@@ -4,7 +4,8 @@
 #    macOS builds only when run by hand (Actions ▸ CI ▸ Run workflow) and in every release: GitHub's free Mac machines
 #    are few, and six of them on every push kept the checks waiting or failing for reasons that weren't ours.
 # The release workflow reuses the "test" part (workflow_call) before it builds anything.
-name: CI
+name: Checks (tests and builds)
+run-name: "Checks · ${{ github.event_name == 'pull_request' && format('pull request #{0}: {1}', github.event.number, github.event.pull_request.title) || github.event_name == 'workflow_dispatch' && format('{0}, run by hand', github.ref_name) || github.event.head_commit.message }}"
 
 on:
   push:
@@ -35,9 +36,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        # macOS only when run by hand: GitHub's free macOS runners can wait in a queue for hours, and the tests are plain Node
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && !inputs.tests_only && '["windows-latest","macos-latest","ubuntu-latest"]' || '["windows-latest","ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.os == 'macos-latest' }}   # a macOS-only failure doesn't block the Windows and Linux builds
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -1,9 +1,10 @@
 # Release: runs when you push a version tag (see MAINTAINER_GUIDE.md).
 #   v1.2.0-beta.1, v1.2.0-rc.1   → GitHub Pre-release (beta / release-candidate channel)
 #   v1.2.0                       → GitHub Latest Release (stable channel) + CHANGELOG.md is rolled over
-# Every app is built for Windows, macOS and Linux and attached to the release, then suite-manifest.json
-# (what the future launcher reads) is updated on main.
-name: Release
+# Every app is built for Windows and Linux and attached to the release, then suite-manifest.json (what the Manager
+# reads) is updated on main. The macOS files are built last and added to the same release when ready (build-mac).
+name: Release (build and publish)
+run-name: "Release ${{ inputs.tag || github.ref_name }}${{ github.event_name == 'workflow_dispatch' && ' · started by hand or by the release bot' || ' · from its tag' }}"
 
 on:
   push:
@@ -55,11 +56,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os: [windows-latest, ubuntu-latest]      # macOS: build-mac below, after the release is out
         app: [whisk, pan, spatula, diffuser, colander, kitchen-suite-manager]
     runs-on: ${{ matrix.os }}
-    # macOS builds don't hold the release back: Windows and Linux users get it even when a macOS build fails
-    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
         with: { ref: '${{ env.TAG }}' }
@@ -125,6 +124,43 @@ jobs:
           if [ "${{ needs.plan.outputs.channel }}" = "stable" ]; then KIND=(--latest); else KIND=(--prerelease --latest=false); fi
           gh release view "$TAG" > /dev/null 2>&1 && gh release delete "$TAG" --yes   # re-runs replace the release, never the tag
           gh release create "$TAG" assets/* --title "Kitchen Suite ${{ needs.plan.outputs.version }}" --notes-file notes.md --generate-notes "${KIND[@]}" --verify-tag
+
+  # macOS comes last and never holds the release back: GitHub's free macOS runners can queue for hours, so the
+  # Windows and Linux files are published first and each Mac file is added to the same release when it is built
+  build-mac:
+    name: Build ${{ matrix.app }} · macOS (added to the release afterwards)
+    needs: [plan, publish]
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [whisk, pan, spatula, diffuser, colander, kitchen-suite-manager]
+    runs-on: macos-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: '${{ env.TAG }}' }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: dist/cache
+          key: components-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/packaging/prepare-components.mjs') }}
+      - run: npm run prepare:components -- ${{ matrix.app }}
+      - name: Package (installers and archives)
+        run: npm run package -- ${{ matrix.app }}
+      - name: Add to the release
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(dist/${{ matrix.app }}/out/*.zip dist/${{ matrix.app }}/out/*.dmg)
+          [ ${#files[@]} -gt 0 ] || { echo "::error::Nothing was built."; exit 1; }
+          gh release upload "$TAG" "${files[@]}" --clobber
+          shasum -a 256 "${files[@]}" | sed 's#  .*/#  #'
 
   manifest:
     name: Update suite-manifest.json, docs/DOWNLOAD.md and CHANGELOG.md on main

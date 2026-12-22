@@ -23,7 +23,7 @@ publish a **beta**, an **rc** and a **stable** release. For *why* things work th
    - **Keep this code private**: untick for a public, open-source project (you can change it later in the repo's
      *Settings ▸ General ▸ Danger Zone ▸ Change visibility*).
    - Click *Publish repository*. The upload takes a few minutes (about 100 MB).
-5. Open the repository on github.com (*Repository ▸ View on GitHub*) ▸ **Actions** tab: the first **CI** run starts
+5. Open the repository on github.com (*Repository ▸ View on GitHub*) ▸ **Actions** tab: the first **Checks (tests and builds)** run starts
    by itself. It takes about 20–40 minutes the first time.
 
 ### 0.2 Recommended GitHub settings (on github.com ▸ your repo ▸ Settings)
@@ -191,11 +191,26 @@ When the betas look good: same steps, tag `v1.0.0-rc.1` (after `npm run bump -- 
 
 - **The workflow failed**: open the red run, fix the problem on the branch, commit, push. Then delete the bad tag and
   make it again: in GitHub Desktop *History ▸ right-click the tagged commit ▸ Delete Tag*, and on github.com
-  *Code ▸ Tags ▸ the tag ▸ Delete* (or run the **Release** workflow by hand: *Actions ▸ Release ▸ Run workflow*, enter the tag).
+  *Code ▸ Tags ▸ the tag ▸ Delete* (or run the **Release (build and publish)** workflow by hand: *Actions ▸ Release (build and publish) ▸ Run workflow*, enter the tag).
 - **A bad build got out**: publish a new number (`-beta.3`, `-rc.2`, or `v1.0.1`). Don't reuse a number people already downloaded.
 - To hide a broken release: on github.com, *Releases ▸ Edit* ▸ tick "Set as a pre-release" or delete it.
 
 ---
+
+### 2.7 Reading the Actions tab
+
+| Workflow (left column) | When it runs | Red means |
+|---|---|---|
+| **Checks (tests and builds)** | every push to `main`, every pull request | something is broken: fix it before the next release |
+| **Release (build and publish)** | a `v…` tag is pushed, or you run it by hand with a tag | that version was **not** published (users keep the previous one) |
+| **Release bot (weekly check)** | Mondays, or by hand | the bot couldn't check (rare) |
+| **Release bot (tag a merged release)** | you merge a "Release X" pull request | the tag wasn't made: tag by hand (2.2) |
+
+A run's title says what it was for (*Release v1.0.0-beta.4 · from its tag*, *Checks · Fix …*). GitHub's free macOS
+machines can wait in a queue for hours, so macOS never holds anything back: pushes are checked on Windows and Linux, and a
+release is published with the Windows and Linux files first; the **Build … · macOS (added to the release afterwards)** jobs
+add the Mac files to it when they get a machine. If one of them is red or cancelled, re-run just that job. Old runs can be deleted (*… ▸ Delete
+workflow run*); deleting them changes nothing else.
 
 ## 3. Where things are
 
