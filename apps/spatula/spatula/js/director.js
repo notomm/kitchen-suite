@@ -337,11 +337,13 @@ function controlsDialog() {
 }
 function perform(rec) {
   const a = cut(), o = obj(PF.actor); if (!a || !o) return; stopPlay(); if (rec) checkpoint('Record performance');
-  const td = is2D(o), path = objectPath(o), t0 = P.time; KEYS.clear(); host.focus?.();
-  const spP = trackSpec({ obj: o, inner: '' }, 'position'), spR = td ? trackSpec({ obj: o, inner: '' }, 'scale') : trackSpec({ obj: o, inner: '' }, 'quaternion');
+  // a 2D actor placed in the 3D scene walks on its anchor (the Sprite3D's node): moving its 2D canvas position would leave it in place
+  const an = o.in3d && dir().mode === '3d' ? obj(o.in3d.anchor) : null, mv = an || o;
+  const td = is2D(o) && !an, path = objectPath(o), t0 = P.time; KEYS.clear(); host.focus?.();
+  const spP = trackSpec({ obj: mv, inner: '' }, 'position'), spR = td ? trackSpec({ obj: mv, inner: '' }, 'scale') : trackSpec({ obj: mv, inner: '' }, 'quaternion');
   const fresh = (sp) => { const t = newTrack(sp.type, sp.path, sp.vt); return t; }, P0 = fresh(spP), R0 = fresh(spR), A0 = newTrack('animation', path, null);
-  const pos = [...(o.props.position || (td ? [0, 0] : [0, 0, 0]))], q = td ? null : [...(o.props.quaternion || [0, 0, 0, 1])], sc = td ? [...(o.props.scale || [1, 1])] : null;
-  VP.skip = new Set([o.id]); D.perf = { rec, a, o, t0, last: performance.now(), state: '', P0, R0, A0, pos, q, sc, keep: { position: o.props.position, quaternion: o.props.quaternion, scale: o.props.scale } }; render();
+  const pos = [...(mv.props.position || (td ? [0, 0] : [0, 0, 0]))], q = td ? null : [...(mv.props.quaternion || [0, 0, 0, 1])], sc = td ? [...(mv.props.scale || [1, 1])] : null;
+  VP.skip = new Set([mv.id]); D.perf = { rec, a, o, mv, t0, last: performance.now(), state: '', P0, R0, A0, pos, q, sc, keep: { position: mv.props.position, quaternion: mv.props.quaternion, scale: mv.props.scale } }; render();
   toast(rec ? 'Recording: WASD / left stick to move, Shift to run, Esc to stop' : 'Rehearsal: nothing is written (Esc to stop)');
   const step = () => { const S = D.perf; if (!S) return; const now = performance.now(), dt = Math.min(0.1, (now - S.last) / 1000); S.last = now; const inp = input();
     const I = inputs(), ex = inp.extra.map((on, i) => on && I.extra[i]?.clip ? i : -1).filter(i => i >= 0);
@@ -359,7 +361,7 @@ function perform(rec) {
     /* rehearsal runs on like a take (it used to jump back to the start every frame when the playhead was at the end) */
     P.time = S.t0 + (now - (S.start ||= now)) / 1000; if (P.time > S.a.length && S.rec) S.a.length = +P.time.toFixed(3);
     const out = S.pos.slice(); if (S.jump) { const u = (P.time - S.jump.t0) / S.jump.len; if (u >= 1) S.jump = null; else if (u > 0) { const hgt = PF.jumpH * 4 * u * (1 - u); if (td) out[1] -= hgt * 100; else out[1] += hgt; } }
-    o.props.position = out; if (td) o.props.scale = S.sc.slice(); else o.props.quaternion = S.q.slice();
+    mv.props.position = out; if (td) mv.props.scale = S.sc.slice(); else mv.props.quaternion = S.q.slice();
     if (S.rec) { setKey(S.P0, +P.time.toFixed(4), out.slice()); setKey(S.R0, +P.time.toFixed(4), td ? S.sc.slice() : S.q.slice()); if (clip && state !== S.state) setKey(S.A0, +P.time.toFixed(4), undefined, { anim: clip, ...(PF.blend > 0 && S.state ? { blend: PF.blend } : {}) }); }
     if (state !== S.state) { S.state = state; S.clip = clip; }
     // a new move starts at once and cross-fades from the one before over PF.blend seconds
@@ -372,7 +374,7 @@ function perform(rec) {
 }
 function endPerform() {
   const S = D.perf; if (!S) return; D.perf = null; VP.skip = null; const o = S.o; VP.under = () => { const a = cut(); return a ? clipLayers(a, P.time) : []; };
-  Object.assign(o.props, { position: S.keep.position, ...(S.keep.quaternion ? { quaternion: S.keep.quaternion } : {}), ...(S.keep.scale ? { scale: S.keep.scale } : {}) });
+  Object.assign(S.mv.props, { position: S.keep.position, ...(S.keep.quaternion ? { quaternion: S.keep.quaternion } : {}), ...(S.keep.scale ? { scale: S.keep.scale } : {}) });
   if (S.rec && S.P0.keys.length) { const a = S.a, t1 = P.time, inRange = (k) => k.t >= S.t0 - 1e-6 && k.t <= t1 + 1e-6;
     for (const T of [S.P0, S.R0, S.A0]) { if (!T.keys.length) continue; let tr = a.tracks.find(x => x.type === T.type && x.path === T.path && !x.lane);
       if (!tr) { tr = T; a.tracks.push(tr); } else { tr.keys = tr.keys.filter(k => !inRange(k)); tr.keys.push(...T.keys); } tr.keys.sort((x, y) => x.t - y.t); if (T.type !== 'animation') optimizeTrack(tr, 1e-3); }

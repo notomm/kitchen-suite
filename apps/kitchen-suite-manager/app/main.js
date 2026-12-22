@@ -70,7 +70,7 @@ async function state({ force = false } = {}) {
       latest: latest && { version: latest.version, channel: latest.channel, url: latest.url, size: latest.asset.size, notes: latest.notes },
       update: !!(i && latest && updates.cmp(latest.version, i.version) > 0) };
   });
-  return { version: VERSION, key: KEY, platform: process.platform, online: c.online !== false, why: c.why || null, checked: c.at, apps, settings: s,
+  return { version: VERSION, key: KEY, platform: process.platform, online: c.online !== false, why: c.why || null, checked: c.at, apps, settings: s, selfUpdate: selfUpdate(c),
     suite: { channel: (suite.updates && suite.updates.channel) || DEFAULT_CHANNEL, check: !(suite.updates && suite.updates.check === false), theme: suite.theme || null } };
 }
 
@@ -158,9 +158,16 @@ H('mgr:setChannel', (id, ch) => {
 });
 H('mgr:setSuiteChecks', (on) => { const s = suiteSettings(); setSuite({ updates: { ...(s.updates || {}), check: !!on } }); return true; });
 H('mgr:diskUsage', async (id) => { const e = installedEntries()[id]; return e ? installerMod.diskUsage(e.by === 'manager' ? e.path : (process.platform === 'darwin' ? e.exe : path.dirname(e.exe))) : 0; });
+/** A newer Manager in the suite's channel, or null. Programs are installed by the newest Manager only: older ones can pick files a newer release no longer has. */
+function selfUpdate(c) {
+  const ch = (suiteSettings().updates && suiteSettings().updates.channel) || DEFAULT_CHANNEL;
+  const r = updates.pick(c.releases || [], { name: NAME, version: VERSION, channel: ch, key: KEY, appImage: KEY.startsWith('linux') });
+  return r ? { version: r.version } : null;
+}
 H('mgr:install', async (id, { repair = false } = {}) => {
   try {
     const a = await appById(id), c = await cat().load(), cur = installedEntries()[id];
+    const mine = selfUpdate(c); if (mine) return { ok: false, selfUpdate: mine, why: `Update the Kitchen Suite Manager to ${mine.version} first.` };
     const rel = repair && cur ? cat().exact(c, a, cur.version, KEY) : cat().latest(c, a, channelOf(id), KEY);
     if (!rel) return { ok: false, why: c.online === false ? 'Offline, and no download is known for this program yet.' : `No ${channelOf(id)} release of ${a.name} for this computer yet.` };
     const folder = cur && cur.by === 'manager' ? path.dirname(cur.path) : mySettings().installFolder;

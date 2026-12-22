@@ -251,7 +251,11 @@ export function faceFalloff(b) {
   const ball = (v, k, front) => { const d = v.distanceTo(c); if (v.z < c.z - front * r) return 0; return k * (d < 0.55 * r ? 1 : smooth(1 - (d - 0.55 * r) / (0.45 * r))); };
   // an eye takes a wide oval (the lids and their corners move with it, so a blink closes the whole opening)
   if (F.kind === 'eye') return (v) => { if (v.z < c.z - 0.6 * r) return 0; const d = Math.hypot((v.x - c.x) / 1.6, v.y - c.y, v.z - c.z); return d < 0.55 * r ? 1 : smooth(1 - (d - 0.55 * r) / (0.45 * r)); };
-  if (F.kind === 'lip') return (v) => ball(v, 0.9, 0.5);
+  // a lip corner: a soft oval along the lips on its own side only (not across the middle of the mouth, not the inside of
+  // the mouth), with no flat full-weight core, so a smile bends the lips instead of creasing them
+  if (F.kind === 'lip') { const L = /^Left/.test(b.name) ? 1 : -1, mx = F.cx ?? c.x - L * 0.09 * h, half = Math.max(1e-4, Math.abs(c.x - mx));
+    return (v) => { const side = (v.x - mx) * L / half, back = smooth((v.z - (c.z - 0.9 * r)) / (0.7 * r)); if (side <= 0.2 || !back) return 0;
+      const d = Math.hypot((v.x - c.x) / 1.5, (v.y - c.y) / 0.9, (v.z - c.z) / 1.2) / (1.6 * r); return 0.75 * smooth(1 - d) * smooth((side - 0.2) / 0.5) * back; }; }
   if (F.kind === 'brow') return (v) => ball(v, 0.85, 0.6) * sat((v.y - F.eyeY) / Math.max(1e-4, 0.6 * (c.y - F.eyeY)));
   // the jaw: below the lip line. At the lips (low = how near a point is to the lower lip along the skin, 0–1, from applyRig)
   // the skin path decides: the lower lip's top and the upper lip's underside each stay with their own lip, and the corners blend

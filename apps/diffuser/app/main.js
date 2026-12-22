@@ -264,7 +264,8 @@ function luxStart(job) {
     while ((i = buf.indexOf('\n')) >= 0) {
       const line = buf.slice(0, i); buf = buf.slice(i + 1); let m; try { m = JSON.parse(line); } catch { continue; }
       if (m.type === 'ready') { J.info = m; J.readyOk(m); }
-      else if (m.type === 'fatal') J.readyFail(new Error(m.message));
+      else if (m.type === 'fatal') J.readyFail(new Error(/DLL load failed|\.dll/i.test(m.message) && process.platform === 'win32'
+        ? `${m.message}\nWindows is missing the Microsoft Visual C++ Redistributable that LuxCoreRender needs: install "vc_redist.x64.exe" from https://aka.ms/vs/17/release/vc_redist.x64.exe, then restart Diffuser.` : m.message));
       else if (m.type === 'progress' || m.type === 'warn') win?.webContents.send('lux-progress', { job, ...m });
       else if (m.type === 'done' || m.type === 'error') {
         const w = J.waiting.get(m.id); if (!w) continue; J.waiting.delete(m.id);
@@ -274,6 +275,7 @@ function luxStart(job) {
     }
   });
   proc.stderr.on('data', (d) => { J.err = (J.err + d.toString('utf8')).slice(-4000); });
+  proc.stdin.on('error', () => { /* the renderer has quit: 'exit' below reports why (an unhandled EPIPE would crash Diffuser) */ });
   proc.on('exit', (code) => {
     const e = new Error(`LuxCoreRender stopped (code ${code}).${J.err ? '\n' + J.err.trim().split('\n').slice(-4).join('\n') : ''}`);
     J.readyFail(e); for (const w of J.waiting.values()) w.reject(e); J.waiting.clear(); luxJobs.delete(job);
@@ -281,7 +283,7 @@ function luxStart(job) {
   });
   luxJobs.set(job, J); return J;
 }
-const luxSend = (J, o) => J.proc.stdin.write(JSON.stringify(o) + '\n');
+const luxSend = (J, o) => J.proc.stdin.writable && J.proc.stdin.write(JSON.stringify(o) + '\n');
 let luxInfoCache = null;
 async function luxInfo(force) {
   if (luxInfoCache && !force) return luxInfoCache;
@@ -409,6 +411,21 @@ function blenderConvert(src, ext) {
 // Runs a Diffuser-made Python script in the user's Blender. files: {name: bytes} written next to
 // the script; the script writes its results into OUT (argv after --) and prints DIFFUSER_OK.
 // Returns the files it made as {name: bytes}.
+// What went wrong with Blender, in words the user can act on (the first line of a Python traceback says nothing)
+function blenderProblem(bl, { err = null, log = '' } = {}) {
+  const where = `Preferences ▸ Blender`, isWin = process.platform === 'win32';
+  if (err) {
+    if (err.code === 'ENOENT') return `Diffuser can't find Blender at ${bl}. Choose blender.exe again in ${where}.`;
+    if (err.code === 'EACCES' || err.code === 'EPERM' || err.code === 'UNKNOWN') return isWin
+      ? `Windows did not let Diffuser start Blender (${bl}). If it is the Microsoft Store version, choose blender.exe from a blender.org install in ${where}. If Windows Security blocked it: Windows Security ▸ Virus & threat protection ▸ Manage ransomware protection ▸ Allow an app through Controlled folder access ▸ add Diffuser.`
+      : `Your system did not let Diffuser start Blender (${bl}): make the file executable (chmod +x) or choose another Blender in ${where}.`;
+    return `Blender did not start (${bl}): ${err.message}`;
+  }
+  const v = /Blender (\d+)\.(\d+)/.exec(log); if (v && (+v[1] < 3 || (+v[1] === 3 && +v[2] < 6))) return `This Blender is ${v[1]}.${v[2]}: Diffuser needs Blender 3.6 or newer (blender.org). Choose it in ${where}.`;
+  if (/No module named 'numpy'/.test(log)) return `This Blender has no NumPy (a Linux distribution package): install it (Debian/Ubuntu: sudo apt install python3-numpy) or use Blender from blender.org, then choose it in ${where}.`;
+  const last = log.split(/\r?\n/).map((l) => l.trim()).filter((l) => /^[A-Za-z_.]*(Error|Exception)\b.*:/.test(l)).pop();
+  return last || null;   // the caller says "Blender stopped: …"
+}
 let blenderProc = null;
 function blenderRun(script, files, { timeout = 600000 } = {}) {
   return new Promise((resolve) => {
@@ -428,7 +445,7 @@ function blenderRun(script, files, { timeout = 600000 } = {}) {
       for (const l of lines) { const m = /^DIFFUSER_PROGRESS (\d+) (\d+) ?(.*)$/.exec(l); if (m) win?.webContents.send('blender-progress', { done: +m[1], total: +m[2], text: m[3] }); }
     });
     p.stderr.on('data', (d) => { log += d; });
-    p.on('error', (e) => { clearTimeout(kill); blenderProc = null; resolve({ ok: false, error: `Blender did not start: ${e.message}`, log }); });
+    p.on('error', (e) => { clearTimeout(kill); blenderProc = null; resolve({ ok: false, error: blenderProblem(bl, { err: e }), log }); });
     p.on('close', (code) => {
       clearTimeout(kill); if (blenderProc === p) blenderProc = null;
       const m = /DIFFUSER_OK (\S+)/.exec(log);
@@ -437,7 +454,7 @@ function blenderRun(script, files, { timeout = 600000 } = {}) {
       try { walk(outDir, ''); } catch { /* nothing */ }
       fs.rmSync(tmp, { recursive: true, force: true });
       if (m) resolve({ ok: true, files: out, version: m[1], log: log.slice(-4000) });
-      else { const er = /DIFFUSER_ERROR (.*)/.exec(log); resolve({ ok: false, error: er ? er[1] : `Blender stopped (code ${code}).`, log: log.slice(-4000) }); }
+      else { const er = /DIFFUSER_ERROR (.*)/.exec(log); resolve({ ok: false, error: blenderProblem(bl, { log }) || (er ? er[1] : `Blender stopped (code ${code}).`), log: log.slice(-4000) }); }
     });
   });
 }
@@ -556,6 +573,11 @@ function ipc() {
   H('gs-fetch', (url) => gsFetch(url));
   H('blender-convert', (p, o) => blenderConvert(p, (o?.ext || path.extname(p).slice(1)).toLowerCase()));
   H('blender-run', (script, files, opts) => blenderRun(script, files, opts || {}));
+  // a quick look before a long scene build: does this Blender start, and is it new enough?
+  H('blender-check', () => new Promise((resolve) => { const bl = findBlender(); if (!bl) return resolve({ ok: false, error: 'Blender was not found. Choose it in Preferences ▸ Blender, or choose another engine.' });
+    execFile(bl, ['-b', '--factory-startup', '--version'], { windowsHide: true, timeout: 60000 }, (e, so) => { const log = String(so || ''), ver = /Blender (\d+\.\d+(?:\.\d+)?)/.exec(log);
+      if (!ver) return resolve({ ok: false, error: e ? blenderProblem(bl, { err: e }) : `${bl} did not answer like Blender. Choose blender.exe in Preferences ▸ Blender.` });
+      const old = blenderProblem(bl, { log: ver[0] }); resolve(old ? { ok: false, error: old } : { ok: true, path: bl, version: ver[1] }); }); }));
   H('blender-stop', () => { if (blenderProc) { blenderProc.kill(); return true; } return false; });
   H('mkdir', (p) => { fs.mkdirSync(p, { recursive: true }); return true; });
   H('startup-files', () => pendingPaths.splice(0));
@@ -592,7 +614,10 @@ app.whenReady().then(() => {
     if (u.host === 'plugins') return serve(PLUGINS, u.pathname);
     return new Response('not found', { status: 404 });
   });
-  const allowed = new Set(['clipboard-read', 'clipboard-sanitized-write', 'local-fonts', 'fileSystem', 'fullscreen']);
+  // 'media': camera and microphone (getUserMedia) for plug-ins such as VJing inputs. It covers every plug-in and the page
+  // alike: Electron can't tell them apart. The OS still asks the user once (macOS: Privacy & Security ▸ Camera/Microphone;
+  // Windows: Settings ▸ Privacy ▸ Camera/Microphone ▸ "Let desktop apps access…"), and nothing opens a device unless asked.
+  const allowed = new Set(['clipboard-read', 'clipboard-sanitized-write', 'local-fonts', 'fileSystem', 'fullscreen', 'media']);
   session.defaultSession.setPermissionRequestHandler((_wc, perm, cb) => cb(allowed.has(perm)));
   session.defaultSession.setPermissionCheckHandler((_wc, perm) => allowed.has(perm));
   ipc();

@@ -9,6 +9,7 @@
   "apps.check": "Check for updates",
   "apps.language_tip": "Language of the whole suite (downloads its Language Pack)",
   "apps.last_checked": "Last checked {when}.",
+  "mgr.self_update": "A newer Kitchen Suite Manager ({version}) is out. Update the Manager first: older Managers can pick the wrong download for new releases.",
   "apps.sub": "Every program can also be downloaded and updated on its own; the Manager is optional.",
   "apps.update_all": "Update all",
   "apps.update_all_n": "Update all ({n})",

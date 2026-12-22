@@ -48,11 +48,12 @@ function pageApps() {
     <label class="row small muted">${esc(T('apps.channel'))} <select id="suiteCh">${Object.entries(CH).map(([k, v]) => `<option value="${k}" ${S.suite.channel === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></label>
     <button id="chk">${ic('refresh-cw', 15)}${esc(T('apps.check'))}</button><button class="primary" id="updAll" ${updates.length ? '' : 'disabled'}>${ic('download', 15)}${esc(updates.length ? T('apps.update_all_n', { n: updates.length }) : T('apps.update_all'))}</button>
     <div class="sub">${esc(T('apps.sub'))} ${S.checked ? esc(T('apps.last_checked', { when: ago(S.checked) })) : ''}</div></div>
-    ${S.why ? `<div class="notice">${esc(S.why)}</div>` : ''}
+    ${S.why ? `<div class="notice">${esc(S.why)}</div>` : ''}${S.selfUpdate ? `<div class="notice">${esc(T('mgr.self_update', { version: S.selfUpdate.version }))} <button class="primary" id="selfUpd">${esc(T('update.install'))}</button></div>` : ''}
     <div class="cards">${S.apps.map(card).join('')}</div>`;
   $('#suiteCh').onchange = async (e) => { await M.setChannel(null, e.target.value); toast(T('apps.channel_toast', { channel: CH[e.target.value] })); refresh(); };
   languageSelect($('#suiteLang'));
   $('#chk').onclick = () => refresh(true);
+  if ($('#selfUpd')) $('#selfUpd').onclick = () => K.checkForUpdates({ force: true });
   $('#updAll').onclick = async () => { for (const a of updates) await act(a.id, 'install'); };
   for (const a of S.apps) {
     const c = $(`[data-card="${a.id}"]`); if (!c) continue;
@@ -80,6 +81,7 @@ async function act(id, what) {
   if (what === 'launch') { const r = await M.launch(id); if (!r.ok) toast(r.why, 'warn'); return; }
   BUSY[id] = true; render();
   const r = await M.install(id, { repair: what === 'repair' }); delete BUSY[id];
+  if (r.selfUpdate) { toast(r.why, 'warn'); K.checkForUpdates({ force: true }); refresh(); return; }
   toast(r.ok ? T('act.installed', { app: a.name, version: r.version }) : `${a.name}: ${r.why}`, r.ok ? '' : 'warn'); refresh();
 }
 function moreMenu(a, at) {

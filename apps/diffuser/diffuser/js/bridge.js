@@ -78,6 +78,7 @@ export const bridge = {
   blenderConvert: (path, opts) => { if (!N) throw new Error('Opening Blender files needs the desktop app and Blender installed.'); return N.blenderConvert(path, opts); },
   blenderRun: (script, files, opts) => { if (!N) throw new Error('This needs the desktop app and Blender installed.'); return N.blenderRun(script, files, opts); },
   blenderStop: () => (N ? N.blenderStop() : false),
+  blenderCheck: () => (N?.blenderCheck ? N.blenderCheck() : Promise.resolve({ ok: true })),
   onBlenderProgress: (fn) => N && N.onBlenderProgress(fn),
   // LuxCoreRender (0.10): bundled with the desktop app
   luxInfo: (force) => (N?.luxInfo ? N.luxInfo(force) : Promise.resolve({ ok: false, error: 'LuxCoreRender needs the desktop app.' })),

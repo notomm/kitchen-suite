@@ -39,6 +39,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - `npm run docs:pdf` prints every manual; `tools/docs/run-shots.py` retakes screenshots with the suite's Electron.
 
 ### Changed
+- Diffuser lets plug-ins use the camera and microphone (the system still asks once) and connect to helpers on this computer (`ws://127.0.0.1`, `ws://localhost`), for VJing inputs. Nothing remote is allowed.
+- Packaging on Windows no longer passes arguments to a shell (Node.js 24 deprecation DEP0190).
 - The release bot no longer starts CI on its own pull requests: it only proposes a release from a green `main`, and the release workflow tests everything again (it saved a macOS build that waited for the same scarce runners).
 - CI builds the programs on Windows and Linux on every push; macOS builds run in every release and when CI is run by hand (GitHub's free Mac machines are scarce).
 - A beta build of the Kitchen Suite Manager starts on the **Beta** channel (a stable build on Stable), so it finds the betas it belongs to.
@@ -63,6 +65,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - Manuals: new Report a bug chapter, fresh screenshots, PDFs printed again.
 
 ### Fixed
+- **Diffuser: the window (and on Windows the whole desktop) froze during path-traced renders.** Samples now go to the GPU in batches sized by how fast the window keeps drawing, and finished pictures are read back without stalling. Notes and a plan for a partial rewrite: [docs/DIFFUSER_RENDER_PERF.md](docs/DIFFUSER_RENDER_PERF.md).
+- **Diffuser: Cycles renders failed to start** on Blender builds without OpenImageDenoise (they now render without denoising). Diffuser checks Blender before building the scene, and when Blender can't start or stops it says why and what to do (path, Windows permission, version, missing NumPy) instead of the first line of a Python traceback.
+- **Diffuser: LuxCoreRender** no longer takes Diffuser down when its renderer process quits during a render, and on Windows a missing Visual C++ runtime is reported with the link to install it.
+- **Spatula: face bones on the MakeHuman base meshes** no longer tear the lips at the corners: each lip corner takes a soft patch on its own side only, follows the jaw a third of the way, and a smile lifts the corners about 1 cm.
+- **Spatula Director: a 2D actor placed in the 3D scene** now walks when rehearsed or recorded (its anchor moves) instead of playing the walk in place.
+- **Kitchen Suite Manager:** when a newer Manager is out it asks to update itself first, instead of installing programs with an old Manager that can pick the wrong download.
 - **Kitchen Suite Manager: installing and updating programs failed on Windows and macOS** with "The Manager needs the portable .zip of this release". It picked the installer (`-setup.exe` / `.dmg`) that the programs' own updater uses; it now always picks the portable `.zip` (the AppImage on Linux).
 - **The programs of 1.0.0-beta.1 didn't start** ("ENOENT … i18n/locales.json"): the language list and the English strings were left out of the packaged apps. Every release build now also starts each program on Linux for 20 seconds before anything is published.
 - `npm run bump` also updates the Language Packs' version, so a bumped version passes the checks.

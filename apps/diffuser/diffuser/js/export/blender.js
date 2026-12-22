@@ -26,6 +26,10 @@ export const BLENDER_SCRIPT = String.raw`# Diffuser -> Blender. Run by Diffuser 
 #   blender --background --python build_in_blender.py -- <this folder> <output folder>
 # (or open Blender, Scripting tab, open this file, set IN and OUT below, Run Script)
 import bpy, sys, os, json, math
+try:   # some Linux packages of Blender are built without OpenImageDenoise: render without denoising there (else Cycles refuses to start)
+    import _cycles; OIDN = bool(getattr(_cycles, 'with_openimagedenoise', True))
+except Exception:
+    OIDN = True
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 IN = argv[0] if len(argv) > 0 else os.path.dirname(os.path.abspath(__file__))
 OUT = argv[1] if len(argv) > 1 else IN
@@ -246,7 +250,7 @@ try:
     # render settings
     R = M['render']; Q = {'draft': 32, 'preview': 128, 'final': 512, 'max': 2048}
     sc.render.engine = 'CYCLES'
-    sc.cycles.samples = Q.get(R.get('quality'), R.get('samples', 128)); sc.cycles.use_denoising = True
+    sc.cycles.samples = Q.get(R.get('quality'), R.get('samples', 128)); sc.cycles.use_denoising = OIDN
     sc.render.resolution_x = R.get('width', 1920); sc.render.resolution_y = R.get('height', 1080); sc.render.resolution_percentage = R.get('scale', 100)
     sc.render.film_transparent = bool(R.get('transparent'))
     try:
@@ -368,7 +372,7 @@ try:
             pass
         sc.cycles.device = 'GPU' if dev != 'CPU' else 'CPU'
         print('DIFFUSER_PROGRESS 0 %d device %s' % (len(RJ['frames']), dev), flush=True)
-        sc.cycles.samples = int(RJ.get('samples', 128)); sc.cycles.use_denoising = RJ.get('denoise', True)
+        sc.cycles.samples = int(RJ.get('samples', 128)); sc.cycles.use_denoising = bool(RJ.get('denoise', True)) and OIDN
         sc.cycles.max_bounces = int(RJ.get('bounces', 8)); sc.cycles.transmission_bounces = int(RJ.get('transmissive', 8))
         sc.render.resolution_x = int(RJ['width']); sc.render.resolution_y = int(RJ['height']); sc.render.resolution_percentage = 100
         sc.render.film_transparent = bool(RJ.get('transparent'))

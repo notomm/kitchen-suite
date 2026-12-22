@@ -437,6 +437,11 @@ const matSig = (sc) => { const a = []; sc.traverse((o) => { if (o.isMesh) (Array
 const lightSig = (sc) => { const a = []; sc.traverse((o) => { if (o.isLight) a.push(o.type, o.color.getHex(), +o.intensity.toFixed(4), o.distance, o.angle, ...o.matrixWorld.elements.map((v) => +v.toFixed(4))); }); return a.join(','); };
 const envSig = () => JSON.stringify([P.doc.world.background, P.doc.world.bg, P.doc.world.sky_top, P.doc.world.sky_horizon, P.doc.world.ambient, P.doc.world.ambient_energy, P.doc.world.background === 'hdri' ? [hdriSettings(), !!hdriNow(hdriSettings().key)] : 0]);
 
+// Sending path-tracing samples faster than the GPU runs them fills its queue: the whole window (and on Windows, the desktop)
+// freezes until it drains, and a long enough stall resets the driver. So samples go out in batches, one batch per frame of
+// the window, sized by how fast the window keeps drawing: smaller when frames come late, bigger when the GPU has room.
+// (A hidden or minimised window gets no frames: a timer stands in, so a render never stops there.)
+const nextFrame = () => new Promise((res) => { let done = false; const go = () => { if (!done) { done = true; res(); } }; requestAnimationFrame(go); setTimeout(go, 100); });
 export class FrameRenderer {
   // plain: no glow and no post effects (panorama faces: they would seam); keepHDR: also keep the linear
   // picture (after glow, before tone mapping, exposure applied) as this.hdrPixels, rows top-down, for EXR
@@ -481,11 +486,11 @@ export class FrameRenderer {
       const res = this.engine === 'luxcore' ? await this.luxTrace(view, { signal, onProgress, t0 }) : await this.trace(view, { signal, onProgress, t0 });
       samples = res.samples; denoiser = res.denoiser; cancelled = res.cancelled; hdrOut = res.out; this.notes = res.notes;
     }
-    this.post(this.postFx ? this.postFx.apply(this.hdr, this.vp.postContext(view, this.camNode)) : this.hdr);
+    await this.post(this.postFx ? this.postFx.apply(this.hdr, this.vp.postContext(view, this.camNode)) : this.hdr);
     return { canvas: this.canvas, width: this.w, height: this.h, samples, denoiser, cancelled, seconds: (performance.now() - t0) / 1000, hdr: hdrOut, hdrPixels: this.keepHDR ? this.hdrPixels : null, notes: this.notes || [] };
   }
   // glow, tone mapping, then the picture into this.canvas
-  post(src) {
+  async post(src) {
     const r = this.r;
     if (this.transparent) {   // keep the alpha from before the glow
       if (!this.pre) { this.pre = new THREE.WebGLRenderTarget(this.w, this.h, { type: THREE.HalfFloatType }); this.copyQ = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { map: { value: null } }, vertexShader: VSQ, fragmentShader: 'uniform sampler2D map; varying vec2 vUv; void main(){ gl_FragColor = texture2D(map, vUv); }', depthTest: false, depthWrite: false, blending: THREE.NoBlending })); }
@@ -499,7 +504,9 @@ export class FrameRenderer {
     const prev = r.getRenderTarget(); r.setRenderTarget(this.ldr); r.clear(); this.tm.render(r);
     let outRT = this.ldr;
     if (this.sfx) { this.ldr2 ||= new THREE.WebGLRenderTarget(this.w, this.h, { type: THREE.UnsignedByteType }); if (this.sfx.run('canvas', this.ldr, this.ldr2, this._view)) outRT = this.ldr2; }
-    r.readRenderTargetPixels(outRT, 0, 0, this.w, this.h, this.pix); r.setRenderTarget(prev);
+    r.setRenderTarget(prev); return r.readRenderTargetPixelsAsync(outRT, 0, 0, this.w, this.h, this.pix).then(() => this.toCanvas());   // async: no stall while the GPU finishes
+  }
+  toCanvas() {
     // GL rows run bottom-up
     const W4 = this.w * 4, d = this.img.data;
     for (let y = 0; y < this.h; y++) d.set(this.pix.subarray((this.h - 1 - y) * W4, (this.h - y) * W4), y * W4);
@@ -538,7 +545,7 @@ export class FrameRenderer {
       r.setRenderTarget(this.acc); r.autoClear = false; this.addQ.render(r); r.setRenderTarget(prev); r.autoClear = ac;
     }
     r.setClearColor(cc, ca);
-    this.post(this.acc);
+    await this.post(this.acc);
     return { canvas: this.canvas, width: W, height: H, samples: times.length, denoiser: `motion blur, ${times.length} steps`, cancelled: false, seconds: (performance.now() - t0) / 1000, hdrPixels: this.keepHDR ? this.hdrPixels : null };
   }
   // the path tracer gets its own GL context (kept for the whole job), apart from the viewport's renderer state
@@ -566,14 +573,16 @@ export class FrameRenderer {
       pt.setScene(sc, cam); this.ptScene = sc; this.geo = gs; this.mat = matSig(sc); this.lights = lightSig(sc); this.env = envSig() + this.transparent; this.rebuilds++;
     }
     pt.reset(); this.cam = cam;
-    const limit = (rs.time_limit || 0) * 1000; const ts = performance.now(); let cancelled = false;
+    const limit = (rs.time_limit || 0) * 1000; const ts = performance.now(); let cancelled = false, batch = 1;
     while (pt.samples < q.samples) {
       if (signal?.aborted) { cancelled = true; break; }
-      pt.renderSample();
+      const f0 = performance.now(); await nextFrame(); const gap = performance.now() - f0;
+      batch = gap > 60 ? Math.max(1, batch >> 1) : gap < 30 ? Math.min(64, batch * 2) : batch;
+      for (let k = 0; k < batch && pt.samples < q.samples; k++) pt.renderSample();
       if (limit && performance.now() - ts > limit) break;
-      onProgress?.({ samples: pt.samples, total: q.samples, elapsed: (performance.now() - t0) / 1000 }); await new Promise((res) => setTimeout(res, 0));
+      onProgress?.({ samples: pt.samples, total: q.samples, elapsed: (performance.now() - t0) / 1000 });
     }
-    const tgt = pt.target; const color = new Float32Array(W * H * 4); r.readRenderTargetPixels(tgt, 0, 0, W, H, color);
+    const tgt = pt.target; const color = new Float32Array(W * H * 4); await r.readRenderTargetPixelsAsync(tgt, 0, 0, W, H, color);
     let out = color, denoiser = 'none';
     if (q.denoise !== 'off' && !cancelled) {
       onProgress?.({ samples: pt.samples, total: q.samples, elapsed: (performance.now() - t0) / 1000, phase: 'Denoising…' });

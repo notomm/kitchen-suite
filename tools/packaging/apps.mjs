@@ -37,6 +37,8 @@ export function copy(src, dst, { skip = /(^|[\\/])(node_modules|__pycache__|\.DS
 }
 
 export function run(cmd, args, opts = {}) {
-  const r = spawnSync(cmd, args, { stdio: 'inherit', shell: process.platform === 'win32', ...opts });
+  // Windows needs a shell for npm/npx (.cmd files); Node 24 deprecates passing args with shell: true (DEP0190), so quote them into one line
+  const win = process.platform === 'win32', q = (a) => (/[\s"&|<>^]/.test(a) ? `"${String(a).replace(/"/g, '""')}"` : a);
+  const r = win ? spawnSync([cmd, ...args].map(q).join(' '), { stdio: 'inherit', shell: true, ...opts }) : spawnSync(cmd, args, { stdio: 'inherit', ...opts });
   if (r.status !== 0) throw new Error(`${cmd} ${args.join(' ')} failed (${r.status})`);
 }

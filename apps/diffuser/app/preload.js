@@ -19,7 +19,7 @@ contextBridge.exposeInMainWorld('diffuser', {
   luxInfo: inv('lux-info'), luxRender: inv('lux-render'), luxStop: inv('lux-stop'), luxEnd: inv('lux-end'), onLuxProgress: on('lux-progress'),
   ffInfo: inv('ff-info'), ffStart: inv('ff-start'), ffFrame: inv('ff-frame'), ffFinish: inv('ff-finish'), ffAbort: inv('ff-abort'),
   gsFetch: inv('gs-fetch'),
-  findBlender: inv('find-blender'), setBlender: inv('set-blender'), blenderConvert: inv('blender-convert'), blenderRun: inv('blender-run'), blenderStop: inv('blender-stop'), onBlenderProgress: on('blender-progress'), mkdir: inv('mkdir'),
+  findBlender: inv('find-blender'), setBlender: inv('set-blender'), blenderConvert: inv('blender-convert'), blenderRun: inv('blender-run'), blenderCheck: inv('blender-check'), blenderStop: inv('blender-stop'), onBlenderProgress: on('blender-progress'), mkdir: inv('mkdir'),
   startupFiles: inv('startup-files'), closeNow: inv('close-now'), setTitle: inv('set-title'), toggleDevTools: inv('toggle-devtools'),
   onCloseRequest: on('close-request'), onOpenPaths: on('open-paths'),
   mcpInfo: inv('mcp-info'), mcpEnable: inv('mcp-enable'), mcpTools: (t) => ipcRenderer.send('mcp-tools', t),

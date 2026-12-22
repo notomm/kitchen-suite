@@ -135,6 +135,7 @@ function blenderViewCamera(cam) {
 export async function cyclesFrames({ frames, width, height, transparent, onProgress, signal, report = [] }) {
   if (!bridge.native) throw new Error('Cycles renders need the desktop app and Blender 3.6 or newer.');
   if (!(await bridge.findBlender())) throw new Error('Blender was not found. Set it in Preferences › Blender, or choose another engine.');
+  { const ck = await bridge.blenderCheck(); if (!ck.ok) throw new Error(ck.error); }   // before the (long) scene build
   const rs = P.doc.render; const q = renderSettings();
   const camNode = rs.camera === 'view' ? null : vp.currentCameraNode();
   const job = { frames: frames.map((f) => f + 1), width, height, transparent: !!transparent, samples: q.samples, bounces: q.bounces, transmissive: q.transmissive, denoise: q.denoise !== 'off' };

@@ -99,10 +99,10 @@ export function boneFace(o, st) {
       sc.y *= Math.max(0.08, 1 - 0.9 * g('eyeBlink' + side) + 0.15 * g('eyeWide' + side) - 0.2 * g('eyeSquint' + side)); }
     else if (b.face.kind === 'brow') { pos.y += 0.03 * h * (0.5 * g('browInnerUp') + 0.6 * g('browOuterUp' + side) - 0.8 * g('browDown' + side)); e.set(0, 0, L * D(10 * g('browDown' + side) - 8 * g('browInnerUp')), 'YXZ'); }
     else if (b.face.kind === 'lip') { const up = g('mouthSmile' + side) - 0.8 * g('mouthFrown' + side) + 0.3 * g('mouthUpperUp' + side) - 0.3 * g('mouthLowerDown' + side), wide = 0.6 * g('mouthStretch' + side) + 0.3 * g('mouthSmile' + side) - 0.6 * g('mouthPucker') - 0.4 * g('mouthFunnel');
-      pos.x += 0.025 * h * wide * L; pos.y += 0.022 * h * up; pos.z += 0.012 * h * g('mouthPucker');
-      // a lip corner goes half the way the jaw takes the chin and a little outwards (an open mouth widens)
+      pos.x += 0.03 * h * wide * L; pos.y += 0.04 * h * up;   // offsets scale with the head (h): a full smile lifts a corner about 1 cm on an adult head pos.z += 0.012 * h * g('mouthPucker');
+      // a lip corner goes a third of the way the jaw takes the chin and a little outwards (an open mouth widens)
       const jaw = f.bones.find(x => x.face.kind === 'jaw'); if (jaw && b.parent !== jaw.name) { const pv = new THREE.Vector3(...jaw.head), rel = new THREE.Vector3(...b.head).sub(pv);
-        pos.add(rel.clone().applyEuler(new THREE.Euler(D(22) * jo, D(8) * (g('jawLeft') - g('jawRight')), 0, 'YXZ')).sub(rel).multiplyScalar(0.5)); pos.x += 0.015 * h * jo * L; } }
+        pos.add(rel.clone().applyEuler(new THREE.Euler(D(22) * jo, D(8) * (g('jawLeft') - g('jawRight')), 0, 'YXZ')).sub(rel).multiplyScalar(0.35)); pos.x += 0.01 * h * jo * L; } }
     q.multiply(new THREE.Quaternion().setFromEuler(e));
     out.push({ name: b.name, region: BONE_REGION[b.face.kind] || 'mouth', position: pos.toArray().map(x => +x.toFixed(6)), quaternion: q.toArray().map(x => +x.toFixed(6)), scale: sc.toArray().map(x => +x.toFixed(6)) }); }
   return out;
@@ -188,7 +188,7 @@ export function addFaceBones(o) {
   for (const L of [1, -1]) { const s = L > 0 ? 'Left' : 'Right';
     const ex = cx + 0.135 * h * L, ez = front(ex, eyeY) - 0.06 * h; add(s + 'Eye', 'Head', [ex, eyeY, ez], [ex, eyeY, ez + 0.06 * h], { kind: 'eye', r: +(0.07 * h).toFixed(5) });
     const bx = cx + 0.13 * h * L, bz = front(bx, browY) - 0.015 * h; add(s + 'Brow', 'Head', [bx, browY, bz], [bx, browY, bz + 0.04 * h], { kind: 'brow', r: +(0.1 * h).toFixed(5), eyeY: +eyeY.toFixed(5) });
-    const lx = cx + 0.09 * h * L, lz = front(lx, mouthY) - 0.015 * h; add(s + 'LipCorner', 'Head', [lx, mouthY, lz], [lx, mouthY, lz + 0.04 * h], { kind: 'lip', r: +(0.05 * h).toFixed(5) }); }
+    const lx = cx + 0.09 * h * L, lz = front(lx, mouthY) - 0.015 * h; add(s + 'LipCorner', 'Head', [lx, mouthY, lz], [lx, mouthY, lz + 0.04 * h], { kind: 'lip', r: +(0.05 * h).toFixed(5), cx: +cx.toFixed(5) }); }
   if (!added) return `${o.name} already has its face bones (Jaw, eyes, brows, lip corners): remove them first to make them again`;
   checkpoint('Add face bones'); o.rig3d = { ...(o.rig3d || { smooth: 2, manual: true }), bones, ver: (o.rig3d?.ver || 0) + 1 }; markDirty('rig'); markDirty('objects'); return null;
 }
