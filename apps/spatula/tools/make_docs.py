@@ -5,7 +5,7 @@
 # run with --check to verify it (the build does).
 import os, re, sys, html, datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); APP = os.path.join(ROOT, 'spatula')
-VERSION = '1.0.0-beta.2'
+VERSION = '1.0.0-beta.3'
 K = lambda *keys: ' + '.join(f'<kbd>{k}</kbd>' for k in keys)
 def img(name, cap): return f'<figure><img src="docs/img/{name}" alt=""><figcaption>{cap}</figcaption></figure>'
 def table(head, rows): return '<table><tr>' + ''.join(f'<th>{h}</th>' for h in head) + '</tr>' + ''.join('<tr>' + ''.join(f'<td>{c}</td>' for c in r) + '</tr>' for r in rows) + '</table>'

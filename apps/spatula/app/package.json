@@ -1,1 +1,1 @@
-{ "name": "spatula", "productName": "Spatula", "version": "1.0.0-beta.2", "description": "Spatula - 2D and 3D rigging and animation for games", "main": "main.js", "author": "The Kitchen Suite contributors", "license": "GPL-3.0-or-later" }
+{ "name": "spatula", "productName": "Spatula", "version": "1.0.0-beta.3", "description": "Spatula - 2D and 3D rigging and animation for games", "main": "main.js", "author": "The Kitchen Suite contributors", "license": "GPL-3.0-or-later" }

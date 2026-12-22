@@ -25,7 +25,7 @@ Workspaces, in order: **Voice · SFX · Cries · Quick FX · MIDI · Mixer · Cu
 - **Customize Theme**: colours, fonts (bundled, installed or a font file), wallpaper, roundness; `.uitheme` files shared with Whisk.
 
 ## The Windows app (like Whisk)
-The ready-made build is **`Pan 1.0.0-beta.2 (Windows).zip`**: unzip it and double-click **Pan.exe**. No installation and no autobuild: Pan.exe is the window (Electron 33, the same as Whisk), and the sound engine runs on a private Python inside `resources\python`. Keep the folder together and use the desktop shortcut Pan offers (a copied Pan.exe misses its DLLs). The first start adds a **Pan** Start-menu shortcut, so Windows search shows "Pan". Data lives in `%APPDATA%\Pan\PanData`.
+The ready-made build is **`Pan 1.0.0-beta.3 (Windows).zip`**: unzip it and double-click **Pan.exe**. No installation and no autobuild: Pan.exe is the window (Electron 33, the same as Whisk), and the sound engine runs on a private Python inside `resources\python`. Keep the folder together and use the desktop shortcut Pan offers (a copied Pan.exe misses its DLLs). The first start adds a **Pan** Start-menu shortcut, so Windows search shows "Pan". Data lives in `%APPDATA%\Pan\PanData`.
 
 ### Build it yourself
     tools/build_win.sh electron-v33.4.11-win32-x64.zip cpython-3.12.8+20241206-x86_64-pc-windows-msvc-install_only_stripped.tar.gz OUT [node_modules with resedit]

@@ -1,4 +1,4 @@
-DIFFUSER 1.0.0-beta.2
+DIFFUSER 1.0.0-beta.3
 Real-time VFX authoring for games · part of the Kitchen Suite
 ==============================================================================
 

@@ -1,7 +1,7 @@
 {
   "name": "diffuser-source",
   "private": true,
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "description": "Diffuser source: real-time VFX authoring for games (Kitchen Suite).",
   "author": "The Kitchen Suite contributors",
   "license": "GPL-3.0-or-later",

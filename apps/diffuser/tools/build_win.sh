@@ -10,7 +10,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT="$PWD"
-APP=Diffuser; VER_SHORT="1.0.0-beta.2"; VERSION="1.0.0-beta.2"; ELECTRON=33.4.11
+APP=Diffuser; VER_SHORT="1.0.0-beta.3"; VERSION="1.0.0-beta.3"; ELECTRON=33.4.11
 NAME="$APP $VER_SHORT beta"
 DIST="$ROOT/dist"; STAGE="$DIST/$NAME"
 EZIP="${1:-$ROOT/cache/electron-v$ELECTRON-win32-x64.zip}"
