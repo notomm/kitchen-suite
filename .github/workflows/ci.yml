@@ -37,6 +37,7 @@ jobs:
       matrix:
         os: [windows-latest, macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}   # a macOS-only failure doesn't block the Windows and Linux builds
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

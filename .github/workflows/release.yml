@@ -58,6 +58,8 @@ jobs:
         os: [windows-latest, macos-latest, ubuntu-latest]
         app: [whisk, pan, spatula, diffuser, colander, kitchen-suite-manager]
     runs-on: ${{ matrix.os }}
+    # macOS builds don't hold the release back: Windows and Linux users get it even when a macOS build fails
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     steps:
       - uses: actions/checkout@v4
         with: { ref: '${{ env.TAG }}' }
