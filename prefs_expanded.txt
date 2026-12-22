@@ -1,0 +1,52 @@
+<h2>10. Preferences and data</h2>
+<p>File ▾ › Preferences… (<kbd>Ctrl</kbd>+<kbd>,</kbd>):</p>
+<table>
+<tr><th>Setting</th><th>What it does</th></tr>
+
+<tr><td>Show the start window</td><td>Shows the start window when Colander opens.</td></tr>
+
+<tr><td>Load the last build again</td><td>Reopens the build you used last, with its options.</td></tr>
+
+<tr><td>Play a sound when a run ends</td><td>A short chime at the end of every run (see <a href="#notifications">When a run ends</a>).</td></tr>
+
+<tr><td>Show a notification…</td><td>A system notification and a flashing taskbar button when a run ends while you are in another window.</td></tr>
+
+<tr><td>Show “Colander is using your computer”…</td><td>The small label at the top of the screen while Colander controls the mouse and keyboard (see <a href="#overlay">The label at the top of the screen</a>).</td></tr>
+
+<tr><td>Projects</td><td>Allow Godot / Unreal projects; your favourite editors, what was found, <b>Scan for editors again</b> (see <a href="#projects">Godot and Unreal projects</a>).</td></tr>
+
+<tr><td>AI testing</td><td>Optional: critique with OpenRouter (key, model) or Claude (MCP switch and command). See <a href="#ai-testing">AI playtest critique</a>.</td></tr>
+
+<tr><td>Options shown</td><td>Simple or Advanced view.</td></tr>
+
+<tr><td>Compatibility layers</td><td>What is installed (Wine, WSL, VirtualBox, Hyper-V, QEMU, UTM, Parallels), with Check again.</td></tr>
+
+<tr><td>Virtual machine</td><td>The VirtualBox VM, guest user and password (encrypted), and the shared folder (see <a href="#vm-setup">Setting up a VirtualBox VM</a>).</td></tr>
+
+<tr><td>Run Bundles</td><td>The folder for Run Bundles (the same as in Debug Options › Capture).</td></tr>
+
+<tr><td>Desktop shortcut</td><td>Makes a Colander shortcut on the desktop (Windows).</td></tr>
+
+<tr><td>Open .uitheme files with Colander</td><td>Double-clicking a theme file opens it in Colander (Windows, for your user only, no admin rights).</td></tr>
+
+<tr><td>Open data folder</td><td>Opens Colander’s data folder.</td></tr>
+
+<tr><td>Take the tour again</td><td>Restarts the guided tour.</td></tr>
+</table>
+
+<h3 id="data">Where Colander keeps things</h3>
+<table>
+<tr><th>Where</th><th>What</th></tr>
+
+<tr><td><code>%APPDATA%\Colander\ColanderData\settings.json</code></td><td>Settings, theme, layout, your presets, recent builds, the current setup and the VM settings (the password encrypted).</td></tr>
+
+<tr><td><code>%APPDATA%\Colander\ColanderData\lastrun.json</code></td><td>The last stopped or interrupted run (one record, replaced by every run).</td></tr>
+
+<tr><td><code>%APPDATA%\Colander\ColanderData\desktop.json</code></td><td>Your answers to the Welcome dialog.</td></tr>
+
+<tr><td><code>%APPDATA%\Kitchen\apps\colander.json</code></td><td>Colander’s entry for the future Kitchen hub app (version, folder, recent builds).</td></tr>
+
+<tr><td><code>Documents\Colander Runs\</code></td><td>Run Bundles, one folder per run (you can choose another folder).</td></tr>
+</table>
+
+<p>Deleting the Colander folder never deletes this data.</p>

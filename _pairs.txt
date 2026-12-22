@@ -1,0 +1,216 @@
+Particles  ==>  Particelle
+Godot shaders  ==>  Shader Godot
+Kind  ==>  Tipo
+Animation Playback Track  ==>  Traccia riproduzione animazione
+Material  ==>  Materiale
+Capture  ==>  Cattura
+Speed  ==>  Velocità
+Stop  ==>  Ferma
+Spray, foam, bubbles  ==>  Spruzzi, schiuma, bolle
+Caustics  ==>  Caustiche
+Show  ==>  Mostra
+Live  ==>  Dal vivo
+Restart  ==>  Riavvia
+Amount ratio  ==>  Rapporto quantità
+Speed scale  ==>  Scala velocità
+New  ==>  Nuovo
+Frames  ==>  Fotogrammi
+Firefly clamp  ==>  Clamp delle lucciole
+Preview  ==>  Anteprima
+Custom  ==>  Personalizzato
+Depth of field  ==>  Profondità di campo
+Focus distance  ==>  Distanza di messa a fuoco
+Pick focus point  ==>  Scegli punto di fuoco
+Focus on  ==>  Metti a fuoco
+Save PNG…  ==>  Salva PNG…
+Frame rate  ==>  Frequenza fotogrammi
+Length  ==>  Lunghezza
+Persistent data  ==>  Dati persistenti
+Shutter  ==>  Otturatore
+Steps  ==>  Passi
+Sims  ==>  Sim
+Daylight  ==>  Luce diurna
+Sunset  ==>  Tramonto
+Night  ==>  Notte
+Add on top  ==>  Aggiungi sopra
+None  ==>  Nessuno
+Energy  ==>  Energia
+Brightness  ==>  Luminosità
+Shadertoy port  ==>  Port di Shadertoy
+Background  ==>  Sfondo
+Load .hdr / .exr…  ==>  Carica .hdr / .exr…
+Rotation  ==>  Rotazione
+Show behind  ==>  Mostra dietro
+Radius  ==>  Raggio
+Intensity  ==>  Intensità
+Strength  ==>  Intensità
+Colour  ==>  Colore
+Threshold  ==>  Soglia
+New secret key  ==>  Nuova chiave segreta
+Export kit…  ==>  Esporta kit…
+Normalize  ==>  Normalizza
+Shorter than 30 s  ==>  Più brevi di 30 s
+File ▸ Export ▸ All Tracks as Audio Files  ==>  File ▸ Esporta ▸ Tutte le tracce come file audio
+Samples  ==>  Campioni
+Add to kit  ==>  Aggiungi al kit
+Don't show this again in this project  ==>  Non mostrare più in questo progetto
+Import folder…  ==>  Importa cartella…
+Velocity  ==>  Velocità
+Hand  ==>  Mano
+Make an instrument from a Pan sound  ==>  Crea uno strumento da un suono di Pan
+Root note  ==>  Nota fondamentale
+Send to Mixer  ==>  Invia al Mixer
+Export .mid  ==>  Esporta .mid
+Generate…  ==>  Genera…
+Create tracks in the Mixer  ==>  Crea tracce nel Mixer
+Apply to clip in Mixer  ==>  Applica alla clip nel Mixer
+Speed / pitch  ==>  Velocità / intonazione
+Record  ==>  Registra
+Fixed  ==>  Fisso
+Guitar  ==>  Chitarra
+Bass  ==>  Bassi
+Vocal  ==>  Voce
+Output  ==>  Uscita
+Amount  ==>  Quantità
+Fix clipping  ==>  Correggi il clipping
+Copy track  ==>  Copia traccia
+Automation  ==>  Automazione
+Apply  ==>  Applica
+Snap notes to key  ==>  Aggancia le note alla tonalità
+Pitch  ==>  Intonazione
+Straighten  ==>  Raddrizza
+Formant  ==>  Formante
+Time  ==>  Ora
+Original  ==>  Originale
+Edited  ==>  Modificato
+Voice  ==>  Voce
+Generate with ElevenLabs  ==>  Genera con ElevenLabs
+ElevenLabs sound effect  ==>  Effetto sonoro ElevenLabs
+Recover last session  ==>  Recupera l'ultima sessione
+Import file…  ==>  Importa file…
+Quick WAV  ==>  WAV rapido
+Save chain as preset…  ==>  Salva catena come preset…
+Trim to selection  ==>  Taglia alla selezione
+Delete selection  ==>  Elimina selezione
+Split stems…  ==>  Separa stem…
+Snap  ==>  Aggancio
+Save to kit, then replace  ==>  Salva nel kit, poi sostituisci
+Replace without saving  ==>  Sostituisci senza salvare
+Reduction  ==>  Riduzione
+Sensitivity  ==>  Sensibilità
+Snap drums to the beat grid  ==>  Aggancia la batteria alla griglia dei battiti
+Snap vocals and bass to the notes  ==>  Aggancia voce e basso alle note
+Play all  ==>  Riproduci tutto
+Bit depth  ==>  Profondità di bit
+Font size  ==>  Dimensione carattere
+Roundness  ==>  Arrotondamento
+Installed font…  ==>  Carattere installato…
+Font file…  ==>  File di carattere…
+Choose picture…  ==>  Scegli immagine…
+Fit  ==>  Adatta
+Picture  ==>  Immagine
+Remove  ==>  Rimuovi
+Save as my theme…  ==>  Salva come mio tema…
+Export .uitheme…  ==>  Esporta .uitheme…
+Load theme…  ==>  Carica tema…
+Reset  ==>  Reimposta
+Make a sound effect  ==>  Crea un effetto sonoro
+Generate  ==>  Genera
+Mirror  ==>  Specchia
+Parent  ==>  Genitore
+Neck  ==>  Collo
+Head  ==>  Testa
+Switch  ==>  Cambia
+Advance  ==>  Avanti
+Enabled (travel only)  ==>  Attivo (solo spostamento)
+Condition  ==>  Condizione
+Priority  ==>  Priorità
+Easy  ==>  Facile
+Blend by speed  ==>  Fondi per velocità
+Create the tree  ==>  Crea l'albero
+Graph  ==>  Grafo
+Parameters  ==>  Parametri
+Body  ==>  Corpo
+Face (on top)  ==>  Faccia (sopra)
+Split bone  ==>  Osso separato
+Side  ==>  Lato
+Front  ==>  Fronte
+Proportions  ==>  Proporzioni
+Create the skeleton  ==>  Crea lo scheletro
+Arm space  ==>  Spazio del braccio
+Character  ==>  Personaggio
+Smooth  ==>  Morbido
+Music  ==>  Musica
+Sound  ==>  Suono
+Field of view  ==>  Campo visivo
+Current  ==>  Attuale
+Rehearse  ==>  Prova
+Face  ==>  Faccia
+Swap group  ==>  Gruppo di scambio
+Expression  ==>  Espressione
+Target  ==>  Destinazione
+Jaw  ==>  Mascella
+Flip X  ==>  Capovolgi X
+Flip Y  ==>  Capovolgi Y
+Dead zone  ==>  Zona morta
+Crop  ==>  Ritaglia
+Quality  ==>  Qualità
+Points  ==>  Punti
+In Place  ==>  Sul posto
+Make puppet mesh  ==>  Crea mesh burattino
+Mesh detail  ==>  Dettaglio mesh
+Expand  ==>  Espandi
+Follow a bone  ==>  Segui un osso
+Quadruped  ==>  Quadrupede
+Insect  ==>  Insetto
+Prop  ==>  Oggetto
+Pixels  ==>  Pixel
+Pixel size  ==>  Dimensione pixel
+Bilinear  ==>  Bilineare
+Columns  ==>  Colonne
+AO strength  ==>  Intensità AO
+Extrude  ==>  Estrudi
+Paint  ==>  Dipingi
+Floor  ==>  Pavimento
+Edge  ==>  Spigolo
+Outer corner  ==>  Angolo esterno
+Inner corner  ==>  Angolo interno
+Retile  ==>  Rititra
+Level .glb…  ==>  Livello .glb…
+Godot scene (.tscn)…  ==>  Scena Godot (.tscn)…
+Folder  ==>  Cartella
+Parts  ==>  Parti
+Groups  ==>  Gruppi
+Effect mask  ==>  Maschera dell'effetto
+Show on model  ==>  Mostra sul modello
+Paint mask  ==>  Dipingi maschera
+From colour…  ==>  Da colore…
+Texture options  ==>  Opzioni texture
+Mask  ==>  Maschera
+Standard (just the texture)  ==>  Standard (solo la texture)
+Flat panel  ==>  Pannello piatto
+Extrude pixels (voxelize)  ==>  Estrudi pixel (voxelizza)
+Voxelize  ==>  Voxelizza
+Only in its axis view  ==>  Solo nella sua vista dell'asse
+Draw on top of the model  ==>  Disegna sopra il modello
+Hide  ==>  Nascondi
+Cell  ==>  Cella
+I understand  ==>  Ho capito
+Use on selection  ==>  Usa sulla selezione
+Holo cracks (kit)  ==>  Crepe olo (kit)
+Hologram sign (kit)  ==>  Insegna ologramma (kit)
+Scroll (conveyor belt)  ==>  Scorrimento (nastro trasportatore)
+Glow flow (holo cracks)  ==>  Flusso glow (crepe olografiche)
+Edit as code…  ==>  Modifica come codice…
+Save .gdshader…  ==>  Salva .gdshader…
+Convert to code…  ==>  Converti in codice…
+Stats  ==>  Statistiche
+Filled shapes  ==>  Forme piene
+Show texture under the mask  ==>  Mostra la texture sotto la maschera
+Seamless wrap  ==>  Ripetizione senza cuciture
+Brush  ==>  Pennello
+Clear paint  ==>  Svuota pittura
+Texture size  ==>  Dimensione texture
+Welcome to Whisk  ==>  Benvenuto in Whisk
+
+214 distinct pairs

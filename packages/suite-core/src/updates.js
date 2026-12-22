@@ -42,8 +42,10 @@ function platformKey(plat = process.platform, arch = process.arch) {
   return `${plat === 'win32' ? 'windows' : plat === 'darwin' ? 'macos' : 'linux'}-${arch}`;
 }
 /** Asset names, in order of preference, for one app and platform (matches tools/release/lib.mjs and package-app.mjs). */
-function assetCandidates(name, version, key, { appImage = !!process.env.APPIMAGE } = {}) {
+// portable: only the files the Kitchen Suite Manager can install by unpacking (the .zip on Windows and macOS, the AppImage on Linux)
+function assetCandidates(name, version, key, { appImage = !!process.env.APPIMAGE, portable = false } = {}) {
   const b = `${String(name).replace(/ /g, '-')}-${version}-${key}`;   // release files have no spaces
+  if (portable) return key.startsWith('linux') ? [`${b}.AppImage`] : [`${b}.zip`];
   if (key.startsWith('windows')) return [`${b}-setup.exe`, `${b}.zip`];
   if (key.startsWith('macos')) return [`${b}.dmg`, `${b}.zip`];
   return appImage ? [`${b}.AppImage`, `${b}.deb`, `${b}.tar.gz`] : [`${b}.deb`, `${b}.AppImage`, `${b}.tar.gz`];
@@ -72,13 +74,13 @@ function setOwn(dataDir, patch) { const f = path.join(dataDir, 'updates.json'); 
 function skip(dataDir, version) { const f = path.join(dataDir, 'updates.json'), j = readJson(f, {}); j.skip = [...new Set([...(j.skip || []), String(version)])]; writeJson(f, j); }
 
 /** Picks the release to offer from a GitHub "list releases" answer. */
-function pick(releases, { name, version, channel, key, skipList = [], appImage }) {
+function pick(releases, { name, version, channel, key, skipList = [], appImage, portable = false }) {
   let best = null;
   for (const r of Array.isArray(releases) ? releases : []) {
     if (!r || r.draft) continue;
     const v = String(r.tag_name || '').replace(/^v/, ''), ch = channelOfVersion(v);
     if (!accepts(channel, ch) || cmp(v, version) <= 0 || skipList.includes(v)) continue;
-    const want = assetCandidates(name, v, key, { appImage });
+    const want = assetCandidates(name, v, key, { appImage, portable });
     const asset = want.map((n) => (r.assets || []).find((a) => a.name === n)).find(Boolean);
     if (!asset) continue;   // this release doesn't contain this program for this computer
     if (!best || cmp(v, best.version) > 0) best = { version: v, channel: ch, tag: r.tag_name, url: r.html_url, published: r.published_at, notes: String(r.body || '').slice(0, 4000), asset: { name: asset.name, url: asset.browser_download_url, size: asset.size } };

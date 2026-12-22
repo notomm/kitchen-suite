@@ -1,0 +1,33 @@
+<h2 id="target" class=""><span class="n">22.</span>Build for Godot, Unreal or Blender</h2>
+<p>Choose the engine <b>before</b> you build, in the Start window or in the Inspector (nothing selected) › Project › <b>Build for</b>. Diffuser then marks every particle module and shader with how it will export (<b>1:1</b>, <b>convert</b>, <b>bake</b>), shader nodes use that engine's names, and the export (next version) writes native files without a conversion step.</p>
+
+<table><thead>
+<tr><th>Build for</th><th>Particles</th><th>Shaders</th><th>Animations</th></tr>
+</thead><tbody>
+<tr><td>Godot 4</td><td>GPUParticles3D + ParticleProcessMaterial, 1:1</td><td>.gdshader, 1:1</td><td>AnimationPlayer, 1:1</td></tr>
+
+<tr><td>Unreal Engine 5</td><td>Live Niagara systems from the Diffuser template (sprites), with baked Geometry Caches (Alembic, written by Blender) or morph targets in the .glb as the fallback and for what the template can&#39;t do</td><td>PBR materials become Unreal materials; Godot shaders are translated to Unreal materials (HLSL Custom nodes), or keep their base colour and texture when they can&#39;t be</td><td>The current animation baked into the scene; characters with several clips as a Skeletal Mesh with every Anim Sequence</td></tr>
+
+<tr><td>Blender</td><td>Baked to a mesh cache (Alembic or shape keys)</td><td>Principled BSDF materials; Godot shader code becomes its base colour and texture</td><td>Actions: the current animation baked; characters keep every clip</td></tr>
+</tbody></table>
+<div class="sub" id="target-switch"><h3>Exporting to another engine</h3><p>Build for only changes the words and badges Diffuser shows you: <b>every project exports to every target</b>, whatever it was built for. A project started for Godot exports cleanly to Unreal, Blender, Houdini, glTF and FBX, and the other way round. Before anything is written, the export window lists what goes over 1:1, what is converted, baked or left out, so nothing is lost silently.</p>
+<table><thead>
+<tr><th>Only in one engine</th><th>What the others get</th></tr>
+</thead><tbody>
+<tr><td>Godot shaders (.gdshader), screen and sky shaders</td><td>Unreal: translated to Unreal materials where they can be; elsewhere, and for the rest, the base colour and texture of the material. Screen and sky shaders are listed as left out (Unreal and Blender can't run them)</td></tr>
+
+<tr><td>GPUParticles3D (live particles)</td><td>Unreal: live Niagara systems (template built once) or baked caches; elsewhere baked caches with the exact motion: Alembic (Unreal Geometry Cache, Houdini, Blender) or glTF shape keys; pixel sprites as PNGs in sprites/</td></tr>
+
+<tr><td>Quick FX pixel snap</td><td>Exact motion, sprites to filter as Nearest; positions are not snapped (a Godot shader)</td></tr>
+
+<tr><td>Gas (GasVolume3D)</td><td>Godot: ray-marched flipbook; Unreal, Blender, Houdini: OpenVDB sequences; glTF: left out</td></tr>
+
+<tr><td>Liquids</td><td>Godot: a mesh per frame; Blender: an Alembic Mesh Sequence Cache; Unreal and Houdini: Alembic and OpenVDB level sets</td></tr>
+
+<tr><td>Characters with several clips (Spatula, Mixamo, .blend actions)</td><td>Godot: every clip in models/; Unreal, Blender, Houdini: the scene has the current clip and characters/&lt;name&gt;.glb has every clip (Unreal imports it as a Skeletal Mesh with its Anim Sequences, Blender keeps them as actions)</td></tr>
+
+<tr><td>VoxelGI / SDFGI</td><td>Unreal: Lumen; Blender: Cycles computes bounce light itself (EEVEE needs an Irradiance Volume)</td></tr>
+
+<tr><td>Area lights</td><td>Godot: a wide SpotLight3D with soft shadows; glTF: a wide spot</td></tr>
+</tbody></table><p>Blender (and through it Houdini) also gets the scene as <b>.usda</b>, for USD pipelines such as Houdini Solaris. Skinned models now keep their skin in every export (older versions wrote their joints empty).</p>
+</div>

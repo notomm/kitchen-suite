@@ -22,3 +22,470 @@
 <img class="shot" src="img/layout.jpg" alt="Whisk nel workspace Layout"><p class="cap">Il workspace Layout: librerie a sinistra, la vista 3D al centro, l'Ispettore e le impostazioni di bake a destra.</p>
 <div class="note">Tieni il mouse su un pulsante per un secondo: un suggerimento lo spiega e ha un link <b>Apri nella guida</b> al capitolo giusto di questo manuale. <kbd>F1</kbd> apre il manuale in qualsiasi momento.</div>
 </section>
+
+<section data-chapter="interface">
+<h2 id="interface">2. L'interfaccia</h2>
+<img class="shot" src="img/header.png" alt="Barra superiore e intestazione del viewport">
+<ul>
+<li><b>Barra superiore</b>: i menu <b>File</b>, <b>Esporta</b> e <b>Area di lavoro</b>, le schede delle aree di lavoro (Layout, Modeling, Pittura texture, Editor texture, le tue, e Personalizza tema), il nome del progetto, il suo stato di salvataggio, <b>Salva</b>, <b>Claude Code</b> e <b>Aiuto</b>.</li>
+<li><b>Intestazione del viewport</b> (la striscia sopra la vista 3D, come quella di Blender): il menu della <b>modalità</b> (Modalità oggetto / Modalità Modifica / Pittura texture), le modalità di selezione in Modalità Modifica, il tipo di gizmo (Sposta/Ruota/Scala), vista prospettica/iso, <b>Aggancio</b> (on/off, opzioni ▾ e il passo di spostamento), dimensione cella, griglia, X-ray e i pulsanti di shading (Textured / Solid / Wire).</li>
+<li><b>Dock sinistro</b> (per impostazione predefinita): <b>Libreria</b> (collezioni e pezzi), <b>Prefab</b> e <b>Texture</b>. I pannelli possono essere spostati, divisi, resi mobili o inviati al dock inferiore: vedi <a href="#panels">Pannelli e il menu Finestra</a>.</li>
+<li><b>Dock destro</b>: l'<b>Ispettore</b> (la parte selezionata, o gli strumenti della Modalità Modifica), i pannelli aggiunti dai plugin, e le impostazioni <b>Bake AO in pixel</b> con Esportazione rapida.</li>
+<li><b>Barra di stato</b> in basso: suggerimenti per la modalità attuale e messaggi dagli strumenti.</li>
+</ul>
+<p>Trascina il bordo di un pannello laterale per renderlo più largo o più stretto: le griglie di texture e prefab si rifluiscono per adattarsi. Fai doppio clic su un bordo, o premi <kbd>T</kbd> (sinistra) / <kbd>N</kbd> (destra), per nascondere o mostrare un pannello.</p>
+<h3 id="tooltips">Tooltip e aiuto</h3>
+<img class="shot" src="img/tooltip.png" alt="Tooltip con link Apri nella documentazione" style="max-width:560px">
+<p>Ferma il mouse su un controllo per circa mezzo secondo per vedere cosa fa e la sua scorciatoia. Spostati sul tooltip e fai clic su <b>Apri nella documentazione ›</b> per saltare a questo manuale. Il pulsante <b>? Aiuto</b> e <kbd>F1</kbd> aprono il manuale; nell'app desktop la finestra ha anche un pulsante <b>Apri PDF</b> per la versione stampabile (<code>Whisk Manual.pdf</code>, accanto a <code>Whisk.exe</code>).</p>
+</section>
+
+<section data-chapter="workspaces">
+<h2 id="workspaces">3. Aree di lavoro e preferenze</h2>
+<p>Come in Blender, un'<b>area di lavoro</b> è un layout pronto per un tipo di compito. Si cambia con le schede nella barra superiore:</p>
+<table><tr><th>Area di lavoro</th><th>Cosa prepara</th></tr>
+<tr><td>Layout</td><td>Modalità oggetto: costruisci pezzi da forme e prefab, testurizzali, cuoci (bake) ed esporta.</td></tr>
+<tr><td>Modeling</td><td>Modalità Modifica sulla parte selezionata, un ispettore più largo con gli strumenti di modellazione, la scheda Prefab aperta.</td></tr>
+<tr><td>Pittura texture</td><td>Dipingi pixel direttamente sul modello, con la scheda Texture aperta.</td></tr>
+<tr><td>Editor texture</td><td>Un editor di pixel a pieno formato per texture senza cuciture, con la tua libreria di texture a sinistra.</td></tr>
+<tr><td>Shading</td><td>Texture animate e materiali shader (.gdshader): preset, codice ed editor di nodi, godotshaders.com (vedi <a href="#shaders">Shader</a>).</td></tr>
+<tr><td>Animation</td><td>Animazioni idle del pezzo con una timeline, come l'AnimationPlayer di Godot (vedi <a href="#animation">Animazione</a>).</td></tr>
+<tr><td>Level Tester</td><td>Un livello di prova simile a una GridMap costruito dai tuoi pezzi (vedi <a href="#level">Level Tester</a>).</td></tr>
+<tr><td>Personalizza tema</td><td>Colori, caratteri, sfondo, arrotondamento e scala dell'intera interfaccia (vedi sotto). Sempre l'ultima scheda.</td></tr>
+</table>
+<p>Quando apri <b>Modeling</b> (o premi <kbd>Tab</kbd>) con niente selezionato, Whisk sceglie la parte per te: quella selezionata per ultima, o altrimenti la prima parte del pezzo, e ti dice quale.</p>
+<p><kbd>Ctrl</kbd>+<kbd>1</kbd>…<kbd>9</kbd> passano alla 1ª…9ª scheda dell'area di lavoro. Ogni area di lavoro ricorda i <b>propri pannelli</b>: spostare un pannello in Modeling non cambia Layout.</p>
+<h3 id="panels">Pannelli e il menu Finestra</h3>
+<p>Le aree laterali sono <b>dock</b> che contengono <b>pannelli</b>, come nelle app Adobe: <b>Libreria</b>, <b>Prefab</b>, <b>Texture</b> e l'<b>Ispettore</b> (con i pannelli dei plugin e le impostazioni Bake AO in pixel sotto di esso). Ci sono tre dock: sinistro, destro e <b>inferiore</b> (sotto la vista 3D). Un dock contiene uno o più <b>gruppi</b> impilati uno sopra l'altro (affiancati nel dock inferiore); ogni gruppo ha una riga di <b>schede</b>.</p>
+<ul><li><b>Trascina la scheda di un pannello</b> (parte dopo qualche pixel, un rettangolo blu mostra dove andrà):
+<ul><li>su una <b>riga di schede</b> di un altro gruppo → entra in quel gruppo in quella posizione;</li>
+<li>sul <b>centro</b> di un gruppo → entra nel gruppo;</li>
+<li>sul <b>bordo superiore o inferiore</b> (30 %) di un gruppo → un nuovo gruppo sopra o sotto di esso; nel dock inferiore, il <b>bordo sinistro o destro</b> → un nuovo gruppo accanto;</li>
+<li>su un <b>dock vuoto o nascosto</b>: mentre trascini, i dock vuoti appaiono come sottili aree di rilascio ai bordi della finestra;</li>
+<li>ovunque altro (sopra la vista 3D) → il pannello <b>fluttua</b> nella propria finestrella.</li></ul></li>
+<li><b>Pannelli fluttuanti</b>: trascina la barra del titolo per spostare, trascina l'angolo in basso a destra per ridimensionare, <b>⤓</b> rimette il pannello nel suo dock abituale, <b>×</b> lo chiude. Posizione e dimensione sono conservate.</li>
+<li>Trascina i <b>bordi</b> dei dock per ridimensionarli (doppio clic su un bordo per nascondere quel dock), e la linea sottile tra due gruppi per condividere lo spazio.</li>
+<li>Clic destro su una scheda, o premi <b>⋯</b>: <b>Move to the left / right / bottom</b>, <b>Float</b>, <b>Close</b>, <b>What is …?</b> (apre questo manuale).</li>
+<li><b>Finestra ▾</b> elenca ogni pannello: ✓ = mostrato, fai clic per mostrarlo o nasconderlo. Un pannello che non funziona in questa area di lavoro è in grigio e dice dove funziona, per esempio Prefab nell'Editor texture (solo in Layout, Modeling, Pittura texture, Shading, Animation). Ha anche <b>Left dock (T)</b>, <b>Right dock (N)</b>, <b>Bottom dock</b>, <b>Lock panels</b> (niente trascinamenti accidentali) e <b>Reset "workspace" panels</b>.</li></ul>
+<p>Trascinare texture e prefab nella vista 3D funziona esattamente come prima, ovunque sia il loro pannello.</p>
+<h3 id="own-workspaces">Le tue aree di lavoro</h3>
+<p>Configura i pannelli come preferisci, poi premi <b>＋</b> accanto alle schede o <b>Area di lavoro ▾ › Nuova area di lavoro…</b>: dà un nome, scegli come funziona (Layout, Modeling, Pittura texture…) e se <b>copiare i tuoi pannelli attuali</b> o <b>partire dai valori predefiniti</b>. Diventa una scheda propria, in <i>corsivo</i>. I suoi pannelli sono salvati mentre li cambi; <b>Update "name" with these settings</b> memorizza anche aggancio, griglia, shading e scala.</p>
+<ul><li><b>Duplicate</b>, <b>Rename</b> e <b>Delete</b> (anche con clic destro sulla sua scheda; il doppio clic rinomina). Le aree di lavoro predefinite non possono essere rinominate o eliminate, ma puoi duplicarle.</li>
+<li><b>Reset panels</b> rimette i pannelli di un'area di lavoro come erano.</li>
+<li><b>Export workspace…</b> scrive un file <code>.wskws.json</code> da condividere o copiare su un altro computer; <b>Import workspace…</b> lo aggiunge come scheda (funzionano anche i vecchi file <code>.whisk-workspace.json</code>).</li>
+<li><b>Show built-in workspaces…</b> nasconde le schede che non usi mai (Personalizza tema resta sempre). <b>Reset to factory layout</b> reimposta i pannelli di ogni area di lavoro predefinita.</li>
+<li>Le aree di lavoro fatte con Whisk 0.1 sono convertite automaticamente la prima volta: le loro dimensioni dei pannelli e la scheda aperta sono mantenute.</li></ul>
+<p>Whisk si riapre con il layout con cui l'hai chiuso (comportamento che può essere disattivato nelle Preferenze).</p>
+<img class="shot" src="img/wsmenu.png" alt="Menu Area di lavoro" style="max-width:360px">
+<h3>Preferenze (<kbd>Ctrl</kbd>+<kbd>,</kbd>)</h3>
+<img class="shot" src="img/prefs.jpg" alt="Preferenze" style="max-width:680px">
+<ul><li><b>Interface scale</b> 80–160 %: rende l'intera interfaccia più piccola o più grande.</li><li><b>Accent colour</b> (verde acqua per impostazione predefinita; arancione Blender, blu, verde…) e <b>viewport background</b>.</li>
+<li><b>Start view</b>: iso 2.5D (ortografica) o prospettiva.</li><li><b>Panels</b>: i dock sinistro, destro e inferiore e la barra di stato.</li>
+<li id="desktop"><b>Desktop</b>: <b>Desktop shortcut</b> crea (o ripara) un collegamento <i>Whisk</i> sul desktop; <b>Open .wsk files with Whisk</b> fa aprire Whisk con un doppio clic sui progetti <code>.wsk</code> (solo per il tuo utente Windows, senza diritti di amministratore; i file <code>.uitheme</code> ricevono Whisk in "Open with", e si aprono con esso se nessun'altra app come Pan lo fa ancora); <b>Open data folder</b> mostra dove risiedono le tue collezioni, texture, prefab e impostazioni. La prima volta che Whisk si avvia, una finestra <b>Benvenuto in Whisk</b> offre una volta il collegamento e il tipo di file. Avvia sempre Whisk dal collegamento: un <code>Whisk.exe</code> copiato non parte da sé, ha bisogno dei file accanto a sé.</li><li>La scheda <b>Add-ons</b>: funzionalità già in Whisk che attivi, come <b>Reference images</b> (<a href="#references">Immagini di riferimento</a>).</li>
+<li>La scheda <b>Plug-ins</b>: estensioni che installi tu; vedi <a href="#plugins">capitolo 18</a>. Le due schede hanno lo stesso aspetto e funzionamento in ogni programma di Kitchen Suite.</li></ul>
+
+<h3 id="theme">Personalizza tema</h3>
+<img class="shot" src="img/theme.jpg" alt="Area di lavoro Personalizza tema">
+<p>La scheda <b>Personalizza tema</b> trasforma il dock destro in un editor di tema e l'intera finestra in un'anteprima dal vivo. Ha le stesse sezioni di quelle di Pan: <b>schede dei temi</b>, <b>Colori</b>, <b>Carattere</b>, <b>Sfondo</b> e <b>File di tema</b>. Scegli un tema pronto (Whisk Dark, Blender Classic, Pan Green, Midnight, Daylight, Lilac, Forest, Neon Kadıköy, High contrast) o cambia qualsiasi colore: sfondo, pannelli, barra superiore, pulsanti, campi di input, testo, accento, bordi, righe selezionate e lo sfondo della vista 3D. Tutto è salvato come tua preferenza automaticamente. <b>Fatto</b> torna all'area di lavoro da cui sei venuto.</p>
+<h4 id="theme-font">Caratteri</h4>
+<p>L'elenco dei caratteri ha due gruppi. <b>Inclusi con Whisk</b>: Inter, Space Grotesk, JetBrains Mono, Silkscreen, Press Start 2P e VT323 (caratteri gratuiti sotto SIL Open Font License, vedi <code>assets/fonts/LICENSE-fonts.txt</code>), così appaiono uguali su ogni computer. <b>Windows</b>: Segoe UI, system-ui, Arial, Verdana, Tahoma, Trebuchet MS, Georgia, Consolas, Courier New. <b>Carattere installato…</b> elenca ogni carattere sul tuo computer; <b>File di carattere…</b> carica un <code>.ttf</code>, <code>.otf</code>, <code>.woff</code> o <code>.woff2</code> (fino a 3 MB) e lo memorizza <i>dentro</i> il tema, così chi carica il tuo tema riceve anche il carattere. Anche <b>Dimensione carattere</b> (11–16 px), <b>Arrotondamento</b> (0–12) e la <b>Scale</b> dell'interfaccia sono qui.</p>
+<h4 id="theme-wallpaper">Sfondo</h4>
+<p><b>Scegli immagine…</b> mette un'immagine dietro l'intera interfaccia (le immagini grandi sono ridotte a 2560 px e memorizzate nel tema); <b>Rimuovi</b> la toglie. <b>Adatta</b>: Fill, Fit, Centre o Tile. <b>Immagine</b> imposta quanto è forte l'immagine, <b>Darken</b> la copre con il colore di sfondo così il testo resta leggibile, <b>Blur</b> la ammorbidisce, <b>See-through panels</b> la lascia trasparire attraverso pannelli e barre. La <b>vista 3D non è mai trasparente</b>, e menu e finestre di dialogo restano solidi.</p>
+<h4 id="theme-files">File di tema (.uitheme)</h4>
+<p><b>Salva come mio tema…</b> conserva un tema sotto un nome (appare con i preset, ✕ lo elimina). <b>Esporta .uitheme…</b> salva il tema come file <code>.uitheme</code> con i suoi colori, carattere (e file del carattere), arrotondamento e sfondo. <b>Pan</b> usa lo stesso formato: un tema fatto in Pan si carica in Whisk e viceversa. Le cose che usa solo un'app viaggiano intatte (i colori dello schermo del suono di Pan sono conservati quando riesporti da Whisk; un tema senza il colore della vista 3D di Whisk mantiene il tuo). <b>Carica tema…</b> apre un <code>.uitheme</code>; puoi anche <b>trascinarlo sulla finestra</b>, o <b>fare doppio clic</b> su di esso in Explorer una volta che Whisk apre questi file (Preferenze › Desktop). Si caricano anche i vecchi file <code>.whisk-theme.json</code> e <code>.pan-theme.json</code>. <b>Reimposta</b> torna a Whisk Dark.</p>
+</section>
+
+<section data-chapter="navigation">
+<h2 id="navigation">4. Muoversi nel viewport</h2>
+<table><tr><th>Azione</th><th>Mouse / tasto</th></tr>
+<tr><td>Orbita</td><td>Trascina sinistro, o trascina centrale</td></tr><tr><td>Pan</td><td>Trascina destro, o <kbd>Shift</kbd> + trascina</td></tr><tr><td>Zoom</td><td>Rotella (zooma verso il cursore)</td></tr>
+<tr><td>Seleziona</td><td>Clic senza trascinare</td></tr><tr><td>Menu contestuale</td><td>Clic destro senza trascinare</td></tr><tr><td>Vista fronte / destra / alto</td><td><kbd>1</kbd> / <kbd>3</kbd> / <kbd>7</kbd> (<kbd>Ctrl</kbd> per il lato opposto; i tasti del tastierino funzionano in ogni modalità)</td></tr>
+<tr><td>Vista iso 2.5D</td><td><kbd>9</kbd> o il pulsante <b>Iso</b></td></tr><tr><td>Prospettiva / ortografica</td><td><kbd>5</kbd> o <b>Persp/Ortho</b></td></tr><tr><td>Inquadra la selezione</td><td><kbd>F</kbd> o <kbd>.</kbd></td></tr></table>
+<h3 id="nav-gizmo">Gizmo di navigazione</h3>
+<p>Il gizmo rotondo in alto a destra della vista 3D mostra dove puntano X (rosso), Y (verde) e Z (blu). <b>Fai clic su un asse</b> per guardare dritto lungo di esso in ortografica, come Blender: X = vista destra, Y = vista dall'alto, Z = vista frontale; i piccoli cerchi sbiaditi sono i lati opposti (sinistra, basso, retro). Fai clic al centro del gizmo per tornare alla vista iso 2.5D.</p>
+<h3 id="snapping">Aggancio e griglia</h3>
+<img class="shot" src="img/snap.png" alt="Opzioni di aggancio" style="max-width:560px">
+<p><b>Aggancio</b> attiva e disattiva l'aggancio (<kbd>Shift</kbd>+<kbd>Tab</kbd>). Il menu accanto (<b>▾</b>) sceglie <b>cosa</b> si aggancia - spostamento, rotazione e/o scala - e i passi: sposta da 1 px (6.25 cm, la dimensione del texel) a 2 m, ruota 5° / 15° / 45° / 90°, scala da ×0.05 a ×0.5. Il passo di spostamento è anche nell'intestazione. L'aggancio si applica al gizmo e a <kbd>G</kbd> <kbd>R</kbd> <kbd>S</kbd>; tenere <kbd>Ctrl</kbd> mentre trasformi lo inverte (aggancia quando è disattivato, muove liberamente quando è attivo). <b>Cella</b> è la dimensione della cella della GridMap (2 m per impostazione predefinita, centrata sulla cella); il quadrato evidenziato è la cella di ancoraggio. <b>Grid</b> mostra o nasconde la griglia del terreno.</p>
+<div class="note"><b>Convenzioni del kit</b>: metri, Y in alto, la parte anteriore di un pezzo è rivolta a +Z. Una cella è 2 × 2 m e un livello è 1 m. I moduli degli edifici sono 4 × 4 m (2 × 2 celle) con 3 m per piano; la loro impronta parte dalla cella di ancoraggio e si estende verso +X e +Z.</div>
+</section>
+
+<section data-chapter="library">
+<h2 id="library">5. Collezioni e pezzi</h2>
+<p>Una <b>collezione</b> è un kit (per esempio "Kadıköy"), e contiene <b>pezzi</b> (uno per elemento di GridMap: un pavimento, un tetto, un tile, un oggetto). Ogni pezzo è fatto di <b>parti</b> (box, cilindri, tetti, prefab, mesh modificati…).</p>
+<ul><li>Usa il menu della collezione in cima alla scheda Libreria per cambiare collezione; <b>＋</b> nuova, <b>✎</b> rinomina, <b>🗑</b> elimina.</li>
+<li><b>＋ Nuovo pezzo</b> può partire vuoto o da un corpo (pavimenti 4 × 4 m) o un tile di griglia. Passa su un pezzo per duplicare, rinominare ed eliminare.</li>
+<li><b>Trova e ordina</b>: digita in <b>cerca pezzi…</b> per filtrare per nome; il menu accanto ordina l'elenco per <b>Più vecchi prima</b> / <b>Più recenti prima</b> (data di aggiunta) o <b>Nome A–Z / Z–A</b>.</li>
+<li id="lib-bulk"><b>Più pezzi insieme</b>: <kbd>Ctrl</kbd>+clic aggiunge o rimuove un pezzo dalla selezione, <kbd>Shift</kbd>+clic seleziona un intervallo. Appare una barra con <b>Shader ▾</b> (metti uno shader su ogni parte dei pezzi selezionati, o rimuovi gli shader), <b>Texture ▾</b> (sostituisci una texture con un'altra in tutti) e <b>Elimina</b>. Un clic normale torna a un singolo pezzo.</li>
+<li><b>Importa ▾</b> porta dentro un file Whisk (come nuova collezione o unito a questa), o modelli 3D.</li>
+<li><b>Bundle</b>: un bundle è un intero kit salvato come file <code>.wsk</code> (o collezione <code>.json</code>) che dai a qualcun altro. Importalo dalla schermata iniziale (trascinalo su <b>Importa un bundle</b>), <b>File › Importa un bundle</b> o <b>Importa ▾</b>: è copiato nella libreria Whisk come nuova collezione, e il file originale non viene mai cambiato. Per fare un bundle del tuo kit, basta <b>Salva con nome</b> un .wsk e condividere quel file.</li>
+<li>Le collezioni sono anche memorizzate automaticamente nella cartella dati di Whisk (<b>Cartella</b> la apre), così nulla si perde se non salvi mai un file.</li></ul>
+<h3 id="prefabs">Prefab</h3>
+<p>I prefab sono gruppi di parti pronti: finestre, davanzali e finiture, porte e vetrine, extra per facciate (balconi, tende, insegne, unità AC), parti di tetto, corpi di edifici, tile di griglia e oggetti. <b>Trascina</b> uno su una parete e si aggancia piatto su quella faccia e gira per essere rivolto verso l'esterno; <b>fai clic</b> per aggiungerlo all'origine. Un prefab posizionato resta un gruppo di parti normali: un clic seleziona l'intero gruppo, un doppio clic seleziona una parte.</p>
+<p>Seleziona alcune parti e premi <b>★ Salva selezione come prefab</b> per crearne uno tuo (compaiono in "I miei prefab" in ogni collezione). Anche i plugin possono aggiungere categorie di prefab.</p>
+</section>
+
+<section data-chapter="modes">
+<h2 id="modes">6. Modalità oggetto</h2>
+<p>La Modalità oggetto è dove costruisci: aggiungi, selezioni e disponi le parti. Scegli la modalità dal menu a sinistra dell'intestazione del viewport, o premi <kbd>Tab</kbd> per passare tra Modalità oggetto e Modalità Modifica, e <kbd>B</kbd> per Pittura texture.</p>
+<h3 id="selecting">Selezione</h3>
+<p>Fai clic su una parte per selezionarla, <kbd>Shift</kbd>+clic per aggiungere o rimuovere, <kbd>A</kbd> seleziona ogni parte visibile, <kbd>Alt</kbd>+<kbd>A</kbd> o <kbd>Esc</kbd> niente, la selezione a riquadro in stile <kbd>B</kbd> funziona in Modalità Modifica. I prefab (come <i>prop_kadikoy_bull</i>) sono fatti di diverse parti in un <b>gruppo</b>: il pulsante <b>Parts / Groups</b> nell'intestazione del viewport sceglie cosa prende un clic. <b>Parti</b> (il valore predefinito) seleziona la singola parte - la piattaforma, una gamba - e il <b>doppio clic</b> seleziona il suo intero gruppo; <b>Gruppi</b> fa il contrario.</p>
+<p>Il menu <b>Seleziona ▾</b> nella barra superiore ha ogni modo di selezionare in un unico posto: tutto, niente, inverti, <b>seleziona simili</b> (stessa texture, stessa texture superiore, stesso shader, l'intero gruppo), <b>Per texture ▸</b> (ogni parte che usa una texture del pezzo) e se un clic prende parti singole o interi gruppi. In Modalità Modifica elenca le selezioni del mesh (tutto, niente, inverti, collegati, riquadro).</p>
+<p><b>Seleziona simili</b> (<kbd>Shift</kbd>+<kbd>G</kbd>, il menu Seleziona ▾, o clic destro su una parte): ogni parte visibile con la <b>stessa texture</b>, la stessa texture superiore o lo stesso shader - comodo per ritesturizzare tutte le parti del corpo del toro in una volta: selezionane una, <kbd>Shift</kbd>+<kbd>G</kbd> › Stessa texture, poi fai clic su una nuova texture.</p>
+<h3 id="transform">Sposta, ruota, scala</h3>
+<p>Come in Blender, seleziona una parte e premi <kbd>G</kbd> (sposta), <kbd>R</kbd> (ruota) o <kbd>S</kbd> (scala): la parte segue subito il mouse.</p>
+<ul><li>Premi <kbd>X</kbd>, <kbd>Y</kbd> o <kbd>Z</kbd> per bloccare la trasformazione su quell'asse <b>globale</b> (una linea colorata lo mostra). Premi lo stesso tasto <b>due volte</b> (<kbd>G</kbd> <kbd>Z</kbd> <kbd>Z</kbd>) per l'asse <b>locale</b> proprio della parte - in Modalità Modifica la seconda pressione usa invece la <b>normale</b> delle facce selezionate, così <kbd>G</kbd> <kbd>Z</kbd> <kbd>Z</kbd> spinge una faccia dritta fuori lungo la sua normale e <kbd>S</kbd> <kbd>Z</kbd> <kbd>Z</kbd> appiattisce una selezione lungo di essa. Una terza pressione sblocca l'asse. La barra di stato dice sempre quale è attivo (global / local / normal).</li>
+<li>Digita un numero per un valore esatto: <kbd>G</kbd> <kbd>X</kbd> <kbd>2</kbd> sposta di 2 m lungo X, <kbd>R</kbd> <kbd>Z</kbd> <kbd>4</kbd><kbd>5</kbd> ruota di 45°, <kbd>S</kbd> <kbd>Y</kbd> <kbd>1</kbd><kbd>.</kbd><kbd>5</kbd> lo rende 1.5 volte più alto.</li>
+<li>L'aggancio segue le impostazioni Snap; tieni <kbd>Ctrl</kbd> per invertirlo. Per la scala, <b>Snap ▾ › Scale snaps to</b> sceglie come: <b>Scale value</b> (la scala della parte atterra su passi puliti come 1.0, 1.1, 1.2… e non raggiunge mai 0), <b>Size in metres</b> (la sua dimensione reale atterra sulla griglia di spostamento, es. 2.25 m, 2.5 m - ideale per i pezzi del kit) o <b>Steps of change</b> (il vecchio comportamento).</li><li>Clic o <kbd>Enter</kbd> conferma, <kbd>Esc</kbd> o clic destro annulla.</li></ul>
+<p>Puoi anche usare il <b>gizmo</b>: scegli Sposta, Ruota o Scala nell'intestazione del viewport e trascina le sue maniglie. Come in Blender, scalare imposta la <b>Scale</b> della parte (mostrata nell'Ispettore) e la allunga - inclusa la sua texture.</p>
+<h3 id="apply">Applica trasformazioni (Ctrl+A)</h3>
+<p><b>Applica ▾</b> nell'Ispettore, <kbd>Ctrl</kbd>+<kbd>A</kbd> o clic destro › Applica trasformazioni cuoce le trasformazioni nella forma, come Blender: <b>Tutte le trasformazioni</b>, <b>Rotazione e scala</b>, <b>Scala</b>, <b>Rotazione</b> o <b>Posizione</b>.</p>
+<ul><li><b>Applica scala</b> trasforma la scala nella dimensione reale (un box scalato ×2 su X diventa largo 4 m con scala 1), così le texture tornano a 16 px per metro. Le forme mantengono i loro slider quando possono (box, rampe, tetti, cubi arrotondati…; cilindri, coni e cupole quando X e Z sono scalati allo stesso modo).</li>
+<li><b>Applica rotazione / posizione</b> (e scale che non possono restare una forma, come una sfera schiacciata) trasformano la parte in un mesh modificabile i cui vertici portano la trasformazione, e reimpostano rotazione / posizione a 0.</li>
+<li>I mesh importati possono prendere solo una scala uniforme. Ogni Applica può essere annullata con <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</li></ul>
+<h3 id="context-menu">Menu clic destro</h3>
+<img class="shot" src="img/rmenu.png" alt="Menu clic destro" style="max-width:420px">
+<p>Fai clic destro (senza trascinare) su un <b>punto vuoto</b> della vista 3D per aggiungere una forma o un prefab proprio lì (agganciato alla griglia). Le categorie di prefab aprono un secondo elenco. Fai clic destro su una <b>parte</b> per i suoi comandi: Modalità Modifica, sposta/ruota/scala, duplica, specchia, raggruppa, salva come prefab, elimina. In Modalità Modifica il menu elenca gli strumenti di modellazione. Il <i>trascinamento</i> destro fa comunque pan della vista.</p>
+<p>Altri comandi: <kbd>Shift</kbd>+<kbd>D</kbd> duplica, <kbd>X</kbd>/<kbd>Delete</kbd> elimina, <kbd>M</kbd> specchia su X, <kbd>Ctrl</kbd>+<kbd>G</kbd> raggruppa, <kbd>H</kbd> nascondi, <kbd>A</kbd> seleziona tutto (<kbd>Alt</kbd>+<kbd>A</kbd> niente), <kbd>Ctrl</kbd>+<kbd>Z</kbd>/<kbd>Ctrl</kbd>+<kbd>Y</kbd> annulla/ripeti.</p>
+<h3 id="inspector">L'Ispettore</h3>
+<p>Con niente selezionato, l'Ispettore mostra il nome del pezzo e i pulsanti <b>Aggiungi forma</b>: box (con smusso di angoli e sommità), cilindro, rampa/cuneo, scale, tetto a padiglione, tetto a due falde, lastra ad arco, cupola, <b>sfera</b>, <b>cubo arrotondato</b>, <b>cono</b>, <b>piramide</b>, <b>toro</b> e pannello piatto (per decal come finestre e insegne). Tutti restano molto low-poly; le forme tonde (sfera, cubo arrotondato, cilindro, cono, cupola, toro) hanno slider <b>Detail</b> per i loro lati, segmenti e anelli, così scegli quanto sono levigate. Il cubo arrotondato ha anche uno slider <b>Arrotondamento</b> da 0 (un cubo netto) a 100 % (una sfera, quando larghezza, altezza e profondità sono uguali) - una buona forma di partenza per i personaggi.</p>
+<img class="shot" src="img/primitives.jpg" alt="Primitivi" style="max-width:760px"><p class="cap">Cubo arrotondato, cono, piramide, toro e sfera accanto al cubo predefinito.</p>
+<p> Con una parte selezionata puoi digitare dimensioni esatte, posizione, rotazione e <b>scala</b> (con <b>Applica ▾</b> accanto ai pulsanti della parte), scegliere le sue texture laterali e superiori, il mapping (auto, tile senza cuciture, adatta alla faccia), lo slider <b>texture size</b> (×0.5 a ×4: quanto grandi sono i tile e i pixel della texture su questa parte) e la sua <b>tonalità, saturazione e luminosità</b> (cotte nella texture all'esportazione). Seleziona <b>Main body</b> sul box principale di un edificio così le Varianti sanno quale parte è la parete.</p>
+
+<h3 id="material-slots">La scheda materiale</h3>
+<img class="shot" src="img/material.jpg" alt="Scheda materiale" style="max-width:46%;float:right;margin:0 0 10px 14px"><p>La sezione <b>Materiale</b> dell'Ispettore è una scheda, come un materiale nell'ispettore di Godot: in alto un'<b>anteprima dal vivo</b> del materiale della parte (si muove se lo shader si muove), poi lo <b>Shader</b> (con una descrizione in una riga di cosa fa), poi gli slot. Fai clic sulla miniatura di uno slot per scegliere una texture da un popover ricercabile. Quando lo shader usa una maschera di effetto, la scheda mostra lo slot <b>Maschera dell'effetto</b>: la miniatura della maschera, <b>Mostra sul modello</b> (passa il viewport allo shading Mask), <b>Dipingi maschera</b> e <b>Da colore…</b>. Le impostazioni dello shader (velocità, colore, glow…) sono proprio lì nella scheda, quindi raramente ti serve l'area di lavoro Shading per piccole modifiche. Le <b>Opzioni texture</b> (tiling, mapping, HSV) sono piegate sotto.</p>
+<p><b>Mapping</b> (in Texture options): <i>auto</i> tila le texture senza cuciture e adatta i decal; <i>fit to each face</i> stira la texture su ogni faccia; <b>belt along X / belt along Z</b> è per nastri trasportatori e percorsi: la texture corre in una direzione su ogni faccia superiore e inclinata senza cucitura alle pieghe, così un nastro scorre su rampe e angoli. Le parti con una texture Top-faces usano il belt solo sulle facce superiori.</p>
+<h3 id="effect-masks">Maschere di effetto, rese facili</h3>
+<p>Una <b>maschera</b> è un'immagine in bianco e nero della stessa dimensione della texture: <b>bianco = l'effetto funziona qui</b> (brilla, scorre, sfarfalla), nero = la texture semplice. Tre modi per ottenerne una:</p>
+<ol><li><b>Dipingi maschera</b>: apre l'Editor texture sul livello <b>Maschera</b>, con la texture mostrata attenuata sotto così puoi ricalcarla. Dipingi di bianco dove vuoi l'effetto, cancella per rimuoverlo. Salva, e la maschera è memorizzata con la texture (come la sua glow map) e usata subito dallo shader.</li>
+<li><b>Da colore…</b>: fai clic su un colore della texture (le linee al neon, le crepe) e ogni pixel vicino ad esso diventa bianco; ingrandiscilo di 1-3 px se vuoi un alone. È salvata come texture della categoria <i>Masks</i>.</li>
+<li>Seleziona <b>Whole texture glows</b> quando salvi nell'Editor texture per rendere l'intera texture la maschera.</li></ol>
+<p>Per vedere la maschera, premi <b>Mostra sul modello</b> nella scheda o il pulsante di shading <b>Maschera</b>: i pixel mascherati si accendono in magenta sul modello, tutto il resto diventa scuro.</p>
+<h3>Albedo, Top faces, Shader</h3>
+<p>La sezione <b>Materiale</b> funziona come uno slot materiale in Godot: <b>Albedo</b> è la texture della parte; <b>Top faces</b> è una seconda texture facoltativa usata solo sulle facce che puntano in alto (erba sopra una parete, un colmo del tetto) - lasciala vuota per usare l'albedo ovunque; <b>Shader</b> sceglie il materiale: <i>Standard (solo la texture)</i>, uno shader della tua collezione, o <i>"… - from the texture"</i> quando la texture albedo porta il proprio shader (vedi <a href="#tex-shaders">texture che arrivano animate</a>). Uno shader <b>sostituisce</b> il materiale standard e legge comunque la texture Albedo, così cambiare l'albedo di una parte mantiene il suo effetto.</p>
+<h3 id="text-tool">Plane, Testo e tile navmesh</h3>
+<p><b>Plane</b> è un quadrato piatto di 2 × 2 m steso a terra (il plane di Blender); <b>Pannello piatto</b> è quello verticale per insegne e decal. <b>Text…</b> (Ispettore o clic destro › Text…) digita testo con qualsiasi carattere sul tuo computer (o un file .ttf/.otf) come lettere in pixel nitide a 16 px per metro su un pannello piatto, con colore, contorno, grassetto e corsivo; seleziona <b>Estrudi</b> per lettere 3D subito.</p>
+<p id="navtiles"><b>Tile navmesh</b> - <b>Flat</b>, <b>Ramp</b>, <b>Angolo esterno</b>, <b>Angolo interno</b> - sono le superfici percorribili esatte della tua navmesh di Godot (celle 2 × 1 × 2 m, stesse diagonali), così i pezzi di terreno costruiti su di esse si allineano con la navmesh e tra loro. Ruotali a passi di 90° per le altre direzioni. <b>Solid</b> = 1 li riempie fino al suolo come un blocco, 0 mantiene solo la superficie.</p>
+<h3 id="voxelize">Estrudi pixel (voxelizza)</h3>
+<img class="shot" src="img/voxel.jpg" alt="Testo voxelizzato" style="max-width:640px"><p class="cap">Testo fatto con lo strumento Testo e voxelizzato spesso 2 px: solo i pixel visibili sono estrusi, le pareti prendono il colore dei pixel di bordo.</p>
+<p>Le texture possono avere <b>pixel trasparenti</b> (dipingili con la gomma nell'Editor texture, o importa un PNG con trasparenza): sono ritagliati nella vista 3D e all'esportazione (Godot usa alpha scissor). Una parte piatta (Plane, Flat panel, Testo) con una tale texture può diventare una forma in pixel 3D: nell'Ispettore, <b>Estrudi pixel (voxelizza)</b> › imposta lo spessore in pixel › <b>Voxelizza</b>. Invece di un box, solo i pixel visibili sono estrusi; fronte e retro li seguono, e le pareti di spessore seguono il loro contorno e prendono il colore del pixel di bordo (un po' più scuro, così la forma si legge in pixel art). In Modalità Modifica, seleziona <b>Tool options › Voxelize transparent textures</b> e <kbd>E</kbd> fa lo stesso.</p>
+<p>L'Ispettore mostra quanti triangoli creerà; sopra 20 000 Whisk chiede prima di procedere, e le texture più grandi di 512 × 512 px sulla parte sono rifiutate. <b>Back to flat</b> lo annulla in qualsiasi momento (o <kbd>Ctrl</kbd>+<kbd>Z</kbd>).</p>
+<h3 id="references">Immagini di riferimento</h3>
+<img class="shot" src="img/refs.jpg" alt="Immagine di riferimento in vista frontale con il gizmo di navigazione"><p class="cap">Un disegno frontale ricalcato attraverso un cubo, con le impostazioni del riferimento a destra e il gizmo di navigazione in alto a destra.</p>
+<p>Le immagini di riferimento sono disegni (per esempio una vista frontale e una laterale di un personaggio) posizionati nella vista 3D come guida, come le reference image di Blender. Sono <b>disattivate per impostazione predefinita</b>: attivale in <b>Preferenze › Reference images</b>. Poi:</p>
+<ol><li>Guarda lungo l'asse che vuoi (fai clic su <b>Z</b> nel gizmo di navigazione per il fronte, <b>X</b> per il lato).</li>
+<li>Clic destro su un punto vuoto › <b>Add reference image…</b> (o <b>＋ Add reference image</b> nell'Ispettore) e scegli un'immagine. È posizionata su quell'asse, alta 2 m, dietro l'origine e semi-trasparente.</li>
+<li>Il gizmo la sposta; <b>Scale</b> cambia la sua altezza. Nell'Ispettore imposta l'asse (fronte, retro, destra, sinistra, alto), altezza e posizione esatte, <b>opacità</b>, <b>Solo nella sua vista dell'asse</b> (mostrata solo quando guardi dritto lungo il suo asse in ortografica), <b>Disegna sopra il modello</b> (attivo per impostazione predefinita, così puoi ricalcare attraverso il modello), <b>Lock</b> (non può più essere cliccata, così non è mai d'intralcio) e <b>Nascondi</b>.</li></ol>
+<p>Fai clic su un riferimento nella vista 3D per selezionarlo di nuovo (quelli bloccati sono elencati nell'Ispettore quando niente è selezionato). I riferimenti sono salvati con il pezzo nel tuo progetto ma mai esportati.</p>
+<div class="note"><b>Suggerimento per i personaggi</b>: aggiungi un cubo arrotondato, alza la sua <b>Arrotondamento</b> a 100 % con larghezza, altezza e profondità uguali per ottenere una sfera, alza Segments per più dettaglio, poi entra in Modalità Modifica con Tab e modellalo contro i riferimenti frontale e laterale.</div>
+</section>
+
+<section data-chapter="edit-mode">
+<h2 id="edit-mode">7. Modalità Modifica</h2>
+<p>La Modalità Modifica ti lascia cambiare la forma di una parte stessa: i suoi <b>vertici, spigoli e facce</b>, con gli stessi tasti di Blender. Premi <kbd>Tab</kbd> (o apri l'area di lavoro <b>Modeling</b>): Whisk modifica la parte selezionata, o l'ultima che hai selezionato, o la prima parte del pezzo.</p>
+<img class="shot" src="img/editmode.jpg" alt="Modalità Modifica"><p class="cap">Un box dopo Inset (<kbd>I</kbd>) ed Extrude (<kbd>E</kbd>) sulla sua faccia superiore. La faccia selezionata è arancione; l'Ispettore mostra gli strumenti e il centro della selezione.</p>
+<div class="note">Forme come Box o Dome hanno slider. La prima volta che entri in Modalità Modifica su una di esse, Whisk la trasforma in un <b>mesh modificabile</b> e gli slider spariscono (<kbd>Ctrl</kbd>+<kbd>Z</kbd> riporta la forma). Le texture continuano a funzionare: ogni faccia è ancora mappata a 16 px per metro, e le facce che puntano in alto usano la texture superiore della parte. I mesh importati (.glb, .fbx…) mantengono la propria texture UV e non possono essere modificati.</div>
+<h3>Selezione</h3>
+<ul><li><kbd>1</kbd> vertice, <kbd>2</kbd> spigolo, <kbd>3</kbd> faccia (o i pulsanti nell'intestazione del viewport).</li>
+<li>Fai clic per selezionare, <kbd>Shift</kbd>+clic per aggiungere o rimuovere. <kbd>A</kbd> seleziona tutto, <kbd>Alt</kbd>+<kbd>A</kbd> niente, <kbd>Ctrl</kbd>+<kbd>I</kbd> inverti, <kbd>Ctrl</kbd>+<kbd>L</kbd> seleziona tutto ciò che è connesso.</li>
+<li><kbd>B</kbd> selezione a riquadro: trascina un rettangolo (<kbd>Shift</kbd> aggiunge alla selezione).</li>
+<li><b>Nascondi</b> come in Blender: <kbd>H</kbd> nasconde le facce selezionate, <kbd>Shift</kbd>+<kbd>H</kbd> nasconde tutto ciò che non è selezionato, <kbd>Alt</kbd>+<kbd>H</kbd> le mostra tutte di nuovo (e le seleziona). Le facce nascoste non possono essere selezionate né cambiate, così puoi raggiungere l'interno di una forma. Sono nascoste <b>solo in Modalità Modifica</b>: Modalità oggetto, miniature ed esportazioni mostrano sempre l'intera parte. Anche nei menu clic destro e Seleziona ▾.</li>
+<li><b>X-ray</b> (<kbd>Alt</kbd>+<kbd>Z</kbd>) rende il mesh trasparente così puoi selezionare i vertici sul retro.</li></ul>
+<h3>Spostare la selezione</h3>
+<p><kbd>G</kbd> / <kbd>R</kbd> / <kbd>S</kbd> spostano, ruotano e scalano i vertici selezionati con il mouse, esattamente come in Modalità oggetto (blocco assi con <kbd>X</kbd> <kbd>Y</kbd> <kbd>Z</kbd>, numeri digitati, aggancio); anche il gizmo funziona. Puoi anche digitare il <b>centro della selezione</b> nell'Ispettore per posizionarlo esattamente.</p>
+<h3 id="edit-tools">Strumenti di modellazione</h3>
+<table><tr><th>Strumento</th><th>Tasto</th><th>Cosa fa</th></tr>
+<tr><td>Estrudi</td><td><kbd>E</kbd></td><td>Estrae le facce selezionate e costruisce le pareti laterali. Modalità: <b>Regione (manifold)</b> - l'area selezionata si sposta fuori come un unico pezzo; <b>Lungo le normali</b> - come regione, ogni vertice segue la propria normale (le aree curve mantengono il loro spessore); <b>Facce singole</b> - ogni faccia si estrude da sola.</td></tr>
+<tr><td>Inset</td><td><kbd>I</kbd></td><td>Crea una copia più piccola della selezione al suo interno (telai di finestre, bordi di tetti, pannelli). <b>Regione</b> fa l'inset del contorno dell'intera area selezionata, <b>Facce singole</b> dà a ogni faccia il proprio inset; <b>Depth</b> spinge le facce interne dentro o fuori.</td></tr>
+<tr><td>Bevel</td><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td>Taglia gli spigoli selezionati in uno smusso; con le facce selezionate smussa il loro bordo. <b>Segments</b> sopra 1 arrotonda lo spigolo (per spigoli che non si incontrano in un angolo).</td></tr>
+<tr><td>Loop cut</td><td><kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>Passa sopra uno spigolo: una linea gialla mostra il taglio attraverso l'anello di facce a quattro lati. Rotella del mouse = più tagli. Fai clic per tagliare; con un solo taglio va dove è il mouse.</td></tr>
+<tr><td>Merge</td><td><kbd>M</kbd></td><td>Unisce i vertici selezionati in uno al loro centro.</td></tr>
+<tr><td>Make face</td><td><kbd>F</kbd></td><td>Crea una faccia da tre o più vertici selezionati (riempie i buchi).</td></tr>
+<tr><td>Delete</td><td><kbd>X</kbd></td><td>Elimina i vertici, spigoli o facce selezionati (a seconda della modalità di selezione).</td></tr>
+<tr><td>Flip normals</td><td><kbd>Alt</kbd>+<kbd>N</kbd></td><td>Rivolta le facce al contrario, se una faccia sembra mancante dall'esterno.</td></tr></table>
+<p><b>Extrude, Inset e Bevel seguono il mouse</b> come in Blender: muovi per cambiare la quantità, tieni <kbd>Ctrl</kbd> per agganciare a 1 px (6.25 cm), o <b>digita un numero</b> (per esempio <kbd>0</kbd><kbd>.</kbd><kbd>2</kbd><kbd>5</kbd>) per una dimensione esatta. Clic o <kbd>Enter</kbd> per confermare, <kbd>Esc</kbd> o clic destro per annullare. Ogni strumento può essere annullato con <kbd>Ctrl</kbd>+<kbd>Z</kbd>.</p>
+<h3 id="adjust-last">Opzioni strumento e "Regola l'ultima operazione"</h3>
+<img class="shot" src="img/redo.jpg" alt="Pannello Regola l'ultima operazione" style="max-width:520px"><p class="cap">Dopo un bevel: il pannello in basso a sinistra cambia larghezza e segmenti; Opzioni strumento a destra scelgono le modalità di extrude / inset.</p>
+<p>Le <b>Opzioni strumento</b> dell'Ispettore scelgono la modalità di extrude (Regione, Lungo le normali, Facce singole), la modalità di inset (Regione, Facce singole) e i segmenti di bevel prima di usare uno strumento. Il menu clic destro ha le stesse varianti (Extrude region / along normals / individual faces, Inset / Inset individual faces).</p>
+<p>Dopo Extrude, Inset, Bevel o Loop cut si apre un piccolo pannello in <b>basso a sinistra della vista 3D</b>, come "Adjust Last Operation" di Blender: trascina gli slider (o digita) per cambiare quantità, profondità, segmenti, numero di tagli o la posizione del taglio, e cambia la modalità - il risultato si aggiorna dal vivo, come se avessi fatto lo strumento in quel modo. Fai clic sul suo titolo per piegarlo; si chiude quando selezioni qualcos'altro o usi un altro strumento.</p>
+<div class="note"><b>Suggerimento</b>: mantieni i pezzi low-poly. Per le pareti, inset + extrude verso l'interno crea nicchie per finestre; per i tetti, seleziona la faccia superiore, inset, poi extrude verso l'alto per un parapetto. I loop cut ti danno spigoli per posizionare esattamente un balcone o una linea di cornice.</div>
+</section>
+
+<section data-chapter="shading">
+<h2 id="shading">8. Shading del viewport</h2>
+<p>I pulsanti di shading nell'intestazione del viewport (o <kbd>Z</kbd> per ciclare, <kbd>Shift</kbd>+<kbd>Z</kbd> per il wireframe):</p>
+<ul><li><b>Textured</b>: le texture in pixel con l'ombreggiatura delle facce, come saranno esportate.</li><li><b>Solid</b>: un aspetto argilla grigio senza texture con contorni, per giudicare le forme.</li><li><b>Wire</b>: solo i contorni dei poligoni, trasparente. Il pulsante <b>Quads / Tris</b> accanto ai pulsanti di shading (mostrato in Wire e Solid) passa tra i poligoni reali (quad e n-gon, come Blender) e ogni triangolo che disegna il motore di gioco.</li><li><b>Maschera</b>: mostra dove funzionano gli effetti - la maschera di effetto di ogni parte con uno shader in magenta, il resto scuro (vedi <a href="#effect-masks">maschere di effetto</a>).</li></ul>
+<p id="stats"><b>Statistiche</b> (accanto a X-ray) mostra, come l'overlay delle statistiche di Blender, gli oggetti, facce, triangoli e vertici della selezione e dell'intero pezzo. I triangoli sono ciò che disegna Godot; mantieni un tile di GridMap nell'ordine delle migliaia basse.</p>
+<img class="shot" src="img/solid.jpg" alt="Shading Solid" style="max-width:48%;display:inline-block;margin-right:2%"><img class="shot" src="img/wire.jpg" alt="Wireframe" style="max-width:48%;display:inline-block">
+</section>
+
+<section data-chapter="textures">
+<h2 id="textures">9. Texture</h2>
+<p>Tutte le texture sono pixel art senza cuciture a <b>16 pixel per metro</b>, come le texture predefinite: una texture 32 × 32 px copre 2 × 2 m. Le texture ripetute si ripetono in metri del mondo, così una parte più grande mostra più tile invece di tile stirati. I <b>decal</b> (finestre, porte, insegne) si stirano per adattarsi a ogni faccia.</p>
+<ul><li><b>Trascina</b> una texture dalla scheda Texture su una parte nella vista 3D: mentre trascini, la parte sotto il mouse riceve un <b>contorno arancione</b> e la barra di stato dice cosa succederà; rilascia il mouse per applicare. <kbd>Shift</kbd> la applica all'intero gruppo, <kbd>Alt</kbd> solo alle facce superiori.</li>
+<li><b>Dimensione texture</b> (Ispettore): rende la texture più grande o più piccola sulle parti selezionate, da ×0.5 a ×4. A ×2 ogni pixel della texture è 12.5 cm invece di 6.25 cm, così i tile appaiono due volte più grandi. La dimensione predefinita propria della texture è impostata nell'Editor texture (dimensione tile in metri).</li>
+<li>Oppure seleziona le parti e <b>fai clic</b> su una texture (<kbd>Alt</kbd>+clic = superiore).</li>
+<li>Clic destro su una texture per modificarla (le texture predefinite si aprono come copia) o eliminare una delle tue.</li>
+<li>Le texture che crei vanno o nella <b>libreria del programma</b> (tutte le tue collezioni) o solo in <b>questa collezione</b> (salvata dentro il file .wsk).</li>
+<li>Le texture contrassegnate "glows" hanno un livello emissivo: il neon resta luminoso in Godot.</li></ul>
+</section>
+
+<section data-chapter="texture-editor">
+<h2 id="texture-editor">10. Editor texture</h2>
+<img class="shot" src="img/texeditor.jpg" alt="Area di lavoro Editor texture"><p class="cap">L'area di lavoro Editor texture: gli strumenti a sinistra, un canvas ripetuto 3 × 3 al centro (il quadrato luminoso è la texture reale), anteprima, generatore e opzioni di salvataggio a destra.</p>
+<p>Apri la scheda <b>Editor texture</b>, o premi <b>✎ Nuova texture</b> nella scheda Texture. Fai clic su qualsiasi texture nella libreria a sinistra per caricarla (quelle predefinite si caricano come copia).</p>
+<h3>Strumenti</h3>
+<p>Gli strumenti ora sono icone: Pencil <kbd>P</kbd>, Gomma <kbd>E</kbd>, Riempimento (secchio) <kbd>F</kbd>, Contagocce <kbd>I</kbd>, Linea <kbd>L</kbd>, Rettangolo <kbd>R</kbd>, Cerchio / ellisse <kbd>C</kbd>, Triangolo <kbd>T</kbd>, Stella <kbd>S</kbd>, Rombo e Dither <kbd>D</kbd> (dipinge una scacchiera, per transizioni morbide in pixel art). Le forme si disegnano trascinando un riquadro; seleziona <b>Forme piene</b> per quelle piene. Dimensione pennello 1–4 px. <kbd>Ctrl</kbd>+<kbd>Z</kbd>/<kbd>Ctrl</kbd>+<kbd>Y</kbd> annulla/ripeti.</p>
+<p><b>Trasparente</b>: la matita, le forme e il secchio dipingono pixel trasparenti (una scacchiera li mostra) - riempi un'area di "niente" per ritagliare buchi in foglie, ringhiere e insegne. I pixel trasparenti diventano ritagli trasparenti sul modello e in Godot.</p>
+<p><b>Livelli: Texture / Mask</b>: il livello Mask è la <a href="#effect-masks">maschera di effetto</a> della texture (bianco = effetto). La texture resta visibile, attenuata, sotto la maschera (deseleziona <i>Mostra la texture sotto la maschera</i> per nasconderla).</p>
+<h3>Strumenti senza cuciture</h3>
+<ul><li><b>Tiled canvas (3 × 3)</b>: dipingi su nove copie insieme. I tratti che attraversano un bordo continuano sull'altro lato, così le cuciture si mostrano mentre disegni e puoi correggerle direttamente.</li>
+<li><b>Ripetizione senza cuciture</b>: linee, rettangoli e riempimenti si ripetono sui bordi.</li>
+<li><b>Mirror X / Mirror Y</b>: ogni tratto è specchiato a sinistra/destra e/o sopra/sotto (decorazioni simmetriche, finestre).</li>
+<li><b>Offset ½</b>: sposta la texture di metà della sua dimensione, così i vecchi bordi sono al centro; dipingi sopra la cucitura, poi fai di nuovo l'offset. <kbd>Shift</kbd>+tasti freccia spostano di un pixel.</li>
+<li>L'<b>anteprima ripetuta</b> a destra mostra la texture ripetuta 3 × 3 alla sua dimensione reale.</li></ul>
+<h3>Generatore di tile (stile kit)</h3>
+<p>Crea i tile piatti e arrotondati con grondaie "camo" organiche usati da tutto il kit: imposta larghezza e altezza del tile (16 × 8 per i blocchi, 16 × 16 per la pavimentazione, 8 × 4 per i mattoni, 16 × 4 per le assi), sfalsato o no, quattro colori di tile e quattro toni di grondaia da scuro a chiaro, poi <b>Genera</b>. I preset danno pietra, mattoni, tegole, pavimentazione, legno, rovina muschiosa e tile verde acqua.</p>
+<h3>Salvataggio</h3>
+<p>Dai un nome e una categoria, la sua <b>dimensione tile in metri</b> (pixel ÷ 16), tile senza cuciture o decal, se brilla, e se va nella libreria del programma o solo in questa collezione. <b>Importa immagine…</b> porta dentro un'immagine, ridimensionata con nearest-neighbour e facoltativamente ridotta a 4–32 colori. <b>✕ Chiudi</b> torna all'area di lavoro da cui sei venuto.</p>
+</section>
+
+<section data-chapter="texture-paint">
+<h2 id="texture-paint">11. Pittura texture</h2>
+<img class="shot" src="img/paint.jpg" alt="Pittura texture">
+<p>Dipingi pixel direttamente sul modello (l'area di lavoro <b>Pittura texture</b>, o <kbd>B</kbd>). Trascina sinistro dipinge, <kbd>Alt</kbd>+trascina orbita. Un <b>contorno bianco</b> sotto il cursore mostra esattamente quali texel dipingerà il pennello (rosso quando cancella), e i tratti veloci sono uniti così non hanno buchi. Strumenti (icone): <b>Pennello</b> <kbd>P</kbd>, <b>Fill face</b> (secchio) <kbd>F</kbd>, <b>Gomma</b> <kbd>E</kbd> (mostra di nuovo la texture) e <b>Contagocce</b> <kbd>I</kbd>. Forme del pennello: quadrato, cerchio, rombo, triangolo, stella e croce, dimensione 1–8 (<kbd>[</kbd> <kbd>]</kbd>). <b>Trasparente</b> dipinge buchi: la parte diventa trasparente lì. La pittura è un livello sopra la texture, un pixel per texel (16 px/m); è cotta all'esportazione e può essere rimossa con <b>Svuota pittura</b> nell'Ispettore. Se cambi la dimensione di una parte, la sua pittura è cancellata.</p>
+</section>
+
+<section data-chapter="shaders">
+<h2 id="shaders">12. Shader e texture animate</h2>
+<p>Whisk riguarda le texture in pixel art, ma alcuni pezzi hanno bisogno che si <b>muovano</b>: nastri trasportatori, insegne ologramma, crepe luminose, schermi. Gli shader fanno questo. Sono veri materiali <code>.gdshader</code> di Godot: li vedi animare dal vivo nella vista 3D, le esportazioni Godot li mantengono come sono, e Blender / Unreal ricevono versioni a nodi dei preset (o una texture cotta).</p>
+<img class="shot" src="img/shading.jpg" alt="Area di lavoro Shading"><p class="cap">L'area di lavoro Shading: il preset "Glow flow" fa accendere in onde le crepe della texture bull holo. A sinistra: gli shader accanto alle texture; in basso: l'elenco degli shader e le sue impostazioni; a destra: il codice Godot generato.</p>
+<h3 id="shader-lang">Godot, Blender o Unreal?</h3>
+<p>Un banner in cima all'area di lavoro Shading dice per quale motore sono fatti i tuoi shader. Cambialo in <b>Preferenze › Shaders &amp; materials</b>: <b>Godot</b> (.gdshader, il valore predefinito), <b>Blender</b> (nodi shader / PBR) o <b>Unreal Engine</b> (nodi materiale). Con Blender o Unreal l'editor di nodi usa i nomi di quel motore (Image Texture, Mapping, Mix Color… o TextureSample, Panner, Lerp…) così puoi costruire il materiale come faresti lì; dentro Whisk è comunque memorizzato come .gdshader così la vista 3D può visualizzarlo dal vivo.</p>
+<p>Esportare verso un altro motore funziona sempre, ma il materiale deve essere convertito: i preset sono ricostruiti come veri nodi Blender / Unreal, qualsiasi altra cosa è cotta nella texture. I risultati potrebbero non corrispondere esattamente, quindi è meglio lavorare nel linguaggio shader del motore con cui pubblichi. La finestra di esportazione ti avverte quando avverrà una conversione. Premi <b>Ho capito</b> per nascondere il banner; torna solo quando cambi la preferenza.</p>
+<h3 id="shading-ws">L'area di lavoro Shading</h3>
+<p>Apri la scheda <b>Shading</b>. La metà inferiore della vista 3D mostra i tuoi shader (appartengono alla collezione e sono salvati nel .wsk). <b>＋ New ▾</b> ne crea uno; anche la scheda Texture li elenca, sopra le texture, e ha un pulsante <b>＋ Shader ▾</b>.</p>
+<ul><li><b>Usare uno shader</b>: trascinalo su una parte nella vista 3D (come una texture; <kbd>Shift</kbd> = intero gruppo), o seleziona le parti e fai clic su <b>Usa sulla selezione</b>. L'Ispettore lo mostra in <b>Material › Shader</b> (anche bersaglio di rilascio) con <b>edit</b> e <b>remove</b>. La parte mantiene la sua texture: la maggior parte degli shader la legge.</li>
+<li>Il quadratino in alto a destra del pannello è un'anteprima dal vivo sulla texture della parte selezionata; ⏸ mette in pausa il tempo dello shader.</li>
+<li><b>unshaded</b> (attivo per impostazione predefinita) mantiene l'aspetto piatto cotto di Whisk; deselezionalo per materiali illuminati il cui glow usa una vera emissione in Godot.</li></ul>
+<h3 id="tex-shaders">Texture che arrivano animate</h3>
+<p>Una texture può portare il proprio shader, così ogni parte che la usa è animata senza impostare nulla: clic destro su una texture nella scheda Texture › <b>Animate with a shader ▸</b>. Ogni collezione parte con due shader del kit già impostati così: <b>Crepe olo (kit)</b> (il preset Glow flow) su <i>bull holo</i>, <i>dome scifi</i>, <i>plaza glow</i> e <i>crystal</i> - le crepe luminose si accendono in onde in movimento - e <b>Insegna ologramma (kit)</b> su <i>bull scan</i>, <i>holo</i>, i cartelloni e ogni texture <i>sign_…</i>. Cambiali nell'area di lavoro Shading come qualsiasi shader; l'impostazione Shader propria di una parte vince sempre (scegli <i>Standard</i> per disattivarlo su una parte).</p>
+<h3 id="shader-presets">Preset</h3>
+<table><tr><th>Preset</th><th>Cosa fa</th></tr>
+<tr><td>Scorrimento (nastro trasportatore)</td><td>Fa scorrere la texture in una direzione in loop, in pixel interi: nastri trasportatori (prova la texture <i>conveyor</i>), acqua che scorre, schermi in movimento.</td></tr>
+<tr><td>Spritesheet animation</td><td>Riproduce i fotogrammi di uno spritesheet (colonne × righe, fotogrammi al secondo, ping-pong). <b>＋ New › Spritesheet from an image…</b> importa uno sheet, chiede la griglia e imposta tutto; ogni faccia mostra un fotogramma.</td></tr>
+<tr><td>Flusso glow (crepe olografiche)</td><td>I pixel luminosi (la glow map della texture, o una maschera) si accendono in onde che attraversano l'oggetto in pixel interi, con un piccolo sfarfallio: crepe olo (<i>bull holo</i>, <i>dome scifi</i>), circuiti, pannelli sci-fi.</td></tr>
+<tr><td>Hologram projection</td><td>Ologramma additivo trasparente con linee di scansione, un bordo luminoso e tremolio.</td></tr>
+<tr><td>Hologram sign</td><td>Insegne e cartelloni come ologrammi solidi: linee di scansione in movimento, una tinta olo ciano, sfarfallio e glitch di pixel.</td></tr>
+<tr><td>Pulse, Neon flicker, Colour cycle</td><td>Glow che respira, un insegno al neon che cede, ciclo di tonalità dei pixel luminosi (o dell'intera texture).</td></tr></table>
+<p>Ogni preset ha slider; il lato destro mostra cosa diventa in <b>Godot</b> (il .gdshader esatto), <b>Unreal</b> e <b>Blender</b>. <b>Modifica come codice…</b> lo copia in uno shader in codice che puoi modificare liberamente.</p>
+<h3 id="shader-masks">Texture e maschere</h3>
+<p>Ogni <code>sampler2D</code> di uno shader è legato a una texture: <b>la texture propria della parte</b>, <b>la glow map della parte</b> (i pixel emissivi di texture come <i>bull holo</i>), o qualsiasi texture della libreria. <b>mask…</b> crea una maschera in bianco/nero da una texture - dalla sua glow map, dai pixel vicini a un colore (fai clic su un pixel per sceglierlo) o dai pixel luminosi, con un ingrandimento facoltativo di 1-3 px - e la salva come texture della collezione (categoria <i>Masks</i>), così puoi ancora dipingerla nell'Editor texture. Bianco = dove funziona l'effetto.</p>
+<h3 id="shader-code">Shader in codice</h3>
+<p><b>＋ New › Code shader</b> apre un editor gdshader con numeri di riga. Scrivi codice normale di shader spatial di Godot 4: <code>UV</code>, <code>TIME</code>, <code>VERTEX</code>, <code>NORMAL</code>, <code>VIEW</code>, <code>ALBEDO</code>, <code>ALPHA</code>, <code>EMISSION</code>, <code>MODEL_MATRIX</code>, uniform con hint, varying, le tue funzioni, <code>render_mode</code> (unshaded, blend_add, cull_disabled…). <code>COLOR</code> contiene l'ombreggiatura delle facce di Whisk (sopra chiaro, lati più scuri) - moltiplicalo per essa per corrispondere al resto del kit. L'anteprima si aggiorna mezzo secondo dopo che smetti di digitare (<kbd>Ctrl</kbd>+<kbd>Enter</kbd> = ora); gli errori mostrano la loro riga in rosso. <b>Open a .gdshader file…</b> carica uno shader esistente, <b>Salva .gdshader…</b> ne scrive uno.</p>
+<div class="note">L'anteprima traduce gdshader in WebGL, che copre i normali shader spatial. Le texture schermo e depth (<code>hint_screen_texture</code>) appaiono nere, e le funzioni <code>light()</code> sono ignorate in Whisk (Godot le usa comunque).</div>
+<h3 id="shader-nodes">Shader a nodi</h3>
+<p><b>＋ New › Node shader</b> costruisce uno shader da nodi, come il VisualShader di Godot: input (UV, Time, ombreggiatura delle facce, posizione nel mondo, normale, vista), costanti, parametri, Texture, Scroll UV (panner), Tiling &amp; offset, matematica (add, multiply, mix, sine wave, step, smoothstep, pixel steps…), split / join e l'Output (albedo, alpha, emission). Trascina un nodo dal suo titolo, trascina da un punto di uscita a un punto di ingresso per connettere, fai clic su un input per disconnettere, clic destro sul canvas (o <b>＋ Add node ▾</b>) per aggiungere. Il codice Godot è generato mentre procedi; <b>Converti in codice…</b> lo trasforma in uno shader in codice.</p>
+<h3 id="godotshaders">godotshaders.com</h3>
+<p><b>godotshaders.com</b> (nel pannello Shading o nella scheda Texture) cerca nella libreria della community su <a href="https://godotshaders.com">godotshaders.com</a> e importa uno shader come shader in codice modificabile, con autore, link e licenza conservati accanto ad esso (la maggior parte è CC0 o MIT - mantieni il credito se lo pubblichi). Puoi anche incollare un link <code>godotshaders.com/shader/…</code>. Gli shader 3D (spatial) funzionano meglio; quelli 2D (canvas_item) sono visualizzati in anteprima ma cotti all'esportazione, perché Godot non può metterli sui mesh.</p>
+<h3 id="shader-export">Cosa succede all'esportazione</h3>
+<table><tr><th>Esportazione</th><th>Materiali shader</th></tr>
+<tr><td>Libreria Godot (MeshLibrary)</td><td>Mantenuti: ogni shader diventa un <code>.gdshader</code> in <code>shaders/</code> con le sue texture in <code>textures/</code>; <code>make_meshlibrary.gd</code> li rimette sui mesh.</td></tr>
+<tr><td>.blend (Blender)</td><td>I preset sono ricostruiti come nodi shader di Blender (guidati dal numero di fotogramma) con filtro Closest; shader in codice / a nodi cotti.</td></tr>
+<tr><td>Unreal Engine 5</td><td>I preset sono ricostruiti come materiali Unreal da <code>whisk_unreal_import.py</code> (panner, matematica flipbook, matematica emissiva, ologramma additivo); shader in codice / a nodi cotti.</td></tr>
+<tr><td>.glb, .gltf, .fbx</td><td>I preset mantengono il proprio materiale con la texture di base (e la ricetta negli extra del materiale); shader in codice / a nodi cotti.</td></tr>
+<tr><td>.obj</td><td>Cotto.</td></tr></table>
+<p><b>Cotto</b> significa che Whisk renderizza il primo fotogramma dello shader nella texture, così la parte appare giusta ma non si muove. La finestra Esporta come elenca cosa sarà cotto prima che esporti.</p>
+</section>
+
+<section data-chapter="animation">
+<h2 id="animation">13. Animazione</h2>
+<p>L'area di lavoro <b>Animation</b> dà a un pezzo delle <b>animazioni idle</b> - un ologramma che fluttua e gira, un ventilatore, una luce che lampeggia - con un AnimationPlayer come quello di Godot: animazioni con tracce per parte e proprietà, e keyframe su una timeline.</p>
+<img class="shot" src="img/anim.jpg" alt="Area di lavoro Animation"><p class="cap">Due parti con il preset "Hover + slow spin" e uno schermo pulsante; i rombi sono i keyframe, la linea blu è la testina.</p>
+<ul><li>Elenco <b>Animation</b>, <b>＋</b> nuova (la prima si chiama <i>idle</i>), <b>⋯</b> rinomina / duplica / elimina. <b>Lunghezza</b> in secondi, <b>Loop</b>, <b>Autoplay</b> (★: l'animazione che è esportata e riprodotta in Godot).</li>
+<li><b>Presets ▾</b>: animazioni idle con un clic per le parti selezionate - oscilla su e giù, gira, dondola, pulsa, fluttua + giri lenti (ologrammi), lampeggia.</li>
+<li><b>Chiave automatica</b> (attiva per impostazione predefinita, rossa): scegli un tempo sulla timeline, poi sposta, ruota o scala una parte con <kbd>G</kbd> / <kbd>R</kbd> / <kbd>S</kbd> o il gizmo - viene scritto un keyframe alla testina invece di spostare la parte. Disattivala per spostare la parte stessa (la sua animazione segue).</li>
+<li><b>◆ Chiave</b> (<kbd>I</kbd>) inserisce chiavi per le parti selezionate alla testina; il ◆ in una riga di traccia mette come chiave solo quella traccia; <b>＋ Traccia ▾</b> aggiunge una traccia di posizione, rotazione o scala.</li>
+<li>Fai clic o trascina sulla timeline per spostare la testina, trascina una chiave per spostarla nel tempo (agganciata a <b>Aggancio</b>), <kbd>Ctrl</kbd>+rotella zooma. Fai clic su una chiave per modificarne tempo, valore e fusione verso la chiave successiva (lineare, levigato, a scatti) a destra; <b>Copia alla fine</b> chiude un loop; <kbd>Delete</kbd> la rimuove.</li>
+<li><kbd>Space</kbd> riproduci / pausa, <kbd>Home</kbd> inizio, <kbd>Shift</kbd>+frecce avanza.</li></ul>
+<p>I keyframe memorizzano <b>offset</b> dalla posizione, rotazione e scala propria della parte (rotazione in gradi intorno agli assi propri della parte, quindi i giri di 360° funzionano), così puoi comunque spostare la parte dopo e la sua animazione la segue.</p>
+<h3 id="anim-export">Animazioni all'esportazione</h3>
+<ul><li><b>Libreria Godot (MeshLibrary)</b>: l'animazione autoplay è scritta nello shader delle parti animate (un'animazione di vertex shader), così ogni cella di GridMap continua a riprodurla senza AnimationPlayer e senza costi extra. Le parti che hanno anche uno shader ricevono entrambi.</li>
+<li><b>.glb / .gltf / .blend / .fbx</b> (anche l'esportazione rapida): le parti animate diventano nodi propri con una clip di animazione glTF (chiamata <code>idle_loop</code> quando va in loop) - Godot ne crea un AnimationPlayer, Blender un'action (quelle in loop ricevono un modificatore Cycles).</li>
+<li><b>Unreal</b> e <b>.obj</b>: le parti sono esportate nella loro posa a riposo.</li></ul>
+</section>
+
+<section data-chapter="bake">
+<h2 id="bake">14. Bake AO in pixel</h2>
+<p>Quando esporti, ogni pezzo è cotto in un'unica piccola texture in pixel art (un atlante) con occlusione ambientale finta in <b>tre bande pulite</b> (nessuna / media / scura) tinte di viola. <b>Anteprima bake</b> mostra il risultato nel viewport.</p>
+<ul><li><b>Occlusione ambientale</b>, <b>Intensità AO</b> e <b>AO reach</b> (quanto lontano arrivano le ombre negli angoli).</li><li><b>Banda di contatto col suolo</b>: una banda più scura ai piedi delle pareti.</li>
+<li><b>Bake dell'ombreggiatura delle facce</b>: le sommità chiare, i dorsi più scuri, così il pezzo appare illuminato senza luci in Godot.</li><li>Colori <b>Mid / dark tint</b> e la densità in pixel (16 o 32 px/m).</li>
+<li>Le aste sottili (ringhiere, cavi, pali) non proiettano AO, così non appare mai sporco.</li></ul>
+</section>
+
+<section data-chapter="variants">
+<h2 id="variants">15. Varianti</h2>
+<img class="shot" src="img/variants.jpg" alt="Varianti">
+<p><b>✨ Varianti…</b> (scheda Libreria) crea versioni coerenti con lo stile del pezzo aperto: altri materiali di pareti o finiture, un altro stile di finestra, un negozio al piano terra (porta, vetrina, tenda), un modulo d'angolo (facciata frontale copiata sul lato destro), extra on/off, piccoli cambi di colore o uno specchio. Seleziona le regole che vuoi, <b>Genera</b>, tieni quelle che ti piacciono e aggiungile alla collezione.</p>
+<p>Le varianti mantengono tutto dentro la facciata: un nuovo stile di finestra è usato solo se entra tra gli angoli della parete e i suoi vicini, porte e vetrine sono ristrette per entrare, e le tende sono dimensionate sulla loro vetrina e inclinate lontano dalla parete. Le varianti funzionano meglio quando il pezzo è costruito da prefab e il suo box principale è contrassegnato come <b>Main body</b>.</p>
+</section>
+
+<section data-chapter="files">
+<h2 id="files">16. Salvataggio e apertura</h2>
+<p>Whisk salva come la maggior parte dei programmi:</p>
+<ul><li><b>Salva</b> (<kbd>Ctrl</kbd>+<kbd>S</kbd>): la prima volta chiede un <b>nome, una posizione e un formato</b> (progetto Whisk <code>.wsk</code> per impostazione predefinita). Dopo aggiorna semplicemente quel file. La barra superiore mostra il nome del file e <span style="color:#c08a10">● modifiche non salvate</span> quando ci sono modifiche dall'ultimo salvataggio.</li>
+<li><b>Salva con nome…</b> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>): salva con un nuovo nome o formato: <code>.wsk</code>, una collezione semplice <code>.json</code>, o una <b>copia .blend</b> (fatta dal tuo Blender; il tuo progetto resta collegato al suo .wsk).</li>
+<li>Un file <code>.wsk</code> contiene l'intera collezione: pezzi, parti, mesh modificati, pittura, le tue texture di sola collezione e i mesh importati. È JSON compresso, quindi è piccolo e può essere aperto su qualsiasi computer.</li>
+<li><b>File › Apri recenti ▸</b> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd>) elenca gli ultimi file che hai aperto e le collezioni della libreria Whisk che hai usato, con <i>Svuota l'elenco</i>.</li>
+<li><b>Apri…</b> (<kbd>Ctrl</kbd>+<kbd>O</kbd>), Apri recenti, trascinare file sulla finestra, o aprire un .wsk con Whisk.exe funzionano tutti. Per fare doppio clic sui file .wsk: clic destro su uno › Apri con › Scegli un'altra app › vai a Whisk.exe › Sempre.</li>
+<li>Ogni volta che apri un altro progetto (Apri, Apri recenti, una voce recente nella schermata iniziale, una collezione della libreria, un nuovo progetto) mentre quello attuale ha modifiche non salvate, Whisk chiede prima <b>Salva / Non salvare / Annulla</b>, come alla chiusura.</li>
+<li>Indipendentemente dai file, ogni collezione che modifichi è anche conservata nella cartella dati di Whisk (<code>%APPDATA%\Whisk\WhiskData</code>).</li></ul>
+<h3 id="autosave">Salvataggio automatico e recupero</h3>
+<ul><li>Finché hai modifiche non salvate, Whisk scrive una <b>copia di recupero</b> ogni minuto (cambiala o disattivala in <b>Preferenze › Salvataggio automatico</b>).</li>
+<li>Chiudere Whisk con modifiche non salvate chiede <b>"Salvare le modifiche prima di chiudere?"</b>: <b>Salva</b>, <b>Non salvare</b> o <b>Annulla</b>.</li>
+<li>Dopo un crash, o se hai scelto Non salvare per errore, la schermata iniziale mostra <b>⟲ Recupera l'ultima sessione</b> con il nome del progetto e l'ora: riapre quel lavoro esattamente com'era. Premi <kbd>Ctrl</kbd>+<kbd>S</kbd> per salvarlo.</li></ul>
+<img class="shot" src="img/filemenu.png" alt="Menu File" style="max-width:420px">
+<h3 id="import">Importare modelli</h3>
+<p>File › Apri, File › Importa (<kbd>Ctrl</kbd>+<kbd>I</kbd>) o trascina e rilascia. Ogni modello diventa un nuovo pezzo della collezione aperta, mantenendo la sua texture:</p>
+<ul><li><code>.glb</code>, <code>.gltf</code>, <code>.obj</code> (con il suo <code>.mtl</code> e le texture accanto) e <code>.fbx</code> sono letti direttamente.</li>
+<li><code>.blend</code>, <code>.dae</code>, <code>.stl</code> e <code>.ply</code> sono convertiti dal tuo <b>Blender</b> installato in background.</li></ul>
+</section>
+
+<section data-chapter="export">
+<h2 id="export">17. Esportazione</h2>
+<img class="shot" src="img/exportmenu.png" alt="Menu Esporta" style="max-width:460px">
+<ul><li><b>Esportazione rapida .glb</b> (<kbd>Ctrl</kbd>+<kbd>E</kbd>), come in Photoshop: cuoce il pezzo aperto e scrive <code>piece_name.glb</code> nella stessa cartella dell'ultima volta, senza domande. La prima volta chiede dove. Cambia la cartella nel menu Esporta.</li>
+<li><b>Esporta come…</b> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>): questo pezzo o l'intera collezione, come <code>.glb</code>, <code>.gltf</code> (texture incorporate), <code>.obj</code> (+ .mtl + .png), <code>.fbx</code> (texture incorporate) o <code>.blend</code> (texture impacchettate, filtro pixel-art "Closest"), più qualsiasi formato aggiunto dai plugin. Le collezioni possono essere distribuite su una griglia (comodo in Blender) o mantenute all'origine (ciò che vuole una MeshLibrary), e anche scritte come un file per pezzo.</li>
+<li><b>La finestra di esportazione</b> (Esporta come e Esporta libreria) mostra ogni scelta prima di scrivere: <b>Bake</b> dell'occlusione ambientale, la banda di contatto col suolo e l'ombreggiatura delle facce (attive o disattivate solo per questa esportazione), e <b>Materiali</b>: <i>conservali</i> (gli shader restano animati in Godot, o sono convertiti per Blender / Unreal / glTF) o <i>cuocili</i> in un'unica texture semplice che appare uguale ovunque. Quando i tuoi materiali dovessero essere convertiti (per esempio materiali .gdshader di Godot esportati in PBR di Blender), un <b>avviso giallo</b> in basso dice quali sono ricostruiti e quali cotti.</li>
+<li><b>Esporta libreria per Godot</b>: un unico <code>.glb</code> con ogni pezzo + <code>make_meshlibrary.gd</code> + un README, più <code>shaders/</code> e <code>textures/</code> quando i pezzi usano shader o animazioni idle.</li>
+<li><b>Unreal Engine 5</b> (in Esporta come): il .glb, le sue texture e <code>whisk_unreal_import.py</code>. In Unreal abilita il <i>Python Editor Script Plugin</i>, poi <b>Tools › Execute Python Script…</b> e scegli lo script: importa tutto in <code>/Game/Whisk/&lt;name&gt;</code> con impostazioni texture in pixel art (Nearest, nessun mipmap) e costruisce un materiale Unreal per ogni materiale di Whisk - l'atlante cotto (unlit o lit) e i preset shader ricostruiti come nodi Unreal.</li></ul>
+<p>Shader e animazioni sono esportati come descritto in <a href="#shader-export">Shader › Cosa succede all'esportazione</a> e <a href="#anim-export">Animazione › Animazioni all'esportazione</a>.</p>
+<img class="shot" src="img/exportas.jpg" alt="Esporta come" style="max-width:680px">
+<div class="note"><b>.fbx e .blend</b> usano il Blender installato sul tuo computer (gira in background, non si apre nessuna finestra). Whisk lo trova in <code>Program Files\Blender Foundation</code> o Steam; altrimenti scegli <b>Esporta › Percorso Blender…</b> e scegli <code>blender.exe</code>.</div>
+</section>
+
+<section data-chapter="godot">
+<h2 id="godot">18. Usare il kit in Godot</h2>
+<ol><li>Esporta la libreria nel tuo progetto, per esempio <code>res://whisk/</code>.</li><li>Apri <code>make_meshlibrary.gd</code> nell'editor di script di Godot ed eseguilo con <b>File › Run</b> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>X</kbd>). Crea <code>kit.meshlib</code> con le anteprime (e la collisione trimesh se l'hai selezionata).</li>
+<li>Dallo alla tua GridMap (Ispettore › Mesh Library) e imposta <code>cell_size = (2, 1, 2)</code>, centro cella X/Z attivo, Y disattivato.</li></ol>
+<p>Copia l'<b>intera</b> cartella di esportazione (con <code>shaders/</code> e <code>textures/</code>) in <code>res://whisk/</code>: lo script rimette i tuoi materiali shader e le animazioni idle sui mesh come ShaderMaterial, e continuano a muoversi dentro la GridMap.</p>
+<p>La pixel art ha bisogno del filtro nearest: Project Settings › Rendering › Textures › Default Texture Filter = <b>Nearest</b>. L'esportazione "Unshaded" usa <code>KHR_materials_unlit</code>, così l'aspetto cotto appare esattamente come in Whisk; deselezionala per materiali illuminati con neon brillante.</p>
+</section>
+
+<section data-chapter="level">
+<h2 id="level">19. Level Tester</h2>
+<img class="shot" src="img/level.jpg" alt="Level Tester">
+<p class="cap">Il Level Tester: un pontile autotile e due rampe a nastro trasportatore; la palette, gli strumenti e i set di autotile a destra.</p>
+<p>L'area di lavoro <b>Level Tester</b> ti lascia provare il tuo kit come sarà usato: dipingi pezzi su una griglia come una <b>GridMap</b> di Godot, poi esporta il livello. Le celle sono 2 × 1 × 2 m (il Cell size dell'intestazione), centrate in X/Z come una GridMap con <i>cell centre Y</i> disattivato. I livelli sono salvati nella collezione (diversi per collezione: l'elenco in alto).</p>
+<ul><li><b>Palette</b>: fai clic su un pezzo (cerca per nome). Un fantasma azzurro lo mostra sotto il cursore.</li>
+<li><b>Dipingi</b> <kbd>B</kbd>: fai clic o trascina. <b>Rectangle</b> <kbd>M</kbd> o <kbd>Shift</kbd>+trascina: riempie un rettangolo. <b>Erase</b> <kbd>D</kbd>, clic destro o <kbd>Ctrl</kbd>+clic. <b>Pick</b> <kbd>I</kbd>: prende il pezzo (e la sua rotazione) dal livello.</li>
+<li><b>Rotate</b> <kbd>R</kbd> (<kbd>Shift</kbd>+<kbd>R</kbd> nell'altro verso) ruota il pennello di 90°. <b>Pavimento</b> <kbd>Q</kbd> / <kbd>E</kbd> sposta lo strato di pittura giù / su di una cella (la griglia blu).</li>
+<li><b>Muovere la vista mentre costruisci</b>: <b>trascina destro orbita</b> (<kbd>Shift</kbd>+trascina destro fa pan), la rotella zooma, un clic destro senza trascinare cancella. Per guardarti intorno con il mouse sinistro, <b>tieni <kbd>Space</kbd></b> (come la mano di Photoshop) o passa allo strumento <b>Guarda intorno</b> (icona mano, <kbd>V</kbd>, <kbd>Tab</kbd> lo alterna): allora il mouse sinistro orbita e nulla viene dipinto. <kbd>F</kbd> inquadra il livello, <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> annulla/ripeti.</li></ul>
+<h3 id="autotile">Autotile</h3>
+<p>Un <b>set di autotile</b> dipinge un "materiale" (un pavimento, un pontile, una banchina) e sceglie il pezzo giusto per ogni cella dai suoi vicini sullo stesso piano: <b>Centre</b> (chiuso su tutti e 4 i lati), <b>Spigolo</b>, <b>Angolo esterno</b>, <b>Angolo interno</b>, <b>Line</b> (una striscia larga 1 cella), <b>End</b> e <b>Single</b>. È richiesto solo Centre; i ruoli mancanti ripiegano sul più vicino. Dipingi o riempi rettangoli con il set e bordi e angoli appaiono da soli; cancellare aggiorna i vicini.</p>
+<p><b>New autotile set</b> indovina i pezzi dai loro nomi (…<i>_center</i>, …<i>_edge</i> / <i>_side</i>, …<i>_corner</i>, …<i>_inner</i> / <i>_concave</i>, …<i>_end</i>, …<i>_single</i>) dal prefisso del nome che gli dai. Whisk si aspetta: il lato aperto dell'edge rivolto a <b>+Z</b>, l'angolo esterno aperto verso +Z e +X, la diagonale aperta dell'angolo interno a +X+Z, la linea aperta su +Z e −Z, l'end chiuso solo a −Z. Se i tuoi pezzi sono modellati in un altro modo, premi <b>⟳</b> accanto a un ruolo per girare quel pezzo dentro il set; il livello si ritila subito (<b>Rititra</b> rifà l'intero livello).</p>
+<h3 id="level-export">Esportare un livello</h3>
+<ul><li><b>Livello .glb…</b>: l'intero livello come un unico .glb (ogni pezzo usato cotto una volta, ogni cella un'istanza). Buono per Blender, un'occhiata veloce, o altri motori.</li>
+<li><b>Scena Godot (.tscn)…</b>: scegli una cartella; Whisk scrive <code>&lt;level&gt;.tscn</code> più l'intera <a href="#godot">esportazione MeshLibrary</a> della collezione (il .glb, <code>make_meshlibrary.gd</code>, shader, texture). Copia la cartella in <code>res://whisk/</code>, esegui <code>make_meshlibrary.gd</code> una volta (File › Run), poi apri il .tscn: contiene una <b>GridMap</b> già riempita con il tuo livello (dimensione cella, rotazioni ed elementi impostati), un sole e una camera ortografica 2.5D. Continua a dipingere in Godot da lì.</li></ul>
+<p class="note">Gli id degli elementi della GridMap seguono l'ordine dei pezzi nella collezione. Se aggiungi, elimini o riordini pezzi, esporta di nuovo il livello e la libreria insieme.</p>
+</section>
+
+<section data-chapter="updates">
+<h2 id="updates">Aggiornamenti e il Manager</h2>
+<p>Quando è disponibile una versione più recente di Whisk sul tuo canale di rilascio, la finestra iniziale dice <i>“Aggiornamento alla versione … disponibile. Vuoi installarlo subito?”</i>: <b>Installa ora</b> lo scarica da GitHub e lo installa (installer Windows, AppImage, .dmg o .deb), <b>Più tardi</b> chiede di nuovo la prossima volta, <b>Salta questa versione</b> attende la successiva. Whisk controlla una volta all'avvio (al massimo ogni 6 ore) e non fa nulla offline. Il tuo canale è <i>Stable</i>, <i>Release candidate</i> o <i>Beta</i>: una versione beta è su Beta; il <b>Kitchen Suite Manager</b> facoltativo può cambiarlo.</p><p>Il <b>Kitchen Suite Manager</b> (facoltativo) installa, aggiorna e apre ogni programma di Kitchen Suite, gestisce i loro plug-in, elenca i progetti recenti e applica un tema a tutta la suite. Personalizza tema in Whisk elenca il tema <i>Dark</i> e <i>Light</i> di ogni programma; un tema applicato dal Manager arriva qui quando torni alla finestra, e puoi comunque cambiarlo qui.</p>
+</section>
+
+<section data-chapter="report-bug">
+<h2 id="report-bug">Segnala un bug</h2>
+<p>Ogni programma di Kitchen Suite ha gli stessi tre pulsanti nell'angolo in alto a destra: <b>Claude Code</b> (il robot), <b>Segnala un bug</b> (il bug) e <b>Aiuto</b> (il punto interrogativo). <b>Segnala un bug</b> apre un breve modulo: scrivi un titolo, cosa hai fatto e cosa è successo, e premi <b>Apri su GitHub</b>. Il tuo browser apre una nuova issue su <i>github.com/notomm/kitchen-suite</i> con Whisk, la sua versione e il tuo sistema già compilati (serve un account GitHub gratuito). Nulla viene inviato finché non premi <i>Submit</i> su GitHub; <b>Copia rapporto</b> mette lo stesso testo negli appunti se preferisci inviarlo in un altro modo. Whisk aggiunge le sue informazioni di sistema (scheda grafica, area di lavoro, collezione) e i suoi errori recenti. Vuoi sistemarlo da solo? Seleziona <i>Vorrei sistemarlo io</i>: la pagina CONTRIBUTING del progetto spiega come inviare la correzione come pull request.</p>
+</section>
+
+<section data-chapter="claude-code">
+<h2 id="claude-code">20. Claude Code (MCP)</h2>
+<p>Whisk può essere pilotato da Claude Code: "crea un edificio sci-fi a tre piani con fasce di finestre al neon e esportalo nel mio progetto Godot". Fai clic su <b>Claude Code</b> nella barra superiore ed esegui una volta in un terminale il comando che mostra; poi tieni Whisk aperto e parla con <code>claude</code>. Claude può elencare e aggiungere prefab e forme, cambiare texture e colori, creare varianti, creare texture, fare screenshot, cuocere (bake), esportare in qualsiasi formato, e salvare o aprire file .wsk. Whisk ascolta solo su questo computer (127.0.0.1) con un token segreto, e puoi disattivare il bridge nella stessa finestra.</p>
+</section>
+
+<section data-chapter="plugins">
+<h2 id="plugins">21. Plugin</h2>
+<p>I plugin estendono Whisk con nuove forme, prefab, texture, comandi di menu, pannelli dell'Ispettore e formati di esportazione. Gestiscili in <b>Preferenze › Plugins</b> (o <b>Area di lavoro › Plugins…</b>): installa un singolo file <code>.js</code> o una cartella di plugin, abilita/disabilita, disinstalla, apri la cartella dei plugin, e <b>Ricarica Whisk</b> per applicare le modifiche. I comandi aggiunti dai plugin appaiono in un menu <b>Plugins ▾</b> nella barra superiore.</p>
+<div class="warn">Un plugin gira con gli stessi diritti di Whisk stesso. Installa solo plugin di persone di cui ti fidi.</div>
+<h3>Scrivere un plugin</h3>
+<p>Un plugin è una cartella con due file, installata in <code>%APPDATA%\Whisk\WhiskData\plugins\&lt;id&gt;\</code>:</p>
+<pre>hello-whisk/
+  plugin.json   { "name": "Hello Whisk", "version": "1.0.0", "description": "…", "author": "you", "main": "main.js" }
+  main.js       export function activate(whisk) { … }</pre>
+<p>Un plugin a file singolo può mettere le stesse informazioni in un commento in cima: <code>/* @whisk-plugin {"name": "My tool", "version": "1.0.0"} */</code>. L'esempio completo <b>hello-whisk</b> è nella cartella <code>plugin-examples</code> accanto a Whisk.exe: installalo con <b>Install folder…</b>.</p>
+<pre>export function activate(whisk) {
+  // a parametric shape with its own sliders (faces counter-clockwise seen from outside, metres, Y up)
+  whisk.addShape({ id: 'tube', label: 'Tube', params: { r: 0.5, wall: 0.08, h: 1, sides: 8 },
+    build: (p) => [ { v: [[x, y, z], ...], role: 'side' }, ... ] });
+  // a prefab made of normal parts
+  whisk.addPrefab({ name: 'Lamp post', cat: 'Plugins', parts: [ { shape: 'cyl', p: { r: 0.07, h: 2.6 }, pos: [0, 0, 0], mat: { tex: 'steel_dark' } } ] });
+  // a menu command
+  whisk.addMenuItem('Random hue', () => { whisk.pushUndo(); whisk.selectedParts().forEach(p => { p.mat.h = 40; whisk.updatePart(p); }); });
+}</pre>
+<h3 id="plugin-api">API dei plugin</h3>
+<table class="api"><tr><th>Membro</th><th>Descrizione</th></tr>
+<tr><td><code>version</code>, <code>plugin</code></td><td>Stringa della versione di Whisk; id e nome del tuo plugin.</td></tr>
+<tr><td><code>THREE</code></td><td>Il modulo three.js che usa Whisk (r170).</td></tr>
+<tr><td><code>addShape({id, label, params, build})</code></td><td>Nuova voce in "Aggiungi forma". <code>build(params)</code> restituisce facce <code>{v: [[x,y,z]…], role: 'side'|'top'|'bottom', map?: 'fit'}</code>. Le facce superiori usano la texture superiore della parte.</td></tr>
+<tr><td><code>addPrefab({id?, name, cat?, parts})</code></td><td>Nuovo prefab (categoria "Plugins" per impostazione predefinita). Le parti usano il formato normale delle parti: <code>{shape, p, pos, rot, mat: {tex, h, s, v, map}, cap, name}</code>. Origine = centro inferiore; i prefab di facciata hanno il retro su z = 0 e sporgono verso +Z.</td></tr>
+<tr><td><code>addTexture({id?, name, category, tile, mode, canvas, glowCanvas?})</code></td><td>Registra una texture da un canvas (16 px per metro; <code>tile</code> in metri; <code>mode</code> 'tile' o 'decal').</td></tr>
+<tr><td><code>genTiles({size, bw, bh, stagger, round, seed, fills[4], gaps[4]})</code></td><td>Il generatore di tile del kit; restituisce un canvas.</td></tr>
+<tr><td><code>addMenuItem(label, run, shortcutText?)</code></td><td>Aggiunge un comando al menu Plugins.</td></tr>
+<tr><td><code>addPanel({title, render(el)})</code></td><td>Aggiunge un pannello alla barra laterale destra; <code>render</code> è richiamato di nuovo ai cambi di selezione e alle modifiche.</td></tr>
+<tr><td><code>addExporter({id, label, ext, run})</code></td><td>Aggiunge un formato a Esporta come. <code>run({scene, items, baseName, THREE})</code> restituisce <code>[{name, data}]</code> (data = stringa, ArrayBuffer o Blob). <code>items</code> sono i mesh cotti (<code>{name, mesh, res}</code>).</td></tr>
+<tr><td><code>on(event, fn)</code></td><td>Eventi: <code>changed</code>, <code>selection</code>, <code>piece</code>, <code>editmode</code>, <code>shading</code>, <code>mode</code>.</td></tr>
+<tr><td><code>collection</code>, <code>piece</code>, <code>selectedParts()</code></td><td>La collezione aperta, il pezzo aperto e le parti selezionate (oggetti semplici che puoi cambiare).</td></tr>
+<tr><td><code>addPart(shape, {params, pos, rot, texture, top_texture, name})</code></td><td>Aggiunge una parte al pezzo aperto e la restituisce.</td></tr>
+<tr><td><code>pushUndo()</code>, <code>updatePart(part)</code>, <code>refresh()</code></td><td>Chiama <code>pushUndo()</code> prima di cambiare parti, <code>updatePart()</code> dopo averne cambiata una, <code>refresh()</code> dopo modifiche grandi.</td></tr>
+<tr><td><code>textures</code>, <code>prefabs()</code></td><td>Tutte le texture per id; tutti i prefab.</td></tr>
+<tr><td><code>bake(piece?)</code>, <code>exportAs(opts, path?)</code>, <code>saveFile(name, data)</code></td><td>Cuoci un pezzo (restituisce geometria + atlante), esegui un'esportazione, o lascia che l'utente salvi un file.</td></tr>
+<tr><td><code>toast(msg)</code>, <code>ask(title, fields)</code>, <code>confirm(msg)</code></td><td>Messaggi e piccole finestre di dialogo.</td></tr></table>
+<p>I plugin sono moduli ES caricati da <code>app://whisk/plugins/&lt;id&gt;/</code>: puoi fare <code>import</code> di altri file dalla tua cartella con percorsi relativi. Gli errori sono mostrati come messaggio e nella console per sviluppatori (<kbd>F12</kbd>).</p>
+</section>
+
+<section data-chapter="shortcuts">
+<h2 id="shortcuts">22. Scorciatoie da tastiera</h2>
+<table><tr><th>Ovunque</th><th></th></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td><td>Salva / Salva con nome</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd>, <kbd>Ctrl</kbd>+<kbd>N</kbd>, <kbd>Ctrl</kbd>+<kbd>I</kbd></td><td>Apri, nuovo progetto (schermata iniziale), importa modelli</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>E</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd></td><td>Esportazione rapida .glb / Esporta come</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Annulla, ripeti</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>,</kbd>, <kbd>F1</kbd>, <kbd>F12</kbd></td><td>Preferenze, manuale, strumenti per sviluppatori</td></tr><tr><td><kbd>T</kbd>, <kbd>N</kbd></td><td>Dock sinistro / destro</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>1</kbd>…<kbd>9</kbd></td><td>Schede delle aree di lavoro 1…9 (Ctrl+tastierino mantiene le viste opposte)</td></tr>
+<tr><td><kbd>Tab</kbd>, <kbd>B</kbd>, <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Modalità Modifica on/off, Pittura texture, aggancio on/off</td></tr><tr><td><kbd>G</kbd> <kbd>R</kbd> <kbd>S</kbd> poi <kbd>X</kbd>/<kbd>Y</kbd>/<kbd>Z</kbd>, un numero</td><td>Sposta, ruota, scala con il mouse; blocca un asse; valore esatto (Ctrl inverte l'aggancio)</td></tr><tr><td><kbd>Z</kbd>, <kbd>Shift</kbd>+<kbd>Z</kbd>, <kbd>Alt</kbd>+<kbd>Z</kbd></td><td>Cicla shading, wireframe, X-ray (Modalità Modifica)</td></tr>
+<tr><td><kbd>1</kbd> <kbd>3</kbd> <kbd>7</kbd> <kbd>9</kbd> <kbd>5</kbd>, <kbd>F</kbd></td><td>Viste (tastierino in Modalità Modifica), prospettiva/orto, inquadra la selezione</td></tr>
+<tr><th>Modalità oggetto</th><th></th></tr>
+<tr><td><kbd>G</kbd> <kbd>R</kbd> <kbd>S</kbd></td><td>Sposta, ruota, scala (seguono il mouse)</td></tr><tr><td><kbd>Shift</kbd>+<kbd>D</kbd>, <kbd>X</kbd>, <kbd>M</kbd>, <kbd>H</kbd></td><td>Duplica, elimina, specchia X, nascondi</td></tr>
+<tr><td><kbd>A</kbd>, <kbd>Alt</kbd>+<kbd>A</kbd>, <kbd>Ctrl</kbd>+<kbd>G</kbd>, <kbd>Esc</kbd></td><td>Seleziona tutto, niente, raggruppa, deseleziona</td></tr><tr><td><kbd>Shift</kbd>+<kbd>G</kbd>, doppio clic</td><td>Seleziona simili (stessa texture / shader), seleziona l'intero gruppo (o una parte in modalità Groups)</td></tr><tr><td><kbd>Ctrl</kbd>+<kbd>A</kbd></td><td>Menu Applica trasformazioni</td></tr>
+<tr><th>Modalità Modifica</th><th></th></tr>
+<tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>Selezione vertice, spigolo, faccia</td></tr><tr><td><kbd>E</kbd>, <kbd>I</kbd>, <kbd>Ctrl</kbd>+<kbd>B</kbd>, <kbd>Ctrl</kbd>+<kbd>R</kbd></td><td>Extrude, inset, bevel, loop cut</td></tr>
+<tr><td><kbd>M</kbd>, <kbd>F</kbd>, <kbd>X</kbd>, <kbd>Alt</kbd>+<kbd>N</kbd></td><td>Merge, make face, elimina, flip normals</td></tr><tr><td><kbd>A</kbd>, <kbd>Alt</kbd>+<kbd>A</kbd>, <kbd>Ctrl</kbd>+<kbd>I</kbd>, <kbd>Ctrl</kbd>+<kbd>L</kbd>, <kbd>B</kbd></td><td>Tutto, niente, inverti, collegati, selezione a riquadro</td></tr>
+<tr><td>Mentre gira uno strumento</td><td>Mouse = quantità, digita un numero, <kbd>Ctrl</kbd> = aggancio a 1 px, clic/<kbd>Enter</kbd> OK, <kbd>Esc</kbd>/clic destro annulla</td></tr>
+<tr><td><kbd>G</kbd>/<kbd>R</kbd>/<kbd>S</kbd> + <kbd>Z</kbd> <kbd>Z</kbd></td><td>Trasforma lungo la normale della selezione</td></tr><tr><td><kbd>H</kbd>, <kbd>Shift</kbd>+<kbd>H</kbd>, <kbd>Alt</kbd>+<kbd>H</kbd></td><td>Nascondi selezionati, nascondi non selezionati, rivela (solo Modalità Modifica)</td></tr>
+<tr><th>Area di lavoro Animation</th><th></th></tr>
+<tr><td><kbd>Space</kbd>, <kbd>Home</kbd>, <kbd>Shift</kbd>+frecce</td><td>Riproduci / pausa, vai all'inizio, avanza</td></tr><tr><td><kbd>I</kbd>, <kbd>Delete</kbd></td><td>Inserisci chiavi per le parti selezionate, elimina la chiave selezionata</td></tr>
+<tr><td><kbd>G</kbd> <kbd>R</kbd> <kbd>S</kbd> con Chiave automatica</td><td>Registra una chiave alla testina</td></tr>
+<tr><th>Area di lavoro Shading (editor di codice)</th><th></th></tr><tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd>, <kbd>Tab</kbd></td><td>Aggiorna subito l'anteprima, rientra</td></tr>
+<tr><th>Level Tester</th><th></th></tr>
+<tr><td><kbd>B</kbd> <kbd>M</kbd> <kbd>D</kbd> <kbd>I</kbd>, clic destro</td><td>Paint, rettangolo, erase, pick; il clic destro cancella</td></tr><tr><td>Trascina destro, tieni <kbd>Space</kbd>, <kbd>V</kbd> / <kbd>Tab</kbd></td><td>Orbita mentre costruisci, guarda intorno con il mouse sinistro, strumento Guarda intorno</td></tr><tr><td><kbd>R</kbd> / <kbd>Shift</kbd>+<kbd>R</kbd>, <kbd>Q</kbd> / <kbd>E</kbd>, <kbd>F</kbd></td><td>Ruota il pennello, piano giù / su, inquadra il livello</td></tr>
+<tr><th>Editor texture</th><th></th></tr>
+<tr><td><kbd>P</kbd> <kbd>E</kbd> <kbd>F</kbd> <kbd>L</kbd> <kbd>R</kbd> <kbd>C</kbd> <kbd>T</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>I</kbd></td><td>Pencil, gomma, riempi, linea, rettangolo, cerchio, triangolo, stella, dither, contagocce</td></tr><tr><td><kbd>Shift</kbd>+frecce</td><td>Sposta la texture di 1 px</td></tr></table>
+</section>
+
+<section data-chapter="trouble">
+<h2 id="trouble">23. Risoluzione dei problemi</h2>
+<table><tr><th>Problema</th><th>Soluzione</th></tr>
+<tr><td>Le texture appaiono sfocate in Godot</td><td>Imposta il filtro texture predefinito su Nearest (Project Settings › Rendering › Textures), o sui materiali importati.</td></tr>
+<tr><td>L'esportazione .fbx / .blend è in grigio</td><td>Whisk non ha trovato Blender: Esporta › Percorso Blender… e scegli blender.exe.</td></tr>
+<tr><td>Trascinare una texture non fa nulla</td><td>Lasciala su una parte nella vista 3D (riceve un contorno arancione). I mesh importati mantengono la propria texture e non accettano texture.</td></tr>
+<tr><td>Una faccia sembra mancante dopo la modifica</td><td>Probabilmente è rivolta verso l'interno: selezionala e premi <kbd>Alt</kbd>+<kbd>N</kbd> (Flip normals).</td></tr>
+<tr><td>Le ventole del computer diventano rumorose</td><td>La vista 3D si ridisegna solo mentre ci lavori (circa 30 volte al secondo quando shader o animazioni animati sono a schermo, due volte al secondo altrimenti, più lentamente quando Whisk è in background). Se è comunque rumoroso, passa il viewport a <b>Solid</b> mentre costruisci (gli shader si mettono in pausa lì).</td></tr>
+<tr><td>L'icona dell'exe è ancora quella vecchia in Esplora file</td><td>L'exe contiene davvero la nuova icona, ma Windows conserva una cache delle icone per percorso di file. Ogni versione si decomprime nella propria cartella (per esempio "Whisk 1.0.0-beta.1"), quindi il percorso è nuovo ed Esplora legge la nuova icona. Altrimenti decomprimi in una <b>nuova</b> cartella (o rinomina la cartella), o ricostruisci la cache: chiudi le finestre di Esplora e esegui <code>ie4uinit.exe -show</code> in un prompt dei comandi (o riavvia il PC). I collegamenti aggiunti alla barra delle applicazioni devono essere rimossi e riaggiunti.</td></tr>
+<tr><td>Aprire un altro progetto perde le mie modifiche?</td><td>No: Whisk chiede prima di salvare, ogni volta che il progetto aperto ha modifiche non salvate. La copia in libreria di una collezione è sempre salvata automaticamente, quindi "Non salvare" salta solo la scrittura del file .wsk (viene conservata una copia di recupero).</td></tr>
+<tr><td>Uno shader mostra "Error on line …"</td><td>Il codice non compila: la riga è rossa nell'editor. Gli shader con errori ripiegano sulla texture semplice nella vista 3D e all'esportazione.</td></tr>
+<tr><td>Gli shader non si muovono in Godot</td><td>Copia le cartelle shaders/ e textures/ accanto al .glb ed esegui di nuovo make_meshlibrary.gd (il solo .glb ha texture semplici).</td></tr>
+<tr><td>Il browser godotshaders.com non trova nulla</td><td>Richiede l'app desktop e una connessione internet. Se il sito è cambiato, incolla il link dello shader, o copia il suo codice in uno shader in codice.</td></tr>
+<tr><td>Il loop cut si ferma presto</td><td>I loop cut viaggiano solo attraverso facce a quattro lati; si fermano a triangoli e facce con più lati (come in Blender).</td></tr>
+<tr><td>La pittura è sparita</td><td>La pittura è cancellata quando la dimensione di una parte cambia, perché i suoi pixel non si allineano più.</td></tr>
+<tr><td>Un plugin non parte</td><td>Controlla Preferenze › Plugins per l'errore, e la console (<kbd>F12</kbd>). Fai clic su Ricarica Whisk dopo le modifiche.</td></tr>
+<tr><td>Claude Code dice che Whisk non è in esecuzione</td><td>Apri prima Whisk, controlla che il bridge sia attivo (finestra Claude Code), poi riprova.</td></tr>
+<tr><td>Dove sono i miei dati?</td><td><code>%APPDATA%\Whisk\WhiskData</code> (collezioni, le tue texture e prefab, impostazioni, plugin). Libreria › Folder la apre.</td></tr></table>
+<p class="cap" style="margin-top:40px">Whisk 1.0.0-beta.1 · © Tommaso Monaco e i contributori di Kitchen Suite · software libero sotto GNU GPL v3.0 o successiva (<code>LICENSE.txt</code>, eccezione per i plug-in in <code>PLUGIN-EXCEPTION.txt</code>)</p>
+</section>

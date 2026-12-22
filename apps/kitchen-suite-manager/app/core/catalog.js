@@ -46,12 +46,12 @@ function create({ cacheFile, fetchImpl, updates }) {
 
   /** The newest release of one program for a channel and computer → { version, tag, url, asset } or null. */
   function latest(cat, app, channel, key) {
-    return updates.pick(cat.releases || [], { name: app.name, version: '0.0.0-0', channel, key, appImage: key.startsWith('linux') }) || null;
+    return updates.pick(cat.releases || [], { name: app.name, version: '0.0.0-0', channel, key, appImage: key.startsWith('linux'), portable: true }) || null;   // the Manager unpacks: never the installer
   }
   /** A specific version (for Repair). */
   function exact(cat, app, version, key) {
     const r = (cat.releases || []).find((x) => String(x.tag_name).replace(/^v/, '') === version); if (!r) return null;
-    const want = updates.assetCandidates(app.name, version, key, { appImage: key.startsWith('linux') });
+    const want = updates.assetCandidates(app.name, version, key, { appImage: key.startsWith('linux'), portable: true });
     const a = want.map((n) => r.assets.find((x) => x.name === n)).find(Boolean);
     return a ? { version, tag: r.tag_name, url: r.html_url, asset: { name: a.name, url: a.browser_download_url, size: a.size } } : null;
   }

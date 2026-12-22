@@ -1,0 +1,114 @@
+<h2>6. Running a test</h2>
+<p>The <b>Run</b> panel starts and stops the run.</p>
+<h3 id="run-status">Run status</h3>
+<p>The top shows the state (<i>Ready</i>, <i>Not ready</i>, <i>Ready to continue</i>, <i>Running</i>), the timer and the length of the run. Under the buttons, red boxes list what stops a run (no build, no input device ticked, an empty custom key list, a wrong environment line, a foreign build with Native only) and orange boxes list what is worth knowing. The pill in the top bar shows the same state.</p>
+<ul><li><b>Start Run</b> (<kbd>Space</kbd>): starts the run. With a recovered run the button says <b>Continue run</b>.</li>
+<li><b>Stop</b> (<kbd>Space</kbd> while running): ends the game cleanly and releases every key and mouse button Colander holds, immediately.</li></ul>
+<p>The summary lists the build, the mode (native or VM), the duration, the input, what is captured, the seed and the Run Bundle folder. <b>Open log</b> and <b>Recording folder</b> open the last run’s files; <b>Open Run Bundles folder</b> opens the folder of all runs.</p>
+<h3 id="launching">How Colander starts the game</h3>
+<ul><li>The game starts in its own folder (or the <b>Working folder</b> of the Advanced view) with your arguments and environment variables.</li>
+<li><b>macOS disk images</b> are opened read-only without Finder, the app inside runs, and the image is closed at the end.</li>
+<li><b>Linux programs</b> that are not marked executable are marked (<code>chmod +x</code>), and the Console says so.</li>
+<li>When the time is up, or on <b>Stop</b>, Colander asks the game to close (like closing its window). If it is still there after 3 seconds, Colander ends it, together with anything it started. When Colander closes, the game is always ended too: it never keeps running on its own.</li>
+<li>While a run is going the setup is locked; the last-run record is updated every 5 seconds, so even if Colander itself crashes the run can be continued.</li></ul>
+<figure><img src="img/running.jpg" alt=""><figcaption>A run in progress: the timer, the game’s output in the Console.</figcaption></figure>
+<h3 id="input-how">How the random input reaches the game</h3>
+<table>
+<tr><th>System</th><th>How</th><th>What you may need</th></tr>
+
+<tr><td>Windows</td><td>A small helper (Windows PowerShell + Win32 SendInput, with scan codes so DirectInput and raw-input games see the keys) starts with the run.</td><td>Nothing. Some antivirus programs look twice at a script that sends input: allow Colander if yours asks.</td></tr>
+
+<tr><td>macOS</td><td>A small helper run by macOS’s own osascript posts Quartz mouse and keyboard events.</td><td>The first time, allow Colander in System Settings › Privacy &amp; Security › Accessibility, then start the run again.</td></tr>
+
+<tr><td>Linux</td><td>xdotool (X11 test events). Games under Wine work the same way.</td><td>xdotool (<code>sudo apt install xdotool</code>) and an X11 session; on Wayland only games running under XWayland can get input.</td></tr>
+</table>
+<ul><li>Colander finds the game’s window from the game’s process and everything it started (launchers, child processes), and picks the biggest visible window.</li>
+<li><b>Safe zone</b>: before <i>every</i> action Colander checks that the game is the window in front. If not, it lets go of every key and button, brings the game back to the front (once a second), and sends nothing until the game is in front again. After three failed tries the Console says input is paused.</li>
+<li>Pointer positions stay inside the window’s client area, away from the edges by the <b>edge margin</b>. Until the game’s window appears, no input is sent.</li>
+<li>Through WSL or a VirtualBox VM, Colander can’t reach the game’s window yet: those runs only watch the game (exit codes, output).</li>
+</ul>
+<h3 id="gamepad">Gamepad input</h3>
+<p>With <b>Gamepad</b> ticked, Colander plugs in a virtual Xbox 360 controller for the run and presses its buttons (A, B, X, Y, bumpers, stick clicks, Back, Start; never the Guide button), the d-pad, the sticks and the triggers. Every engine reads it like a real pad. It is unplugged at the end, and every button and stick is released on Stop and on quit.</p>
+<table>
+<tr><th>System</th><th>What it needs</th><th>Status</th></tr>
+
+<tr><td>Windows</td><td>The free <b>ViGEmBus</b> driver (github.com/nefarius/ViGEmBus/releases; install, then restart). Colander talks to it directly: nothing else to install.</td><td>Preferences › Virtual gamepad says whether it is installed.</td></tr>
+
+<tr><td>Linux</td><td>Write access to <code>/dev/uinput</code> and python3. For example a udev rule: <code>KERNEL=="uinput", MODE="0660", GROUP="input"</code>, then join the input group and log in again; <code>sudo modprobe uinput</code> if the device is missing.</td><td>Preferences says what is missing.</td></tr>
+
+<tr><td>macOS</td><td>Not possible without a third-party driver.</td><td>Gamepad actions are skipped.</td></tr>
+</table>
+<p>Gamepad actions stay in the numbered input stream even when the pad is missing (they are skipped), so the same seed gives the same inputs on a computer that has the driver. The ViGEmBus project is no longer developed by its author but still installs and works on Windows 10 and 11.</p>
+<h3 id="freeze">How freezes and crashes are detected</h3>
+<table>
+<tr><th>Detected as</th><th>When</th></tr>
+
+<tr><td>crash</td><td>The game exits with an error code or a signal, or (Windows) Windows Error Reporting shows “… has stopped working” for it.</td></tr>
+
+<tr><td>freeze</td><td>Windows marks the window “Not responding” for longer than the <b>freeze timeout</b> (Advanced view, 10 s by default).</td></tr>
+
+<tr><td>freeze</td><td>The game uses no CPU and prints nothing for longer than the freeze timeout: everything is waiting (a deadlock).</td></tr>
+
+<tr><td>freeze</td><td>The game is suspended, or its window disappeared while its processes keep running.</td></tr>
+</table>
+<p>A frozen or crashed game is closed (forcefully after 3 seconds, together with its error dialog) and the run ends with that result.</p>
+<div class="warn">On macOS and Linux there is no “Not responding” signal Colander can read: a game stuck in an endless loop (100 % CPU, window not updating) shows up as a still picture (see <a href="#still">the recording</a>).</div>
+<h3 id="errors">Error lines</h3>
+<p>Lines in the game’s output that look like errors (exception, fatal, assertion failed, panic, segmentation fault, stack trace, unhandled, crash, <code>error:</code>) are listed in <b>Events</b> (the first 30) and counted in the Report. They don’t end the run.</p>
+<h3 id="stopping">Stopping a run</h3>
+<p>Random input takes over the mouse and keyboard, so stopping must work even when you can't reach Colander’s window. There are three ways, all instant:</p>
+<ul><li><b>Move the mouse or press any key</b> (Windows). Colander can tell your input from its own, and stops as soon as you touch anything. In Debug Options › Input fuzzing › <b>When I use the PC</b> you can choose <b>Pause until I’m away 10 s</b> instead (the random input waits and goes on 10 seconds after you stop), or <b>Keep going</b>.</li>
+<li><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd> anywhere, even while the game has the keyboard (<kbd>Cmd</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd> on a Mac). Colander itself never holds two of Shift / Ctrl / Alt at once, so it can't press this by accident. On macOS and Linux this is the way to stop.</li>
+<li><b>Stop Run</b> in the Run panel, or <kbd>Space</kbd> when Colander’s window is in front.</li></ul>
+<p>Alt+F4 doesn’t stop a run: the random input keeps the game in front and can press keys at the same time. Use one of the ways above.</p>
+<p>Stopping always releases every key and button, closes the game and saves its Run Bundle. If Ctrl+Alt+S doesn’t react at once, press it again: the random input may have let go of Ctrl or Alt at that very moment.</p>
+<h3 id="pause">Pause and Resume</h3>
+<p><b>Pause</b> in the Run panel, or <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>P</kbd> anywhere, stops the input at once: every held key and button is released and the run’s clock stops. The game keeps running and crashes and freezes are still watched. <b>Resume</b> (or Ctrl+Alt+P again) carries on from the same place in the seeded action stream, so the run stays repeatable. Paused time isn’t counted in the run’s length (the summary says how long it was paused). While paused, moving your mouse doesn’t stop the run.</p>
+<h3 id="overlay">The label at the top of the screen</h3>
+<p>While random input runs, a small dark label sits at the top centre of every screen: <i>“Colander is using your computer · move your mouse or press Ctrl+Alt+S to quit”</i> (it shows the keys that work on your system). Its dot pulses copper, and turns grey when the run is paused. Clicks go straight through it and it never takes the focus. On Windows and macOS it is kept out of the recording; on Linux it can appear at the top of the video when the game is there. Switch it off in Preferences.</p>
+<h3 id="apps">Testing applications, not games</h3>
+<p>Colander is made for games. It can test any program, but in a program that works with files (Blender, Krita, an office program, an Electron app like Spatula) random clicks reach real menus. To protect your work:</p>
+<ul><li>Before the first run of such a program Colander shows what can happen and what to do. Tick <b>Don’t ask again for this program</b> once you have set it up safely.</li>
+<li>Save and open shortcuts are never pressed, and when a <b>Save</b>, <b>Open</b> or other dialog of the program comes to the front, input pauses and Colander closes the dialog without choosing anything (like Cancel, Windows).</li>
+<li>A click on <b>File › Save</b> or on a recent file inside the program’s own menu can still open or change files. Test with <b>copies</b> of your files, a fresh project, a second Windows user or a virtual machine.</li></ul>
+<figure><img src="img/app-warning.jpg" alt=""><figcaption>The warning before the first run of an application.</figcaption></figure>
+<div class="tip"><b>If a file was overwritten</b>: many programs keep the previous version. Blender keeps <code>name.blend1</code> next to <code>name.blend</code>: rename it to <code>.blend</code> (keep a copy of the current one first). Blender’s <b>File › Recover › Auto Save</b> has more.</div>
+<h3 id="already-open">When the program is already open</h3>
+<p>Colander starts its own copy of the program. If it is already running, Colander asks you to save your work and close it first. Programs that allow only one copy (most Electron apps, many launchers) hand over to the copy that is open and quit at once, so the test would end after a second while the program stays on screen. If a run still ends like that, the report says so in plain words.</p>
+<h3 id="screens">Running on another screen</h3>
+<p>With two or more screens, Debug Options › Launch flags shows <b>Run on screen</b>: Colander moves the game’s window to that screen as soon as it opens (Windows and Linux; on a Mac move it yourself). Then you can watch the test there while you read Colander on the other screen.</p>
+<p>A computer has only one mouse pointer and one keyboard focus, so you can’t use the PC normally while the random input runs: the input needs the game in front. If you want to keep working, run the test in a virtual machine (VirtualBox, Hyper-V) or on another computer, or choose <b>Pause until I’m away 10 s</b> so the test only runs while you’re away.</p>
+<h3 id="notifications">When a run ends</h3>
+<p>Colander plays a short sound when a run ends (two rising notes when it passed, two falling notes for a crash, freeze or a failed start). If you are in another window, it also shows a system notification with the result and flashes its taskbar button; click the notification to go to the report. Both can be switched off in Preferences.</p>
+<h3 id="quit">Quitting during a run</h3>
+<p>If you close Colander while a run is going, it asks: <i>“A test run is still in progress. Are you sure you want to quit?”</i></p>
+<ul><li><b>Cancel</b> keeps the run going.</li><li><b>Stop &amp; Quit</b> ends the game cleanly, releases every key and button, keeps the run as the last run (with the time reached) and closes Colander.</li></ul>
+<figure><img src="img/quit-dialog.jpg" alt=""><figcaption>The question when closing during a run.</figcaption></figure>
+<h3 id="bundle">Run Bundles</h3>
+<p>Every run is saved as a folder in the Run Bundles folder (Debug Options › Capture; <code>Documents\Colander Runs</code> by default), named after the build, the date and the result, for example <code>NeonBazaar 2026-12-19 14.02.11 - crash</code>. It is a plain folder you can zip and send to a teammate.</p>
+<table>
+<tr><th>File</th><th>What it is</th></tr>
+
+<tr><td>video.mp4</td><td>The recording of the game window (H.264). It is written so that it plays even if Colander or the computer stops in the middle.</td></tr>
+
+<tr><td>screenshot.png</td><td>The last picture before the game crashed, froze or ended.</td></tr>
+
+<tr><td>run.log</td><td>Everything the game printed (stdout, stderr) and what Colander did, with times from the start of the run. Written as the run goes.</td></tr>
+
+<tr><td>inputs.csv</td><td>Every random input: time (ms from the start, the same clock as run.log and the video), its number, mouse or key, what. Use it to see what the monkey did just before a crash.</td></tr>
+
+<tr><td>telemetry.csv</td><td>CPU (%) and memory (MB) of the game’s processes, when telemetry is on.</td></tr>
+
+<tr><td>summary.txt</td><td>The result in plain words: build, result, exit, duration, seed, input range, error lines, CPU and memory, events.</td></tr>
+
+<tr><td>summary.json</td><td>The same for scripts (<code>"format": "colander-run"</code>), with every option of the run.</td></tr>
+</table>
+<p>The Report panel opens each file; the Run panel has <b>Open log</b> and <b>Open video</b> for the last run.</p>
+<h3 id="preview">Preview</h3>
+<p>The <b>Preview</b> panel (next to Debug Options; Colander switches to it when a run starts) shows a live copy of the game window, two pictures a second, with the state, the time, the inputs sent and CPU / RAM under it. <b>Text/Logs only</b> hides the picture and shows the latest lines of the Console instead (lighter: no pictures are sent). The game always keeps its own window: putting a game’s window inside Colander would break its keyboard focus and screen scaling, so Colander shows a copy instead.</p>
+<figure><img src="img/preview.jpg" alt=""><figcaption>The Preview panel during a run.</figcaption></figure>
+<h3 id="recording">How the recording works</h3>
+<p><b>Record video</b> (the switch in the Run panel, or Debug Options › Capture) turns the video on or off. Colander films the game window’s area with ffmpeg as soon as the window appears (the whole screen if there is no window after 10 seconds, and for runs through WSL or a VM). On Windows ffmpeg comes with Colander; on macOS and Linux Colander uses the system’s ffmpeg (<code>brew install ffmpeg</code>, <code>sudo apt install ffmpeg</code>). macOS asks once for the Screen Recording permission. With video off but the screenshot on, Colander films at 2 frames per second only to keep the last picture, then deletes that film.</p>
+<p>When the game’s window moves or changes size (for example from windowed to fullscreen), Colander waits until it settles and goes on filming the new area in the next file: <code>video.mp4</code>, <code>video-2.mp4</code>… The random input always uses the window’s current position.</p>
+<div class="warn">When the game fills a whole screen, Colander warns that it may be in exclusive fullscreen: exclusive-fullscreen DirectX games can record black or frozen on Windows. Windowed or borderless fullscreen works best.</div>
+<p id="still">While it films, Colander also watches whether the picture changes. A picture that stays the same for the freeze timeout is noted in Events (<span class="badge freeze">still</span>), and on macOS and Linux it is the only sign of a game stuck in an endless loop. Tick <b>End the run when the picture stays still</b> (Advanced) to treat it as a freeze.</p>

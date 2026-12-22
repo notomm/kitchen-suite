@@ -28,6 +28,7 @@ const plugins = require('./plugins');
 const updates = require('./updates');
 const themes = require('./themes');
 const i18n = require('./i18n');
+const exportjob = require('./exportjob');
 const { pathToFileURL } = require('url');
 const osm = require('os');
 
@@ -40,6 +41,8 @@ function install(o) {
   if (!o.id || !o.name) throw new Error('suite-core install() needs id and name.');
   const id = o.id, name = o.name, version = o.version || app.getVersion();
   const appUserModelId = o.appUserModelId || branding.appUserModelId(id);
+  // started by another tool to export a project (docs/EXPORT_JOBS.md): hidden windows, own profile, kitchen:job:* IPC
+  const exportJob = o.exportJobs === false ? null : exportjob.setup({ app, ipcMain, id, version });
   const P = () => paths.all(name, { electronApp: app });
   const sc = () => ({
     id, name, description: o.description || name, appUserModelId, shell,
@@ -68,6 +71,9 @@ function install(o) {
 
   const api = {
     id, name, version, appUserModelId,
+    /** The export job this run was started for (docs/EXPORT_JOBS.md), or null. Skip the single-instance lock, MCP and
+     *  start-up questions when it is set. */
+    exportJob,
     /** Translate a key ("menu.edit" or "<app>:key") in the program's language. */
     t: tr,
     /** The language this program shows: { locale, dir, native, missing }. */

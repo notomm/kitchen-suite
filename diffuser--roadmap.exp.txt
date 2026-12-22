@@ -1,0 +1,29 @@
+<h2 id="roadmap" class=""><span class="n">58.</span>Roadmap</h2><table><thead>
+<tr><th>Version</th><th>What it adds</th></tr>
+</thead><tbody>
+<tr><td>0.1</td><td>App, .dfsr projects, viewport, .blend / .wsk / model import, AnimationPlayer timeline.</td></tr>
+
+<tr><td>0.2</td><td>GPUParticles3D 1:1 with attractors and colliders, Blender- and Houdini-style node graphs, .gdshader materials, Build for Godot / Unreal / Blender, the path tracer with AI denoising, Rendering workspace, imported animations.</td></tr>
+
+<tr><td>0.3</td><td>Gas and fire simulations, the Bake panel, light maps with bounce light and the Baked lighting engine, exports to Godot, Unreal, Blender, Houdini and glTF with a conversion plan, .vdb import.</td></tr>
+
+<tr><td>0.4</td><td>Video renders (MP4, WebM, GIF, PNG sequences, flipbooks) with the Material, Baked lighting, Path tracer and Cycles engines, persistent data between frames, motion blur.</td></tr>
+
+<tr><td>0.5</td><td>The Fluid Update: FLIP liquids with a live preview and smooth bakes, seven presets, inflows and drains, white water, liquid materials, exports (Godot, glTF, Blender, Houdini, Unreal, FBX, .vdb level sets); automatic colliders for liquids, gas and particles; the check before baking.</td></tr>
+
+<tr><td>0.6</td><td>Quick FX: a workspace of one-click game effects in Pixel and Hi-bit styles (healing aura, explosion, fire burst, magic shield, sparkles, smoke puff, hit impact, poison cloud, water splash, level up, coins, dust), live tweaks, built-in pixel sprites, sprite upload and a sprite editor with frames, one-click Godot 3D/2D export; sprite sheets and pixel snap for every particle effect.</td></tr>
+
+<tr><td>0.7</td><td>HDRI environments (15 built-in CC0 HDRIs and your own .hdr / .exr, with energy, rotation, blur and visibility) in every engine and export; ambient occlusion, screen-space reflections, height fog and depth of field (click-to-focus, focus target, f-stop, transitions) in Material shading, renders and videos, exported to Godot's Environment and CameraAttributes.</td></tr>
+
+<tr><td>0.8</td><td>Interoperability: smart .wsk import (kit library and level separately, refuses files without meshes), Whisk kits in Assets with drag-and-drop placement, export back to .wsk, animation import from .blend (every action, armatures, shape keys, the scene timeline, with a report of what is not carried).</td></tr>
+
+<tr><td>0.9</td><td>Materials: a full PBR material on every mesh (maps for colour, metal, roughness, ORM, normal, height, AO, emission; transparency, refraction, clear coat), a material library per project, Extract materials from models (Blender displacement included), texture-set import, .dmat files, materials exported to Godot, Blender and Unreal; the PBR Maker add-on with presets, My library and drag-and-drop onto meshes; library materials as liquid surfaces.</td></tr>
+
+<tr><td>0.10</td><td>Rendering: OSPRay, Appleseed and LuxCoreRender compared; LuxCoreRender built in as a fifth engine (CPU/GPU, bidirectional, caustics, displacement, OIDN), no Blender needed; Cycles kept.</td></tr>
+
+<tr><td>0.11</td><td>Simulation: liquids in real units (viscosity Pa·s, density, surface tension) with measured presets for water, milk, oil, syrup, honey, mud, molten steel and lava, a real-size Scale, your own saved presets, and the matching PBR materials.</td></tr>
+
+<tr><td>0.12</td><td>Game engine renders: cutscenes, backgrounds, flipbook textures and 360° HDR environment panoramas for Godot 4 and Unreal Engine 5 (Ogg Theora and HAP through a bundled FFmpeg, MP4, PNG and EXR sequences with alpha), each with a Godot scene or an Unreal import script.</td></tr>
+
+<tr><td>0.13 (this one)</td><td>World authoring: a World workspace with a Lighting panel (every light, light rigs, global illumination: VoxelGI, SDFGI, light maps), Adjustments, Godot post-processing shaders on the whole picture (godotshaders.com, files, pasted code; license and author kept), sky shaders; the world exported to Godot 1:1 and to Unreal as a Post Process Volume, height fog, Sky Light and Lumen, with what can't carry over flagged. Update 6: Godot shaders translated to Unreal materials (HLSL Custom nodes) and particles exported as live Niagara systems from a Diffuser template, each with the baked export as fallback or by choice.</td></tr>
+</tbody></table>

@@ -1,0 +1,18 @@
+<h2 id="blender" class=""><span class="n">33.</span>Blender files</h2>
+<p>Diffuser uses <b>your own Blender</b> (3.6 or newer) to read <code>.blend</code> files: it opens the file in the background, without a window, and exports a glTF copy that Diffuser shows. Diffuser looks for Blender in <i>Program Files\Blender Foundation</i> and in Steam; if it is somewhere else, <a href="#preferences">Preferences ▸ Files &amp; Blender ▸ Choose blender.exe…</a></p>
+
+<ul><li>Modifiers and Geometry Nodes are applied: you get the final mesh.</li>
+
+<li>Materials keep base colour, metallic, roughness, normal and emission maps. Procedural shader nodes become plain colours.</li>
+
+<li>Particles, simulations and Grease Pencil are not brought in (simulations come in at the current frame). Volumes: export them from Blender as .vdb and import that.</li>
+</ul>
+<div class="sub" id="import-spat"><h3>Spatula projects (.spat)</h3><p>A Spatula project comes in as one Instance holding its 3D characters and nodes, with <b>every animation as a clip</b> (pick it in the Inspector, like any imported model). Diffuser rebuilds each character the way Spatula shows it: its file, Apply Transform, its rest pose, and its <b>auto-rig with Spatula's own skin weights</b> (the same code). Animations are sampled with Spatula's own evaluator (easing, cubic curves) at the project's frame rate, and <b>face planes</b> keep their expressions (one plane per expression, switched by a shape key), so they export to Godot, Blender and Unreal. Not imported, and listed after the import: 2D puppets and sprites, cameras, Whisk levels, sounds and method calls, and the Animation Tree (each animation is a clip).</p>
+</div>
+<div class="sub" id="import-animation"><h3>Animation from Blender</h3><p>Blender reads the file's animation and Diffuser keeps its timing exactly (Diffuser works in seconds, so any frame rate is fine):</p>
+<ul><li><b>Every action</b> comes in as a clip of its own: object movement, <b>armatures</b> with their bones and skinning, and shape-key animation.</li>
+<li>When the file uses <b>NLA strips</b> or several objects move at once, the whole <b>scene timeline</b> also comes in as one clip, <i>Scene timeline</i>, that plays everything as Blender does. It plays on Diffuser's timeline straight away; pick another clip in the Inspector, or start clips at given times with an Animation Playback Track.</li>
+<li>Constraints (IK, Child Of…) and drivers that move objects or bones are <b>baked</b> frame by frame.</li>
+</ul><p>Nothing is dropped silently: after the import a report lists the clips (frames and seconds), the armatures, and what <b>can't come along</b>: animated materials, lights, cameras and world settings, simulations, and timeline markers (which Diffuser's timeline doesn't have yet). Right-click the file in Assets › <b>Animation report…</b> to see it again.</p>
+</div>
+

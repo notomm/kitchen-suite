@@ -47,10 +47,42 @@ export async function init(o) {
   // the menus, dialogs and Preferences, plus (unless a program says i18nDeep: false) every panel of the page: their texts are the
   // "ui.*" strings of the program's English file (tools/i18n/harvest.mjs --deep)
   watchI18n(['.k-prefs-nav', '.k-prefs-head', '.k-tb', '.k-dlg', '.k-update', '.k-dochead', '.k-prefs-body', ...(o.i18nRoots || []), ...(o.i18nDeep === false ? [] : ['body'])]);
-  if (o.languagePicker !== false) firstStartLanguage();
+  STATE.job = await exportJob();
+  if (STATE.job) document.documentElement.classList.add('k-export-job');
+  if (o.languagePicker !== false && !STATE.job) firstStartLanguage();
   // after the window is up, never before: offline or not, the program starts at full speed
-  if (o.updates !== false) setTimeout(() => checkForUpdates({ bootWindow: o.bootWindow }), o.updateDelay ?? 2500);
+  if (o.updates !== false && !STATE.job) setTimeout(() => checkForUpdates({ bootWindow: o.bootWindow }), o.updateDelay ?? 2500);
   return STATE.info;
+}
+
+// ---------------------------------------------------------------- export jobs (docs/EXPORT_JOBS.md)
+let jobPromise = null;
+/** The export job this run was started for ({ input, out, what, options }), or null. Programs skip their start window,
+ *  tours, recovery questions and first-run questions when there is one. */
+export function exportJob() {
+  return (jobPromise ||= (async () => { try { return K() && K().job ? await K().job.get() : null; } catch { return null; } })());
+}
+/**
+ * Runs the program's part of an export job once the page is ready: handler(spec, io) opens spec.input, writes files with
+ * io.write(relPath, bytes|string) and returns { items, warnings }. Errors are reported back to the tool that started it.
+ * Does nothing (and returns false) when the program was started normally.
+ */
+export async function runExportJob(handler) {
+  const spec = await exportJob(); if (!spec) return false;
+  const k = K().job;
+  const io = {
+    write: async (rel, data) => k.write(rel, data instanceof Blob ? new Uint8Array(await data.arrayBuffer()) : data instanceof ArrayBuffer ? new Uint8Array(data) : data),
+    progress: (m) => k.progress(String(m)),
+    read: () => k.read(),
+  };
+  try {
+    const r = await handler(spec, io);
+    await k.done({ items: (r && r.items) || [], warnings: (r && r.warnings) || [] });
+  } catch (e) {
+    console.error(e);
+    await k.fail(e && e.message ? e.message : String(e));
+  }
+  return true;
 }
 const toast = (m, kind) => (STATE.toast ? STATE.toast(m, kind) : console.log(m));
 

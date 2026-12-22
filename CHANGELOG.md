@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 ## [Unreleased]
 
 ### Added
+- **Export jobs** for [Kitchen Easy Import](https://github.com/notomm/godot-kitchen-easy-import), the Godot plug-in: Whisk, Diffuser and Spatula can run hidden with `--kitchen-export=<spec.json>`, export one project with their own Godot exporter into a folder, and quit. They use their own throw-away settings, so they can run while the program is open ([docs/EXPORT_JOBS.md](docs/EXPORT_JOBS.md)).
 - **Languages and Language Packs**: every program and the Manager can be used in English, Italiano, Español, Deutsch, Français, Português (Brasil), 简体中文, 日本語, 한국어, العربية (right-to-left) and Türkçe. A first-start picker (native names, no flags), *Preferences ▸ Language* in every program (installed and available packs with size and completion, keep or uninstall the previous pack, Uninstall, a clear restart note) and a Language page in the Manager with **Apply language to entire suite**. Packs (`kitchen-lang-<locale>.zip`) download once into `<appData>/Kitchen/languages`, are shared by every program, are attached to every release and listed in `suite-manifest.json`; until a release has them they come from the repository. Translated: every shared string, the whole Manager, each program's menus, Preferences, dialogs, start window and update and bug prompts, the first chapters of each manual and the whole Manager manual. **Every language except English is an initial AI draft waiting for review by native speakers** ([How to Translate Kitchen Suite](CONTRIBUTING.md#how-to-translate-kitchen-suite), [docs/LOCALIZATION.md](docs/LOCALIZATION.md)).
 - Translated read-mes in `docs/readmes/` and a language bar on every read-me.
 - **Português (Brasil)** joins the languages (interface, the first manual chapters, the Manager manual and the read-me; an AI draft like the others).
@@ -38,6 +39,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - `npm run docs:pdf` prints every manual; `tools/docs/run-shots.py` retakes screenshots with the suite's Electron.
 
 ### Changed
+- The release bot no longer starts CI on its own pull requests: it only proposes a release from a green `main`, and the release workflow tests everything again (it saved a macOS build that waited for the same scarce runners).
 - CI builds the programs on Windows and Linux on every push; macOS builds run in every release and when CI is run by hand (GitHub's free Mac machines are scarce).
 - A beta build of the Kitchen Suite Manager starts on the **Beta** channel (a stable build on Stable), so it finds the betas it belongs to.
 - The read-me's program cards: each logo now sits on the same line as the program's name and lines up with the text below it.
@@ -61,6 +63,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - Manuals: new Report a bug chapter, fresh screenshots, PDFs printed again.
 
 ### Fixed
+- **Kitchen Suite Manager: installing and updating programs failed on Windows and macOS** with "The Manager needs the portable .zip of this release". It picked the installer (`-setup.exe` / `.dmg`) that the programs' own updater uses; it now always picks the portable `.zip` (the AppImage on Linux).
 - **The programs of 1.0.0-beta.1 didn't start** ("ENOENT … i18n/locales.json"): the language list and the English strings were left out of the packaged apps. Every release build now also starts each program on Linux for 20 seconds before anything is published.
 - `npm run bump` also updates the Language Packs' version, so a bumped version passes the checks.
 - macOS: Cmd+C / Cmd+V / Cmd+Q work (a minimal menu bar), and files opened from Finder reach the running app.

@@ -7,7 +7,7 @@ const path = require('path'); const fs = require('fs'); const { pathToFileURL } 
 // serve the app from app://whisk/ so fetch() of the bundled texture library works (fetch cannot read file:// URLs)
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 
-const ROOT = path.join(app.getPath('userData'), 'WhiskData');
+const ROOT = require('./suite').exportjob.jobDataDir('WhiskData') || path.join(app.getPath('userData'), 'WhiskData');   // export jobs: a throw-away library
 const safe = (rel) => { const p = path.normalize(path.join(ROOT, rel)); if (!p.startsWith(ROOT)) throw new Error('bad path'); return p; };
 // first start of Whisk: bring over the data of the earlier "Mattone" build, if any
 try { const old = path.join(app.getPath('appData'), 'Mattone', 'MattoneData'); if (!fs.existsSync(ROOT) && fs.existsSync(old)) fs.cpSync(old, ROOT, { recursive: true }); } catch (e) { }
@@ -164,7 +164,7 @@ ipcMain.handle('pluginsFolder', () => shell.openPath(PLUG));
 ipcMain.handle('openManual', () => { const c = [path.join(path.dirname(process.execPath), 'Whisk Manual.pdf'), path.join(process.resourcesPath || '', 'Whisk Manual.pdf'), path.join(__dirname, '..', 'docs', 'Whisk Manual.pdf')].find(p => fs.existsSync(p)); return c ? shell.openPath(c) : 'not found'; });
 
 // one Whisk window: double-clicking another .wsk sends it to the running app
-if (!process.env.MATTONE_SMOKE && !app.requestSingleInstanceLock()) app.quit();
+if (!process.env.MATTONE_SMOKE && !kitchen.exportJob && !app.requestSingleInstanceLock()) app.quit();   // an export job runs next to an open Whisk
 app.on('second-instance', (e, argv) => { if (!mainWin) return; if (mainWin.isMinimized()) mainWin.restore(); mainWin.focus(); const f = argFiles(argv); if (f.length) mainWin.webContents.send('open-paths', f); });
 ipcMain.handle('setTitle', (e, t) => { if (mainWin) mainWin.setTitle(t); });
 // Windows: show up as "Whisk" (not "Whisk.exe") in Start search and the taskbar - a Start Menu shortcut named Whisk that always points at the exe you last ran

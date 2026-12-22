@@ -1318,6 +1318,39 @@ function wireMcp() { const W = window.whisk; if (!W || !W.onMcpCall) return;
   W.onMcpCall((m) => { queue = queue.then(async () => { try { const f = MCP[m.name]; if (!f) throw new Error('Unknown tool ' + m.name); const result = await f(m.args || {}); W.mcpResult({ id: m.id, ok: true, result }); }
     catch (e) { console.error(e); W.mcpResult({ id: m.id, ok: false, error: e.message }); } }); }); }
 // ---------------- boot ----------------
+// ---------------------------------------------------------------- export job (docs/EXPORT_JOBS.md)
+// what: "library" = the MeshLibrary source (the same files as Export ▸ Godot MeshLibrary), "levels" = every level as GridMap cells
+// (needs the library: its items are the library's pieces, in order). Runs in a throw-away library, never the user's.
+async function exportJob(spec, io) {
+  let c = await decodeWsk(await io.read());
+  c.name = safeName(c.name || baseOf(spec.input).replace(/\..*$/, '')); c.wskPath = undefined;
+  await store.saveCollection(c); await openCollection(c.name);
+  const what = new Set(spec.what.length ? spec.what : ['library', 'levels']); if (what.has('levels')) what.add('library');
+  const o = spec.options || {}; const x = { ...COL.export, separate: false, collision: o.collision ?? COL.export?.collision ?? true, unlit: o.unlit ?? COL.export?.unlit ?? true };
+  const n = safeName(COL.name), libId = 'whisk:library:' + n, items = [], warnings = [], written = [];
+  const put = async (rel, data) => { await io.write(rel, data); written.push(rel); };
+  const r = await exportLibraryGLB(COL, x, (f, nm) => io.progress(`baking ${nm} (${Math.round(f * 100)}%)`));
+  await put(`library/${n}.glb`, r.glb);
+  for (const f of r.files) await put(`library/${f.name}`, f.data);
+  await put(`library/make_meshlibrary.gd`, godotScript(COL.name, x.collision, r.surfaces));
+  const pieces = COL.pieces.filter(p => p.parts.length).map(p => p.name);
+  items.push({ id: libId, kind: 'meshlib', name: COL.name, main: `library/${n}.glb`, files: written.slice(),
+    meta: { surfaces: r.surfaces, collision: x.collision, unlit: x.unlit, pieces, glb_name: `${n}.glb` } });
+  if (what.has('levels')) {
+    const keep = COL.levelIdx;
+    for (const [i, L] of (COL.levels || []).entries()) {
+      if (!Object.keys(L.cells || {}).length) continue;
+      COL.levelIdx = i; const { cells, skipped } = LVL.gridMapCells(L); const lv = safeName(L.name) || 'level_' + (i + 1);
+      if (skipped) warnings.push(`Level “${L.name}”: ${skipped} cell(s) use pieces with no parts and were left out.`);
+      const meta = { name: L.name, cells, cell_size: LVL.cellSize(), cell_center_y: false, library: libId };
+      await put(`levels/${lv}.json`, JSON.stringify(meta));
+      items.push({ id: `whisk:level:${n}:${L.id || lv}`, kind: 'level', name: L.name, main: `levels/${lv}.json`, files: [`levels/${lv}.json`], deps: [libId], meta });
+    }
+    COL.levelIdx = keep;
+  }
+  return { items, warnings };
+}
+
 async function boot() {
   E.initViewport($('#viewport'));
   Layout.setLayoutHooks({ menu, toast, docs: (d) => openDocs(d), resized: () => E.resize(), shown: panelShown, changed: panelsChanged, defaults: () => defaultsFor(WS.active), wsName: () => WS.active,
@@ -1333,6 +1366,7 @@ async function boot() {
   if (s.startup === 'last' && cols.includes(s.last)) await openCollection(s.last); else await newProject('cube');
   await loadPlugins(pluginAPI, toast); renderPluginPanels(); await loadWS(); wireMcp(); wireFileDrop(); wireTips();
   let files = []; if (window.whisk?.startupFiles) { files = await window.whisk.startupFiles(); window.whisk.onOpenPaths(openPaths); } $('#loading').remove();
+  if (await K.exportJob()) { await K.runExportJob(exportJob); return; }   // started by Kitchen Easy Import (docs/EXPORT_JOBS.md): no start window
   if (files.length) setTimeout(() => openPaths(files), 300); else if (s.showSplash !== false) openSplash(); else maybeTour();
   firstRunQuestions();
   window.addEventListener('beforeunload', (e) => { if (COL && !(COL._fresh && !DIRTY)) store.saveCollection(COL); if (DIRTY) writeRecovery(); if (!window.whisk && DIRTY) { e.preventDefault(); e.returnValue = ''; } });

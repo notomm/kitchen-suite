@@ -63,6 +63,7 @@ async function boot() {
   window.SPATULA_READY = true;
   if (location.protocol.startsWith('http')) window.spatulaDebug = { A, P, MCP, importBytes, setDim, select, stashSession, openBytes, encodeSpat };   // development in a browser only
   // what to show first: files given to the exe, the last project, the start window
+  if (await K.exportJob()) { await K.runExportJob(exportJob); return; }   // started by Kitchen Easy Import (docs/EXPORT_JOBS.md)
   const inf = await info(); const files = NATIVE ? await NATIVE.startupFiles() : [];
   if (inf.firstRun) await welcome();
   if (files.length) await openPaths(files);
@@ -71,6 +72,34 @@ async function boot() {
   maybeTour(tourCtx()); loadPlugins().then(() => emit('props'));
   if (NATIVE) NATIVE.onOpenPaths((p) => openPaths(p));
 }
+// ---------------------------------------------------------------- export job (docs/EXPORT_JOBS.md)
+// The same files as File ▸ Export… ▸ Godot: what = "scene" (the whole scene with its cutscenes), "kit" (every character, each with its
+// animations), "character" (options.character = its name or id), "library" (animation libraries only). Blender conversion is never run.
+async function exportJob(spec, io) {
+  const { doc, blobs, missing } = decodeSpat(await io.read()); loadDoc(doc, blobs, null);
+  if (missing.length) io.progress('missing inside the project: ' + missing.join(', '));
+  await new Promise(r => setTimeout(r, 400));
+  const { buildExport, buildKitExport } = await import('./io/export.js'); const KITS = await import('./kits.js');
+  const what = spec.what.length ? spec.what : ['scene'], o = spec.options || {}, items = [], warnings = missing.map(m => 'Missing inside the project: ' + m);
+  const chars = KITS.characters().map(c => ({ id: c.id, name: c.name }));
+  for (const w of what) {
+    let opt = { target: 'godot', fbx: false, onProgress: (m) => io.progress(`${w}: ${m}`) }, r, character = null, charName = null;
+    if (w === 'scene') r = await buildExport({ ...opt, name: P.doc.name, reset: o.reset !== false, bakeTree: o.bakeTree !== false });
+    else {
+      if (w === 'character') { const c = chars.find(c => c.id === o.character || c.name === o.character) || (chars.length === 1 ? chars[0] : null); if (!c) throw new Error(`Spatula: choose a character (${chars.map(c => c.name).join(', ') || 'the project has none'}).`); charName = c.name; character = c.id; }
+      r = await buildKitExport({ ...opt, what: w, character, withAnims: o.withAnims !== false });
+    }
+    const dir = w === 'character' ? 'character_' + safeDir(charName) : w;
+    const files = [];
+    for (const f of r.files) { await io.write(`${dir}/${f.path}`, f.data); files.push(`${dir}/${f.path}`); }
+    warnings.push(...(r.notes || []));
+    const main = (w === 'kit' || w === 'library') ? `${dir}/spatula_export.json` : files.find(f => /\.tscn$/i.test(f) && !/\/models\//.test(f)) || files[0];
+    items.push({ id: `spatula:${w}:${P.doc.name}${w === 'character' ? ':' + charName : ''}`, kind: 'spatula-' + w, name: P.doc.name, main, folder: dir, files,
+      meta: { characters: chars.map(c => c.name), cutscenes: P.doc.anims.filter(a => a.cutscene).map(a => a.name), animations: P.doc.anims.filter(a => !a.cutscene && a.name !== 'RESET').map(a => a.name), fps: P.doc.fps || 30 } });
+  }
+  return { items, warnings };
+}
+const safeDir = (s) => String(s || 'character').replace(/[^\w\-]+/g, '_');
 const tourCtx = () => ({ current: () => ws, use: (id) => useWorkspace(id), closeTheme: () => { if (themeOn) closeTheme(); } });
 A.tour = () => startTour(tourCtx());
 

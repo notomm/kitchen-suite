@@ -155,6 +155,14 @@ version on its channel when it starts, and asks: *"Update to version X available
 Official plug-ins live in their own repositories and are listed in [`plugins-registry.json`](plugins-registry.json); every program
 and the Manager can install them. How to make and publish one: [docs/PLUGINS.md](docs/PLUGINS.md).
 
+### For Godot: Kitchen Easy Import
+
+[**Kitchen Easy Import**](https://github.com/notomm/godot-kitchen-easy-import) is a Godot 4 editor plug-in (MIT) that brings Kitchen
+projects into your game in a few clicks: Whisk MeshLibraries and GridMap levels, Diffuser effects and worlds, Spatula characters,
+animations and cutscenes, Pan audio kits, and rendered videos and pictures. It asks the installed program to do the export, so what
+you get is the same as *File ▸ Export ▸ Godot* ([docs/EXPORT_JOBS.md](docs/EXPORT_JOBS.md)). Get it from Godot's Asset Library or
+its [Releases](https://github.com/notomm/godot-kitchen-easy-import/releases).
+
 ## Contribute
 
 Kitchen Suite is built in the open, and help is welcome: bug reports, fixes, translations, plug-ins.

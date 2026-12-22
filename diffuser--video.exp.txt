@@ -1,0 +1,20 @@
+<h2 id="video" class=""><span class="n">24.</span>Rendering videos</h2>
+<p><kbd>Ctrl</kbd>+<kbd>F12</kbd> (or <b>Render animation</b> in the Render panel, or File › Render animation) renders every frame and writes a video or a set of pictures. Render Result shows each frame as it is made, with the time per frame, the time left and <b>Stop</b>; a stopped render still keeps the frames done so far. Then the video plays there in a loop, with <b>Show in folder</b>.</p>
+<figure class=""><img src="img/video.jpg" alt=""><figcaption>A video render of the Particle effect template, with the Animation section of the Render panel.</figcaption></figure>
+<div class="sub" id="video-frames"><h3>Frames</h3><p><b>Frame rate</b> and <b>Length</b> are shared with the Bake panel, so simulations, exports and videos line up frame by frame. Length 0 uses the animation&#39;s length (or 4 seconds without one). <b>Frames</b> picks a part: frame 0 is 0 s, an end of 0 goes to the end. Particles are replayed exactly from the start for every frame, gas frames come from the simulation (Diffuser waits if it is still running), and the camera follows its animation.</p></div>
+<div class="sub" id="video-formats"><h3>Formats</h3><table><thead>
+<tr><th>Format</th><th>Use it for</th></tr>
+</thead><tbody>
+<tr><td>MP4 (H.264)</td><td>Plays everywhere: players, browsers, phones, social media, video editors. Encoded by your graphics card when it can.</td></tr>
+
+<tr><td>WebM (VP9)</td><td>Smaller files for web pages.</td></tr>
+
+<tr><td>PNG sequence</td><td>One lossless picture per frame (name_0000.png, …), with a see-through background if you want: for compositing and editing.</td></tr>
+
+<tr><td>Animated GIF</td><td>Chats, docs and READMEs. 256 colours (dithered), see-through background possible. Keep it small and short.</td></tr>
+
+<tr><td>Flipbook (sprite sheet)</td><td>Every frame in one texture grid for game engines, named with its grid (for example fire_flipbook_6x5.png). Godot: a particle material&#39;s Flipbook (H frames, V frames); Unreal: SubUV. Render small cells (128 or 256 px) with a transparent background.</td></tr>
+</tbody></table><p><b>Video quality</b> (MP4, WebM) sets the bit rate: Standard, High or Maximum. MP4 and WebM can&#39;t keep transparency: use PNG, GIF or a flipbook for that.</p></div>
+<div class="sub" id="video-engines"><h3>Which engine for videos</h3><p><b>Material</b> and <b>Baked lighting</b> make frames in a fraction of a second, so a 10-second clip takes moments: use them for previews and most game effects. The <b>Path tracer</b> takes seconds per frame; Diffuser keeps the scene loaded between frames (<i>Persistent data</i> in Quality): the ray-tracing structure is built again only when geometry moves, while changing lights, materials and the camera are just updated. <b>Cycles</b> renders the whole sequence in your Blender, then Diffuser encodes it; Render Result shows Blender&#39;s progress.</p><p>The fastest high-quality route: bake the lighting once (Bake panel › Lighting), then render the video with <b>Baked lighting</b>.</p></div>
+<div class="sub" id="video-blur"><h3>Motion blur</h3><p>With Material or Baked lighting, <b>Motion blur</b> draws each frame several times inside the shutter and averages the light before glow and tone mapping, like a real camera: sparks become streaks. <b>Shutter</b> 0.5 is the classic 180° shutter; <b>Steps</b> sets how many pictures are averaged (8 is smooth).</p></div>
+

@@ -22,6 +22,11 @@ test('catalog: per-channel latest, exact versions for Repair, offline keeps the 
   assert.equal(c.latest(cat, pan, 'stable', 'linux-x64').version, '1.0.0');
   assert.equal(c.latest(cat, pan, 'stable', 'windows-x64'), null);
   assert.equal(c.exact(cat, pan, '1.0.0', 'linux-x64').asset.name, 'Pan-1.0.0-linux-x64.AppImage');
+  // Windows and macOS: the Manager unpacks the portable .zip, never the -setup.exe or the .dmg the programs' own updater uses
+  const win = await catalog.create({ cacheFile: path.join(tmp(), 'w.json'), updates: core.updates, fetchImpl: async (u) => ({ ok: true, json: async () => (u.includes('releases') ? [rel('v1.2.0', ['Pan-1.2.0-windows-x64-setup.exe', 'Pan-1.2.0-windows-x64.zip', 'Pan-1.2.0-macos-arm64.dmg', 'Pan-1.2.0-macos-arm64.zip'])] : { apps: [{ id: 'pan', name: 'Pan' }] }) }) }).load({ force: true });
+  assert.equal(c.latest(win, win.apps[0], 'stable', 'windows-x64').asset.name, 'Pan-1.2.0-windows-x64.zip');
+  assert.equal(c.latest(win, win.apps[0], 'stable', 'macos-arm64').asset.name, 'Pan-1.2.0-macos-arm64.zip');
+  assert.equal(c.exact(win, win.apps[0], '1.2.0', 'windows-x64').asset.name, 'Pan-1.2.0-windows-x64.zip');
   online = false; const off = await c.load({ force: true });
   assert.equal(off.online, false); assert.equal(off.apps[0].id, 'pan');
 });

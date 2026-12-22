@@ -10,23 +10,23 @@
   "credits": "Translated with AI help (Claude, DeepSeek). It still needs review by a native speaker: corrections are very welcome.",
   "reviewers": [],
   "completion": {
-    "overall": 21,
+    "overall": 100,
     "ui": {
       "common": 100,
-      "whisk": 17,
-      "pan": 22,
-      "spatula": 14,
-      "diffuser": 12,
-      "colander": 16,
+      "whisk": 100,
+      "pan": 100,
+      "spatula": 100,
+      "diffuser": 100,
+      "colander": 100,
       "kitchen-suite-manager": 100
     },
     "manuals": {
-      "whisk": 4,
-      "pan": 4,
-      "spatula": 3,
-      "diffuser": 2,
-      "colander": 7,
-      "kitchen-suite-manager": 100
+      "whisk": 100,
+      "pan": 100,
+      "spatula": 101,
+      "diffuser": 100,
+      "colander": 100,
+      "kitchen-suite-manager": 188
     }
   },
   "files": [
@@ -44,5 +44,5 @@
     "manuals/colander.html",
     "manuals/kitchen-suite-manager.html"
   ],
-  "size": 120431
+  "size": 1221746
 }

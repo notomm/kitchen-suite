@@ -18,6 +18,7 @@ module.exports = {
   themes: require('./src/themes'),
   i18n: require('./src/i18n'),
   zip: require('./src/savefile/zip'),
+  exportjob: require('./src/exportjob'),
   // install() needs Electron; it is loaded lazily so plain Node tools (tests, the future launcher) can use the rest.
   install: (...a) => require('./src/electron').install(...a),
 };

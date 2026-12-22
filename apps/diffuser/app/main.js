@@ -26,7 +26,7 @@ if (ARGS.includes('--version')) { process.stdout.write(`${APP_NAME} ${VERSION}\n
 app.setName(APP_NAME);
 const ROAMING = app.getPath('appData');
 app.setPath('userData', path.join(ROAMING, APP_NAME));            // Chromium's own cache lives here
-const DATA = path.join(ROAMING, APP_NAME, APP_NAME + 'Data');     // %APPDATA%\Diffuser\DiffuserData
+const DATA = require('./suite').exportjob.jobDataDir(APP_NAME + 'Data') || path.join(ROAMING, APP_NAME, APP_NAME + 'Data');     // %APPDATA%\Diffuser\DiffuserData
 const PLUGINS = path.join(DATA, 'plugins');
 fs.mkdirSync(PLUGINS, { recursive: true });
 if (process.platform === 'win32') app.setAppUserModelId(APP_ID);
@@ -39,7 +39,7 @@ const kitchen = require('./suite').install({ electron: require('electron'), id: 
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
 
-if (!app.requestSingleInstanceLock()) { app.quit(); }
+if (!kitchen.exportJob && !app.requestSingleInstanceLock()) { app.quit(); }   // an export job runs next to an open Diffuser
 
 let win = null, allowClose = false;
 const pendingPaths = [];
@@ -597,7 +597,7 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionCheckHandler((_wc, perm) => allowed.has(perm));
   ipc();
   kitchen.ensureLauncherEntry();   // Start Menu (Windows) / app menu (Linux)
-  startMcp();
+  if (!kitchen.exportJob) startMcp();
   writeHubRegistry();
   createWindow();
 });

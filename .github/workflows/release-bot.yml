@@ -73,5 +73,6 @@ jobs:
           gh pr create --base main --head "$BRANCH" --title "Release $NEXT" --body-file "$RUNNER_TEMP/bot/pr-body.md" \
             --label release --assignee "$OWNER" \
           || { echo "::error::Could not open the pull request. Turn on Settings › Actions › General › Workflow permissions › 'Allow GitHub Actions to create and approve pull requests'."; exit 1; }
-          # a pull request opened by a workflow doesn't start the checks by itself: start them, so you see green before you merge
-          gh workflow run ci.yml --ref "$BRANCH" || true
+          # No CI run for this pull request: the bot only proposes a release from a main whose checks are green, the pull
+          # request changes nothing but version numbers, and the release workflow runs every test again before it builds.
+          # (A CI run here would build on macOS too and wait for the same scarce runners as the release.)

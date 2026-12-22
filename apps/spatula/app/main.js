@@ -440,7 +440,7 @@ function writeRegistry() {
 }
 
 // ---------------- one Spatula window: double-clicking a .spat sends it to the running app ----------------
-if (!app.requestSingleInstanceLock()) app.quit();
+if (!kitchen.exportJob && !app.requestSingleInstanceLock()) app.quit();   // an export job runs next to an open Spatula
 else app.on('second-instance', (e, argv) => { if (!mainWin) return; if (mainWin.isMinimized()) mainWin.restore(); mainWin.focus(); const f = argFiles(argv); if (f.length) mainWin.webContents.send('open-paths', f); });
 app.whenReady().then(async () => { registerProtocol(); permissions(); await startMcp(); createWindow(); ensureStartMenuShortcut(); writeRegistry(); });
 app.on('window-all-closed', () => { stopMcp(); app.quit(); });

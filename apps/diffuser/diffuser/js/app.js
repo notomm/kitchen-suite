@@ -488,6 +488,10 @@ async function main() {
   setTimeout(preloadDenoiser, 4000);
   setInterval(statusRight, 1000);
   const startup = await bridge.startupFiles();
+  if (await K.exportJob()) {   // started by Kitchen Easy Import (docs/EXPORT_JOBS.md): open, export for Godot, quit
+    window.__diffuser = { P, S, SET, bus, VP: VPm, F };
+    await K.runExportJob(exportJob); return;
+  }
   const noStart = new URLSearchParams(location.search).has('nostart'); // screenshots and tests start without the start window
   if (startup?.length) { for (const p of startup) await F.openPath(p); }
   else if (SET.showStart && !noStart) await showStart();
@@ -496,5 +500,22 @@ async function main() {
   statusRight();
   window.__diffuser = { P, S, SET, bus, VP: VPm, F, switchWorkspace, openDocs, showPrefs, showStart, startTour, showClaude, mcp: (n, a) => import('./mcp.js').then((m) => m.mcpCall(n, a)) };
   bus.emit('ready');
+}
+// ---------------------------------------------------------------- export job (docs/EXPORT_JOBS.md)
+// The project goes through File ▸ Export ▸ Godot 4 project, exactly as when the user does it; the add-on then takes the parts it
+// was asked for (effects, world, meshes) out of that scene. Runs with a throw-away data folder, never the user's.
+async function exportJob(spec, io) {
+  await F.openPath(spec.input);
+  if (!P.file) throw new Error('Diffuser could not open ' + spec.input);
+  await new Promise((r) => setTimeout(r, 600));   // let the viewport build the scene once (shaders, models, liquids)
+  const { runExport } = await import('./export/index.js');
+  io.progress('exporting for Godot 4');
+  const res = await runExport('godot', spec.out.replace(/[\\/]+$/, ''), { quiet: true });
+  if (!res) throw new Error('The Godot export stopped (see the messages above).');
+  const folder = res.dir.replace(/\\/g, '/').split('/').pop();
+  const types = {}; for (const n of Object.values(P.doc.scene?.nodes || {})) types[n.type] = (types[n.type] || 0) + 1;
+  const warnings = (res.report || []).filter((r) => r[0] === 'skip' || r[0] === 'convert').map((r) => `${r[1]}: ${r[2]}`);
+  return { items: [{ id: 'diffuser:scene:' + (P.doc.id || P.doc.name), kind: 'godot-project', name: P.doc.name, main: `${folder}/${res.main}`, folder,
+    files: [], meta: { node_types: types, fps: P.doc.fps || null, target: P.doc.target || 'godot' } }], warnings };
 }
 main().catch((e) => { console.error(e); document.body.insertAdjacentHTML('beforeend', `<div style="position:fixed;inset:auto 10px 30px auto;background:#600;color:#fff;padding:10px;z-index:9999">Diffuser could not start: ${esc(e.message)}</div>`); });
