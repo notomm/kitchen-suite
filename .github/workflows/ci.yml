@@ -40,7 +40,7 @@ jobs:
         os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && !inputs.tests_only && '["windows-latest","macos-latest","ubuntu-latest"]' || '["windows-latest","ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - uses: actions/setup-python@v5
@@ -60,7 +60,7 @@ jobs:
         app: [whisk, pan, spatula, diffuser, colander, kitchen-suite-manager]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - uses: actions/setup-python@v5
