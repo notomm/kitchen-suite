@@ -10,9 +10,9 @@
     "manifest_url": "https://raw.githubusercontent.com/notomm/kitchen-suite/main/suite-manifest.json",
     "plugins_registry": "https://raw.githubusercontent.com/notomm/kitchen-suite/main/plugins-registry.json",
     "latest_stable_version": null,
-    "latest_prerelease_version": "1.0.0-beta.2"
+    "latest_prerelease_version": "1.0.0-beta.4"
   },
-  "updated": "2026-12-22T17:25:31.837Z",
+  "updated": "2026-12-22T19:43:04.333Z",
   "apps": [
     {
       "id": "colander",
@@ -20,7 +20,7 @@
       "description": "Zero-AI monkey testing of compiled game and app builds",
       "accent": "#bc6f57",
       "latest_stable_version": null,
-      "latest_prerelease_version": "1.0.0-beta.2",
+      "latest_prerelease_version": "1.0.0-beta.4",
       "platforms": [
         "windows-x64",
         "macos-arm64",
@@ -32,23 +32,23 @@
       "releases": {
         "stable": null,
         "prerelease": {
-          "version": "1.0.0-beta.2",
-          "tag": "v1.0.0-beta.2",
-          "published": "2026-12-22T09:04:15.062Z",
-          "url": "https://github.com/notomm/kitchen-suite/releases/tag/v1.0.0-beta.2",
+          "version": "1.0.0-beta.4",
+          "tag": "v1.0.0-beta.4",
+          "published": "2026-12-22T19:43:04.333Z",
+          "url": "https://github.com/notomm/kitchen-suite/releases/tag/v1.0.0-beta.4",
           "assets": {
             "windows-x64": {
-              "portable": "Colander-1.0.0-beta.2-windows-x64.zip",
-              "installer": "Colander-1.0.0-beta.2-windows-x64-setup.exe"
+              "portable": "Colander-1.0.0-beta.4-windows-x64.zip",
+              "installer": "Colander-1.0.0-beta.4-windows-x64-setup.exe"
             },
             "macos-arm64": {
-              "portable": "Colander-1.0.0-beta.2-macos-arm64.zip",
-              "installer": "Colander-1.0.0-beta.2-macos-arm64.dmg"
+              "portable": "Colander-1.0.0-beta.4-macos-arm64.zip",
+              "installer": "Colander-1.0.0-beta.4-macos-arm64.dmg"
             },
             "linux-x64": {
-              "portable": "Colander-1.0.0-beta.2-linux-x64.AppImage",
-              "archive": "Colander-1.0.0-beta.2-linux-x64.tar.gz",
-              "installer": "Colander-1.0.0-beta.2-linux-x64.deb"
+              "portable": "Colander-1.0.0-beta.4-linux-x64.AppImage",
+              "archive": "Colander-1.0.0-beta.4-linux-x64.tar.gz",
+              "installer": "Colander-1.0.0-beta.4-linux-x64.deb"
             }
           }
         }
@@ -60,7 +60,7 @@
       "description": "Real-time VFX authoring for games",
       "accent": "#b257bc",
       "latest_stable_version": null,
-      "latest_prerelease_version": "1.0.0-beta.2",
+      "latest_prerelease_version": "1.0.0-beta.4",
       "platforms": [
         "windows-x64",
         "macos-arm64",
@@ -73,23 +73,23 @@
       "releases": {
         "stable": null,
         "prerelease": {
-          "version": "1.0.0-beta.2",
-          "tag": "v1.0.0-beta.2",
-          "published": "2026-12-22T09:04:15.062Z",
-          "url": "https://github.com/notomm/kitchen-suite/releases/tag/v1.0.0-beta.2",
+          "version": "1.0.0-beta.4",
+          "tag": "v1.0.0-beta.4",
+          "published": "2026-12-22T19:43:04.333Z",
+          "url": "https://github.com/notomm/kitchen-suite/releases/tag/v1.0.0-beta.4",
           "assets": {
             "windows-x64": {
-              "portable": "Diffuser-1.0.0-beta.2-windows-x64.zip",
-              "installer": "Diffuser-1.0.0-beta.2-windows-x64-setup.exe"
+              "portable": "Diffuser-1.0.0-beta.4-windows-x64.zip",
+              "installer": "Diffuser-1.0.0-beta.4-windows-x64-setup.exe"
             },
             "macos-arm64": {
-              "portable": "Diffuser-1.0.0-beta.2-macos-arm64.zip",
-              "installer": "Diffuser-1.0.0-beta.2-macos-arm64.dmg"
+              "portable": "Diffuser-1.0.0-beta.4-macos-arm64.zip",
+              "installer": "Diffuser-1.0.0-beta.4-macos-arm64.dmg"
             },
             "linux-x64": {
-              "portable": "Diffuser-1.0.0-beta.2-linux-x64.AppImage",
-              "archive": "Diffuser-1.0.0-beta.2-linux-x64.tar.gz",
-              "installer": "Diffuser-1.0.0-beta.2-linux-x64.deb"
+              "portable": "Diffuser-1.0.0-beta.4-linux-x64.AppImage",
+              "archive": "Diffuser-1.0.0-beta.4-linux-x64.tar.gz",
+              "installer": "Diffuser-1.0.0-beta.4-linux-x64.deb"
             }
           }
         }
@@ -101,7 +101,7 @@
       "description": "Install, update and manage the Kitchen Suite programs, plug-ins and themes",
       "accent": "#5665bf",
       "latest_stable_version": null,
-      "latest_prerelease_version": "1.0.0-beta.2",
+      "latest_prerelease_version": "1.0.0-beta.4",
       "platforms": [
         "windows-x64",
         "macos-arm64",
@@ -113,23 +113,23 @@
       "releases": {
         "stable": null,
         "prerelease": {
-          "version": "1.0.0-beta.2",
-          "tag": "v1.0.0-beta.2",
-          "published": "2026-12-22T09:04:15.062Z",
-          "url": "https://github.com/notomm/kitchen-suite/releases/tag/v1.0.0-beta.2",
+          "version": "1.0.0-beta.4",
+          "tag": "v1.0.0-beta.4",
+          "published": "2026-12-22T19:43:04.333Z",
+          "url": "https://github.com/notomm/kitchen-suite/releases/tag/v1.0.0-beta.4",
           "assets": {
             "windows-x64": {
-              "portable": "Kitchen-Suite-Manager-1.0.0-beta.2-windows-x64.zip",
-              "installer": "Kitchen-Suite-Manager-1.0.0-beta.2-windows-x64-setup.exe"
+              "portable": "Kitchen-Suite-Manager-1.0.0-beta.4-windows-x64.zip",
+              "installer": "Kitchen-Suite-Manager-1.0.0-beta.4-windows-x64-setup.exe"
             },
             "macos-arm64": {
-              "portable": "Kitchen-Suite-Manager-1.0.0-beta.2-macos-arm64.zip",
-              "installer": "Kitchen-Suite-Manager-1.0.0-beta.2-macos-arm64.dmg"
+              "portable": "Kitchen-Suite-Manager-1.0.0-beta.4-macos-arm64.zip",
+              "installer": "Kitchen-Suite-Manager-1.0.0-beta.4-macos-arm64.dmg"
             },
             "linux-x64": {
-              "portable": "Kitchen-Suite-Manager-1.0.0-beta.2-linux-x64.AppImage",
-              "archive": "Kitchen-Suite-Manager-1.0.0-beta.2-linux-x64.tar.gz",
-              "installer": "Kitchen-Suite-Manager-1.0.0-beta.2-linux-x64.deb"
+              "portable": "Kitchen-Suite-Manager-1.0.0-beta.4-linux-x64.AppImage",
+              "archive": "Kitchen-Suite-Manager-1.0.0-beta.4-linux-x64.tar.gz",
+              "installer": "Kitchen-Suite-Manager-1.0.0-beta.4-linux-x64.deb"
             }
           }
         }
@@ -141,7 +141,7 @@
       "description": "Sound effects, voices, music and mixing for games",
       "accent": "#5ebf56",
       "latest_stable_version": null,
-      "latest_prerelease_version": "1.0.0-beta.2",
+      "latest_prerelease_version": "1.0.0-beta.4",
       "platforms": [
         "windows-x64",
         "macos-arm64",
@@ -154,23 +154,23 @@
       "releases": {
         "stable": null,
         "prerelease": {
-          "version": "1.0.0-beta.2",
-          "tag": "v1.0.0-beta.2",
-          "published": "2026-12-22T09:04:15.062Z",
-          "url": "https://github.com/notomm/kitchen-suite/releases/tag/v1.0.0-beta.2",
+          "version": "1.0.0-beta.4",
+          "tag": "v1.0.0-beta.4",
+          "published": "2026-12-22T19:43:04.333Z",
+          "url": "https://github.com/notomm/kitchen-suite/releases/tag/v1.0.0-beta.4",
           "assets": {
             "windows-x64": {
-              "portable": "Pan-1.0.0-beta.2-windows-x64.zip",
-              "installer": "Pan-1.0.0-beta.2-windows-x64-setup.exe"
+              "portable": "Pan-1.0.0-beta.4-windows-x64.zip",
+              "installer": "Pan-1.0.0-beta.4-windows-x64-setup.exe"
             },
             "macos-arm64": {
-              "portable": "Pan-1.0.0-beta.2-macos-arm64.zip",
-              "installer": "Pan-1.0.0-beta.2-macos-arm64.dmg"
+              "portable": "Pan-1.0.0-beta.4-macos-arm64.zip",
+              "installer": "Pan-1.0.0-beta.4-macos-arm64.dmg"
             },
             "linux-x64": {
-              "portable": "Pan-1.0.0-beta.2-linux-x64.AppImage",
-              "archive": "Pan-1.0.0-beta.2-linux-x64.tar.gz",
-              "installer": "Pan-1.0.0-beta.2-linux-x64.deb"
+              "portable": "Pan-1.0.0-beta.4-linux-x64.AppImage",
+              "archive": "Pan-1.0.0-beta.4-linux-x64.tar.gz",
+              "installer": "Pan-1.0.0-beta.4-linux-x64.deb"
             }
           }
         }
@@ -182,7 +182,7 @@
       "description": "2D and 3D rigging and animation for games",
       "accent": "#bfa226",
       "latest_stable_version": null,
-      "latest_prerelease_version": "1.0.0-beta.2",
+      "latest_prerelease_version": "1.0.0-beta.4",
       "platforms": [
         "windows-x64",
         "macos-arm64",
@@ -195,23 +195,23 @@
       "releases": {
         "stable": null,
         "prerelease": {
-          "version": "1.0.0-beta.2",
-          "tag": "v1.0.0-beta.2",
-          "published": "2026-12-22T09:04:15.062Z",
-          "url": "https://github.com/notomm/kitchen-suite/releases/tag/v1.0.0-beta.2",
+          "version": "1.0.0-beta.4",
+          "tag": "v1.0.0-beta.4",
+          "published": "2026-12-22T19:43:04.333Z",
+          "url": "https://github.com/notomm/kitchen-suite/releases/tag/v1.0.0-beta.4",
           "assets": {
             "windows-x64": {
-              "portable": "Spatula-1.0.0-beta.2-windows-x64.zip",
-              "installer": "Spatula-1.0.0-beta.2-windows-x64-setup.exe"
+              "portable": "Spatula-1.0.0-beta.4-windows-x64.zip",
+              "installer": "Spatula-1.0.0-beta.4-windows-x64-setup.exe"
             },
             "macos-arm64": {
-              "portable": "Spatula-1.0.0-beta.2-macos-arm64.zip",
-              "installer": "Spatula-1.0.0-beta.2-macos-arm64.dmg"
+              "portable": "Spatula-1.0.0-beta.4-macos-arm64.zip",
+              "installer": "Spatula-1.0.0-beta.4-macos-arm64.dmg"
             },
             "linux-x64": {
-              "portable": "Spatula-1.0.0-beta.2-linux-x64.AppImage",
-              "archive": "Spatula-1.0.0-beta.2-linux-x64.tar.gz",
-              "installer": "Spatula-1.0.0-beta.2-linux-x64.deb"
+              "portable": "Spatula-1.0.0-beta.4-linux-x64.AppImage",
+              "archive": "Spatula-1.0.0-beta.4-linux-x64.tar.gz",
+              "installer": "Spatula-1.0.0-beta.4-linux-x64.deb"
             }
           }
         }
@@ -223,7 +223,7 @@
       "description": "Low-poly pixel-art 3D modular kits for Godot, Unreal and Blender",
       "accent": "#56a3c1",
       "latest_stable_version": null,
-      "latest_prerelease_version": "1.0.0-beta.2",
+      "latest_prerelease_version": "1.0.0-beta.4",
       "platforms": [
         "windows-x64",
         "macos-arm64",
@@ -236,23 +236,23 @@
       "releases": {
         "stable": null,
         "prerelease": {
-          "version": "1.0.0-beta.2",
-          "tag": "v1.0.0-beta.2",
-          "published": "2026-12-22T09:04:15.062Z",
-          "url": "https://github.com/notomm/kitchen-suite/releases/tag/v1.0.0-beta.2",
+          "version": "1.0.0-beta.4",
+          "tag": "v1.0.0-beta.4",
+          "published": "2026-12-22T19:43:04.333Z",
+          "url": "https://github.com/notomm/kitchen-suite/releases/tag/v1.0.0-beta.4",
           "assets": {
             "windows-x64": {
-              "portable": "Whisk-1.0.0-beta.2-windows-x64.zip",
-              "installer": "Whisk-1.0.0-beta.2-windows-x64-setup.exe"
+              "portable": "Whisk-1.0.0-beta.4-windows-x64.zip",
+              "installer": "Whisk-1.0.0-beta.4-windows-x64-setup.exe"
             },
             "macos-arm64": {
-              "portable": "Whisk-1.0.0-beta.2-macos-arm64.zip",
-              "installer": "Whisk-1.0.0-beta.2-macos-arm64.dmg"
+              "portable": "Whisk-1.0.0-beta.4-macos-arm64.zip",
+              "installer": "Whisk-1.0.0-beta.4-macos-arm64.dmg"
             },
             "linux-x64": {
-              "portable": "Whisk-1.0.0-beta.2-linux-x64.AppImage",
-              "archive": "Whisk-1.0.0-beta.2-linux-x64.tar.gz",
-              "installer": "Whisk-1.0.0-beta.2-linux-x64.deb"
+              "portable": "Whisk-1.0.0-beta.4-linux-x64.AppImage",
+              "archive": "Whisk-1.0.0-beta.4-linux-x64.tar.gz",
+              "installer": "Whisk-1.0.0-beta.4-linux-x64.deb"
             }
           }
         }
