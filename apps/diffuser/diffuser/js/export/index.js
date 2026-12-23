@@ -456,7 +456,7 @@ async function exportUnreal(folder, { onProgress, report }) {
   const base = safeFile(P.doc.name || 'diffuser_scene'); const out = new OutDir(`${folder}/${base}_unreal`);
   const { files, manifest } = await blenderInputs({ abc: false, blend: false, file: base, report, onProgress, liquidVDB: true });
   manifest.alembic = [];
-  if (manifest.particles.length || manifest.liquids.length) {
+  if (manifest.particles.length || manifest.liquids.length || manifest.softbodies?.length) {
     onProgress?.('Blender is writing the Alembic caches…');
     const only = { ...files }; const m2 = { ...manifest, abc: true, blend: false, file: 'particles' };
     only['manifest.json'] = new TextEncoder().encode(JSON.stringify(m2));

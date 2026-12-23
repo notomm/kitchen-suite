@@ -164,6 +164,18 @@ try:
               try: mat.blend_method = 'HASHED'
               except Exception: pass
           mat.use_backface_culling = not V.get('double_sided', False)
+    # cloth and hair caches (shape keys): smooth shading from the moving shape, not the first frame's normals
+    for Sb in M.get('softbodies', []):
+        ob = bpy.data.objects.get(Sb['name'])
+        if not ob or ob.type != 'MESH':
+            continue
+        try:
+            with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
+                bpy.ops.mesh.customdata_custom_splitnormals_clear()
+        except Exception:
+            pass
+        for poly in ob.data.polygons:
+            poly.use_smooth = True
     # particle caches: vertex colours, glow, soft alpha
     for Pt in M['particles']:
         ob = bpy.data.objects.get(Pt['name'])

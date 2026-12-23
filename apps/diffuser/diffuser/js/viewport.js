@@ -38,6 +38,7 @@ import { newThreeMaterial, applySpec, applyOverrides } from './pbr.js';
 import { hdriSettings, hdriNow, hdriHemispheres } from './hdri.js';
 import { giSettings, sceneBounds } from './lightingui.js';
 import { updateCloudDome } from './clouds.js';
+import { updateSoft, softNodes } from './softbody.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 let rectLib = false;   // the LTC tables area lights need in raster shading, loaded with the first one
 
@@ -325,7 +326,7 @@ function meshGeometry(m) {
     case 'SphereMesh': { const g = new THREE.SphereGeometry(m.radius, Math.max(3, m.radial_segments | 0), Math.max(2, m.rings | 0)); if (m.radius > 0) g.scale(1, m.height / (2 * m.radius), 1); return g; }
     case 'CylinderMesh': return new THREE.CylinderGeometry(m.top_radius, m.bottom_radius, m.height, Math.max(3, m.radial_segments | 0));
     case 'CapsuleMesh': return new THREE.CapsuleGeometry(m.radius, Math.max(0, m.height - 2 * m.radius), 8, Math.max(3, m.radial_segments | 0));
-    case 'PlaneMesh': { const g = new THREE.PlaneGeometry(m.size[0], m.size[1]); g.rotateX(-Math.PI / 2); return g; }
+    case 'PlaneMesh': { const g = new THREE.PlaneGeometry(m.size[0], m.size[1], (m.subdivide_width | 0) + 1, (m.subdivide_depth | 0) + 1); g.rotateX(-Math.PI / 2); return g; }
     case 'TorusMesh': { const tube = Math.abs(m.outer_radius - m.inner_radius) / 2, R = (m.outer_radius + m.inner_radius) / 2; const g = new THREE.TorusGeometry(R, tube, Math.max(3, m.ring_segments | 0), Math.max(3, m.rings | 0)); g.rotateX(Math.PI / 2); return g; }
     case 'PrismMesh': {
       const [w, hh, d] = m.size, a = (m.left_to_right - 0.5) * w;
@@ -1077,7 +1078,7 @@ function ndc(e) { const r = canvas.getBoundingClientRect(); return new THREE.Vec
 export function pick(e) {
   ray.setFromCamera(ndc(e), cam);
   ray.params.Line.threshold = 0.05;
-  const objs = []; for (const w of wrappers.values()) { const c = ownContent(w); if (c) objs.push(c); }
+  const objs = []; for (const w of wrappers.values()) { const c = ownContent(w); if (c) objs.push(c); const sv = w.children.find((x) => x.name === '__soft'); if (sv) objs.push(sv); }
   const hits = ray.intersectObjects(objs, true);
   for (const hh of hits) {
     if (hh.object.userData.glyph && !hh.object.isMesh) continue;
@@ -1368,6 +1369,7 @@ function loop() {
   const liveShaders = whiskFxTime && liveFx.size;
   if (liveShaders) whiskFxTime.value = followTimeline ? S.time : now / 1000 % 3600;
   if (fxActive) updateFx(); else lastFrame = now;
+  if (!paused && softNodes().length && updateSoft(S.time)) needs = true;   // cloth and hair (softbody.js) follow the timeline
   // screen shaders that use TIME keep the viewport moving
   const liveScreen = VP.shading !== 'solid' && VP.shading !== 'wireframe' && (P.doc.world.screen_fx || []).some((e) => e.enabled !== false && /\bTIME\b/.test(e.code));
   if (liveScreen && !liveShaders) WFX.time.value = followTimeline ? S.time : now / 1000 % 3600;
@@ -1544,6 +1546,7 @@ async function prepareFrame(t, camera, { gasTimeout = 120000 } = {}) {
     while (!g.cache.frames[Math.min(want, Math.max(0, g.cache.total - 1))] && !g.cache.done && performance.now() - t0 < gasTimeout) await new Promise((r) => setTimeout(r, 30));
   }
   updateGas();
+  { const { softFrames } = await import('./softbody.js'); for (const n of softNodes()) await softFrames(n.id); updateSoft(t); }
   liqDirty = true; updateLiquid();
   for (const [id, g] of liquidSystems) {
     if (!node(id)) continue; const want = Math.max(0, Math.floor(t * fps + 1e-4));

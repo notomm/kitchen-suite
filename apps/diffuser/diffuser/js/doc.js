@@ -44,7 +44,7 @@ export const MESHES = {
   SphereMesh: { label: 'Sphere', icon: 'circle', params: { radius: 0.5, height: 1, radial_segments: 64, rings: 32 } },
   CylinderMesh: { label: 'Cylinder', icon: 'cylinder', params: { top_radius: 0.5, bottom_radius: 0.5, height: 2, radial_segments: 64 } },
   CapsuleMesh: { label: 'Capsule', icon: 'pill', params: { radius: 0.5, height: 2, radial_segments: 64 } },
-  PlaneMesh: { label: 'Plane', icon: 'square', params: { size: [2, 2] } },
+  PlaneMesh: { label: 'Plane', icon: 'square', params: { size: [2, 2], subdivide_width: 0, subdivide_depth: 0 } },
   PrismMesh: { label: 'Prism', icon: 'triangle', params: { left_to_right: 0.5, size: [1, 1, 1] } },
   TorusMesh: { label: 'Torus', icon: 'torus', params: { inner_radius: 0.5, outer_radius: 1, rings: 64, ring_segments: 32 } },
 };

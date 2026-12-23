@@ -23,6 +23,7 @@ import { PROPS, TRACK_TYPES, EASES, INTERP, ease, keyDisplayValue, keyStoreValue
 import { PL, reevaluate } from './player.js';
 import { setProp, insertKey, trackOf, keyAtPlayhead, warnAnimated } from './edit.js';
 import { sceneStats } from './viewport.js';
+import { CLOTH_FIELDS, HAIR_FIELDS, CLOTH_DEFAULTS, HAIR_DEFAULTS, softStatus } from './softbody.js';
 
 let host, busy = false, ACT = {};
 export function setInspectorActions(a) { ACT = a; }
@@ -134,7 +135,7 @@ function render() {
     for (const [k, v] of Object.entries(MESHES[m.type].params)) {
       const label = k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
       if (Array.isArray(v)) mb.appendChild(plainVec(ids, label, (x) => x.props.mesh[k], (x, val) => (x.props.mesh[k] = val)));
-      else { const seg = /segments|rings/.test(k); mb.appendChild(plainNum(ids, label, (x) => x.props.mesh[k], (x, val) => (x.props.mesh[k] = seg ? Math.max(3, Math.round(val)) : val), { step: seg ? 1 : 0.02, min: seg ? 3 : 0.001, max: seg ? 256 : Infinity, decimals: seg ? 0 : 3 })); }
+      else { const seg = /segments|rings|subdivide/.test(k), sub = /subdivide/.test(k); mb.appendChild(plainNum(ids, label, (x) => x.props.mesh[k], (x, val) => (x.props.mesh[k] = seg ? Math.max(sub ? 0 : 3, Math.round(val)) : val), { step: seg ? 1 : 0.02, min: seg ? (sub ? 0 : 3) : 0.001, max: seg ? 256 : Infinity, decimals: seg ? 0 : 3 })); }
     }
     host.appendChild(section('Mesh', mb, { doc: 'inspector-mesh' }));
     const mat = h('<div></div>');
@@ -157,6 +158,7 @@ function render() {
   if (n.type === 'FluidDomain3D') renderLiquid(ids, n);
   if (n.type === 'FluidInflow3D' || n.type === 'FluidOutflow3D') renderFlow(ids, n);
   if (n.type === 'MeshInstance3D' || n.type === 'Instance') renderCollider(ids, n);
+  if (n.type === 'MeshInstance3D' || n.type === 'Instance') renderSoft(ids, n);
   if (/^GPUParticles(Attractor|Collision)/.test(n.type)) {
     const b = h('<div></div>'); const att = n.type.includes('Attractor');
     if (att) { b.append(floatRow(ids, 'attractor:strength', { step: 0.05 }), floatRow(ids, 'attractor:attenuation', { step: 0.05 }), plainNum(ids, 'Directionality', (x) => x.props.directionality, (x, v) => (x.props.directionality = v), { step: 0.01, min: 0, max: 1, tip: '0 pulls towards the centre, 1 pushes along the node\'s -Z axis (like wind).' })); }
@@ -484,6 +486,30 @@ function renderFlow(ids, n) {
   host.appendChild(section(inflow ? 'Inflow' : 'Outflow (drain)', b, { doc: 'liquid-objects' }));
 }
 // ---------- collisions: one switch per mesh ----------
+// cloth (meshes) and hair (meshes and models): softbody.js
+function renderSoft(ids, n) {
+  const kinds = n.type === 'MeshInstance3D' ? [['cloth', 'Cloth', CLOTH_FIELDS, CLOTH_DEFAULTS], ['hair', 'Hair', HAIR_FIELDS, HAIR_DEFAULTS]] : [['hair', 'Hair', HAIR_FIELDS, HAIR_DEFAULTS]];
+  for (const [k, title, fields, defs] of kinds) {
+    const on = !!n.props[k]?.enabled; const body = h('<div></div>');
+    const tog = h(`<div class="prop"><label data-tip="${k === 'cloth' ? 'Simulates this mesh as cloth (experimental). Godot gets a SoftBody3D; Blender, Unreal, Houdini and glTF get the motion baked as shape keys.' : 'Grows simulated strands on this mesh (experimental). Godot gets them live (diffuser_hair.gd); Blender, Unreal, Houdini and glTF get them baked as ribbons with shape keys.'}">${title}</label><label><input type="checkbox" ${on ? 'checked' : ''}>Simulate</label><span></span></div>`);
+    $('input', tog).onchange = (e) => {
+      checkpoint();
+      for (const id of ids) { const x = node(id); x.props[k] = { ...defs, ...(x.props[k] || {}), enabled: e.target.checked };
+        // a plane needs vertices to fold: give a bare one a grid
+        if (k === 'cloth' && e.target.checked && x.props.mesh?.type === 'PlaneMesh' && !(x.props.mesh.subdivide_width > 4)) Object.assign(x.props.mesh, { subdivide_width: 31, subdivide_depth: 31 }); }
+      if (k === 'cloth' && e.target.checked && n.props.mesh?.type !== 'PlaneMesh') toast('Cloth works best on a Plane with subdivisions (Mesh ▸ Subdivide width / depth).');
+      markDirty();
+    };
+    body.appendChild(tog);
+    if (on) {
+      const st = h('<div class="muted gas-status" style="font-size:.9em;margin:2px 0 6px"></div>'); body.appendChild(st);
+      let offs = []; const upd = () => { if (!st.isConnected) { offs.forEach((f) => f()); offs = []; return; } const r = softStatus(n.id); st.textContent = r.text; st.className = 'muted gas-status ' + r.state; };
+      offs = [bus.on('soft-progress', upd)]; setTimeout(upd, 50);
+      for (const f of fields) { const r = fieldRow(ids, f); if (r) body.appendChild(r); }
+    }
+    host.appendChild(section(title, body, { doc: 'soft-' + k, open: on }));
+  }
+}
 function renderCollider(ids, n) {
   const c = n.props.collider || {}; const mode = c.mode || 'auto'; const eff = isCollider(n);
   const b = h(`<div><div class="prop"><label data-tip="Auto: a collider while it is visible (and the project's automatic colliders are on). On: always. Off: liquids, gas and particles pass through it." data-doc="colliders">Collider</label><div class="seg">${[['auto', 'Auto'], ['on', 'On'], ['off', 'Off']].map(([k, l]) => `<button data-m="${k}" class="${mode === k ? 'on' : ''}">${l}</button>`).join('')}</div><span></span></div>

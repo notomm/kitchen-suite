@@ -13,6 +13,7 @@ import { exportable, glb } from './gltf.js';
 import { applyOverrides, TEX_SLOTS, imageBytes, applySpec, newThreeMaterial } from '../pbr.js';
 import { liquidFrames } from '../bake.js';
 import { frameMesh } from '../liquid.js';
+import { softNodes, softFrames, softCacheMesh, clothOn } from '../softbody.js';
 export const shaderSlots = new Map();   // node id -> material slot name of its Godot shader (the Unreal export builds those materials)
 
 // the material a liquid gets in glTF (transmission, IOR and volume extensions)
@@ -61,7 +62,7 @@ export async function buildExportScene({ particlesAsCache = true, liquidsAsFrame
   if (lm) for (const t of lightmapTargets()) if (lm.uvs[t.key]) lmT.set(t.mesh, t.key);
   const { fps, length } = bakeSettings(); const anim = exportAnim(); const frames = Math.max(2, Math.round(length * fps) + 1);
   const manifest = { app: 'Diffuser', name: P.doc.name, fps, frames, length, target: P.doc.target, world: P.doc.world, render: P.doc.render, lights: [], cameras: [], particles: [], gas: [], emissive: [], lightmap: lm ? 'lightmap.exr' : null, animation: anim?.name || null };
-  const clips = []; const tracks = []; const liquidBins = []; manifest.liquids = [];
+  const clips = []; const tracks = []; const liquidBins = []; manifest.liquids = []; manifest.softbodies = [];
   // nodes
   shaderSlots.clear();
   const build = async (id, parent) => {
@@ -70,7 +71,7 @@ export async function buildExportScene({ particlesAsCache = true, liquidsAsFrame
     g.position.fromArray(pos); g.rotation.set(rot[0] * D2R, rot[1] * D2R, rot[2] * D2R, 'YXZ'); g.scale.fromArray(scl); g.visible = n.visible;
     parent.add(g); groups.set(id, g);
     const c = contentOf(id);
-    if (n.type === 'MeshInstance3D' && c) {
+    if (n.type === 'MeshInstance3D' && c && !clothOn(n)) {   // a cloth comes below, as its simulated mesh
       c.traverse((o) => {
         if (!o.isMesh || o.userData.pick || o.userData.glyph || o.userData.helper || o.material?.visible === false) return;
         const m = exportable(o); m.children.length = 0; m.name = g.name + '_mesh'; if (m.material && !Array.isArray(m.material)) { const lk = n.props.material?.link && P.doc.materials?.[n.props.material.link]; m.material.name = lk ? lk.name : (m.material.name || g.name + '_mat'); if (n.props.material?.shader) shaderSlots.set(id, m.material.name); }   // library materials keep their name (Blender, Unreal slots)
@@ -150,6 +151,18 @@ export async function buildExportScene({ particlesAsCache = true, liquidsAsFrame
     for (const t of clip.tracks) tracks.push(new THREE.NumberKeyframeTrack(`${mesh.uuid}.morphTargetInfluences`, t.times, t.values, THREE.InterpolateDiscrete));
     manifest.particles.push({ name, node: n.name, sprite: n.props.draw?.mesh === 'QuadMesh' || !n.props.draw?.mesh ? (n.props.material?.texture || 'soft').replace(/[^\w.-]+/g, '_') : null, sprite_key: n.props.material?.texture || 'soft', count: cache.n, frames: cache.frames.length, blend: n.props.material?.blend, emission: n.props.material?.emission_energy ?? 1, unshaded: n.props.material?.unshaded !== false });
     report.push(['bake', n.name, `Baked into a mesh cache: ${cache.n} particles × ${cache.frames.length} frames (positions and sizes; colour is each particle's average).`]);
+  }
+  // cloth and hair (softbody.js): every simulated frame as a morph target (Blender: shape keys), in world space
+  for (const n of softNodes()) {
+    onProgress?.(`${n.name}: simulating`);
+    const e = await softFrames(n.id); if (!e) continue; const kind = e.sim.kind; const name = names.get(n.id) + '_' + kind;
+    let mat;
+    if (kind === 'cloth') { let src = null; contentOf(n.id)?.traverse((o) => { if (!src && o.isMesh && !o.userData.pick && !o.userData.glyph && !o.userData.helper) src = o; }); mat = src ? exportable(src).material : new THREE.MeshStandardMaterial(); if (mat && !Array.isArray(mat)) { mat.side = THREE.DoubleSide; const lk = n.props.material?.link && P.doc.materials?.[n.props.material.link]; mat.name = lk ? lk.name : name + '_mat'; } }
+    else mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(e.sim.p.root_color).lerp(new THREE.Color(e.sim.p.tip_color), 0.5), roughness: 0.55, side: THREE.DoubleSide, name: name + '_mat' });
+    const cm = softCacheMesh(e, name, mat); sc.add(cm.mesh);
+    tracks.push(new THREE.NumberKeyframeTrack(`${cm.mesh.uuid}.morphTargetInfluences`, cm.times, cm.vals));
+    manifest.softbodies.push({ name, node: n.name, kind, frames: e.frames.length, targets: cm.targets, ...(kind === 'hair' ? { strands: e.sim.H.strands, segments: e.sim.H.S, width: e.sim.p.width, root_color: e.sim.p.root_color, tip_color: e.sim.p.tip_color } : { vertices: e.sim.solver.n }) });
+    report.push(['bake', n.name, `${kind === 'cloth' ? 'Cloth' : `Hair (${e.sim.H.strands} strands as ribbons)`}: ${e.frames.length} simulated frames as ${cm.targets} morph targets (shape keys in Blender).`]);
   }
   if (tracks.length) clips.push(new THREE.AnimationClip(anim?.name || 'diffuser', length, tracks));
   // PBR materials: their values and maps beside the glTF, for what glTF can't carry (height, AO strength,
