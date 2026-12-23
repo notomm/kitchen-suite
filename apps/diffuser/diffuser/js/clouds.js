@@ -64,6 +64,42 @@ export function sunDirection() {
 }
 
 // ---------------------------------------------------------------- viewport (three.js)
+/** An orthographic view has parallel rays, which all see one point of the sky. Diffuser shows the sky there as this lens
+ *  would (tan of half of 50 degrees, the perspective view's), in every place that draws it: here, the path tracer, LuxCore. */
+export const ORTHO_SKY_TAN = Math.tan(25 * Math.PI / 180);
+// a full-screen quad; vDir: the world direction of the sky behind each pixel, for both kinds of camera
+const SKY_VS = `varying vec3 vDir; void main(){
+  vec2 k = vec2(1.0 / projectionMatrix[0][0], 1.0 / projectionMatrix[1][1]);
+  vec3 v = projectionMatrix[3][3] > 0.5 ? vec3(position.x * ${ORTHO_SKY_TAN.toFixed(6)} * k.x / k.y, position.y * ${ORTHO_SKY_TAN.toFixed(6)}, -1.0)
+    : vec3((position.xy + projectionMatrix[2].xy) * k, -1.0);
+  vDir = v * mat3(viewMatrix);   // = transpose(view rotation) * v
+  gl_Position = vec4(position.xy, 0.9999, 1.0); }`;
+let backdrop = null;
+/** three draws a sky or HDRI background as a cube of one metre around the camera: in an orthographic view that is a small
+ *  box in the middle of a black screen. This draws it as a full-screen quad there instead, on every render of `scene`. */
+export function orthoSky(scene, layered = () => []) {
+  backdrop = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ side: THREE.DoubleSide, depthWrite: false, depthTest: false,
+    uniforms: { map: { value: null }, k: { value: 1 }, rot: { value: 0 } }, vertexShader: SKY_VS,
+    fragmentShader: `uniform sampler2D map; uniform float k; uniform float rot; varying vec3 vDir;
+      void main(){ vec3 d = normalize(vDir); float c = cos(rot), s = sin(rot); d = vec3(c * d.x - s * d.z, d.y, s * d.x + c * d.z);
+        vec2 uv = vec2(atan(d.z, d.x) * 0.15915494 + 0.5, asin(clamp(d.y, -1.0, 1.0)) * 0.31830989 + 0.5);
+        gl_FragColor = vec4(textureLod(map, uv, 0.0).rgb * k, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` }));
+  backdrop.name = '__backdrop'; backdrop.frustumCulled = false; backdrop.renderOrder = -1001; backdrop.userData.sky = true; backdrop.raycast = () => {}; backdrop.visible = false; scene.add(backdrop);
+  let bg = null, domeWas = null, off = [];
+  scene.onBeforeRender = (r, sc, cam) => {
+    const t = scene.background; const plain = !scene.overrideMaterial;
+    if (dome && dome.visible && !plain) { domeWas = dome; dome.visible = false; }   // override passes (depth) would draw the quads as a plane in the scene
+    if (!plain) for (const m of layered()) if (m.visible) { m.visible = false; off.push(m); }   // fur layers: the surface under them is enough
+    if (cam.isOrthographicCamera && plain && t?.isTexture && t.mapping === THREE.EquirectangularReflectionMapping) {
+      bg = t; const u = backdrop.material.uniforms; u.map.value = t; u.k.value = scene.backgroundIntensity ?? 1; u.rot.value = scene.backgroundRotation?.y || 0;
+      scene.background = null; backdrop.visible = true;
+    }
+  };
+  scene.onAfterRender = () => { if (bg) { scene.background = bg; bg = null; backdrop.visible = false; } if (domeWas) { domeWas.visible = true; domeWas = null; } for (const m of off) m.visible = true; off = []; };
+}
 let dome = null;
 /** puts the cloud dome in `scene` (or takes it out) to match World ▸ Clouds; `show` false hides it (Solid shading).
  *  It follows the camera and the timeline on every draw, so the viewport, Material renders and videos all get it. */
@@ -72,14 +108,14 @@ export function updateCloudDome(scene, show = true) {
   if (!c.enabled || !show) { dome?.parent?.remove(dome); return false; }
   if (!dome) {
     // drawn first among the opaque objects (right after the background), blended over it; everything else covers it
-    const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    const mat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, depthWrite: false, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
       uniforms: { cl_time: { value: 0 }, cl_coverage: { value: 0 }, cl_density_k: { value: 1 }, cl_height: { value: 1500 }, cl_thickness: { value: 800 }, cl_scale: { value: 1 },
         cl_wind: { value: new THREE.Vector3() }, cl_color: { value: new THREE.Color() }, cl_shadow: { value: new THREE.Color() }, cl_sun: { value: new THREE.Vector3() } },
-      vertexShader: 'varying vec3 vDir; void main(){ vDir = (modelMatrix * vec4(position, 0.0)).xyz; vec4 p = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0); gl_Position = vec4(p.xy, p.w * 0.9999, p.w); }',
+      vertexShader: SKY_VS,
       fragmentShader: `${GLSL_HEAD}\nvarying vec3 vDir;\n${CORE}\nvoid main(){ vec4 c = cl_clouds(normalize(vDir), normalize(cl_sun), cl_time); gl_FragColor = vec4(c.rgb / max(c.a, 1e-4), c.a); }` });
-    dome = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 24), mat); dome.name = '__clouds'; dome.frustumCulled = false; dome.renderOrder = -1000;
+    dome = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); dome.name = '__clouds'; dome.frustumCulled = false; dome.renderOrder = -1000;
     dome.userData.sky = true; dome.raycast = () => {};   // shows in renders, but isn't traced, picked or exported
-    dome.onBeforeRender = (r, sc, cam) => { dome.matrixWorld.setPosition(new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld)); const u = dome.material.uniforms; u.cl_time.value = S.time || 0; u.cl_sun.value.fromArray(sunDirection()); };
+    dome.onBeforeRender = () => { const u = dome.material.uniforms; u.cl_time.value = S.time || 0; u.cl_sun.value.fromArray(sunDirection()); };
   }
   if (dome.parent !== scene) scene.add(dome);
   const u = dome.material.uniforms; u.cl_coverage.value = c.coverage; u.cl_density_k.value = c.density; u.cl_height.value = c.height; u.cl_thickness.value = c.thickness;

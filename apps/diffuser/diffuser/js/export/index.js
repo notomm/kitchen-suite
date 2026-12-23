@@ -19,6 +19,8 @@ import { giSettings } from '../lightingui.js';
 import { adjustOn } from '../screenfx.js';
 import { unrealShaders, unrealNiagara, niagaraBlocker, niagaraBuildSheet, NIAGARA_SPAWN_HLSL, NIAGARA_UPDATE_HLSL, SPRITE_MATERIAL_HLSL, SHADERS_PY, NIAGARA_PY, REAPPLY_NIAGARA_PY, NIAGARA_TEMPLATE } from './unrealfx.js';
 import { cloudSettings } from '../clouds.js';
+import { furNodes } from '../fur.js';
+import { FUR_PY, furHLSL, unrealFur } from './furexport.js';
 
 export const EXPORTS = {
   godot: { label: 'Godot 4 project…', short: 'Godot 4', icon: 'gamepad-2', tip: 'A Godot 4 project folder: GPUParticles3D, .gdshader, AnimationPlayer, WorldEnvironment, all 1:1.' },
@@ -57,6 +59,7 @@ export function planExport(target) {
     if (parts.length) add('native', `${parts.length} particle effect(s)`, 'GPUParticles3D + ParticleProcessMaterial, 1:1.');
     if (forces.length) add('native', `${forces.length} attractor/collider node(s)`, '1:1.');
     if (has('Wind3D').length) add('convert', `${has('Wind3D').length} wind node(s)`, 'Area3D with wind: live SoftBody3D cloth feels it (steady, no gusts); cloth and hair set to Baked already carry it.');
+    if (furNodes().length) add('native', `${furNodes().length} fur coat(s)`, 'Live, with the same shader: wind, swing and lighting.');
     if (parts.some((n) => n.props.process?.collision_mode && n.props.process.collision_mode !== 'disabled') && colliderNodes().length) add('convert', 'Collider meshes (particles)', 'A GPUParticlesCollisionSDF3D around them: press "Bake SDF" on it once in Godot.');
     if (shaders.length) add('native', `${shaders.length} shader(s)`, '.gdshader files, 1:1.');
     if (anims) add('native', `${anims} animation(s)`, 'AnimationPlayer, 1:1.');
@@ -78,6 +81,7 @@ export function planExport(target) {
     if (parts.length > live.length) add('bake', `${parts.length - live.length} particle effect(s)`, target === 'unreal' ? (UO.particles === 'niagara' ? 'Collisions, attractors, mesh particles, liquid drops and effects with timeline keys stay baked: ' : '') + 'Mesh caches written as Alembic (Geometry Cache) by Blender, or as glTF morph targets without it.' : target === 'houdini' ? 'Mesh caches in the Alembic file.' : 'Mesh caches (shape keys): positions and sizes per frame.');
     if (forces.length) add('skip', `${forces.length} attractor/collider node(s)`, 'Their effect is already in the particle caches.');
     if (has('Wind3D').length) add('skip', `${has('Wind3D').length} wind node(s)`, 'Their effect is already in the baked cloth and hair.');
+    if (furNodes().length) add('convert', `${furNodes().length} fur coat(s)`, target === 'unreal' ? 'Live: a layered mesh with a material that moves in the wind (its parameters stay editable).' : target === 'blender' ? "Blender's own hair particles, still." : 'Ribbons, still (engines without a fur shader).');
     if (parts.some((n) => (n.props.material?.pixel_snap || 0) > 0)) add('convert', 'Pixel snap', 'A Godot shader: the caches keep the exact motion and the pixel sprites come as PNGs in sprites/ (set their filter to Nearest in the target), but positions are not snapped to the pixel grid.');
     if (shaders.length) add('convert', `${shaders.length} Godot shader(s)`, target === 'unreal' && unrealOptions().shaders === 'translate' ? 'Translated to Unreal materials (HLSL Custom nodes, parameters, textures, World Position Offset); a shader that can\'t be translated keeps its base colour or texture (the report says why).' : 'Become their base colour or texture: shader code has no equivalent here.');
     if (gas.length) add(target === 'gltf' ? 'skip' : 'bake', `${gas.length} gas simulation(s)`, target === 'gltf' ? 'glTF has no volumes: export to Blender, Unreal or Houdini for .vdb.' : `OpenVDB sequences (density${gas.some((g) => g.props.mode === 'fire') ? ', temperature' : ''})${target === 'unreal' ? ' for Sparse Volume Textures (UE 5.3+)' : ''}.`);
@@ -440,6 +444,11 @@ try:
     diffuser_materials()
 except Exception as e:
     unreal.log_warning('Diffuser: materials: %s' % e)
+${FUR_PY}
+try:
+    diffuser_fur()
+except Exception as e:
+    unreal.log_warning('Diffuser: fur: %s' % e)
 ${SHADERS_PY}
 try:
     diffuser_shaders()
@@ -456,8 +465,9 @@ unreal.log('Diffuser: done. Drag the Scene into your level. Volumes: import the 
 `;
 async function exportUnreal(folder, { onProgress, report }) {
   const base = safeFile(P.doc.name || 'diffuser_scene'); const out = new OutDir(`${folder}/${base}_unreal`);
-  const { files, manifest } = await blenderInputs({ abc: false, blend: false, file: base, report, onProgress, liquidVDB: true });
+  const { files, manifest } = await blenderInputs({ abc: false, blend: false, file: base, report, onProgress, liquidVDB: true, furAs: 'shells' });
   manifest.alembic = [];
+  if (furNodes().length) { manifest.unreal_fur = unrealFur(); const H = furHLSL(); out.add('fur/pixel.hlsl', H.pixel); out.add('fur/offset.hlsl', H.offset); }
   if (manifest.particles.length || manifest.liquids.length || manifest.softbodies?.length) {
     onProgress?.('Blender is writing the Alembic caches…');
     const only = { ...files }; const m2 = { ...manifest, abc: true, blend: false, file: 'particles' };

@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { P, node, nodes } from './doc.js';
 import { bus } from './state.js';
-import { contentOf, isCollider, bakeSettings } from './viewport.js';
+import { contentOf, isCollider, bakeSettings, shadedMaterial } from './viewport.js';
 import { worldMatrix, evalAt, exportAnim } from './export/common.js';
 
 const F = (k, label, type, o = {}) => ({ k, label, type, ...o });
@@ -207,6 +207,11 @@ function windAt(t, x, y, z, own, ownK, fields, out) {
   }
   return out;
 }
+/** the wind reaching a node's middle at time t (its own plus the Wind3D nodes), without gusts: { v, gust: how gusty } */
+export function steadyWind(n, own, t) {
+  const ev = evAt(t), f = windsAt(ev); const o = new THREE.Vector3().setFromMatrixPosition(worldMatrix(n.id, ev)); const v = [0, 0, 0]; windAt(t, o.x, o.y, o.z, own || [0, 0, 0], 0, f.map((x) => ({ ...x, k: 0 })), v);
+  return { v, gust: f.length ? Math.max(...f.map((x) => x.k)) : null };
+}
 /** a constant wind for Godot's live hair script: its own wind plus the Wind3D nodes reaching the node at frame 0 */
 export function windForGodot(n) {
   const p = hair(n); const o = new THREE.Vector3().setFromMatrixPosition(worldMatrix(n.id, evAt(0))); const W = [0, 0, 0];
@@ -402,7 +407,7 @@ export function advance(n, want = Infinity, budget = 12) {
   if (did) bus.emit('soft-progress', n.id);
   return did;
 }
-export function softStatus(id) { const n = node(id); if (!n || !(clothOn(n) || hairOn(n))) return { text: '', state: '' }; const e = entry(n); if (e.sim?.empty) return { text: 'No faces grow hair: lower "Facing up at least", raise "Top part", or set "Grows on" to the whole surface.', state: 'warn' }; if (!e.sim) return { text: 'This mesh has no faces to simulate.', state: 'warn' }; return e.done ? { text: `Simulated: ${e.total} frames (${e.sim.kind === 'cloth' ? `${e.sim.solver.n} vertices` : `${e.sim.H.strands} strands`}).`, state: 'ok' } : { text: `Simulating… ${e.frames.length} / ${e.total} frames`, state: 'run' }; }
+export function softStatus(id) { const n = node(id); if (!n || !(clothOn(n) || hairOn(n))) return { text: '', state: '' }; const e = entry(n); if (e.sim?.empty) return { text: 'No faces grow hair: lower "Facing up at least", raise "Top part", or set "Grows on" to the whole surface.', state: 'warn' }; if (!e.sim) return { text: 'This mesh has no faces to simulate.', state: 'warn' }; return e.done ? { text: `Simulated: ${e.total} frames (${e.sim.kind === 'cloth' ? `${e.sim.solver.n} vertices, ${e.sim.mesh.idx.length / 3} triangles` : `${e.sim.H.strands} strands`}).`, state: 'ok' } : { text: `Simulating… ${e.frames.length} / ${e.total} frames`, state: 'run' }; }
 /** every frame, for exports and renders */
 export async function softFrames(id) {
   const n = node(id); if (!n) return null; let e = entry(n);
@@ -456,9 +461,12 @@ export function updateSoft(t, { budget = 10 } = {}) {
       dropView(n.id);
       const mat = e.sim.kind === 'cloth' ? firstMaterial(c) : new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.55, name: 'hair' });
       v = new THREE.Mesh(softGeometry(e), mat); v.name = '__soft'; v.userData.nodeId = n.id; v.userData.key = e.key; v.userData.soft = e.sim.kind; v.matrixAutoUpdate = false; v.castShadow = v.receiveShadow = true; v.frustumCulled = false;
-      if (e.sim.kind === 'cloth') v.material.side = THREE.DoubleSide;
       views.set(n.id, v); changed = true;
     }
+    // the material of the mesh as it is now (a drop, a shader, an edit replace it), in the viewport's shading
+    if (e.sim.kind === 'cloth') { const m = firstMaterial(c); if (m.side !== THREE.DoubleSide) { m.side = THREE.DoubleSide; m.needsUpdate = true; } if (v.userData.orig !== m) { v.userData.orig = m; changed = true; } }
+    else v.userData.orig ||= v.material;
+    { const m = shadedMaterial(v.userData.orig); if (v.material !== m) { v.material = m; changed = true; } }
     const w = c.parent; if (v.parent !== w) w.add(v);
     w.updateWorldMatrix(true, false); v.matrix.copy(w.matrixWorld).invert(); v.matrixWorldNeedsUpdate = true;   // positions are world space
     if (v.userData.frame !== fr) { fillPositions(e, fr, v.geometry.attributes.position.array); v.geometry.attributes.position.needsUpdate = true; v.geometry.computeVertexNormals(); v.geometry.computeBoundingSphere(); v.userData.frame = fr; changed = true; }
@@ -469,8 +477,8 @@ export function updateSoft(t, { budget = 10 } = {}) {
   for (const n of Object.values(nodes())) if (!clothOn(n)) contentOf(n.id)?.traverse((o) => { if (o.userData.softHidden) { o.visible = true; o.userData.softHidden = false; } });
   return changed;
 }
-function firstMaterial(c) { let m = null; c.traverse((o) => { if (!m && o.isMesh && !o.userData.pick && !o.userData.glyph && o.material && !Array.isArray(o.material)) m = o.material; }); return m || new THREE.MeshStandardMaterial(); }
-function dropView(id) { const v = views.get(id); if (!v) return; v.parent?.remove(v); v.geometry.dispose(); if (v.userData.soft === 'hair') v.material.dispose(); views.delete(id); }
+function firstMaterial(c) { let m = null; c.traverse((o) => { if (!m && o.isMesh && !o.userData.pick && !o.userData.glyph && o.material && !Array.isArray(o.material)) m = o.userData.orig || o.material; }); return m || new THREE.MeshStandardMaterial(); }
+function dropView(id) { const v = views.get(id); if (!v) return; v.parent?.remove(v); v.geometry.dispose(); if (v.userData.soft === 'hair') v.userData.orig?.dispose(); views.delete(id); }
 export const softBusy = () => softNodes().some((n) => !entry(n).done);
 
 // ---------------------------------------------------------------- exports

@@ -232,8 +232,8 @@ function viewMenu() {
     ['Rendered (path tracer)', () => VPm.setShading('rendered'), 'Z', 0, VP.shading === 'rendered', 'aperture'],
     null,
     ['Front', () => VPm.viewAxis('z'), 'Numpad 1', 0, 0, 'square'], ['Right', () => VPm.viewAxis('x'), 'Numpad 3', 0, 0, 'square'], ['Top', () => VPm.viewAxis('y'), 'Numpad 7', 0, 0, 'square'],
-    ['Camera', VPm.viewCamera, 'Numpad 0', 0, 0, 'video'],
-    ['Lock camera to view', () => VPm.setCamLock(!SET.vp_camlock), '', 0, !!SET.vp_camlock, 'lock'],
+    ['Look through the camera', VPm.toggleCameraView, 'Numpad 0', 0, 0, 'video'],
+    ['Pilot the camera', () => VPm.pilotCamera(), 'Shift+C', 0, VPm.piloting(), 'lock'],
     ['Perspective / Orthographic', VPm.toggleOrtho, 'Numpad 5', 0, VP.ortho, 'scan'],
     ['Frame selected', VPm.frameSelected, 'F', 0, 0, 'focus'],
     ['Home view', VPm.viewHome, 'Home', 0, 0, 'house'],
@@ -283,7 +283,7 @@ function vpHeader() {
     <button data-a="space" class="flat" data-tip="Gizmo axes: Global (the world's) or Local (the node's own)." data-doc="viewport-transform">${VP.space === 'local' ? 'Local' : 'Global'}</button>
     <div class="seg" data-doc="viewport-snap"><button data-a="snap" class="${on(VP.snap)}" data-tip="Snapping for the gizmo and G/R/S (hold Ctrl to invert)." data-sc="Shift+Tab">${icon('magnet')}</button><button data-a="snapmenu" data-tip="Snap steps.">▾</button></div>
     <span class="sep"></span>
-    <button data-a="grid" class="${on(VP.grid)}" data-tip="Show the ground grid and the X/Z axes." data-doc="viewport">${icon('grid-3x3')}</button>
+    <button data-a="grid" class="${on(VP.grid && !VP.clean)}" data-tip="Show the ground grid and the X/Z axes." data-doc="viewport">${icon('grid-3x3')}</button>
     <button data-a="clean" class="${on(VP.clean)}" data-tip="Clean preview: hide the grid, simulation boxes, gizmos, icons and the overlay text, so only the effect is left. Nothing in the project changes." data-sc="Shift+Alt+Z" data-doc="viewport-clean">${icon('eye')}</button>
     <button data-a="ortho" class="${on(VP.ortho)}" data-tip="Perspective or orthographic view." data-sc="Numpad 5" data-doc="viewport-nav">${VP.ortho ? 'Ortho' : 'Persp'}</button>
     <button data-a="viewmenu" data-tip="Front, side, top and camera views." data-doc="viewport-nav">${icon('scan-eye')}View ▾</button>
@@ -304,7 +304,7 @@ function vpHeader() {
   A('grid').onclick = () => VPm.setGrid(!VP.grid);
   A('clean').onclick = () => VPm.setClean(!VP.clean);
   A('ortho').onclick = VPm.toggleOrtho;
-  A('viewmenu').onclick = (e) => menu(e, viewMenu().slice(6, 13), { below: e.currentTarget });
+  A('viewmenu').onclick = (e) => menu(e, viewMenu().slice(6, 14), { below: e.currentTarget });
   A('add').onclick = (e) => addMenu(e, e.currentTarget);
 }
 
@@ -377,6 +377,7 @@ function onKey(e) {
   if (k.toLowerCase() === 'a' && alt) return run(() => VPm.select([]));
   if (k.toLowerCase() === 'a') return run(() => VPm.select(Object.keys(P.doc.scene.nodes).filter((id) => id !== P.doc.scene.root)));
   if (k.toLowerCase() === 'h') return run(() => hideSelected(alt));
+  if (sh && k.toLowerCase() === 'c') return run(() => VPm.pilotCamera(undefined, S.sel.find((id) => node(id)?.type === 'Camera3D') || null));
   if (sh && k === 'Tab') return run(() => VPm.setSnap(!VP.snap));
   if (k.toLowerCase() === 'z' && sh) return run(() => VPm.setShading(VP.shading === 'wire' ? 'material' : 'wire'));
   if (k.toLowerCase() === 'z') return run(() => VPm.setShading({ solid: 'material', material: 'rendered', rendered: 'solid', wire: 'solid' }[VP.shading] || 'material'));
@@ -390,7 +391,7 @@ function onKey(e) {
   if (num === '7') return run(() => VPm.viewAxis('y', e.ctrlKey));
   if (num === '5') return run(VPm.toggleOrtho);
   if (num === '9') return run(VPm.viewHome);
-  if (num === '0') return run(VPm.viewCamera);
+  if (num === '0') return run(VPm.toggleCameraView);
 }
 let lastMouse = { x: 300, y: 300 };
 addEventListener('mousemove', (e) => { lastMouse = { x: e.clientX, y: e.clientY }; }, { passive: true });

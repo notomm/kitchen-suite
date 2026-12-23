@@ -11,10 +11,11 @@ import { bus, S, SET } from './state.js';
 import { P, node, NODE_TYPES, MESHES, TARGETS, checkpoint, markDirty, currentAnim, assetUsers, defaultParticleGraph } from './doc.js';
 import { MODULES, MODULE_ORDER, activeModules, moduleName, exportNote } from './graph.js';
 import { fieldRow } from './fields.js';
+import { FUR_DEFAULTS, FUR_FIELDS, FUR_LOOKS } from './fur.js';
 import { GAS_SECTIONS, GAS_PRESET_LIST, defaultGasProps } from './gas.js';
 import { gasStatus, bakeGas, clearBake, liquidStatus, bakeLiquid, stopLiquidBake } from './bake.js';
 import { LIQUID_SECTIONS, LIQUID_PRESET_LIST, LIQUID_PRESETS, liquidCharacter } from './liquid.js';
-import { bakeSettings, isCollider } from './viewport.js';
+import { bakeSettings, isCollider, viewCamera, pilotCamera, piloting } from './viewport.js';
 import { defaultParticleProps, PRESET_LIST } from './particles.js';
 import { PRESETS as WHISK_PRESETS, presetDefaults, CODE_TEMPLATE, defaultGraph as defaultShaderGraph, FX, shaderCode } from './whisk/fx.js';
 import { translate as gdToUnreal } from './export/gd2hlsl.js';
@@ -158,7 +159,7 @@ function render() {
   if (n.type === 'FluidDomain3D') renderLiquid(ids, n);
   if (n.type === 'FluidInflow3D' || n.type === 'FluidOutflow3D') renderFlow(ids, n);
   if (n.type === 'MeshInstance3D' || n.type === 'Instance') renderCollider(ids, n);
-  if (n.type === 'MeshInstance3D' || n.type === 'Instance') renderSoft(ids, n);
+  if (n.type === 'MeshInstance3D' || n.type === 'Instance') { renderFur(ids, n); renderSoft(ids, n); }
   if (/^GPUParticles(Attractor|Collision)/.test(n.type)) {
     const b = h('<div></div>'); const att = n.type.includes('Attractor');
     if (att) { b.append(floatRow(ids, 'attractor:strength', { step: 0.05 }), floatRow(ids, 'attractor:attenuation', { step: 0.05 }), plainNum(ids, 'Directionality', (x) => x.props.directionality, (x, v) => (x.props.directionality = v), { step: 0.01, min: 0, max: 1, tip: '0 pulls towards the centre, 1 pushes along the node\'s -Z axis (like wind).' })); }
@@ -184,7 +185,9 @@ function render() {
     const cur = h(`<div class="prop"><label data-tip="The current camera is used by the camera view (Numpad 0) and, later, by video renders.">Current</label><label><input type="checkbox" ${n.props.current ? 'checked' : ''}>Use this camera</label><span></span></div>`);
     $('input', cur).onchange = (e) => { checkpoint(); for (const x of Object.values(P.doc.scene.nodes)) if (x.type === 'Camera3D') x.props.current = false; n.props.current = e.target.checked; markDirty(); };
     c.appendChild(cur);
-    const v = h(`<button style="margin-top:4px">${icon('video')}Look through camera</button>`); v.onclick = () => ACT.viewCamera && ACT.viewCamera(); c.appendChild(v);
+    const v = h(`<div class="row" style="margin-top:6px;gap:6px"><button data-a="pilot" class="${piloting() ? 'on' : ''}" style="flex:1" data-tip="Goes to this camera's view and lets you fly it: orbit, pan and zoom move the camera itself (with Auto-key on they write keys). Press again to stop." data-sc="Shift+C" data-doc="viewport-nav">${icon('lock')}${piloting() ? 'Stop piloting' : 'Pilot camera'}</button><button data-a="look" style="flex:1" data-tip="See what this camera sees, without moving it. Press 0 to go back to your view." data-sc="Numpad 0">${icon('video')}Look through</button></div>`);
+    $('[data-a=pilot]', v).onclick = () => pilotCamera(undefined, n.id); $('[data-a=look]', v).onclick = () => viewCamera(n.id); c.appendChild(v);
+    const off = bus.on('vp-state', () => { const b = $('[data-a=pilot]', v); if (!v.isConnected) { off?.(); return; } b.classList.toggle('on', piloting()); b.lastChild.textContent = piloting() ? 'Stop piloting' : 'Pilot camera'; });
     host.appendChild(section('Camera', c, { doc: 'inspector-camera' }));
     const d = h('<div></div>');
     const dof = h(`<div class="prop"><label data-tip="Depth of field: things far from the focus distance get blurry, like a real lens. Shows when looking through this camera (Material and Rendered shading) and in renders.">Depth of field</label><label><input type="checkbox" ${n.props.dof ? 'checked' : ''}>On</label><span></span></div>`);
@@ -497,6 +500,20 @@ function renderFlow(ids, n) {
 }
 // ---------- collisions: one switch per mesh ----------
 // cloth (meshes) and hair (meshes and models): softbody.js
+function renderFur(ids, n) {
+  const on = !!n.props.fur?.enabled; const body = h('<div></div>');
+  const tog = h(`<div class="prop"><label data-tip="Dense fur, hair or grass drawn by a shader, in real time: it bends with the wind and swings when the object moves. Godot and Unreal get it live too; Blender gets its own hair. For a few long strands that fall and collide, use Hair." data-doc="fur">Fur</label><label><input type="checkbox" ${on ? 'checked' : ''}>On</label><span></span></div>`);
+  $('input', tog).onchange = (e) => { checkpoint(); for (const id of ids) { const x = node(id); x.props.fur = { ...FUR_DEFAULTS, ...(x.props.fur || {}), enabled: e.target.checked }; } markDirty(); };
+  body.appendChild(tog);
+  if (on) {
+    if (n.props.cloth?.enabled) body.appendChild(h('<div class="muted" style="font-size:.9em">Cloth can\'t carry fur yet: turn Cloth off to see it.</div>'));
+    const lk = h(`<div class="prop"><label data-tip="Ready-made coats: they fill in the settings below, which you can then change.">Look</label><select><option value="">Choose…</option>${Object.entries(FUR_LOOKS).map(([k, [l]]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select><span></span></div>`);
+    $('select', lk).onchange = (e) => { const L = FUR_LOOKS[e.target.value]; if (!L) return; checkpoint(); for (const id of ids) { const x = node(id); const keep = x.props.fur; x.props.fur = { ...FUR_DEFAULTS, cover: keep.cover, region: keep.region, facing: keep.facing, comb: keep.comb, wind: keep.wind, use_base: keep.use_base, ...L[1], enabled: true }; } markDirty(); };
+    body.appendChild(lk);
+    for (const f of FUR_FIELDS) { const r = fieldRow(ids, f); if (r) body.appendChild(r); }
+  }
+  host.appendChild(section('Fur', body, { doc: 'fur', open: on }));
+}
 function renderSoft(ids, n) {
   // hair saved before "Grows on" existed grew on the top part: show that choice (it doesn't change the simulation)
   for (const id of ids) { const hp = node(id).props.hair; if (hp && !('cover' in hp)) hp.cover = 'region' in hp ? 'top' : 'all'; }

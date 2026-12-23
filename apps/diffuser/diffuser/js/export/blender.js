@@ -5,6 +5,8 @@
 // builds a real .blend: lights in Blender's units, cameras with depth of field, particle caches
 // with glowing materials, gas as Volume objects with Principled Volume, the World and Cycles.
 // Without Blender, the same files come with build_in_blender.py to run by hand.
+import { furNodes } from '../fur.js';
+import { blenderFur, FUR_BLENDER_PY } from './furexport.js';
 import * as THREE from 'three';
 import { P, node, nodes } from '../doc.js';
 import { bridge } from '../bridge.js';
@@ -176,6 +178,7 @@ try:
             pass
         for poly in ob.data.polygons:
             poly.use_smooth = True
+${FUR_BLENDER_PY}
     # particle caches: vertex colours, glow, soft alpha
     for Pt in M['particles']:
         ob = bpy.data.objects.get(Pt['name'])
@@ -501,10 +504,12 @@ export async function gasVDBs(n, onProgress) {
   return out;
 }
 // everything Blender needs, as {path: bytes}
-export async function blenderInputs({ abc = false, blend = true, fbx = false, usd = false, file, report = [], onProgress, renderJob = null, liquidVDB = false } = {}) {
+export async function blenderInputs({ abc = false, blend = true, fbx = false, usd = false, file, report = [], onProgress, renderJob = null, liquidVDB = false, furAs = 'ribbons' } = {}) {
   const files = {}; const enc = (s) => new TextEncoder().encode(s);
   onProgress?.('Building the scene');
-  const r = await sceneGLB({ report, onProgress, liquidsAsFrames: false });
+  const hairFur = blend || !!renderJob;   // Blender grows its own hair; what it only converts gets ribbons, Unreal its layers
+  const r = await sceneGLB({ report, onProgress, liquidsAsFrames: false, furAs: hairFur ? 'none' : furAs });
+  if (hairFur && furNodes().length) { r.manifest.fur = blenderFur(r.names); report.push(['convert', 'Fur', "Blender's own hair particles with the same length, comb, clumps and colours (still: Diffuser's wind is not carried over)."]); }
   files['scene.glb'] = r.data;
   for (const g of r.manifest.gas) {
     const n = node(g.node); const vdbs = await gasVDBs(n, onProgress);

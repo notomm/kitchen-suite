@@ -4,6 +4,8 @@
 // meshes, lights and cameras, light-map UVs (UV2), one animation that holds the Diffuser animation
 // (sampled per frame, so Godot's easing and cubic curves come out exact), the imported models'
 // own clips, and particle systems as mesh caches. Also a manifest of what glTF can't carry.
+import { furNodes, exportShells, exportStrands } from '../fur.js';
+import { UNREAL_LAYERS, furSlot } from './furexport.js';
 import * as THREE from 'three';
 import { P, node, nodes, currentAnim } from '../doc.js';
 import { instantiate, clipsOf } from '../importers.js';
@@ -56,7 +58,7 @@ const D2R = Math.PI / 180;
 // which nodes the Diffuser animation moves
 function animatedNodes(anim) { const s = new Set(); for (const t of anim?.tracks || []) if (t.enabled !== false && ['position_3d', 'rotation_3d', 'scale_3d', 'bezier'].includes(t.type) || (t.type === 'value' && t.prop === 'visible')) s.add(t.node); return s; }
 
-export async function buildExportScene({ particlesAsCache = true, liquidsAsFrames = true, report = [], onProgress } = {}) {
+export async function buildExportScene({ particlesAsCache = true, liquidsAsFrames = true, report = [], onProgress, furAs = 'ribbons' } = {}) {
   const names = exportNames(); const sc = new THREE.Scene(); sc.name = names.get(P.doc.scene.root);
   const groups = new Map(); const lm = currentLightmap(); const lmT = new Map();
   if (lm) for (const t of lightmapTargets()) if (lm.uvs[t.key]) lmT.set(t.mesh, t.key);
@@ -163,6 +165,12 @@ export async function buildExportScene({ particlesAsCache = true, liquidsAsFrame
     tracks.push(new THREE.NumberKeyframeTrack(`${cm.mesh.uuid}.morphTargetInfluences`, cm.times, cm.vals));
     manifest.softbodies.push({ name, node: n.name, kind, frames: e.frames.length, targets: cm.targets, ...(kind === 'hair' ? { strands: e.sim.H.strands, segments: e.sim.H.S, width: e.sim.p.width, root_color: e.sim.p.root_color, tip_color: e.sim.p.tip_color } : { vertices: e.sim.solver.n }) });
     report.push(['bake', n.name, `${kind === 'cloth' ? 'Cloth' : `Hair (${e.sim.H.strands} strands as ribbons)`}: ${e.frames.length} simulated frames as ${cm.targets} morph targets (shape keys in Blender).`]);
+  }
+  // fur (fur.js): ribbons for whoever can't run its shader, its layers as one mesh for Unreal, nothing where the target grows its own
+  if (furAs !== 'none') for (const n of furNodes()) {
+    if (!n.visible) continue; onProgress?.(`${n.name}: fur`); const g = furAs === 'shells' ? exportShells(n, contentOf(n.id), UNREAL_LAYERS) : exportStrands(n, contentOf(n.id)); if (!g) continue;
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: furAs !== 'shells', roughness: 0.7, side: THREE.DoubleSide, name: furSlot(n) }); const m = new THREE.Mesh(g, mat); m.name = names.get(n.id) + '_fur'; sc.add(m);
+    report.push(furAs === 'shells' ? ['convert', `${n.name}: fur`, `${UNREAL_LAYERS} layers in one mesh (${Math.round(g.index.count / 3).toLocaleString('en')} triangles) with a masked material that bends it in the wind. It stands where the object is at the start.`] : ['bake', `${n.name}: fur`, `${g.userData.strands.toLocaleString('en')} strands as ribbons, still, standing where the object is at the start.`]);
   }
   if (tracks.length) clips.push(new THREE.AnimationClip(anim?.name || 'diffuser', length, tracks));
   // PBR materials: their values and maps beside the glTF, for what glTF can't carry (height, AO strength,

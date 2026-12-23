@@ -13,7 +13,7 @@ import { lightmapTexture } from './lightmap.js';
 import { PostFX, postActive, previewWorld } from './post.js';
 import { ScreenFX, screenActive } from './screenfx.js';
 import { hdriSettings, hdriNow } from './hdri.js';
-import { cloudPanorama, clouds as cloudCfg } from './clouds.js';
+import { cloudPanorama, clouds as cloudCfg, ORTHO_SKY_TAN } from './clouds.js';
 import { P, node, nodes } from './doc.js';
 import { PL } from './player.js';
 import { bus, S, SET, setSetting } from './state.js';
@@ -157,7 +157,7 @@ export function buildTraceScene(vp, opts = {}) {
   root.updateMatrixWorld(true);
   root.traverseVisible((o) => {
     // gas volumes are ray-marched and composited on top (compositeParticles), never traced as a box
-    if (o.userData.helper || o.userData.pick || o.userData.glyph || o.userData.caustics || o.userData.volume || o.userData.sky) return;
+    if (o.userData.helper || o.userData.pick || o.userData.glyph || o.userData.caustics || o.userData.volume || o.userData.sky || o.userData.fur) return;
     if (!sims && (o.parent?.name === '__liquid' || o.name === '__blobs' || o.name === '__soft')) return;
     if (o.isMesh && !o.userData.particleMesh && !o.isLine && o.parent && !isHelper(o)) {
       if (o.material && !Array.isArray(o.material) && o.material.visible === false) return;
@@ -225,8 +225,30 @@ function expandInstanced(im, sc, cap = 6000) {
   sc.add(new THREE.Mesh(rgbaColors(g), mat));
 }
 
+// The path tracer with Diffuser's one change to its shader: in an orthographic view every ray is parallel, so the whole
+// background was a single colour of the sky; it is seen through a 50 degree lens instead, as in Material shading.
+function newPathTracer(renderer) {
+  const pt = new WebGLPathTracer(renderer);
+  for (const m of new Set([pt._pathTracer.material, pt._lowResPathTracer.material])) {
+    const from = 'sampleBackground( ray.direction, rand2( 2 ) )'; if (!m.fragmentShader.includes(from)) { console.warn('path tracer: background patch not applied'); continue; }
+    m.fragmentShader = m.fragmentShader.replace(from, 'sampleBackground( skyDirection( ray.direction ), rand2( 2 ) )').replace('vec3 sampleBackground( vec3 direction, vec2 uv ) {', `vec3 skyDirection( vec3 direction ) {
+      #if CAMERA_TYPE == 1
+        vec2 p = 2.0 * vUv - 1.0; vec3 lens = vec3( p.x * resolution.x / resolution.y, p.y, 0.0 ) * ${ORTHO_SKY_TAN.toFixed(6)};
+        return normalize( direction + mat3( cameraWorldMatrix ) * lens );
+      #else
+        return direction;
+      #endif
+    }
+    vec3 sampleBackground( vec3 direction, vec2 uv ) {`); m.needsUpdate = true;
+  }
+  return pt;
+}
 // the camera the path tracer sees: the viewport camera, or the scene's Camera3D (with depth of field)
 export function traceCamera(viewCam, aspect, camNode = null, vp = null) {
+  if (viewCam.isOrthographicCamera) {   // the same box of space the viewport shows, zoom included
+    const hh = (viewCam.top - viewCam.bottom) / 2, c = new THREE.OrthographicCamera(-hh * aspect, hh * aspect, hh, -hh, -100, 5000);   // (starting 100 m behind, not 1000: rays lose precision over distance)
+    c.zoom = viewCam.zoom; c.position.copy(viewCam.position); c.quaternion.copy(viewCam.quaternion); c.updateProjectionMatrix(); c.updateMatrixWorld(); return c;
+  }
   const c = new PhysicalCamera(viewCam.isPerspectiveCamera ? viewCam.fov : 50, aspect, 0.05, 5000);
   c.position.copy(viewCam.position); c.quaternion.copy(viewCam.quaternion);
   if (camNode) {
@@ -345,7 +367,7 @@ const depthOnly = new THREE.MeshBasicMaterial({ colorWrite: false });
 
 // ---------- the viewport's Rendered shading ----------
 export class ViewportTracer {
-  constructor(vp) { this.vp = vp; this.pt = new WebGLPathTracer(vp.renderer); this.pt.renderToCanvas = true; this.pt.dynamicLowRes = true; this.pt.minSamples = 1; this.pt.fadeDuration = 200; this.pt.renderDelay = 0; this.pt.tiles.set(2, 2); this.sceneDirty = true; this.camKey = ''; this.denoised = null; this.denoising = false; this.nextDenoise = 0; this.lastBuild = 0; this.status = ''; }
+  constructor(vp) { this.vp = vp; this.pt = newPathTracer(vp.renderer); this.pt.renderToCanvas = true; this.pt.dynamicLowRes = true; this.pt.minSamples = 1; this.pt.fadeDuration = 200; this.pt.renderDelay = 0; this.pt.tiles.set(2, 2); this.sceneDirty = true; this.camKey = ''; this.denoised = null; this.denoising = false; this.nextDenoise = 0; this.lastBuild = 0; this.status = ''; }
   get settings() { return VIEWPORT_Q[P.doc.render.viewport] || VIEWPORT_Q.balanced; }
   markScene() { this.sceneDirty = true; }
   // the timeline moved: rebuild only if something traced (not a simulation) moved too. Rebuilding the BVH on
@@ -358,7 +380,7 @@ export class ViewportTracer {
     }); return h;
   }
   reset() { this.denoised = null; this.nextDenoise = 0; runOidn.abort?.(); this.pt.reset(); if (this.pacer) this.pacer.batch = 1; }
-  dispose() { try { this.pt.dispose(); } catch { /* the tracer was never drawn */ } if (this.denoisedTex !== this.dnRT?.texture) this.denoisedTex?.dispose(); this.dnRT?.dispose(); this.pacer?.reset(); }
+  dispose() { try { this.pt.dispose(); } catch { /* the tracer was never drawn */ } if (this.denoisedTex !== this.dnRT?.texture) this.denoisedTex?.dispose(); this.dnRT?.dispose(); this.ms?.dispose(); this.bgCopy?.dispose(); this.pacer?.reset(); }
   // draws one frame into `target` (an HDR render target of the composer); returns true while still refining
   frame(target) {
     const vp = this.vp, r = vp.renderer, q = this.settings, now = performance.now();
@@ -366,7 +388,7 @@ export class ViewportTracer {
     // the frame): reading a stale matrix here missed the last camera move and left the picture "locked"
     const view = vp.camera(); view.updateMatrixWorld(); const sz = r.getDrawingBufferSize(new THREE.Vector2());
     const camNode = vp.viewingCamera();
-    const ck = JSON.stringify([view.matrixWorld.elements.map((v) => +v.toFixed(5)), view.fov, sz.x, sz.y, camNode?.props]);
+    const ck = JSON.stringify([view.matrixWorld.elements.map((v) => +v.toFixed(5)), view.fov, view.isOrthographicCamera ? [view.zoom, view.top] : 0, sz.x, sz.y, camNode?.props]);
     // simulations playing: they are drawn over the picture (compositeSims); stopped: traced with the rest
     const moving = !!vp.simsMoving?.(); if (moving !== this.simsOut) { this.simsOut = moving; this.sceneDirty = true; }
     if (this.evalDirty) { this.evalDirty = false; const sg = this.staticSig(); if (sg !== this.sig || !moving) { this.sig = sg; this.sceneDirty = true; } }
@@ -377,7 +399,7 @@ export class ViewportTracer {
       this.pt.bounces = Math.max(4, q.bounces); this.pt.transmissiveBounces = Math.max(4, q.transmissive); this.pt.renderScale = q.scale; this.pt.lowResScale = q.lowRes; this.pt.filterGlossyFactor = P.doc.render.filter_glossy ?? 0.5;
       this.pt.setScene(this.ptScene, this.cam); this.camKey = ck; this.reset(); this.buildMs = performance.now() - now;
     } else if (!this.hold && ck !== this.camKey && this.ptScene) {
-      this.camKey = ck; const c = traceCamera(view, sz.x / sz.y, camNode, vp); this.cam.copy(c); this.cam.fStop = c.fStop; this.cam.focusDistance = c.focusDistance; this.cam.apertureBlades = c.apertureBlades;
+      this.camKey = ck; this.cam = traceCamera(view, sz.x / sz.y, camNode, vp);
       this.pt.setCamera(this.cam); this.reset();
     }
     if (!this.ptScene) return true;
@@ -433,12 +455,20 @@ export class ViewportTracer {
   // sprites drawn over the traced picture, hidden behind geometry by a depth pre-pass
   compositeParticles(target) {
     const vp = this.vp, r = vp.renderer; const views = vp.fxViews().filter((f) => f.kind === 'quad' && f.group.visible);
-    const dyn = this.simsOut ? [...vp.liquidViews().map((v) => v.group), ...vp.fxViews().filter((f) => f.kind === 'mesh' && f.group.visible).map((f) => f.group), ...(vp.softViews?.() || [])].filter((g) => g.visible) : [];
+    const dyn = this.simsOut ? [...vp.liquidViews().map((v) => v.group), ...vp.fxViews().filter((f) => f.kind === 'mesh' && f.group.visible).map((f) => f.group), ...(vp.softViews?.() || [])].filter((g) => g.visible) : []; dyn.push(...(vp.furViews?.() || []));   // fur is never traced: its layers are drawn over the picture
     if ((!views.length && !dyn.length) || !this.ptScene) return;
     r.setRenderTarget(target); const ac = r.autoClear; r.autoClear = false; r.clearDepth();
     this.ptScene.overrideMaterial = depthOnly; const bg = this.ptScene.background, env = this.ptScene.environment; this.ptScene.background = null;
     r.render(this.ptScene, vp.camera()); this.ptScene.overrideMaterial = null; this.ptScene.background = bg; this.ptScene.environment = env;
-    if (dyn.length) this.compositeSims(target, dyn);
+    if (dyn.length) {   // in a multisampled copy of the picture: fur, cloth and liquids get smooth edges, as in Material shading
+      const fur = dyn.some((g) => g.userData.fur); let into = target;
+      if (fur) {
+        if (!this.ms || this.ms.width !== target.width || this.ms.height !== target.height) { this.ms?.dispose(); this.ms = new THREE.WebGLRenderTarget(target.width, target.height, { type: THREE.HalfFloatType, samples: 4 }); }
+        into = this.ms; r.setRenderTarget(into); r.clear(); this.ptScene.overrideMaterial = depthOnly; this.ptScene.background = null; r.render(this.ptScene, vp.camera()); this.ptScene.overrideMaterial = null; this.ptScene.background = bg;
+      }
+      this.compositeSims(target, dyn, into);
+      if (fur) { r.setRenderTarget(target); showQuad.material.uniforms.map.value = into.texture; showQuad.material.uniforms.opacity.value = 1; showQuad.render(r); }
+    }
     const sc = new THREE.Scene(); for (const f of views) { const p = f.group.parent; sc.add(f.group); f.group.userData.back = p; }
     r.render(sc, vp.camera());
     for (const f of views) f.group.userData.back?.add(f.group);
@@ -447,10 +477,10 @@ export class ViewportTracer {
   // Moving simulations over the traced picture: the viewport's own scene drawn through layer 7, which only the
   // simulation objects and the lights are on (so they are lit like Material shading), depth-tested against the
   // traced geometry (pre-pass above); the traced picture is the background, so clear liquids refract it.
-  compositeSims(target, groups) {
+  compositeSims(target, groups, into = target) {
     const vp = this.vp, r = vp.renderer, sc = vp.scene, cam = vp.camera(); const L = 7;
     if (!this.bgCopy || this.bgCopy.width !== target.width || this.bgCopy.height !== target.height) { this.bgCopy?.dispose(); this.bgCopy = new THREE.WebGLRenderTarget(target.width, target.height, { type: THREE.HalfFloatType }); }
-    r.setRenderTarget(this.bgCopy); showQuad.material.uniforms.map.value = target.texture; showQuad.material.uniforms.opacity.value = 1; showQuad.render(r); r.setRenderTarget(target);
+    r.setRenderTarget(this.bgCopy); showQuad.material.uniforms.map.value = target.texture; showQuad.material.uniforms.opacity.value = 1; showQuad.render(r); r.setRenderTarget(into);
     const on = []; for (const g of groups) g.traverse((o) => { if (!o.layers.isEnabled(L)) { o.layers.enable(L); on.push(o); } });
     sc.traverse((o) => { if (o.isLight && !o.layers.isEnabled(L)) { o.layers.enable(L); on.push(o); } });
     // one camera per kind, reused: three keys its transmission buffer (a screen-sized mipmapped target) by
@@ -646,7 +676,7 @@ export class FrameRenderer {
     const r = this.tracer(), q = this.q, rs = P.doc.render, W = this.w, H = this.h;
     const sc = buildTraceScene(this.vp); if (this.transparent) sc.background = null;
     const cam = traceCamera(view, W / H, this.camNode && P.doc.scene.nodes[this.camNode.id] ? this.camNode : null, this.vp);
-    if (!this.pt) { this.pt = new WebGLPathTracer(r); this.pt.renderToCanvas = false; this.pt.tiles.set(Math.ceil(W / 640), Math.ceil(H / 640)); this.pt.bounces = Math.max(4, q.bounces); this.pt.transmissiveBounces = Math.max(4, q.transmissive); this.pt.filterGlossyFactor = rs.filter_glossy ?? 0.5; this.pt.minSamples = 1; }
+    if (!this.pt) { this.pt = newPathTracer(r); this.pt.renderToCanvas = false; this.pt.tiles.set(Math.ceil(W / 640), Math.ceil(H / 640)); this.pt.bounces = Math.max(4, q.bounces); this.pt.transmissiveBounces = Math.max(4, q.transmissive); this.pt.filterGlossyFactor = rs.filter_glossy ?? 0.5; this.pt.minSamples = 1; }
     const pt = this.pt; const gs = geoSig(sc);
     if (rs.persistent !== false && this.ptScene && gs === this.geo) {
       // same geometry: keep the BVH, refresh only what changed
@@ -692,8 +722,31 @@ export class FrameRenderer {
     r.setRenderTarget(this.hdr); r.autoClear = false; r.setClearColor(0x000000, 0); r.clear(); this.raw.render(r);
     r.clearDepth(); const sc2 = depthScene; sc2.overrideMaterial = depthOnly; const bg = sc2.background; sc2.background = null; r.render(sc2, cam); sc2.overrideMaterial = null; sc2.background = bg;
     const ps = new THREE.Scene(); const views = this.vp.fxViews().filter((f) => f.kind === 'quad' && f.group.visible); for (const f of views) { f.group.userData.back = f.group.parent; ps.add(f.group); }
-    r.render(ps, cam); for (const f of views) f.group.userData.back?.add(f.group);
+    this.drawFur(sc2, cam);
+    r.setRenderTarget(this.hdr); r.render(ps, cam); for (const f of views) f.group.userData.back?.add(f.group);
     r.setRenderTarget(prev); r.autoClear = ac; }
+  }
+  // Fur over a traced picture: lit as in Material shading, hidden by the traced scene's depth, the average of several
+  // draws shifted by fractions of a pixel (a real anti-aliasing: every strand keeps its true coverage)
+  drawFur(depthScene, cam) {
+    const list = this.vp.furViews?.() || []; if (!list.length) return; const r = this.r, W = this.w, H = this.h, sc = this.vp.scene, K = 16, L = 7;
+    if (!this.furRT) {
+      const rt = (o) => new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, ...o }); this.furRT = rt({}); this.furAcc = rt({ type: THREE.FloatType, depthBuffer: false });
+      const q = (blendDst, k, src) => new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { map: { value: src } }, vertexShader: VSQ, fragmentShader: `uniform sampler2D map; varying vec2 vUv; void main(){ gl_FragColor = texture2D(map, vUv) * ${k}; }`, depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: blendDst }));
+      this.furAdd = q(THREE.OneFactor, (1 / K).toFixed(6), this.furRT.texture); this.furOver = q(THREE.OneMinusSrcAlphaFactor, '1.0', this.furAcc.texture);
+    }
+    const on = []; for (const m of list) { m.layers.enable(L); on.push(m); } sc.traverse((o) => { if (o.isLight && !o.layers.isEnabled(L)) { o.layers.enable(L); on.push(o); } });
+    const c = (this.furCam ||= cam.clone()).copy(cam); const bg = sc.background, dbg = depthScene.background; const cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha(); r.setClearColor(0x000000, 0);
+    r.setRenderTarget(this.furAcc); r.clear(); const halton = (i, b) => { let f = 1, v = 0; while (i) { f /= b; v += f * (i % b); i = Math.floor(i / b); } return v - 0.5; };
+    try {
+      sc.background = null; depthScene.background = null;
+      for (let k = 1; k <= K; k++) {
+        c.projectionMatrix.copy(cam.projectionMatrix); const e = c.projectionMatrix.elements, jx = 2 * halton(k, 2) / W * 1.2, jy = 2 * halton(k, 3) / H * 1.2; if (cam.isOrthographicCamera) { e[12] += jx; e[13] += jy; } else { e[8] += jx; e[9] += jy; } c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); c.matrixWorld.copy(cam.matrixWorld); c.matrixWorldInverse.copy(cam.matrixWorldInverse); c.matrixWorldAutoUpdate = false;
+        r.setRenderTarget(this.furRT); r.clear(); c.layers.enableAll(); depthScene.overrideMaterial = depthOnly; r.render(depthScene, c); depthScene.overrideMaterial = null;
+        c.layers.set(L); r.render(sc, c); r.setRenderTarget(this.furAcc); this.furAdd.render(r);
+      }
+    } finally { sc.background = bg; depthScene.background = dbg; for (const o of on) o.layers.disable(L); r.setClearColor(cc, ca); }
+    r.setRenderTarget(this.hdr); this.furOver.render(r);
   }
   // ---------- LuxCoreRender (0.10): the bundled CPU/GPU renderer, run by the desktop app ----------
   async luxTrace(view, { signal, onProgress, t0 }) {
@@ -729,7 +782,7 @@ export class FrameRenderer {
     const engine = { PATHCPU: 'CPU', BIDIRCPU: 'CPU, bidirectional', PATHOCL: 'GPU' }[res.engine] || res.engine;
     return { samples: Math.round(res.spp), denoiser: q.denoise !== 'off' ? `OIDN (LuxCoreRender ${engine})` : `none (LuxCoreRender ${engine})`, cancelled: !!signal?.aborted, out: px, notes: this.luxNotes || [] };
   }
-  dispose() { this.sfx?.dispose(); this.ldr2?.dispose(); if (this.luxJob) import('./bridge.js').then(({ bridge }) => bridge.luxEnd(this.luxJob)); try { this.pt?.dispose(); } catch { /* never drawn */ } this.hdr.dispose(); this.ldr.dispose(); this.tm.dispose(); this.bloom?.dispose(); this.postFx?.dispose(); this.raw?.dispose(); this.dataTex?.dispose(); this.acc?.dispose(); this.addQ?.dispose(); this.pre?.dispose(); this.copyQ?.dispose(); this.tr?.dispose(); this.tr?.forceContextLoss?.(); }
+  dispose() { for (const k of ['furRT', 'furAcc', 'furAdd', 'furOver']) this[k]?.dispose(); this.sfx?.dispose(); this.ldr2?.dispose(); if (this.luxJob) import('./bridge.js').then(({ bridge }) => bridge.luxEnd(this.luxJob)); try { this.pt?.dispose(); } catch { /* never drawn */ } this.hdr.dispose(); this.ldr.dispose(); this.tm.dispose(); this.bloom?.dispose(); this.postFx?.dispose(); this.raw?.dispose(); this.dataTex?.dispose(); this.acc?.dispose(); this.addQ?.dispose(); this.pre?.dispose(); this.copyQ?.dispose(); this.tr?.dispose(); this.tr?.forceContextLoss?.(); }
 }
 
 export async function renderStill(vp, { onProgress, signal } = {}) {

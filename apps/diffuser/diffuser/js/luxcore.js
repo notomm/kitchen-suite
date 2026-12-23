@@ -10,6 +10,7 @@
 // +Z to the top of the picture and +X to u = 0, turning towards +Y. Light units: sharpdistant gain =
 // irradiance, point gain = 4π × intensity, spot gain = intensity, emission and infinite = radiance.
 import * as THREE from 'three';
+import { ORTHO_SKY_TAN } from './clouds.js';
 
 const f = (x) => (Number.isFinite(x) ? +x.toFixed(6) : 0);
 const v3 = (a) => a.map(f).join(' ');
@@ -112,7 +113,7 @@ export function backgroundPixels(o, cam, W, H) {
     for (let ci = 0; ci < 3; ci++) { const a = src[(y0 * Ws + xa) * 3 + ci], b = src[(y0 * Ws + xb) * 3 + ci], cc = src[(y1 * Ws + xa) * 3 + ci], d = src[(y1 * Ws + xb) * 3 + ci]; res[ro + ci] = ((a * (1 - fx) + b * fx) * (1 - fy) + (cc * (1 - fx) + d * fx) * fy) * k; }
   };
   // camera rays: the four corners, blended across the picture (exact for a pinhole camera)
-  const P0 = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld); const corner = (x, y) => (cam.isOrthographicCamera ? new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld) : new THREE.Vector3(x, y, 0.5).unproject(cam).sub(P0));
+  const P0 = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld); const corner = (x, y) => (cam.isOrthographicCamera ? new THREE.Vector3(x * ORTHO_SKY_TAN * (W / H), y * ORTHO_SKY_TAN, -1).applyMatrix3(new THREE.Matrix3().setFromMatrix4(cam.matrixWorld)) : new THREE.Vector3(x, y, 0.5).unproject(cam).sub(P0));
   const c00 = corner(-1, -1), c10 = corner(1, -1), c01 = corner(-1, 1), c11 = corner(1, 1); const d = new THREE.Vector3();
   for (let y = 0; y < H; y++) { const ty = (y + 0.5) / H;
     for (let x = 0; x < W; x++) { const tx = (x + 0.5) / W;
@@ -258,7 +259,7 @@ export async function luxScene(sc, cam, o) {
   }
   if (!nL) notes.add('The scene has no light: LuxCoreRender\'s picture is black except for glowing materials.');
   // camera
-  const W = o.width, H = o.height; const cp = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld);
+  const W = o.width, H = o.height; const cp = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld); if (cam.near < 0) cp.addScaledVector(new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld), cam.near);   // orthographic: start behind, as the viewport does
   const fwd = new THREE.Vector3(0, 0, -1).transformDirection(cam.matrixWorld); const up = new THREE.Vector3(0, 1, 0).transformDirection(cam.matrixWorld); const tgt = cp.clone().add(fwd);
   if (cam.isOrthographicCamera) {
     const hw = (cam.right - cam.left) / 2 / cam.zoom, hh = (cam.top - cam.bottom) / 2 / cam.zoom;
@@ -269,7 +270,7 @@ export async function luxScene(sc, cam, o) {
     if (cam.fStop && cam.fStop < 1e5 && cam.focusDistance) { const fl = cam.getFocalLength() / 1000; L.push(`scene.camera.lensradius = ${f(fl / (2 * cam.fStop))}`, `scene.camera.focaldistance = ${f(cam.focusDistance)}`); }
   }
   L.push(`scene.camera.lookat.orig = ${v3([cp.x, cp.y, cp.z])}`, `scene.camera.lookat.target = ${v3([tgt.x, tgt.y, tgt.z])}`, `scene.camera.up = ${v3([up.x, up.y, up.z])}`);
-  if (cam.near) L.push('scene.camera.cliphither = ' + f(cam.near)); if (cam.far) L.push('scene.camera.clipyon = ' + f(cam.far));
+  if (cam.near > 0) L.push('scene.camera.cliphither = ' + f(cam.near)); if (cam.far) L.push('scene.camera.clipyon = ' + f(cam.far));
   // render settings
   const eng = o.device === 'gpu' ? 'PATHOCL' : o.light === 'bidir' ? 'BIDIRCPU' : 'PATHCPU';
   const R = [`renderengine.type = "${eng}"`, `sampler.type = "${eng === 'BIDIRCPU' ? 'METROPOLIS' : 'SOBOL'}"`, `film.width = ${W}`, `film.height = ${H}`,

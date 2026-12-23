@@ -29,6 +29,7 @@ import { OutDir, safeFile, exportNames, nodePath, localMatrix, godotTransform, c
 import { glb, exportable } from './gltf.js';
 import { lightmapFloats } from '../lightmap.js';
 import { cloudSettings, godotSkyShader } from '../clouds.js';
+import { godotFur } from './furexport.js';
 import { godotSoftExtras, godotClothProps, godotSoftScene, godotBakedSoft } from './godotsoft.js';
 import { clothOn, cloth } from '../softbody.js';
 
@@ -404,7 +405,7 @@ export async function exportGodot(folder, { onProgress, report = [] } = {}) {
         g.add(m);
       }
       const file = `diffuser/baked/${safeFile(names.get(n.id))}_${n.id}.glb`; out.add(file, await glb(g));
-      nodesOut.push(nodeLine(n, null, ` instance=${E('PackedScene', file)}`), ...common(n), `script = ${lmRes.script}`, `lightmap = ${lmRes.tex}`, '', ...godotSoftExtras(n, { S, E1, out, names, str, nodePath, num, V3, C, report }));
+      nodesOut.push(nodeLine(n, null, ` instance=${E('PackedScene', file)}`), ...common(n), `script = ${lmRes.script}`, `lightmap = ${lmRes.tex}`, '', ...godotFur(n, { E1, out, names, str, nodePath, num, V3, C, report }), ...godotSoftExtras(n, { S, E1, out, names, str, nodePath, num, V3, C, report }));
       return;
     }
     switch (n.type) {
@@ -431,7 +432,7 @@ export async function exportGodot(folder, { onProgress, report = [] } = {}) {
         if (clothOn(n) && cloth(n).godot === 'baked') nodesOut.push(nodeLine(n, 'Node3D'), ...common(n), '');   // the baked cloth comes as its own .glb (godotBakedSoft)
         else if (clothOn(n)) { nodesOut.push(nodeLine(n, 'SoftBody3D'), ...common(n), `mesh = ${mesh}`, `surface_material_override/0 = ${matRes}`, ...godotClothProps(n, { S, E1, out, names, str, nodePath, num, V3, C, report }), ''); report.push(['native', `${n.name}: cloth`, 'A SoftBody3D (Godot simulates it live; diffuser_cloth.gd pins it like Diffuser). Godot\'s solver is not Diffuser\'s, so the folds differ.']); }
         else nodesOut.push(nodeLine(n, 'MeshInstance3D'), ...common(n), `mesh = ${mesh}`, `surface_material_override/0 = ${matRes}`, '');
-        nodesOut.push(...godotSoftExtras(n, { S, E1, out, names, str, nodePath, num, V3, C, report }));
+        nodesOut.push(...godotFur(n, { E1, out, names, str, nodePath, num, V3, C, report }), ...godotSoftExtras(n, { S, E1, out, names, str, nodePath, num, V3, C, report }));
         return;
       }
       case 'Instance': {
@@ -443,7 +444,7 @@ export async function exportGodot(folder, { onProgress, report = [] } = {}) {
           const file = `diffuser/models/${safeFile(a.name.replace(/\.[^.]+$/, ''))}${p.piece != null ? '_' + safeFile(p.piece) : ''}${p.material_overrides ? '_' + n.id : ''}.glb`;
           out.add(file, await glb(obj, { animations: clipsOf(a.id, p.piece) })); extCache.set(k, E('PackedScene', file));
         }
-        nodesOut.push(nodeLine(n, null, ` instance=${extCache.get(k)}`), ...common(n), '', ...godotSoftExtras(n, { S, E1, out, names, str, nodePath, num, V3, C, report }));
+        nodesOut.push(nodeLine(n, null, ` instance=${extCache.get(k)}`), ...common(n), '', ...godotFur(n, { E1, out, names, str, nodePath, num, V3, C, report }), ...godotSoftExtras(n, { S, E1, out, names, str, nodePath, num, V3, C, report }));
         return;
       }
       case 'Camera3D': nodesOut.push(nodeLine(n, 'Camera3D'), ...common(n), `fov = ${num(p.fov)}`, `near = ${num(p.near)}`, `far = ${num(p.far)}`, p.current ? 'current = true' : '', p.dof ? `attributes = ${cameraDof(n)}` : '', ''); return;
