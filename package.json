@@ -36,5 +36,9 @@
   "devDependencies": {
     "electron": "33.4.11",
     "electron-builder": "26.18.0"
+  },
+  "allowScripts": {
+    "electron@33.4.11": true,
+    "electron-winstaller@5.4.0": true
   }
 }

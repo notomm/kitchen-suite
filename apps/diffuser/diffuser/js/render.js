@@ -15,7 +15,7 @@ import { ScreenFX, screenActive } from './screenfx.js';
 import { hdriSettings, hdriNow } from './hdri.js';
 import { P, node, nodes } from './doc.js';
 import { PL } from './player.js';
-import { bus, S } from './state.js';
+import { bus, S, SET, setSetting } from './state.js';
 
 // ---------- quality presets ----------
 // viewport: how the Rendered shading trades speed for accuracy
@@ -24,6 +24,13 @@ export const VIEWPORT_Q = {
   balanced: { label: 'Balanced', scale: 0.75, bounces: 5, transmissive: 5, denoiseAt: [3, 8, 16, 32, 64, 128, 192], maxSamples: 192, lowRes: 0.2, small: true, tip: 'A clean picture in about a second, then it keeps refining up to 192 samples.' },
   accurate: { label: 'Accurate', scale: 1, bounces: 8, transmissive: 8, denoiseAt: [8, 32, 128, 512, 2048, 4096], maxSamples: 4096, lowRes: 0.25, small: false, tip: 'Full resolution and 8 bounces; keeps refining until you change something.' },
 };
+// Custom: the user's own viewport numbers, kept in the program's settings (the same for every project)
+export const VIEWPORT_CUSTOM_DEFAULTS = { scale: 0.75, bounces: 6, transmissive: 6, maxSamples: 512, firstDenoise: 4, lowRes: 0.2 };
+export const viewportCustom = () => ({ ...VIEWPORT_CUSTOM_DEFAULTS, ...(SET.viewport_custom || {}) });
+Object.defineProperty(VIEWPORT_Q, 'custom', { enumerable: true, get() {
+  const c = viewportCustom(); const at = []; if (c.firstDenoise > 0) for (let s = c.firstDenoise; s <= c.maxSamples; s *= 4) at.push(s);
+  return { label: 'Custom', scale: c.scale, bounces: c.bounces, transmissive: c.transmissive, denoiseAt: at, maxSamples: c.maxSamples, lowRes: c.lowRes, small: c.scale < 1, tip: 'Your own settings, below. Diffuser keeps them for every project.' };
+} });
 // final renders: one choice sets everything (custom = your own numbers)
 export const RENDER_Q = {
   draft: { label: 'Draft', samples: 32, bounces: 4, transmissive: 4, denoise: 'ai', small: true, tip: 'A quick look: seconds.' },
@@ -207,18 +214,21 @@ export function traceCamera(viewCam, aspect, camNode = null, vp = null) {
 // ---------- AOVs for the denoiser (albedo, normal) ----------
 const albedoOf = (m) => new THREE.MeshBasicMaterial({ color: m?.emissiveIntensity > 0.5 && m.emissive?.getHex() ? m.emissive : (m?.color || 0xffffff), map: m?.map || null, vertexColors: !!m?.vertexColors, side: THREE.DoubleSide });
 const normalMat = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide });
-function renderAOVs(renderer, sc, cam, w, h) {
-  const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.UnsignedByteType });
+// both are drawn first (so the scene's materials come back at once), then read back without stalling the GPU
+async function renderAOVs(renderer, sc, cam, w, h) {
+  const rtA = new THREE.WebGLRenderTarget(w, h, { type: THREE.UnsignedByteType }), rtN = new THREE.WebGLRenderTarget(w, h, { type: THREE.UnsignedByteType });
   const saved = []; sc.traverse((o) => { if (o.isMesh) saved.push([o, o.material]); });
   const bg = sc.background; sc.background = new THREE.Color(0, 0, 0);
   const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
-  const read = () => { const a = new Uint8Array(w * h * 4); renderer.readRenderTargetPixels(rt, 0, 0, w, h, a); return a; };
   for (const [o, m] of saved) o.material = Array.isArray(m) ? m.map(albedoOf) : albedoOf(m);
-  renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc, cam); const albedo = read();
+  renderer.setRenderTarget(rtA); renderer.clear(); renderer.render(sc, cam);
   for (const [o] of saved) o.material = normalMat;
-  renderer.clear(); renderer.render(sc, cam); const normal = read();
+  renderer.setRenderTarget(rtN); renderer.clear(); renderer.render(sc, cam);
   for (const [o, m] of saved) o.material = m;
-  renderer.setRenderTarget(null); renderer.toneMapping = tm; sc.background = bg; rt.dispose();
+  renderer.setRenderTarget(null); renderer.toneMapping = tm; sc.background = bg;
+  const albedo = new Uint8Array(w * h * 4), normal = new Uint8Array(w * h * 4);
+  try { await Promise.all([renderer.readRenderTargetPixelsAsync(rtA, 0, 0, w, h, albedo), renderer.readRenderTargetPixelsAsync(rtN, 0, 0, w, h, normal)]); }
+  finally { rtA.dispose(); rtN.dispose(); }
   return { albedo, normal };
 }
 // ---------- Diffuser's own GPU denoiser (no WebGPU needed) ----------
@@ -269,7 +279,7 @@ function dnTargets(w, h) {
   return dnRT;
 }
 // strength 0..1 (more = smoother; use more at low sample counts). Returns Float32 RGBA.
-function gpuSmooth(renderer, tex, w, h, strength, sc, cam) {
+function gpuSmooth(renderer, tex, w, h, strength, sc, cam, keep = null) {
   const T = dnTargets(w, h);
   const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; const cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
   // guides: albedo and normal + depth
@@ -290,7 +300,8 @@ function gpuSmooth(renderer, tex, w, h, strength, sc, cam) {
     dnQuad.material = atrousMat; renderer.setRenderTarget(dst); dnQuad.render(renderer); [src, dst] = [dst, src];
   }
   dnQuad.material = remodMat; Object.assign(remodMat.uniforms, {}); remodMat.uniforms.irr.value = src.texture; remodMat.uniforms.albedo.value = T.albedo.texture; remodMat.uniforms.color.value = tex; remodMat.uniforms.gbuf.value = T.gbuf.texture;
-  renderer.setRenderTarget(T.out); dnQuad.render(renderer);
+  renderer.setRenderTarget(keep || T.out); dnQuad.render(renderer);
+  if (keep) { renderer.setRenderTarget(null); renderer.toneMapping = tm; renderer.setClearColor(cc, ca); return null; }
   const a = new Float32Array(w * h * 4); renderer.readRenderTargetPixels(T.out, 0, 0, w, h, a);
   renderer.setRenderTarget(null); renderer.toneMapping = tm; renderer.setClearColor(cc, ca);
   return a;
@@ -320,8 +331,8 @@ export class ViewportTracer {
       if (o.isMesh || o.isLight) { const e = o.matrixWorld.elements; h += e[12].toFixed(4) + e[13].toFixed(4) + e[14].toFixed(4) + e[0].toFixed(4) + e[5].toFixed(4) + e[2].toFixed(4) + (o.intensity ?? '') + (o.morphTargetInfluences?.join() ?? '') + (o.isSkinnedMesh ? o.skeleton.bones.map((b) => b.quaternion.x.toFixed(4)).join() : '') + '|'; }
     }); return h;
   }
-  reset() { this.denoised = null; this.nextDenoise = 0; runOidn.abort?.(); this.pt.reset(); }
-  dispose() { try { this.pt.dispose(); } catch { /* the tracer was never drawn */ } this.denoisedTex?.dispose(); }
+  reset() { this.denoised = null; this.nextDenoise = 0; runOidn.abort?.(); this.pt.reset(); if (this.pacer) this.pacer.batch = 1; }
+  dispose() { try { this.pt.dispose(); } catch { /* the tracer was never drawn */ } if (this.denoisedTex !== this.dnRT?.texture) this.denoisedTex?.dispose(); this.dnRT?.dispose(); this.pacer?.reset(); }
   // draws one frame into `target` (an HDR render target of the composer); returns true while still refining
   frame(target) {
     const vp = this.vp, r = vp.renderer, q = this.settings, now = performance.now();
@@ -333,26 +344,40 @@ export class ViewportTracer {
     // simulations playing: they are drawn over the picture (compositeSims); stopped: traced with the rest
     const moving = !!vp.simsMoving?.(); if (moving !== this.simsOut) { this.simsOut = moving; this.sceneDirty = true; }
     if (this.evalDirty) { this.evalDirty = false; const sg = this.staticSig(); if (sg !== this.sig || !moving) { this.sig = sg; this.sceneDirty = true; } }
-    if (this.sceneDirty && now - this.lastBuild > 120) {
+    // hold: a final render is running; the Rendered view keeps its picture and sends the GPU nothing new
+    if (!this.hold && this.sceneDirty && now - this.lastBuild > Math.max(120, 4 * (this.buildMs || 0))) {
       this.sceneDirty = false; this.lastBuild = now; this.sig = this.staticSig();
       this.ptScene = buildTraceScene(vp, { sims: !moving }); this.cam = traceCamera(view, sz.x / sz.y, camNode, vp);
       this.pt.bounces = Math.max(4, q.bounces); this.pt.transmissiveBounces = Math.max(4, q.transmissive); this.pt.renderScale = q.scale; this.pt.lowResScale = q.lowRes; this.pt.filterGlossyFactor = P.doc.render.filter_glossy ?? 0.5;
-      this.pt.setScene(this.ptScene, this.cam); this.camKey = ck; this.reset();
-    } else if (ck !== this.camKey && this.ptScene) {
+      this.pt.setScene(this.ptScene, this.cam); this.camKey = ck; this.reset(); this.buildMs = performance.now() - now;
+    } else if (!this.hold && ck !== this.camKey && this.ptScene) {
       this.camKey = ck; const c = traceCamera(view, sz.x / sz.y, camNode, vp); this.cam.copy(c); this.cam.fStop = c.fStop; this.cam.focusDistance = c.focusDistance; this.cam.apertureBlades = c.apertureBlades;
       this.pt.setCamera(this.cam); this.reset();
     }
     if (!this.ptScene) return true;
     r.setRenderTarget(target);
     const refining = this.pt.samples < q.maxSamples;
+    // GPU pacing: at most one piece of path tracing in flight. Issuing a sample every frame while the GPU was still on
+    // the last ones queued seconds of work in front of every click and camera move (the viewport lagged far behind
+    // the mouse); now a frame that finds the GPU busy only redraws, and the tile size adapts so each piece takes
+    // about one frame: the viewport stays at the screen's frame rate while the picture refines.
+    this.pacer ||= new GpuPacer(r.getContext(), 16);
+    const n = refining && !this.hold ? this.pacer.take() : 0;
+    // a single piece that alone keeps the GPU busy for several frames is split into smaller tiles (at a sample's end)
+    if (Math.abs(this.pt.samples - Math.round(this.pt.samples)) < 1e-6) {
+      const t = this.pt.tiles.x;
+      if (this.pacer.blocked > 3 && this.pacer.batch === 1 && t < 6) { this.pt.tiles.set(t + 1, t + 1); this.pacer.blocked = 0; }
+      else if (this.pacer.batch >= 8 && t > 1) this.pt.tiles.set(t - 1, t - 1);
+    }
     // keep accumulating; once a denoised picture exists it is shown on top until a cleaner one is ready
-    if (refining) this.pt.renderSample();
+    if (n) { for (let k = 0; k < n && this.pt.samples < q.maxSamples; k++) this.pt.renderSample(); this.pacer.sent(); }
+    else if (refining) { this.pt.pausePathTracing = true; this.pt.renderSample(); this.pt.pausePathTracing = false; }
     else if (!this.denoised) { this.pt.pausePathTracing = true; this.pt.renderSample(); this.pt.pausePathTracing = false; }
     if (this.denoised) { showQuad.material.uniforms.map.value = this.denoisedTex; showQuad.material.uniforms.opacity.value = 1; showQuad.render(r); }
     // denoise at the milestones of this quality
     const ms = q.denoiseAt; const due = ms.find((m) => m > this.nextDenoise - 0.5 && this.pt.samples >= m);
     if (due && !this.denoising && P.doc.render.denoise !== 'off') { this.nextDenoise = due + 1; this.runDenoise(q.small); }
-    this.status = `${Math.floor(this.pt.samples)} / ${q.maxSamples} samples${this.denoised ? ' · denoised' + (OIDN.state === 'ready' ? ' (OIDN)' : '') : ''}`;
+    this.status = `${Math.floor(this.pt.samples)} / ${q.maxSamples} samples${this.denoised ? ' · denoised' + (OIDN.state === 'ready' ? ' (OIDN)' : '') : ''} · ${gpuName(r)}`;
     // a scene change that arrived inside the rebuild throttle must keep the viewport drawing until it is used
     return refining || this.denoising || this.sceneDirty;
   }
@@ -360,15 +385,22 @@ export class ViewportTracer {
     const r = this.vp.renderer; const tgt = this.pt.target; if (!tgt) return;
     const w = tgt.width, h = tgt.height; this.denoising = true; const startSamples = this.pt.samples;
     try {
-      const color = new Float32Array(w * h * 4); r.readRenderTargetPixels(tgt, 0, 0, w, h, color);
-      let out = null;
       const net = P.doc.render.denoise === 'ai' ? await oidn(small) : null;
-      if (net) { const { albedo, normal } = renderAOVs(r, this.ptScene, this.cam, w, h); out = await runOidn(net, color, albedo, normal, w, h); }
-      else out = gpuSmooth(r, tgt.texture, w, h, smoothFor(startSamples), this.ptScene, this.cam);
-      if (this.pt.samples < startSamples) return; // things changed meanwhile
-      this.denoisedTex?.dispose();
-      const t = new THREE.DataTexture(out instanceof Float32Array ? out : new Float32Array(out), w, h, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; t.minFilter = t.magFilter = THREE.LinearFilter;
-      this.denoisedTex = t; this.denoised = { samples: startSamples };
+      if (net) {   // OIDN runs on the CPU side (WebGPU): the colour and guides are read back asynchronously
+        const color = new Float32Array(w * h * 4); await r.readRenderTargetPixelsAsync(tgt, 0, 0, w, h, color);
+        if (this.pt.samples < startSamples || !this.ptScene) return;
+        const { albedo, normal } = await renderAOVs(r, this.ptScene, this.cam, w, h); const out = await runOidn(net, color, albedo, normal, w, h);
+        if (this.pt.samples < startSamples) return; // things changed meanwhile
+        if (this.denoisedTex !== this.dnRT?.texture) this.denoisedTex?.dispose();
+        const t = new THREE.DataTexture(out instanceof Float32Array ? out : new Float32Array(out), w, h, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; t.minFilter = t.magFilter = THREE.LinearFilter;
+        this.denoisedTex = t;
+      } else {   // Diffuser's GPU denoiser: the result stays on the GPU and is shown from there
+        if (!this.dnRT || this.dnRT.width !== w || this.dnRT.height !== h) { this.dnRT?.dispose(); this.dnRT = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }); }
+        gpuSmooth(r, tgt.texture, w, h, smoothFor(startSamples), this.ptScene, this.cam, this.dnRT);
+        if (this.denoisedTex !== this.dnRT.texture) this.denoisedTex?.dispose();
+        this.denoisedTex = this.dnRT.texture;
+      }
+      this.denoised = { samples: startSamples };
     } catch (e) { console.warn('denoise', e); }
     finally { this.denoising = false; this.vp.request(); }
   }
@@ -442,6 +474,37 @@ const envSig = () => JSON.stringify([P.doc.world.background, P.doc.world.bg, P.d
 // the window, sized by how fast the window keeps drawing: smaller when frames come late, bigger when the GPU has room.
 // (A hidden or minimised window gets no frames: a timer stands in, so a render never stops there.)
 const nextFrame = () => new Promise((res) => { let done = false; const go = () => { if (!done) { done = true; res(); } }; requestAnimationFrame(go); setTimeout(go, 100); });
+// Keeps the GPU busy without letting work pile up: at most two batches in flight (each batch ends with a fence). A frame
+// that finds both still running sends nothing; a frame that finds the GPU idle sends one piece more. So the GPU runs flat
+// out while the queue in front of the window's own drawing stays about two frames long: clicks and camera moves wait
+// for those frames at most, never for seconds of path tracing. (Waiting for each piece to finish before sending the next
+// left the GPU idle between pieces: the viewport refined very slowly.)
+/** the graphics chip WebGL runs on, shortened ("NVIDIA GeForce RTX 5070", "AMD Radeon(TM) Graphics"): shown in the
+ *  Rendered view's status, since on two-GPU PCs Windows may hand the app the slow integrated one */
+let gpuNameCache = null;
+export function gpuName(r) {
+  if (gpuNameCache) return gpuNameCache;
+  try { const gl = r.getContext(); const ext = gl.getExtension('WEBGL_debug_renderer_info'); const raw = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    const m = /ANGLE \([^,]*,\s*(.+?)(?:\s*\(0x[0-9a-f]+\))?\s+(?:Direct3D|Vulkan|OpenGL|Metal)/i.exec(raw); gpuNameCache = (/SwiftShader/i.test(raw) ? 'software rendering (no GPU)' : m ? m[1] : raw).trim(); }
+  catch { gpuNameCache = 'unknown GPU'; }
+  return gpuNameCache;
+}
+export class GpuPacer {
+  constructor(gl, max = 64) { this.gl = gl; this.q = []; this.batch = 1; this.max = max; this.blocked = 0; }
+  /** how many pieces to send this frame (0: the GPU is still behind) */
+  take() {
+    const gl = this.gl; const now = performance.now(); const gap = this.last ? now - this.last : 16; this.last = now;
+    while (this.q.length && gl.clientWaitSync(this.q[0], 0, 0) !== gl.TIMEOUT_EXPIRED) gl.deleteSync(this.q.shift());
+    // the window's own frame rate is the second signal (some drivers signal fences before the work is really done)
+    if (gap > 45) this.batch = Math.max(1, Math.floor(this.batch / 2));
+    if (this.q.length >= 2) { this.batch = Math.max(1, Math.floor(this.batch * 0.75)); this.blocked++; return 0; }
+    if (!this.q.length && gap < 25) this.batch = Math.min(this.max, this.batch + 1);   // grows gently (a burst right after shaders compile would flood the queue)
+    this.blocked = 0; return this.batch;
+  }
+  /** call after sending this frame's pieces */
+  sent() { this.q.push(this.gl.fenceSync(this.gl.SYNC_GPU_COMMANDS_COMPLETE, 0)); this.gl.flush(); }
+  reset() { for (const f of this.q) this.gl.deleteSync(f); this.q = []; this.batch = 1; this.blocked = 0; }
+}
 export class FrameRenderer {
   // plain: no glow and no post effects (panorama faces: they would seam); keepHDR: also keep the linear
   // picture (after glow, before tone mapping, exposure applied) as this.hdrPixels, rows top-down, for EXR
@@ -550,7 +613,7 @@ export class FrameRenderer {
   }
   // the path tracer gets its own GL context (kept for the whole job), apart from the viewport's renderer state
   tracer() {
-    if (!this.tr) { const c = document.createElement('canvas'); c.width = this.w; c.height = this.h; this.tr = new THREE.WebGLRenderer({ canvas: c, antialias: false, alpha: true, preserveDrawingBuffer: false }); this.tr.setSize(this.w, this.h, false); }
+    if (!this.tr) { const c = document.createElement('canvas'); c.width = this.w; c.height = this.h; this.tr = new THREE.WebGLRenderer({ canvas: c, antialias: false, alpha: true, preserveDrawingBuffer: false, powerPreference: 'high-performance' }); this.tr.setSize(this.w, this.h, false); }
     return this.tr;
   }
   async trace(view, { signal, onProgress, t0 }) {
@@ -573,12 +636,12 @@ export class FrameRenderer {
       pt.setScene(sc, cam); this.ptScene = sc; this.geo = gs; this.mat = matSig(sc); this.lights = lightSig(sc); this.env = envSig() + this.transparent; this.rebuilds++;
     }
     pt.reset(); this.cam = cam;
-    const limit = (rs.time_limit || 0) * 1000; const ts = performance.now(); let cancelled = false, batch = 1;
+    const limit = (rs.time_limit || 0) * 1000; const ts = performance.now(); let cancelled = false; const pacer = new GpuPacer(r.getContext());
     while (pt.samples < q.samples) {
       if (signal?.aborted) { cancelled = true; break; }
-      const f0 = performance.now(); await nextFrame(); const gap = performance.now() - f0;
-      batch = gap > 60 ? Math.max(1, batch >> 1) : gap < 30 ? Math.min(64, batch * 2) : batch;
-      for (let k = 0; k < batch && pt.samples < q.samples; k++) pt.renderSample();
+      await nextFrame(); const n = pacer.take();
+      for (let k = 0; k < n && pt.samples < q.samples; k++) pt.renderSample();
+      if (n) pacer.sent();
       if (limit && performance.now() - ts > limit) break;
       onProgress?.({ samples: pt.samples, total: q.samples, elapsed: (performance.now() - t0) / 1000 });
     }
@@ -587,7 +650,7 @@ export class FrameRenderer {
     if (q.denoise !== 'off' && !cancelled) {
       onProgress?.({ samples: pt.samples, total: q.samples, elapsed: (performance.now() - t0) / 1000, phase: 'Denoising…' });
       const net = q.denoise === 'ai' ? await oidn(q.small) : null;
-      if (net) { const { albedo, normal } = renderAOVs(r, this.ptScene, cam, W, H); try { out = new Float32Array(await runOidn(net, color, albedo, normal, W, H)); denoiser = 'OIDN'; } catch (e) { console.warn(e); out = gpuSmooth(r, tgt.texture, W, H, smoothFor(pt.samples), this.ptScene, cam); denoiser = 'Diffuser GPU denoiser'; } }
+      if (net) { const { albedo, normal } = await renderAOVs(r, this.ptScene, cam, W, H); try { out = new Float32Array(await runOidn(net, color, albedo, normal, W, H)); denoiser = 'OIDN'; } catch (e) { console.warn(e); out = gpuSmooth(r, tgt.texture, W, H, smoothFor(pt.samples), this.ptScene, cam); denoiser = 'Diffuser GPU denoiser'; } }
       else { out = gpuSmooth(r, tgt.texture, W, H, smoothFor(pt.samples), this.ptScene, cam); denoiser = 'Diffuser GPU denoiser'; }
     }
     this.showHDR(out, this.ptScene, cam);
@@ -617,11 +680,11 @@ export class FrameRenderer {
     const job = await luxScene(sc, cam, { width: W, height: H, samples: q.samples, bounces: q.bounces, transmissive: q.transmissive, denoise: q.denoise !== 'off', timeLimit: rs.time_limit || 0,
       device: rs.lux_device || 'cpu', light: rs.lux_light || 'path', caustics: !!rs.lux_caustics, clamp: rs.lux_clamp ?? 0, sent: this.luxSent });
     this.luxNotes = job.notes; this.luxStats = job.stats;
-    const onP = (m) => { if (m.job !== this.luxJob) return; if (m.type === 'warn') { this.luxNotes = [...(this.luxNotes || []), m.message]; return; }
+    const onP = (m) => { if (m.job !== this.luxJob) return; if (m.type === 'warn') { this.luxNotes = [...(this.luxNotes || []), m.message]; if (/CUDA/.test(m.message) && !SET.lux_cuda_failed) setSetting('lux_cuda_failed', true); return; }
       onProgress?.({ samples: m.spp, total: q.samples, elapsed: (performance.now() - t0) / 1000, phase: m.phase === 'denoise' ? 'Denoising (OIDN)…' : m.phase === 'finish' ? 'Finishing…' : m.phase === 'prepare' ? (P.doc.render.lux_caustics ? 'LuxCoreRender: building the scene and tracing caustic photons…' : 'LuxCoreRender: building the scene…') : undefined }); };
     luxListeners.add(onP); const abort = () => bridge.luxStop(this.luxJob); signal?.addEventListener('abort', abort);
     let res;
-    try { res = await bridge.luxRender(this.luxJob, { files: job.files, cfg: job.cfg, scn: job.scn, w: W, h: H, spp: q.samples, denoise: q.denoise !== 'off' }); }
+    try { res = await bridge.luxRender(this.luxJob, { files: job.files, cfg: job.cfg, scn: job.scn, w: W, h: H, spp: q.samples, denoise: q.denoise !== 'off', noCuda: !!SET.lux_cuda_failed }); }
     finally { luxListeners.delete(onP); signal?.removeEventListener('abort', abort); }
     const px = new Float32Array(W * H * 4); px.set(new Float32Array(res.data.buffer.slice(res.data.byteOffset, res.data.byteOffset + W * H * 16)));
     // LuxCore lights with the world, which also shows behind; Diffuser's background can differ

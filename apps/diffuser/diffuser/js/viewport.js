@@ -148,7 +148,7 @@ function applyNavStyle() {
   if (SET.navStyle === 'blender') controls.mouseButtons = { LEFT: null, MIDDLE: M.ROTATE, RIGHT: null };
   else controls.mouseButtons = { LEFT: M.ROTATE, MIDDLE: M.ROTATE, RIGHT: M.PAN };
 }
-bus.on('settings', (k) => { if (k === 'navStyle' && controls) applyNavStyle(); });
+bus.on('settings', (k) => { if (k === 'navStyle' && controls) applyNavStyle(); if (k === 'viewport_custom') { tracer?.markScene(); needs = true; } });
 
 function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim() || '#808080'; }
 // Blender-style floor grid: one plane with a shader (1 m lines, 10 m lines, the X and Z
@@ -529,6 +529,8 @@ function applyClip(n, w, trackClip) {
 const fxSystems = new Map();   // nodeId -> { sim, view, key }
 let liveClock = 0, lastScrub = -1e9, lastFrame = performance.now(), followTimeline = false, frozen = false, fxCam = null;
 bus.on('time', () => { if (!S.playing) lastScrub = performance.now(); });
+/** the time the simulations on screen are at: the timeline's, or the Live clock's (looping) while Live plays them */
+export function shownTime() { const { fps, length } = bakeSettings(); return followTimeline ? S.time : (liveClock % Math.max(1 / fps, length)); }
 export function restartParticles(id) { const fx = fxSystems.get(id); if (fx) { fx.key = ''; } liveClock = 0; needs = true; }
 export const particleCount = () => [...fxSystems.values()].reduce((a, f) => a + (f.view.liveCount || 0), 0);
 function trackFor(anim, nodeId, prop) { return anim ? anim.tracks.find((t) => t.node === nodeId && t.type === 'value' && t.prop === prop && t.enabled !== false) : null; }
@@ -1330,7 +1332,7 @@ function navClick(e) { const hh = navHit(e); if (hh === 'centre') viewHome(); el
 function updateOverlay() {
   if (!overlay) return;
   const a = S.sel[S.sel.length - 1]; const n = a && node(a);
-  overlay.classList.toggle('lit', VP.shading === 'rendered'); overlay.innerHTML = `${esc(VP.viewName)}<br>${n ? `(${S.time.toFixed(2)} s) ${esc(n.name)}` : `(${S.time.toFixed(2)} s) Scene`}${bakedMode() ? '<br><span style="color:var(--acc)">Rendered · baked lighting</span>' : VP.shading === 'rendered' && tracer ? `<br><span style="color:var(--acc)">Rendered · ${esc(tracer.status)}</span>` : ''}${VP.simPaused ? '<br><span style="color:var(--warn)">Simulations paused</span>' : ''}${VP.shading === 'material' && giProbe?.intensity > 0 ? `<br><span class="muted">GI preview: ${giSettings().mode === 'voxelgi' ? 'VoxelGI' : 'SDFGI'} (approximate)</span>` : ''}`;
+  overlay.classList.toggle('lit', VP.shading === 'rendered'); overlay.innerHTML = `${esc(VP.viewName)}<br>${n ? `(${S.time.toFixed(2)} s) ${esc(n.name)}` : `(${S.time.toFixed(2)} s) Scene`}${bakedMode() ? '<br><span style="color:var(--acc)">Rendered · baked lighting</span>' : VP.shading === 'rendered' && tracer ? (frozen ? '<br><span style="color:var(--warn)">Rendered view paused while the render runs (it would share the GPU). Switch to Material shading to look around.</span>' : `<br><span style="color:var(--acc)">Rendered · ${esc(tracer.status)}</span>`) : ''}${VP.simPaused ? '<br><span style="color:var(--warn)">Simulations paused</span>' : ''}${VP.shading === 'material' && giProbe?.intensity > 0 ? `<br><span class="muted">GI preview: ${giSettings().mode === 'voxelgi' ? 'VoxelGI' : 'SDFGI'} (approximate)</span>` : ''}`;
 }
 export function sceneStats() {
   let tris = 0, count = 0;
@@ -1339,7 +1341,18 @@ export function sceneStats() {
 }
 function loop() {
   requestAnimationFrame(loop);
-  if (frozen) return;   // a render owns the scene: it moves time and draws frames itself
+  if (frozen) {   // a render owns the scene: it moves time and draws frames itself
+    // ... but the path tracer, LuxCore and Cycles render elsewhere (own GPU context, other programs): the viewport still
+    // redraws, a few times a second and only when something changed (a resize, another workspace, the camera), as it
+    // stands, so it doesn't go grey and you can look around while the render runs
+    const eng = P.doc.render.engine; const now = performance.now();
+    if (needs && eng !== 'material' && eng !== 'baked' && now - (loop.frozenDraw || 0) > 150) {
+      needs = false; loop.frozenDraw = now; const sh = VP.shading;
+      if (sh === 'rendered') { if (tracer) tracer.hold = true; syncScreenPasses(); traceComposer.render(); } else { syncScreenPasses(); if (sh === 'material' && P.doc.world.glow !== false && !usePost() && !screenOn()) { renderPass.camera = cam; postPass.camera = cam; composer.render(); } else renderer.render(scene, cam); }
+      updateOverlay();
+    }
+    return;
+  }
   const now = performance.now();
   const wasFollowing = followTimeline;
   followTimeline = !!S.playing || now - lastScrub < 400 || !VP.liveParticles;
@@ -1509,11 +1522,12 @@ let renderShading = null;
 function beginRender() {
   frozen = true; renderShading = VP.shading;
   if (VP.shading === 'solid' || VP.shading === 'wire') { VP.shading = 'material'; for (const w of wrappers.values()) { const c = ownContent(w); if (c) applyShadingTo(c); } updateLightsMode(); applyWorld(); }
+  updateOverlay(); needs = true;
 }
 function endRender() {
   if (renderShading && renderShading !== VP.shading) { VP.shading = renderShading; for (const w of wrappers.values()) { const c = ownContent(w); if (c) applyShadingTo(c); } updateLightsMode(); applyWorld(); }
   if (!bakedMode()) leaveBaked();
-  renderShading = null; frozen = false; lastFrame = performance.now(); needs = true;
+  renderShading = null; frozen = false; lastFrame = performance.now(); needs = true; if (tracer) tracer.hold = false;
 }
 // puts the whole scene at time t: animation, imported clips, particles (replayed exactly), gas
 // (waits for the frame if the simulation is still running), live shaders

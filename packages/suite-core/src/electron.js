@@ -41,6 +41,10 @@ function install(o) {
   if (!o.id || !o.name) throw new Error('suite-core install() needs id and name.');
   const id = o.id, name = o.name, version = o.version || app.getVersion();
   const appUserModelId = o.appUserModelId || branding.appUserModelId(id);
+  // PCs with two GPUs (a CPU with built-in graphics plus a graphics card): Windows gives an app the power-saving one
+  // unless told otherwise, and then WebGL, the viewport and the path tracer all run on the integrated chip. Ask for the
+  // fast one before the GPU process starts.
+  if (!o.lowPowerGpu && !process.env.KITCHEN_LOW_POWER_GPU) app.commandLine.appendSwitch('force_high_performance_gpu');
   // started by another tool to export a project (docs/EXPORT_JOBS.md): hidden windows, own profile, kitchen:job:* IPC
   const exportJob = o.exportJobs === false ? null : exportjob.setup({ app, ipcMain, id, version });
   const P = () => paths.all(name, { electronApp: app });

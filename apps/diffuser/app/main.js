@@ -246,15 +246,24 @@ const LUX_DIR = path.join(__dirname, '..', 'luxcore');
 const LUX_DRIVER = path.join(__dirname, 'luxcore', 'diffuser_luxcore.py');
 function luxPython() {
   if (process.env.DIFFUSER_LUXCORE_PYTHON) return process.env.DIFFUSER_LUXCORE_PYTHON;
-  const p = process.platform === 'win32' ? path.join(LUX_DIR, 'python', 'python.exe') : path.join(LUX_DIR, 'python', 'bin', 'python3');
-  return fs.existsSync(p) ? p : null;
+  const exe = (d) => process.platform === 'win32' ? path.join(d, 'python', 'python.exe') : path.join(d, 'python', 'bin', 'python3');
+  // running from the source folder: the copy `npm run prepare:components -- diffuser` downloaded
+  const os_ = { win32: 'windows', darwin: 'macos' }[process.platform] || 'linux';
+  const dev = path.join(__dirname, '..', '..', '..', 'dist', 'components', `${os_}-${process.arch}`, 'luxcore', 'luxcore');
+  return [exe(LUX_DIR), exe(dev)].find((p) => fs.existsSync(p)) || null;
 }
 const luxJobs = new Map();   // job id -> { proc, dir, waiting: Map(frame id -> {resolve, reject, out}), ready }
 function luxStart(job) {
   if (luxJobs.has(job)) return luxJobs.get(job);
-  const py = luxPython(); if (!py) throw new Error('LuxCoreRender is not installed with this copy of Diffuser.');
+  const py = luxPython(); if (!py) throw new Error(app.isPackaged ? 'LuxCoreRender is not installed with this copy of Diffuser.' : 'LuxCoreRender is not in this source folder yet: run  npm run prepare:components -- diffuser  once, then restart Diffuser.');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'diffuser-lux-'));
   const env = { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONNOUSERSITE: '1', PYTHONDONTWRITEBYTECODE: '1' };
+  if (luxNoCuda) {   // LuxCore 2.11 only uses CUDA when it finds the CUDA compiler library (nvrtc): hiding the CUDA Toolkit leaves it on OpenCL
+    env.DIFFUSER_LUX_NO_CUDA = '1';   // the driver also makes Windows skip nvrtc wherever it is installed
+    const key = Object.keys(env).find((k) => k.toUpperCase() === 'PATH');
+    if (key) env[key] = env[key].split(path.delimiter).filter((d) => !/NVIDIA GPU Computing Toolkit|[\\/]cuda[\\/]/i.test(d)).join(path.delimiter);
+    for (const k of Object.keys(env)) if (/^CUDA_(PATH|HOME|BIN_PATH)/i.test(k)) delete env[k];
+  }
   const proc = spawn(py, ['-u', LUX_DRIVER], { cwd: dir, env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
   const J = { proc, dir, waiting: new Map(), err: '', info: null };
   J.ready = new Promise((resolve, reject) => { J.readyOk = resolve; J.readyFail = reject; });
@@ -278,7 +287,7 @@ function luxStart(job) {
   proc.stdin.on('error', () => { /* the renderer has quit: 'exit' below reports why (an unhandled EPIPE would crash Diffuser) */ });
   proc.on('exit', (code) => {
     const e = new Error(`LuxCoreRender stopped (code ${code}).${J.err ? '\n' + J.err.trim().split('\n').slice(-4).join('\n') : ''}`);
-    J.readyFail(e); for (const w of J.waiting.values()) w.reject(e); J.waiting.clear(); luxJobs.delete(job);
+    J.readyFail(e); for (const w of J.waiting.values()) w.reject(e); J.waiting.clear(); if (luxJobs.get(job) === J) luxJobs.delete(job);
     fs.rm(dir, { recursive: true, force: true }, () => {});
   });
   luxJobs.set(job, J); return J;
@@ -287,13 +296,32 @@ const luxSend = (J, o) => J.proc.stdin.writable && J.proc.stdin.write(JSON.strin
 let luxInfoCache = null;
 async function luxInfo(force) {
   if (luxInfoCache && !force) return luxInfoCache;
-  const py = luxPython(); if (!py) return (luxInfoCache = { ok: false, error: 'LuxCoreRender is not installed with this copy of Diffuser.' });
+  const py = luxPython(); if (!py) return (luxInfoCache = { ok: false, error: app.isPackaged ? 'LuxCoreRender is not installed with this copy of Diffuser.' : 'Not in this source folder yet: run npm run prepare:components -- diffuser once, then restart Diffuser.' });
   const id = 'info-' + Date.now();
   try { const J = luxStart(id); const info = await Promise.race([J.ready, new Promise((_, rej) => setTimeout(() => rej(new Error('LuxCoreRender did not start in 60 s.')), 60000))]); luxSend(J, { cmd: 'quit' }); return (luxInfoCache = { ok: true, version: info.version, devices: info.devices || [] }); }
   catch (e) { luxJobs.get(id)?.proc.kill(); return (luxInfoCache = { ok: false, error: e.message }); }
 }
 let luxFrameId = 0;
+// Some systems (seen with an RTX 50 card on a CUDA 13 driver) fail inside LuxCore's CUDA start-up
+// (CUDA_ERROR_NOT_INITIALIZED) before anything renders, even on the CPU. Then the renderer starts again without
+// CUDA, on OpenCL (NVIDIA, AMD and Intel GPUs all have it), for the rest of the session.
+let luxNoCuda = false;
 async function luxRender(job, frame) {
+  if (frame?.noCuda && !luxNoCuda) { luxNoCuda = true; luxInfoCache = null; }   // known from an earlier session: skip the failing try
+  try { return await luxRenderOnce(job, frame); }
+  catch (e) {
+    if (luxNoCuda || !/CUDA/.test(e.message)) throw e;
+    luxNoCuda = true; luxInfoCache = null;
+    const J = luxJobs.get(job); if (J) { luxJobs.delete(job); try { J.proc.kill(); } catch { /* gone */ } }
+    win?.webContents.send('lux-progress', { job, type: 'warn', message: 'LuxCoreRender could not start CUDA on this graphics card: rendering again on OpenCL.' });
+    try { return await luxRenderOnce(job, frame); }
+    catch (e2) {
+      if (!/CUDA/.test(e2.message)) throw e2;
+      throw new Error(`LuxCoreRender 2.11 can't start CUDA with this graphics driver, and turning CUDA off didn't help. Render with the Path tracer or Cycles for now.\n${e2.message}`);
+    }
+  }
+}
+async function luxRenderOnce(job, frame) {
   const J = luxStart(job); await J.ready;
   for (const f of frame.files || []) fs.writeFileSync(path.join(J.dir, f.name), Buffer.from(f.bytes));
   const sub = (t) => t.split('$DIR/').join(J.dir.replace(/\\/g, '/') + '/');

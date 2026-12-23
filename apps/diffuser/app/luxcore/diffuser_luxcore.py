@@ -17,6 +17,23 @@ os.dup2(2, 1); sys.stdout = sys.stderr
 def send(o):
     PROTO.write(json.dumps(o) + '\n'); PROTO.flush()
 
+# Without CUDA (Diffuser asks for this after LuxCore's CUDA start-up failed on this system): Windows looks for DLLs in
+# the folder given to SetDllDirectory before System32 and PATH, so empty files named like NVIDIA's CUDA driver
+# (nvcuda.dll) and CUDA compiler (nvrtc64_*.dll) there make LuxCore's loads of them fail, wherever the real ones are;
+# LuxCore then reports CUDA as unavailable and renders on OpenCL or the CPU.
+NO_CUDA = bool(os.environ.get('DIFFUSER_LUX_NO_CUDA'))
+if NO_CUDA and os.name == 'nt':
+    try:
+        import ctypes, tempfile
+        d = os.path.join(tempfile.gettempdir(), 'diffuser-lux-nocuda')
+        os.makedirs(d, exist_ok=True)
+        for n in ('nvcuda.dll', 'nvrtc64_80.dll', 'nvrtc64_90.dll', 'nvrtc64_91.dll', 'nvrtc64_100_0.dll', 'nvrtc64_101_0.dll', 'nvrtc64_102_0.dll',
+                  'nvrtc64_110_0.dll', 'nvrtc64_111_0.dll', 'nvrtc64_112_0.dll', 'nvrtc64_120_0.dll', 'nvrtc64_130_0.dll'):
+            open(os.path.join(d, n), 'wb').close()
+        ctypes.windll.kernel32.SetDllDirectoryW(d)
+    except Exception as e:
+        print('Diffuser: could not hide CUDA from LuxCore:', e, file=sys.stderr)
+
 try:
     import pyluxcore as L
 except Exception as e:  # missing or broken runtime
@@ -53,6 +70,17 @@ def render(job):
     scnp = L.Properties(); scnp.SetFromString(job['scn'])
     scene = L.Scene(); scene.Parse(scnp)
     engine = cfgp.Get('renderengine.type').GetString()
+    if NO_CUDA and engine.endswith('OCL'):
+        # CUDA failed on this system: the GPU route left is OpenCL, which here may be the integrated graphics and starts by
+        # compiling LuxCore's kernels for minutes at full load (one such run ended with the whole PC switching off). The
+        # CPU engine renders the same picture without that risk.
+        cfgp.Set(L.Property('renderengine.type', ['PATHCPU'])); engine = 'PATHCPU'
+        send({'type': 'warn', 'id': jid, 'message': 'LuxCoreRender can\'t use CUDA on this system, so it renders on the CPU (leaving two cores free).'})
+    if engine.endswith('CPU'):   # leave the system some room: the window, the mouse, other programs
+        cfgp.Set(L.Property('native.threads.count', [max(1, (os.cpu_count() or 2) - 2)]))
+        # and keep OpenCL out entirely: the film merges samples with OpenCL by default, on whichever GPU it finds (possibly
+        # the integrated one, with kernels cached by a run that never finished: CL_INVALID_BINARY after a few samples)
+        cfgp.Set(L.Property('film.opencl.enable', [False])); cfgp.Set(L.Property('opencl.gpu.use', [False])); cfgp.Set(L.Property('opencl.cpu.use', [False]))
     send({'type': 'progress', 'id': jid, 'spp': 0, 'total': job.get('spp', 0), 'elapsed': time.time() - t0, 'phase': 'prepare'})   # Start() builds the BVH (and traces caustic photons) before the first sample
     try:
         config = L.RenderConfig(cfgp, scene); session = L.RenderSession(config); session.Start()

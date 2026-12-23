@@ -71,3 +71,7 @@ translation-kits/
 # the owner's private instructions for AI assistants (kept on this computer only)
 CLAUDE.md
 AGENTS.md
+
+# scratch files from local tooling (translation work and similar) at the top of the repository
+/_*
+/*.exp.txt

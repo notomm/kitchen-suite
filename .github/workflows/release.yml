@@ -31,7 +31,7 @@ jobs:
       channel: ${{ steps.p.outputs.channel }}
       version: ${{ steps.p.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: '${{ env.TAG }}' }
       - id: p
         shell: bash
@@ -60,14 +60,14 @@ jobs:
         app: [whisk, pan, spatula, diffuser, colander, kitchen-suite-manager]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: '${{ env.TAG }}' }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: '3.12' }
       - run: npm ci
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: dist/cache
           key: components-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/packaging/prepare-components.mjs') }}
@@ -87,7 +87,7 @@ jobs:
           grep -E "Uncaught|Cannot find module|ReferenceError|TypeError" start.log && { cat start.log; exit 1; } || true
           if [ "$code" != "124" ]; then echo "The app exited by itself (code $code) instead of staying open:"; cat start.log; exit 1; fi
           echo "Still running after 20 s: OK"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.app }}-${{ runner.os }}
           if-no-files-found: error
@@ -106,11 +106,11 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: '${{ env.TAG }}', fetch-depth: 0 }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22 }
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { path: assets, merge-multiple: true }
       - name: Language Packs
         run: node tools/i18n/build.mjs --pack && cp dist/languages/kitchen-lang-*.zip assets/ && ls -l dist/languages
@@ -139,14 +139,14 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: '${{ env.TAG }}' }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: '3.12' }
       - run: npm ci
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: dist/cache
           key: components-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('tools/packaging/prepare-components.mjs') }}
@@ -167,9 +167,9 @@ jobs:
     needs: [plan, publish]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: main, fetch-depth: 0 }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - name: Update files
         run: |
@@ -187,5 +187,5 @@ jobs:
           git diff --cached --quiet && echo "Nothing to update." && exit 0
           git commit -m "Release $TAG: update suite-manifest.json, docs/DOWNLOAD.md${{ needs.plan.outputs.channel == 'stable' && ' and CHANGELOG.md' || '' }} [skip ci]"
           git push origin HEAD:main
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: manifest, path: suite-manifest.json }

@@ -283,6 +283,9 @@ button.flat { border-color:transparent; } button.icon { padding:3px 6px; }
 .start { border-radius:12px; border:1px solid var(--border2); }
 .start .side + .side { background:var(--raised); }
 .start .brand img { width:48px; height:48px; } .start .brand h2 { font-size:22px; }
+/* the start window: the dialog box (.mini.start) only frames the two-column card inside it; as a grid itself it kept an empty
+   third of its width on the right on wide screens */
+.mini.start { display:block; min-width:0; width:min(1180px, 94vw); max-width:94vw; } .mini.start > .start { border:0; border-radius:0; }
 .tpl-grid { grid-template-columns:repeat(3, 1fr); }
 .tpl { flex-direction:column; align-items:center; text-align:center; gap:4px; padding:12px 6px; background:var(--field); border-radius:8px; }
 .tpl .ti { background:none; width:auto; height:auto; color:var(--text); } .tpl .ti svg.i { width:26px; height:26px; stroke-width:1.6; }

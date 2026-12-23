@@ -3,11 +3,11 @@
 // Render panel (engine, quality, output, animation: one choice instead of six menus) and the
 // Render Result panel (stills, and videos while they render and after).
 import { $, $$, h, esc, icon, toast, numField, section, menu } from './ui.js';
-import { bus, S, SET, APP } from './state.js';
+import { bus, S, SET, APP, setSetting } from './state.js';
 import { bridge } from './bridge.js';
 import { P, checkpoint, markDirty } from './doc.js';
-import { RENDER_Q, VIEWPORT_Q, ENGINES, renderSettings, renderStill, denoiserInfo, loadDenoiser } from './render.js';
-import { viewportApi, setShading, VP } from './viewport.js';
+import { RENDER_Q, VIEWPORT_Q, ENGINES, renderSettings, renderStill, denoiserInfo, loadDenoiser, viewportCustom } from './render.js';
+import { viewportApi, setShading, VP, shownTime } from './viewport.js';
 import { showPanel } from './panels.js';
 import { FORMATS, VQUALITY, videoSettings, frameRange, outputSize, renderAnimation, cyclesFrames, pngToCanvas } from './video.js';
 import { GAME_ENGINES, GAME_USES, GAME_FORMATS, GAME_SIZES, gameSettings, gamePlan, renderForEngine } from './gameout.js';
@@ -42,6 +42,9 @@ export function createRenderPanel(el) {
       const L = h(`<div>
         <div class="prop"><label>Renderer</label><span data-a="st" class="muted">Checking…</span><span></span></div>
         <div class="prop"><label data-tip="CPU: works everywhere and supports every LuxCore feature. GPU: OpenCL, which NVIDIA, AMD and Intel drivers provide (much faster on big scenes; the first GPU render compiles LuxCore's kernels, which takes a few minutes once). If it can't start, the CPU renders instead.">Device</label><select data-k="lux_device"><option value="cpu" ${(r.lux_device || 'cpu') === 'cpu' ? 'selected' : ''}>CPU</option><option value="gpu" ${r.lux_device === 'gpu' ? 'selected' : ''}>GPU (OpenCL)</option></select><span></span></div>
+        ${r.lux_device === 'gpu' ? `<div class="muted" style="color:var(--warn);font-size:.9em;line-height:1.45;margin:2px 0 6px">${SET.lux_cuda_failed
+          ? 'On this computer LuxCoreRender 2.11 can\'t use the GPU (its CUDA start-up fails), so it renders on the CPU whatever this says. A future LuxCoreRender release should fix it. For GPU speed now, use the Path tracer or Cycles.'
+          : 'LuxCoreRender 2.11 can\'t use the GPU with some newer NVIDIA cards and drivers (RTX 50 series, CUDA 13): Diffuser then renders on the CPU, and a future LuxCoreRender release should fix it. For dependable GPU speed, use the Path tracer or Cycles.'}</div>` : ''}
         <div class="prop"><label data-tip="Path tracing: fast and general. Bidirectional: also traces from the lights, the most accurate for caustics and light through small openings (CPU only, slower).">Light paths</label><select data-k="lux_light"><option value="path" ${(r.lux_light || 'path') === 'path' ? 'selected' : ''}>Path tracing</option><option value="bidir" ${r.lux_light === 'bidir' ? 'selected' : ''}>Bidirectional (CPU)</option></select><span></span></div>
         <div class="prop"><label data-tip="Bright patterns of light focused by glass and liquids (a glass on a table, light at the bottom of a pool). LuxCore traces photons from the lights first: the picture takes longer.">Caustics</label><label><input type="checkbox" data-c="lux_caustics" ${r.lux_caustics ? 'checked' : ''}>Trace caustics</label><span></span></div>
         <div class="prop adv"><label data-tip="Clamps rare very bright samples (fireflies). 0 = off (unbiased); 5-30 removes speckles at the cost of a little energy in caustics.">Firefly clamp</label><input data-n="lux_clamp" value="${r.lux_clamp ?? 0}"><span></span></div>
@@ -62,6 +65,18 @@ export function createRenderPanel(el) {
       <div class="muted" style="font-size:.9em">${esc((VIEWPORT_Q[r.viewport] || VIEWPORT_Q.balanced).tip)}</div>
       <div class="row" style="margin-top:6px"><button data-a="rendered" class="${VP.shading === 'rendered' ? 'on' : ''}">${icon('aperture')}Rendered shading</button><span class="muted" style="font-size:.9em">or Z in the viewport header</span></div></div>`);
     $$('[data-vq]', vq).forEach((b) => (b.onclick = () => set('viewport', b.dataset.vq)));
+    if (r.viewport === 'custom') {   // Advanced: the numbers behind the viewport, saved in the program's settings
+      const c = viewportCustom(); const adv = h('<div style="margin-top:6px"></div>');
+      const row = (k, label, tip, min, max, step) => { const e = h(`<div class="prop"><label data-tip="${esc(tip)}">${label}</label><input type="number" min="${min}" max="${max}" step="${step}" value="${c[k]}"><span></span></div>`);
+        $('input', e).onchange = (ev) => { const v = Math.min(max, Math.max(min, +ev.target.value || 0)); ev.target.value = v; setSetting('viewport_custom', { ...viewportCustom(), [k]: v }); }; return e; };
+      adv.append(row('scale', 'Resolution', 'Share of the viewport\'s pixels that are traced: 0.5 is half (fast), 1 is full (sharp).', 0.25, 1, 0.05),
+        row('bounces', 'Bounces', 'How many times light bounces. 4-6 for most scenes; more for interiors.', 1, 32, 1),
+        row('transmissive', 'Glass bounces', 'Extra bounces through glass and liquids.', 1, 32, 1),
+        row('maxSamples', 'Stop at (samples)', 'The viewport stops refining here, which frees the GPU.', 1, 65536, 1),
+        row('firstDenoise', 'Denoise from sample', 'First denoised picture (then again at 4x, 16x…). 0 turns the viewport denoiser off.', 0, 4096, 1),
+        row('lowRes', 'While moving', 'Resolution of the quick picture while the camera moves.', 0.05, 1, 0.05));
+      vq.insertBefore(adv, vq.children[2] || null);
+    }
     $('[data-a=rendered]', vq).onclick = () => setShading(VP.shading === 'rendered' ? 'material' : 'rendered');
     host.appendChild(section('Viewport', vq, { doc: 'render-viewport', open: traced }));
     // quality (traced engines): one choice
@@ -249,7 +264,7 @@ export async function renderImage() {
     let res;
     if (P.doc.render.engine === 'cycles') {
       const rs = P.doc.render; const w = Math.max(16, Math.round(rs.width * rs.scale / 100)), hh = Math.max(16, Math.round(rs.height * rs.scale / 100)); const t0 = performance.now();
-      const fr = Math.round(S.time * (viewportApi.bakeSettings().fps));
+      const fr = Math.round(shownTime() * (viewportApi.bakeSettings().fps));   // what the viewport shows: with Live on, the liquid and gas are at the Live clock, not the timeline
       const out = await cyclesFrames({ frames: [fr], width: w, height: hh, transparent: rs.transparent, signal: ctrl.signal, onProgress: (pr) => { if (pr.phase) { running.text = pr.phase; progressUI(); } } });
       if (!out.frames.length) throw new Error(out.stopped ? 'Stopped.' : 'Blender rendered nothing.');
       res = { canvas: await pngToCanvas(out.frames[0].png), width: w, height: hh, samples: renderSettings().samples, seconds: (performance.now() - t0) / 1000, denoiser: 'Cycles (OpenImageDenoise)', engine: 'cycles' };
