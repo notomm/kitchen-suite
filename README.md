@@ -18,8 +18,7 @@
 &nbsp;
 <a href="docs/DOWNLOAD.md#all-programs"><img src="https://img.shields.io/badge/Or%20pick%20one-program-333?style=for-the-badge" alt="All releases"></a>
 
-<!-- Showcase video: replace the next line with the video's https://github.com/user-attachments/assets/... link, on a line of its own (GitHub shows it as a player). -->
-<!-- SHOWCASE-VIDEO -->
+https://github.com/user-attachments/assets/4544ec7c-a611-49a6-8d76-1fb42bf5142f
 
 
 </div>
