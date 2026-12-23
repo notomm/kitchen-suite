@@ -31,6 +31,7 @@ export const NODE_TYPES = {
   GPUParticlesCollisionSphere3D: { label: 'GPUParticlesCollisionSphere3D', icon: 'shield', cls: 'ic-force', tip: 'Particles bounce off (or vanish on) a sphere.' },
   GPUParticlesCollisionBox3D: { label: 'GPUParticlesCollisionBox3D', icon: 'shield', cls: 'ic-force', tip: 'Particles bounce off (or vanish on) a box.' },
   GPUParticlesCollisionHeightField3D: { label: 'GPUParticlesCollisionHeightField3D', icon: 'shield', cls: 'ic-force', tip: 'A floor for particles: they bounce off its top (flat in this version).' },
+  Wind3D: { label: 'Wind3D', icon: 'wind', cls: 'ic-force', tip: 'Wind for cloth and hair, blowing along its arrow (-Z), everywhere or inside a box. Godot: an Area3D with wind (soft bodies feel it); Blender, Unreal, Houdini and glTF get its effect baked into the motion.' },
 };
 // the engine a project is built for (chosen on the start window and in the Inspector's Project section)
 export const TARGETS = {
@@ -71,6 +72,7 @@ export function defaultProps(type, opts = {}) {
     case 'GPUParticlesCollisionSphere3D': return { radius: 1 };
     case 'GPUParticlesCollisionBox3D': return { size: [2, 2, 2] };
     case 'GPUParticlesCollisionHeightField3D': return { size: [10, 2, 10] };
+    case 'Wind3D': return { strength: 5, turbulence: 0.5, shape: 'everywhere', size: [6, 6, 6] };
     default: return {};
   }
 }

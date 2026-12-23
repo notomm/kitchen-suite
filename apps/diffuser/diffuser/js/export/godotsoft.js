@@ -2,9 +2,48 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Cloth and hair for Godot, live as a game needs them: cloth is a SoftBody3D (Godot's own solver) pinned like Diffuser's,
 // with collision bodies for the meshes it can land on; hair is a strand script running Diffuser's solver at run time.
+import * as THREE from 'three';
 import { node, nodes } from '../doc.js';
-import { isCollider } from '../viewport.js';
-import { clothOn, hairOn, cloth, hair, hairRest, softNodes } from '../softbody.js';
+import { isCollider, contentOf } from '../viewport.js';
+import { clothOn, hairOn, cloth, hair, hairRest, softNodes, softFrames, softCacheMesh, windForGodot } from '../softbody.js';
+import { glb, exportable } from './gltf.js';
+import { safeFile } from './common.js';
+
+// "In Godot: Baked": the exact motion of Diffuser as a .glb whose blend shapes are the frames, played in a loop
+export const BAKED_GD = `# Cloth or hair baked by Diffuser: plays the simulated motion (blend shapes) in a loop.
+extends Node3D
+
+@export var loop := true
+
+func _ready() -> void:
+	var ap := find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if ap == null or ap.get_animation_list().is_empty():
+		return
+	var anim_name: StringName = ap.get_animation_list()[0]
+	if loop:
+		ap.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
+	ap.play(anim_name)
+`;
+const liveCloth = (n) => clothOn(n) && cloth(n).godot !== 'baked';
+const liveHair = (n) => hairOn(n) && hair(n).godot !== 'baked';
+/** the .tscn lines (and files) of every cloth and hair set to "Baked" in Godot: one instanced .glb each, at the scene root (its frames are in world space) */
+export async function godotBakedSoft(ctx) {
+  const { E1, out, names, str, report } = ctx; const lines = [];
+  for (const n of softNodes()) for (const kind of ['cloth', 'hair']) {
+    if (!(kind === 'cloth' ? clothOn(n) && cloth(n).godot === 'baked' : hairOn(n) && hair(n).godot === 'baked')) continue;
+    const e = await softFrames(n.id); if (!e || e.sim.kind !== kind) continue;
+    const name = `${names.get(n.id)}_${kind}`; let mat;
+    if (kind === 'cloth') { let src = null; contentOf(n.id)?.traverse((o) => { if (!src && o.isMesh && !o.userData.pick && !o.userData.glyph && !o.userData.helper && !o.userData.soft) src = o; }); mat = src ? exportable(src).material : new THREE.MeshStandardMaterial(); if (mat && !Array.isArray(mat)) mat.side = THREE.DoubleSide; }
+    else mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(e.sim.p.root_color).lerp(new THREE.Color(e.sim.p.tip_color), 0.5), roughness: 0.55, side: THREE.DoubleSide, name: name + '_mat' });
+    const cm = softCacheMesh(e, name, mat); const g = new THREE.Group(); g.name = name; g.add(cm.mesh);
+    const clip = new THREE.AnimationClip(kind, (e.frames.length - 1) / e.fps, [new THREE.NumberKeyframeTrack(`${cm.mesh.uuid}.morphTargetInfluences`, cm.times, cm.vals)]);
+    const file = `diffuser/soft/${safeFile(name)}_${n.id}.glb`; out.add(file, await glb(g, { animations: [clip] }));
+    out.add('diffuser/scripts/diffuser_baked_play.gd', BAKED_GD);
+    lines.push(`[node name=${str(name)} parent="." instance=${E1('PackedScene', file)}]`, `script = ${E1('Script', 'diffuser/scripts/diffuser_baked_play.gd')}`, '');
+    report.push(['bake', `${n.name}: ${kind}`, `Baked: ${e.frames.length} simulated frames as ${cm.targets} blend shapes in ${file}, played in a loop by diffuser_baked_play.gd (exactly Diffuser's motion, wind included; it no longer reacts in the game).`]);
+  }
+  return lines;
+}
 
 export const CLOTH_GD = `# Cloth from Diffuser: Godot's SoftBody3D, pinned like Diffuser pins it
 # (the top edge, or its two corners, as the mesh stands when the scene starts).
@@ -203,19 +242,19 @@ func _process(_delta: float) -> void:
  */
 export function godotSoftExtras(n, ctx) {
   const { S, E1, out, names, str, nodePath, num, V3, C, report } = ctx; const lines = []; const path = str(nodePath(n.id, names));
-  if (hairOn(n)) {
+  if (liveHair(n)) {
     const H = hairRest(n); const p = hair(n);
     if (H?.strands) {
       out.add('diffuser/scripts/diffuser_hair.gd', HAIR_GD);
       const v3s = (a) => `PackedVector3Array(${Array.from(a, (v) => num(v)).join(', ')})`;
       lines.push(`[node name="Hair" type="MeshInstance3D" parent=${path}]`, `script = ${E1('Script', 'diffuser/scripts/diffuser_hair.gd')}`,
         `rest = ${v3s(H.rest)}`, `normals = ${v3s(H.nrm)}`, `segments = ${H.S}`, `width = ${num(p.width)}`, `stiffness = ${num(p.stiffness)}`, `damping = ${num(p.damping)}`, `gravity = ${num(p.gravity)}`,
-        `wind = ${V3(p.wind || [0, 0, 0])}`, `turbulence = ${num(p.turbulence)}`, H.head ? `head_center = ${V3(H.head.c)}` : '', H.head ? `head_radius = ${num(H.head.r)}` : '', `floor_at_zero = ${p.floor ? 'true' : 'false'}`,
+        `wind = ${V3(windForGodot(n))}`, `turbulence = ${num(p.turbulence)}`, H.head ? `head_center = ${V3(H.head.c)}` : '', H.head ? `head_radius = ${num(H.head.r)}` : '', `floor_at_zero = ${p.floor ? 'true' : 'false'}`,
         `root_color = ${C(p.root_color)}`, `tip_color = ${C(p.tip_color)}`, '');
       report.push(['native', `${n.name}: hair`, `${H.strands} strands simulated live by diffuser_hair.gd (the same solver as Diffuser), following ${n.name}.`]);
     }
   }
-  const anyCloth = softNodes().some(clothOn);
+  const anyCloth = softNodes().some(liveCloth);
   if (anyCloth && !clothOn(n) && isCollider(n) && n.type === 'MeshInstance3D') {
     const m = n.props.mesh; let shape = null;
     if (m.type === 'SphereMesh') shape = S('SphereShape3D', { radius: num(m.radius) });
@@ -232,11 +271,11 @@ export function godotClothProps(n, ctx) {
   const { E1, out, num } = ctx; const p = cloth(n); const m = n.props.mesh; const area = m.type === 'PlaneMesh' ? m.size[0] * m.size[1] : 1;
   out.add('diffuser/scripts/diffuser_cloth.gd', CLOTH_GD);
   return [`script = ${E1('Script', 'diffuser/scripts/diffuser_cloth.gd')}`, `pin = ${JSON.stringify(p.pin)}`, `simulation_precision = ${{ draft: 5, normal: 8, high: 14 }[p.quality] || 8}`, `total_mass = ${num(Math.max(0.01, p.mass * area))}`,
-    `linear_stiffness = ${num(p.stiffness)}`, `damping_coefficient = ${num(Math.min(1, p.damping))}`, `drag_coefficient = ${num(0.02)}`];
+    `linear_stiffness = ${num(p.stiffness)}`, `damping_coefficient = ${num(Math.min(1, p.damping))}`, `drag_coefficient = ${num(0.02)}`, ...(p.pressure > 0 ? [`pressure_coefficient = ${num(p.pressure)}`] : [])];
 }
 /** scene-wide lines: the floor the cloth lands on, and the wind (an Area3D: Godot's soft bodies feel area wind) */
 export function godotSoftScene(ctx) {
-  const { S, V3, num } = ctx; const cl = softNodes().filter(clothOn); if (!cl.length) return [];
+  const { S, V3, num } = ctx; const cl = softNodes().filter(liveCloth); if (!cl.length) return [];
   const lines = [];
   if (cl.some((n) => cloth(n).floor)) lines.push('[node name="DiffuserFloor" type="StaticBody3D" parent="."]', 'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)', '', '[node name="Shape" type="CollisionShape3D" parent="DiffuserFloor"]', `shape = ${S('BoxShape3D', { size: V3([400, 1, 400]) })}`, '');
   const w = cloth(cl.find((n) => (cloth(n).wind || []).some((v) => v)) || cl[0]).wind || [0, 0, 0]; const mag = Math.hypot(...w);

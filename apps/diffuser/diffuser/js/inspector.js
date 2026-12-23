@@ -167,6 +167,16 @@ function render() {
     b.appendChild(h(`<div class="muted" style="font-size:.9em;margin-top:4px">${att ? 'Pulls particles whose Attractors module is on. Negative strength pushes.' : 'Particles whose Collision module is on bounce off this or vanish on it.'}</div>`));
     host.appendChild(section(att ? 'Attractor' : 'Collision', b, { doc: 'forces' }));
   }
+  if (n.type === 'Wind3D') {
+    const b = h('<div></div>');
+    for (const f of [
+      { k: 'strength', label: 'Speed', type: 'float', min: 0, max: 60, step: 0.1, unit: 'm/s', tip: 'Wind speed along the arrow (the node\'s -Z): 3 a breeze, 8 a strong wind, 20 a storm. Rotate the node to aim it.' },
+      { k: 'turbulence', label: 'Gusts', type: 'float', min: 0, max: 2, step: 0.05, tip: 'How unsteady it is: 0 a steady stream, 1 gusty.' },
+      { k: 'shape', label: 'Blows', type: 'select', options: [['everywhere', 'Everywhere'], ['box', 'Inside a box']], tip: 'Everywhere in the scene, or only inside the box drawn around the node.' },
+      { k: 'size', label: 'Box size', type: 'vec3', show: (p) => p.shape === 'box' }]) { const r = fieldRow(ids, f); if (r) b.appendChild(r); }
+    b.appendChild(h('<div class="muted" style="font-size:.9em;margin-top:4px">Moves cloth and hair (Inspector ▸ Cloth / Hair). Particles use attractors.</div>'));
+    host.appendChild(section('Wind', b, { doc: 'soft-wind' }));
+  }
   if (n.type === 'MeshInstance3D') renderShader(ids, n);
   if (n.type === 'Camera3D') {
     const c = h('<div></div>');
@@ -488,6 +498,8 @@ function renderFlow(ids, n) {
 // ---------- collisions: one switch per mesh ----------
 // cloth (meshes) and hair (meshes and models): softbody.js
 function renderSoft(ids, n) {
+  // hair saved before "Grows on" existed grew on the top part: show that choice (it doesn't change the simulation)
+  for (const id of ids) { const hp = node(id).props.hair; if (hp && !('cover' in hp)) hp.cover = 'region' in hp ? 'top' : 'all'; }
   const kinds = n.type === 'MeshInstance3D' ? [['cloth', 'Cloth', CLOTH_FIELDS, CLOTH_DEFAULTS], ['hair', 'Hair', HAIR_FIELDS, HAIR_DEFAULTS]] : [['hair', 'Hair', HAIR_FIELDS, HAIR_DEFAULTS]];
   for (const [k, title, fields, defs] of kinds) {
     const on = !!n.props[k]?.enabled; const body = h('<div></div>');
@@ -497,7 +509,7 @@ function renderSoft(ids, n) {
       for (const id of ids) { const x = node(id); x.props[k] = { ...defs, ...(x.props[k] || {}), enabled: e.target.checked };
         // a plane needs vertices to fold: give a bare one a grid
         if (k === 'cloth' && e.target.checked && x.props.mesh?.type === 'PlaneMesh' && !(x.props.mesh.subdivide_width > 4)) Object.assign(x.props.mesh, { subdivide_width: 31, subdivide_depth: 31 }); }
-      if (k === 'cloth' && e.target.checked && n.props.mesh?.type !== 'PlaneMesh') toast('Cloth works best on a Plane with subdivisions (Mesh ▸ Subdivide width / depth).');
+      if (k === 'cloth' && e.target.checked && n.props.mesh?.type !== 'PlaneMesh') toast('Cloth drapes best as a Plane with subdivisions (Mesh ▸ Subdivide width / depth). A closed mesh (sphere, box) crumples like an empty bag: give it Pressure to fill it with air.');
       markDirty();
     };
     body.appendChild(tog);

@@ -13,6 +13,7 @@ import { lightmapTexture } from './lightmap.js';
 import { PostFX, postActive, previewWorld } from './post.js';
 import { ScreenFX, screenActive } from './screenfx.js';
 import { hdriSettings, hdriNow } from './hdri.js';
+import { cloudPanorama, clouds as cloudCfg } from './clouds.js';
 import { P, node, nodes } from './doc.js';
 import { PL } from './player.js';
 import { bus, S, SET, setSetting } from './state.js';
@@ -59,11 +60,27 @@ async function oidn(small) {
     OIDN.nets[key] = net; OIDN.state = 'ready'; return net;
   } catch (e) { console.warn('OIDN', e); OIDN.state = 'error'; OIDN.error = e.message; return null; }
 }
+// One NaN or infinite pixel (a bad path-tracing sample, often in glass or liquid) poisons the network around it: OIDN
+// then returned a whole black rectangle (its tile). Bad pixels are replaced by their neighbours first, and any pixel
+// that still comes back bad gets the noisy colour.
+function cleanHDR(c, w, h) {
+  const ok = (i) => Number.isFinite(c[i]) && Number.isFinite(c[i + 1]) && Number.isFinite(c[i + 2]);
+  let bad = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    if (ok(i)) { for (let k = 0; k < 3; k++) c[i + k] = Math.min(65504, Math.max(0, c[i + k])); continue; }
+    bad++; let n = 0; const s = [0, 0, 0];
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const j = (Y * w + X) * 4; if (!ok(j)) continue; for (let k = 0; k < 3; k++) s[k] += Math.max(0, c[j + k]); n++; }
+    for (let k = 0; k < 3; k++) c[i + k] = n ? Math.min(65504, s[k] / n) : 0; if (!Number.isFinite(c[i + 3])) c[i + 3] = 1;
+  }
+  return bad;
+}
 function runOidn(net, color, albedo, normal, w, h) {
+  cleanHDR(color, w, h);
   return new Promise((res, rej) => {
     try {
       const abort = net.tileExecute({ color: { data: color, width: w, height: h }, albedo: { data: albedo, width: w, height: h }, normal: { data: normal, width: w, height: h },
-        done: (out) => res(out.data || out), error: rej });
+        done: (out) => { const o = out.data || out; for (let i = 0; i < o.length; i += 4) if (!(Number.isFinite(o[i]) && Number.isFinite(o[i + 1]) && Number.isFinite(o[i + 2]))) { o[i] = color[i]; o[i + 1] = color[i + 1]; o[i + 2] = color[i + 2]; } res(o); }, error: rej });
       runOidn.abort = abort;
     } catch (e) { rej(e); }
   });
@@ -141,14 +158,14 @@ export function buildTraceScene(vp, opts = {}) {
   root.traverseVisible((o) => {
     // gas volumes are ray-marched and composited on top (compositeParticles), never traced as a box
     if (o.userData.helper || o.userData.pick || o.userData.glyph || o.userData.caustics || o.userData.volume || o.userData.sky) return;
-    if (!sims && (o.parent?.name === '__liquid' || o.name === '__blobs')) return;
+    if (!sims && (o.parent?.name === '__liquid' || o.name === '__blobs' || o.name === '__soft')) return;
     if (o.isMesh && !o.userData.particleMesh && !o.isLine && o.parent && !isHelper(o)) {
       if (o.material && !Array.isArray(o.material) && o.material.visible === false) return;
       if (o.isInstancedMesh) { expandInstanced(o, sc); return; }
       const mats = Array.isArray(o.material) ? o.material.map((m) => standardFrom(m.userData?.stdFor || m)) : standardFrom(o.userData.orig || o.material);
-      const c = new THREE.Mesh(o.geometry, mats); c.userData.src = o; c.matrixAutoUpdate = false; c.matrix.copy(o.matrixWorld); c.matrixWorld.copy(o.matrixWorld);
+      const c = new THREE.Mesh(rgbaColors(o.geometry), mats); c.userData.src = o; c.matrixAutoUpdate = false; c.matrix.copy(o.matrixWorld); c.matrixWorld.copy(o.matrixWorld);
       if (o.isSkinnedMesh || o.morphTargetInfluences) { // posed meshes: bake the current pose
-        const g = o.geometry.clone(); const pos = g.attributes.position; const v = new THREE.Vector3();
+        const g = c.geometry === o.geometry ? o.geometry.clone() : c.geometry; const pos = g.attributes.position; const v = new THREE.Vector3();
         for (let i = 0; i < pos.count; i++) { o.getVertexPosition(i, v); pos.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); c.geometry = g;
       }
       sc.add(c);
@@ -180,8 +197,17 @@ export function buildTraceScene(vp, opts = {}) {
   }
   if (w.background === 'sky') { const sky = new GradientEquirectTexture(64); sky.topColor.set(w.sky_top); sky.bottomColor.set(w.sky_horizon || '#b9c6d6'); sky.exponent = 2; sky.update(); sc.background = sky; }
   else sc.background = new THREE.Color(w.bg);
+  { const cp = cloudPanorama(vp.renderer, w); if (cp) sc.background = cp; }   // World ▸ Clouds: the sky with the clouds, as a panorama
   sc.backgroundIntensity = 1;
   return sc;
+}
+// the path tracer merges every mesh into one geometry with 4-component vertex colours (it adds them to meshes
+// without): an RGB colour attribute (hair ribbons, mesh particles) made the merge throw and the Rendered view stop
+function rgbaColors(g) {
+  const c = g.attributes.color; if (!c || c.itemSize !== 3) return g;
+  const out = g.clone(); const a = new Float32Array(c.count * 4);
+  for (let i = 0; i < c.count; i++) { a[4 * i] = c.getX(i); a[4 * i + 1] = c.getY(i); a[4 * i + 2] = c.getZ(i); a[4 * i + 3] = 1; }
+  out.setAttribute('color', new THREE.BufferAttribute(a, 4)); return out;
 }
 const isHelper = (o) => { for (let x = o; x; x = x.parent) if (x.userData.helper || x.isTransformControlsGizmo || x.type === 'TransformControlsGizmo' || x.type === 'TransformControlsPlane') return true; return false; };
 function expandInstanced(im, sc, cap = 6000) {
@@ -196,7 +222,7 @@ function expandInstanced(im, sc, cap = 6000) {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   const m0 = im.material; const mat = new (m0.transmission > 0 ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({ color: m0.color || 0xffffff, vertexColors: true, roughness: m0.roughness ?? 0.4, metalness: m0.metalness ?? 0, emissive: m0.emissive || 0x000000, emissiveIntensity: m0.emissiveIntensity ?? 0, ...(m0.transmission > 0 ? { transmission: m0.transmission, ior: m0.ior ?? 1.333, thickness: m0.thickness ?? 0.1 } : {}) });   // refractive particles stay glassy in traced pictures
-  sc.add(new THREE.Mesh(g, mat));
+  sc.add(new THREE.Mesh(rgbaColors(g), mat));
 }
 
 // the camera the path tracer sees: the viewport camera, or the scene's Camera3D (with depth of field)
@@ -245,7 +271,7 @@ const gbufMat = new THREE.ShaderMaterial({
   fragmentShader: `varying vec3 vN; varying float vZ; void main(){ vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; gl_FragColor = vec4(n, max(vZ, 1e-4)); }`,
 });
 const demodMat = new THREE.ShaderMaterial({ uniforms: { color: { value: null }, albedo: { value: null } }, vertexShader: VS,
-  fragmentShader: `uniform sampler2D color, albedo; varying vec2 vUv; void main(){ vec4 c = texture2D(color, vUv); vec3 a = texture2D(albedo, vUv).rgb; gl_FragColor = vec4(c.rgb / max(a, vec3(0.03)), c.a); }` });
+  fragmentShader: `uniform sampler2D color, albedo; varying vec2 vUv; void main(){ vec4 c = texture2D(color, vUv); if (any(isnan(c.rgb)) || any(isinf(c.rgb))) c.rgb = vec3(0.0); vec3 a = texture2D(albedo, vUv).rgb; gl_FragColor = vec4(c.rgb / max(a, vec3(0.03)), c.a); }` });   // a NaN sample would spread through the filter as a black square
 const atrousMat = new THREE.ShaderMaterial({ uniforms: { src: { value: null }, gbuf: { value: null }, texel: { value: new THREE.Vector2() }, stepW: { value: 1 }, sigmaL: { value: 4 }, sigmaN: { value: 64 }, sigmaZ: { value: 0.03 } }, vertexShader: VS,
   fragmentShader: `uniform sampler2D src, gbuf; uniform vec2 texel; uniform float stepW, sigmaL, sigmaN, sigmaZ; varying vec2 vUv;
     float lum(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
@@ -407,7 +433,7 @@ export class ViewportTracer {
   // sprites drawn over the traced picture, hidden behind geometry by a depth pre-pass
   compositeParticles(target) {
     const vp = this.vp, r = vp.renderer; const views = vp.fxViews().filter((f) => f.kind === 'quad' && f.group.visible);
-    const dyn = this.simsOut ? [...vp.liquidViews().map((v) => v.group), ...vp.fxViews().filter((f) => f.kind === 'mesh' && f.group.visible).map((f) => f.group)].filter((g) => g.visible) : [];
+    const dyn = this.simsOut ? [...vp.liquidViews().map((v) => v.group), ...vp.fxViews().filter((f) => f.kind === 'mesh' && f.group.visible).map((f) => f.group), ...(vp.softViews?.() || [])].filter((g) => g.visible) : [];
     if ((!views.length && !dyn.length) || !this.ptScene) return;
     r.setRenderTarget(target); const ac = r.autoClear; r.autoClear = false; r.clearDepth();
     this.ptScene.overrideMaterial = depthOnly; const bg = this.ptScene.background, env = this.ptScene.environment; this.ptScene.background = null;
@@ -467,7 +493,7 @@ const geoSig = (sc) => { const a = []; sc.traverse((o) => { if (o.isMesh) a.push
 const matKey = (m) => m ? [m.uuid, m.color?.getHex(), m.emissive?.getHex(), m.emissiveIntensity, m.roughness, m.metalness, m.opacity, m.transmission, m.map?.uuid, m.emissiveMap?.uuid].join(':') : '';
 const matSig = (sc) => { const a = []; sc.traverse((o) => { if (o.isMesh) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => a.push(matKey(m))); }); return a.join('|'); };
 const lightSig = (sc) => { const a = []; sc.traverse((o) => { if (o.isLight) a.push(o.type, o.color.getHex(), +o.intensity.toFixed(4), o.distance, o.angle, ...o.matrixWorld.elements.map((v) => +v.toFixed(4))); }); return a.join(','); };
-const envSig = () => JSON.stringify([P.doc.world.background, P.doc.world.bg, P.doc.world.sky_top, P.doc.world.sky_horizon, P.doc.world.ambient, P.doc.world.ambient_energy, P.doc.world.background === 'hdri' ? [hdriSettings(), !!hdriNow(hdriSettings().key)] : 0]);
+const envSig = () => JSON.stringify([P.doc.world.background, P.doc.world.bg, P.doc.world.sky_top, P.doc.world.sky_horizon, P.doc.world.ambient, P.doc.world.ambient_energy, P.doc.world.background === 'hdri' ? [hdriSettings(), !!hdriNow(hdriSettings().key)] : 0, cloudCfg().enabled ? [cloudCfg(), Math.round((S.time || 0) * 30)] : 0]);
 
 // Sending path-tracing samples faster than the GPU runs them fills its queue: the whole window (and on Windows, the desktop)
 // freezes until it drains, and a long enough stall resets the driver. So samples go out in batches, one batch per frame of

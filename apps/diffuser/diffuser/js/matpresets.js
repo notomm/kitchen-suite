@@ -125,6 +125,29 @@ def('leather', 'Leather', 'Organic', ['leather', 'skin'], () => {
   const col = canvasOf((x, y, u, v) => mixc([58, 32, 20], [96, 56, 34], fbm(u, v, 6, 4, 103) * 0.6 + h[y * N + x] * 0.4));
   return { spec: { roughness: 1 }, maps: { albedo_texture: col, roughness_texture: grey(h.map((t) => 0.85 - 0.3 * t)), normal_texture: normalOf(h, 1.5) } };   // rougher, softer grain: no sparkly glints under strong lights
 });
+// ---------- fabrics (drapes, curtains, clothes): woven threads, seamless at any tiling ----------
+// thread height of a weave: plain (over-under) or twill (diagonal, denim); f threads per tile
+function weave(u, v, f, twill = false) {
+  const i = Math.floor(u * f), j = Math.floor(v * f); const over = twill ? ((i + j) % 4 + 4) % 4 < 2 : (i + j) % 2 === 0;
+  const across = Math.abs(Math.sin(Math.PI * v * f)), along = Math.abs(Math.sin(Math.PI * u * f));
+  return over ? 0.55 + 0.45 * across : 0.55 + 0.45 * along - 0.25;
+}
+const fabric = (id, name, tags, { colA, colB, f = 96, twill = false, rough = 0.95, spec = {}, normal = 1.2, slub = 0.25, alpha = null }) => def(id, name, 'Fabric', ['fabric', 'cloth', ...tags], () => {
+  const h = field((u, v) => weave(u, v, f, twill) * (1 - slub) + slub * fbm2(u, v, 4, 64, 3, id.length * 13));
+  const col = canvasOf((x, y, u, v) => { const c = mixc(colA, colB, clamp(h[y * N + x] * 0.7 + 0.3 * fbm(u, v, 8, 3, id.length * 7))); return alpha ? [...c, clamp(alpha(u, v, h[y * N + x])) * 255] : c; });
+  return { spec: { roughness: 1, double_sided: true, ...spec }, maps: { albedo_texture: col, roughness_texture: grey(h.map((t) => rough - 0.08 * t)), normal_texture: normalOf(h.map((t) => t * 0.25), normal) } };
+});
+fabric('fabric_cotton', 'Cotton', ['cotton', 'drape', 'sheet', 'shirt'], { colA: [214, 210, 200], colB: [240, 237, 230], f: 128 });
+fabric('fabric_linen', 'Linen', ['linen', 'drape', 'curtain', 'natural'], { colA: [184, 168, 140], colB: [222, 210, 188], f: 72, slub: 0.4, normal: 1.6 });
+fabric('fabric_denim', 'Denim', ['denim', 'jeans', 'twill', 'blue'], { colA: [34, 52, 92], colB: [92, 116, 160], f: 80, twill: true, normal: 2 });
+fabric('fabric_wool', 'Wool felt', ['wool', 'felt', 'blanket', 'soft'], { colA: [110, 40, 36], colB: [140, 58, 52], f: 40, slub: 0.7, normal: 0.6, rough: 1, spec: { sheen: 0.35, sheen_color: '#e0b0a8' } });
+fabric('fabric_silk', 'Silk (satin)', ['silk', 'satin', 'shiny', 'drape'], { colA: [196, 170, 214], colB: [226, 208, 238], f: 160, slub: 0.08, normal: 0.4, rough: 0.38, spec: { sheen: 0.6, sheen_color: '#ffffff', specular: 0.6 } });
+fabric('fabric_velvet', 'Velvet', ['velvet', 'drape', 'curtain', 'theatre', 'red'], { colA: [104, 14, 32], colB: [150, 30, 52], f: 200, slub: 0.6, normal: 0.3, rough: 1, spec: { sheen: 1, sheen_color: '#ff8fa0' } });
+// sheer: see-through voile for curtains (alpha blend: the threads a little more solid than the gaps)
+fabric('fabric_sheer', 'Sheer curtain (voile)', ['sheer', 'voile', 'curtain', 'transparent', 'tulle'], { colA: [236, 232, 222], colB: [252, 250, 245], f: 110, slub: 0.15, normal: 0.6, spec: { transparency: 'alpha', opacity: 1 }, alpha: (u, v, h) => 0.22 + 0.35 * h });
+// lace: a cut-out pattern of holes (alpha scissor: sharp edges, and it casts patterned shadows)
+fabric('fabric_lace', 'Lace', ['lace', 'curtain', 'white', 'pattern'], { colA: [236, 234, 228], colB: [255, 255, 252], f: 160, slub: 0, normal: 0.8, spec: { transparency: 'alpha_scissor', alpha_scissor_threshold: 0.5 },
+  alpha: (u, v, h) => { const [f1, f2] = worley(u, v, 8, 151); return (f1 > 0.2 && f1 < 0.3) || f2 - f1 < 0.04 || h > 0.85 ? 1 : 0; } });   // rings, the lines between them, a fine net
 def('rubber', 'Rubber', 'Synthetic', ['rubber', 'black', 'tyre'], () => ({ spec: { albedo: '#1a1a1a', roughness: 0.85, specular: 0.3 }, maps: {} }));
 def('plastic_glossy', 'Glossy plastic', 'Synthetic', ['plastic', 'shiny', 'toy'], () => ({ spec: { albedo: '#d22f2f', roughness: 0.18, specular: 0.5 }, maps: {} }));
 def('car_paint', 'Car paint', 'Synthetic', ['paint', 'car', 'lacquer', 'metallic'], () => {

@@ -29,8 +29,8 @@ import { OutDir, safeFile, exportNames, nodePath, localMatrix, godotTransform, c
 import { glb, exportable } from './gltf.js';
 import { lightmapFloats } from '../lightmap.js';
 import { cloudSettings, godotSkyShader } from '../clouds.js';
-import { godotSoftExtras, godotClothProps, godotSoftScene } from './godotsoft.js';
-import { clothOn } from '../softbody.js';
+import { godotSoftExtras, godotClothProps, godotSoftScene, godotBakedSoft } from './godotsoft.js';
+import { clothOn, cloth } from '../softbody.js';
 
 const num = (v) => { const r = +(+v).toFixed(6); return Number.isInteger(r) ? r + '.0' : String(r); };
 const V3 = (a) => `Vector3(${a.map(num).join(', ')})`;
@@ -428,7 +428,8 @@ export async function exportGodot(folder, { onProgress, report = [] } = {}) {
           if (!extCache.has(ck)) extCache.set(ck, await godotStandardMaterial(mat, { S, E: E1, add: (f, b) => out.add(f, b), C, num, V3, name: safeFile(mat.link ? P.doc.materials?.[mat.link]?.name || names.get(n.id) : names.get(n.id)), report }));
           matRes = extCache.get(ck);
         }
-        if (clothOn(n)) { nodesOut.push(nodeLine(n, 'SoftBody3D'), ...common(n), `mesh = ${mesh}`, `surface_material_override/0 = ${matRes}`, ...godotClothProps(n, { S, E1, out, names, str, nodePath, num, V3, C, report }), ''); report.push(['native', `${n.name}: cloth`, 'A SoftBody3D (Godot simulates it live; diffuser_cloth.gd pins it like Diffuser). Godot\'s solver is not Diffuser\'s, so the folds differ.']); }
+        if (clothOn(n) && cloth(n).godot === 'baked') nodesOut.push(nodeLine(n, 'Node3D'), ...common(n), '');   // the baked cloth comes as its own .glb (godotBakedSoft)
+        else if (clothOn(n)) { nodesOut.push(nodeLine(n, 'SoftBody3D'), ...common(n), `mesh = ${mesh}`, `surface_material_override/0 = ${matRes}`, ...godotClothProps(n, { S, E1, out, names, str, nodePath, num, V3, C, report }), ''); report.push(['native', `${n.name}: cloth`, 'A SoftBody3D (Godot simulates it live; diffuser_cloth.gd pins it like Diffuser). Godot\'s solver is not Diffuser\'s, so the folds differ.']); }
         else nodesOut.push(nodeLine(n, 'MeshInstance3D'), ...common(n), `mesh = ${mesh}`, `surface_material_override/0 = ${matRes}`, '');
         nodesOut.push(...godotSoftExtras(n, { S, E1, out, names, str, nodePath, num, V3, C, report }));
         return;
@@ -460,6 +461,13 @@ export async function exportGodot(folder, { onProgress, report = [] } = {}) {
       case 'GPUParticlesAttractorBox3D': nodesOut.push(nodeLine(n, n.type), ...common(n), `strength = ${num(p.strength)}`, `attenuation = ${num(p.attenuation)}`, `directionality = ${num(p.directionality)}`, `size = ${V3(p.size)}`, ''); return;
       case 'GPUParticlesCollisionSphere3D': nodesOut.push(nodeLine(n, n.type), ...common(n), `radius = ${num(p.radius)}`, ''); return;
       case 'GPUParticlesCollisionBox3D': case 'GPUParticlesCollisionHeightField3D': nodesOut.push(nodeLine(n, n.type), ...common(n), `size = ${V3(p.size)}`, ''); return;
+      case 'Wind3D': {   // Godot's soft bodies feel the wind of the areas they are in: blowing along the -Z of its Source child
+        const here = str(nodePath(n.id, names)); const big = p.shape === 'box' ? p.size : [400, 400, 400];
+        nodesOut.push(nodeLine(n, 'Area3D'), ...common(n), `wind_force_magnitude = ${num(p.strength)}`, 'wind_attenuation_factor = 0.0', 'wind_source_path = NodePath("Source")', '',
+          `[node name="Source" type="Node3D" parent=${here}]`, '', `[node name="Shape" type="CollisionShape3D" parent=${here}]`, `shape = ${S('BoxShape3D', { size: V3(big) })}`, '');
+        report.push(['convert', n.name, `An Area3D with wind (${num(p.strength)} m/s): Godot's SoftBody3D cloth feels it (its own solver, so the motion differs a little; gusts are not kept). Set cloth to "Baked" to get Diffuser's exact motion.`]);
+        return;
+      }
       default: nodesOut.push(nodeLine(n, 'Node3D'), ...common(n), ''); report.push(['convert', n.name, `${n.type} has no Godot equivalent: exported as a Node3D.`]);
     }
   };
@@ -578,6 +586,7 @@ export async function exportGodot(folder, { onProgress, report = [] } = {}) {
   if (PS.ao.enabled) report.push(['convert', 'Ambient occlusion', 'Godot SSAO: radius and intensity are converted (Godot\'s scale differs), so it may look slightly different.']);
   nodesOut.push(`[node name="WorldEnvironment" type="WorldEnvironment" parent="."]`, `environment = ${S('Environment', env)}`, '');
   nodesOut.push(...godotSoftScene({ S, E1, out, names, str, nodePath, num, V3, C, report }));
+  nodesOut.push(...await godotBakedSoft({ E1, out, names, str, report }));
   // height fog: a world-wide FogVolume whose FogMaterial thins out with height
   if (PS.fog.enabled && PS.fog.height_falloff > 0) nodesOut.push('[node name="DiffuserFog" type="FogVolume" parent="."]', `transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, ${num(PS.fog.height || 0)}, 0)`, 'shape = 4',
     `material = ${S('FogMaterial', { density: num(PS.fog.density), albedo: C(PS.fog.albedo), emission: C(PS.fog.emission, 1, PS.fog.emission_energy ?? 1), height_falloff: num(PS.fog.height_falloff) })}`, '');

@@ -5,7 +5,8 @@
 //   - the viewport and Material renders (a sky dome around the camera, three.js),
 //   - Godot (a Sky with a sky shader: same code, same numbers),
 //   - and it sets the closest native clouds elsewhere: Unreal's Volumetric Cloud and a Blender world (see the exporters).
-// Path-traced renders don't show them yet (the path tracer only takes a picture as background).
+// Path-traced renders (Rendered shading, the path tracer, LuxCoreRender) get them as the background picture: the sky
+// and clouds drawn once into a panorama (cloudPanorama).
 import * as THREE from 'three';
 import { P } from './doc.js';
 import { S } from './state.js';
@@ -84,6 +85,45 @@ export function updateCloudDome(scene, show = true) {
   const u = dome.material.uniforms; u.cl_coverage.value = c.coverage; u.cl_density_k.value = c.density; u.cl_height.value = c.height; u.cl_thickness.value = c.thickness;
   u.cl_scale.value = c.scale; u.cl_wind.value.fromArray(windOf(c)); u.cl_color.value.set(c.color); u.cl_shadow.value.set(c.shadow);
   return true;
+}
+
+// ---------------------------------------------------------------- path tracers: a panorama of the sky with the clouds
+let pano = null;
+/** the background as an equirectangular HDR picture (sky or colour, clouds on top) for the path tracers, or null when
+ *  clouds are off. Drawn on the GPU and read back once per change (a still, or each frame of a video as the wind moves). */
+export function cloudPanorama(renderer, W) {
+  const c = clouds(); if (!c.enabled || !renderer) return null;
+  const sun = sunDirection(); const tm = Math.round((S.time || 0) * 30) / 30;
+  const key = JSON.stringify([c, W.background, W.sky_top, W.sky_horizon, W.bg, sun, tm]);
+  if (pano?.key === key) return pano.tex;
+  const w = 1024, h = 512;
+  pano ||= { rt: new THREE.WebGLRenderTarget(w, h, { type: THREE.FloatType, depthBuffer: false }), scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), mat: null };
+  if (!pano.mat) {
+    pano.mat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false,
+      uniforms: { cl_time: { value: 0 }, cl_coverage: { value: 0 }, cl_density_k: { value: 1 }, cl_height: { value: 1500 }, cl_thickness: { value: 800 }, cl_scale: { value: 1 },
+        cl_wind: { value: new THREE.Vector3() }, cl_color: { value: new THREE.Color() }, cl_shadow: { value: new THREE.Color() }, cl_sun: { value: new THREE.Vector3() },
+        sky_top: { value: new THREE.Color() }, sky_horizon: { value: new THREE.Color() }, cl_flat: { value: 0 } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      // three's equirectangular layout: u = atan(z, x) / 2pi + 0.5, v = asin(y) / pi + 0.5
+      fragmentShader: `${GLSL_HEAD}\nuniform vec3 sky_top; uniform vec3 sky_horizon; uniform float cl_flat; varying vec2 vUv;\n${CORE}\nvoid main(){
+        float phi = (vUv.x - 0.5) * 6.2831853; float th = (vUv.y - 0.5) * 3.1415927;
+        vec3 d = vec3(cos(th) * cos(phi), sin(th), cos(th) * sin(phi));
+        vec3 col = cl_flat > 0.5 ? sky_top : (d.y >= 0.0 ? mix(sky_horizon, sky_top, sqrt(clamp(d.y, 0.0, 1.0))) : sky_horizon * 0.6);
+        vec4 c = cl_clouds(d, normalize(cl_sun), cl_time);
+        gl_FragColor = vec4(mix(col, c.rgb / max(c.a, 1e-4), c.a), 1.0); }` });
+    pano.scene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), pano.mat));
+  }
+  const u = pano.mat.uniforms; const sky = W.background === 'sky';
+  u.cl_coverage.value = c.coverage; u.cl_density_k.value = c.density; u.cl_height.value = c.height; u.cl_thickness.value = c.thickness; u.cl_scale.value = c.scale;
+  u.cl_wind.value.fromArray(windOf(c)); u.cl_color.value.set(c.color); u.cl_shadow.value.set(c.shadow); u.cl_sun.value.fromArray(sun); u.cl_time.value = tm;
+  u.sky_top.value.set(sky ? W.sky_top : W.bg); u.sky_horizon.value.set(sky ? (W.sky_horizon || '#b9c6d6') : W.bg); u.cl_flat.value = sky ? 0 : 1;
+  const prev = renderer.getRenderTarget(); const tmp = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
+  renderer.setRenderTarget(pano.rt); renderer.render(pano.scene, pano.cam); renderer.setRenderTarget(prev); renderer.toneMapping = tmp;
+  const px = new Float32Array(w * h * 4); renderer.readRenderTargetPixels(pano.rt, 0, 0, w, h, px);
+  pano.tex?.dispose();
+  const t = new THREE.DataTexture(px, w, h, THREE.RGBAFormat, THREE.FloatType); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.LinearSRGBColorSpace;
+  t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true;
+  pano.tex = t; pano.key = key; return t;
 }
 
 // ---------------------------------------------------------------- Godot: a sky shader with the same clouds

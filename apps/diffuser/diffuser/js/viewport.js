@@ -38,7 +38,7 @@ import { newThreeMaterial, applySpec, applyOverrides } from './pbr.js';
 import { hdriSettings, hdriNow, hdriHemispheres } from './hdri.js';
 import { giSettings, sceneBounds } from './lightingui.js';
 import { updateCloudDome } from './clouds.js';
-import { updateSoft, softNodes } from './softbody.js';
+import { updateSoft, softNodes, softViewList } from './softbody.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 let rectLib = false;   // the LTC tables area lights need in raster shading, loaded with the first one
 
@@ -116,8 +116,9 @@ export function createViewport(el) {
   controls.enableDamping = false; controls.zoomToCursor = true; controls.screenSpacePanning = true;
   controls.target.set(0, 0.5, 0);
   applyNavStyle();
-  controls.addEventListener('change', () => { needs = true; drawNav(); updateOverlay(); });
-  controls.addEventListener('start', () => { if (VP.viewName !== 'User Perspective' && !VP.ortho) { VP.viewName = 'User Perspective'; } else if (VP.ortho && !VP.viewName.startsWith('User')) VP.viewName = 'User Orthographic'; });
+  controls.addEventListener('change', () => { needs = true; if (camDrag) camLockMove(); drawNav(); updateOverlay(); });
+  controls.addEventListener('start', () => { if (camLocked()) { camLockStart(); return; } if (VP.viewName !== 'User Perspective' && !VP.ortho) { VP.viewName = 'User Perspective'; } else if (VP.ortho && !VP.viewName.startsWith('User')) VP.viewName = 'User Orthographic'; });
+  controls.addEventListener('end', () => { if (camDrag) camLockEnd(); });
   tc.addEventListener('dragging-changed', (e) => { controls.enabled = !e.value; if (e.value) tcStart(); else tcEnd(); });
   tc.addEventListener('objectChange', tcChange);
 
@@ -445,6 +446,13 @@ function buildContent(n, w) {
       const col = n.type.includes('Attractor') ? 0xe5c07b : 0x56b6c2; const sz = n.props.size;
       const box = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(sz[0], n.type.includes('Height') ? 0.001 : sz[1], sz[2])), helperMat(col)); c.add(box);
       if (n.type.includes('Attractor')) c.add(arrowGlyph(col)); c.add(pickBox(0.4)); break;
+    }
+    case 'Wind3D': {   // three arrows along -Z, and the box it blows in
+      const col = 0xe5c07b; const pts = [];
+      for (const [x, y] of [[0, 0.25], [-0.22, -0.12], [0.22, -0.12]]) pts.push(x, y, 0.5, x, y, -0.5, x, y, -0.5, x - 0.08, y, -0.38, x, y, -0.5, x + 0.08, y, -0.38);
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); c.add(new THREE.LineSegments(g, helperMat(col)));
+      if (n.props.shape === 'box') c.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(...n.props.size)), helperMat(col)));
+      c.add(pickBox(0.35)); break;
     }
     default: {
       const g = new THREE.AxesHelper(0.35); g.material.transparent = true; g.material.opacity = 0.7; c.add(g); c.add(pickBox(0.2));
@@ -893,6 +901,9 @@ function updateLightsMode() {
   ambient.visible = lit;
 }
 export function setShading(s) {
+  // while a render runs it owns the scene's materials (Solid and Wireframe would reach it): remember the choice and
+  // show it as soon as the render ends; before, endRender put the old shading back and the new choice was lost
+  if (frozen) { renderShading = s; if (s === 'solid' || s === 'wire') { bus.emit('vp-state'); updateOverlay(); return; } }
   if (s !== 'rendered' && tracer) { tracer.dispose(); tracer = null; }
   VP.shading = s;
   for (const w of wrappers.values()) { const c = ownContent(w); if (c) applyShadingTo(c); }
@@ -1281,8 +1292,27 @@ export function viewCamera() {
   cam.position.copy(pos); controls.target.copy(pos.clone().add(new THREE.Vector3(0, 0, -5).applyQuaternion(q))); cam.quaternion.copy(q);
   controls.update(); cam.quaternion.copy(q);
   VP.viewName = 'Camera · ' + camNode.name; needs = true; drawNav(); updateOverlay();
-  controls.addEventListener('start', function once() { camP.fov = 50; camP.updateProjectionMatrix(); controls.removeEventListener('start', once); });
+  controls.addEventListener('start', function once() { if (camLocked()) return; camP.fov = 50; camP.updateProjectionMatrix(); controls.removeEventListener('start', once); });
 }
+// ---------- Lock camera to view (Blender: View ▸ Lock Camera to View): orbit, pan and zoom move the Camera3D itself ----------
+const camLocked = () => !!SET.vp_camlock && !VP.ortho && !!viewingCam() && !frozen;
+let camDrag = false;
+export function setCamLock(on) {
+  setSetting('vp_camlock', !!on);
+  if (on && !viewingCam()) viewCamera();
+  if (on) toast('Camera locked to the view: orbit, pan and zoom now move the camera (with Auto-key on, they write keys). Turn it off in View, or press Numpad 0 again to leave the camera.');
+  updateOverlay(); bus.emit('vp-state');
+}
+function camLockStart() { checkpoint(); camDrag = true; }
+function camLockMove() {
+  const n = viewingCam(); if (!n) return;
+  cam.updateMatrixWorld(); const M = cam.matrixWorld.clone(); const pw = wrappers.get(n.parent);
+  if (pw && n.parent !== P.doc.scene.root) { pw.updateWorldMatrix(true, false); M.premultiply(new THREE.Matrix4().copy(pw.matrixWorld).invert()); }
+  const pos = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(); M.decompose(pos, q, s); const e = new THREE.Euler().setFromQuaternion(q, 'YXZ');
+  for (const [p, v] of [['position', pos.toArray().map(r4)], ['rotation', [e.x, e.y, e.z].map((a) => r4(a / D2R))]]) if (setProp(n.id, p, v) === 'animated') camLockMove.animated = p;
+  markDirty('doc-soft');
+}
+function camLockEnd() { camDrag = false; markDirty(); if (camLockMove.animated) { warnAnimated(camLockMove.animated); camLockMove.animated = null; } }
 export function frameSelected() {
   const box = new THREE.Box3();
   const ids = S.sel.length ? S.sel : [...wrappers.keys()];
@@ -1335,7 +1365,7 @@ function navClick(e) { const hh = navHit(e); if (hh === 'centre') viewHome(); el
 function updateOverlay() {
   if (!overlay) return;
   const a = S.sel[S.sel.length - 1]; const n = a && node(a);
-  overlay.classList.toggle('lit', VP.shading === 'rendered'); overlay.innerHTML = `${esc(VP.viewName)}<br>${n ? `(${S.time.toFixed(2)} s) ${esc(n.name)}` : `(${S.time.toFixed(2)} s) Scene`}${bakedMode() ? '<br><span style="color:var(--acc)">Rendered · baked lighting</span>' : VP.shading === 'rendered' && tracer ? (frozen ? '<br><span style="color:var(--warn)">Rendered view paused while the render runs (it would share the GPU). Switch to Material shading to look around.</span>' : `<br><span style="color:var(--acc)">Rendered · ${esc(tracer.status)}</span>`) : ''}${VP.simPaused ? '<br><span style="color:var(--warn)">Simulations paused</span>' : ''}${VP.shading === 'material' && giProbe?.intensity > 0 ? `<br><span class="muted">GI preview: ${giSettings().mode === 'voxelgi' ? 'VoxelGI' : 'SDFGI'} (approximate)</span>` : ''}`;
+  overlay.classList.toggle('lit', VP.shading === 'rendered'); overlay.innerHTML = `${esc(VP.viewName)}<br>${n ? `(${S.time.toFixed(2)} s) ${esc(n.name)}` : `(${S.time.toFixed(2)} s) Scene`}${bakedMode() ? '<br><span style="color:var(--acc)">Rendered · baked lighting</span>' : VP.shading === 'rendered' && tracer ? (frozen ? '<br><span style="color:var(--warn)">Rendered view paused while the render runs (it would share the GPU). Switch to Material shading to look around.</span>' : `<br><span style="color:var(--acc)">Rendered · ${esc(tracer.status)}</span>`) : ''}${camLocked() ? '<br><span style="color:var(--acc)">Camera locked to view</span>' : ''}${frozen && renderShading && renderShading !== VP.shading ? `<br><span class="muted">${{ solid: 'Solid', wire: 'Wireframe', material: 'Material', rendered: 'Rendered' }[renderShading] || renderShading} shading when the render ends</span>` : ''}${VP.simPaused ? '<br><span style="color:var(--warn)">Simulations paused</span>' : ''}${VP.shading === 'material' && giProbe?.intensity > 0 ? `<br><span class="muted">GI preview: ${giSettings().mode === 'voxelgi' ? 'VoxelGI' : 'SDFGI'} (approximate)</span>` : ''}`;
 }
 export function sceneStats() {
   let tris = 0, count = 0;
@@ -1369,7 +1399,7 @@ function loop() {
   const liveShaders = whiskFxTime && liveFx.size;
   if (liveShaders) whiskFxTime.value = followTimeline ? S.time : now / 1000 % 3600;
   if (fxActive) updateFx(); else lastFrame = now;
-  if (!paused && softNodes().length && updateSoft(S.time)) needs = true;   // cloth and hair (softbody.js) follow the timeline
+  if (!paused && softNodes().length && updateSoft(S.time)) { needs = true; if (!S.playing) tracer?.markScene(); }   // stopped: traced again with the new shape; playing: drawn over the picture   // cloth and hair (softbody.js) follow the timeline
   // screen shaders that use TIME keep the viewport moving
   const liveScreen = VP.shading !== 'solid' && VP.shading !== 'wireframe' && (P.doc.world.screen_fx || []).some((e) => e.enabled !== false && /\bTIME\b/.test(e.code));
   if (liveScreen && !liveShaders) WFX.time.value = followTimeline ? S.time : now / 1000 % 3600;
@@ -1400,6 +1430,7 @@ function renderFrameInner() {
     for (const o of [...selHelpers, gridFine, tc.getHelper(), domHandles]) if (o && o.parent === scene && o.visible) { back.push(o); ov.add(o); }
     // depth of the real objects first, so the grid hides behind them
     const hidden = []; for (const f of [...fxSystems.values(), ...gasSystems.values()]) if (f.view?.group?.visible) { f.view.group.visible = false; hidden.push(f.view.group); }
+    { const sky = scene.getObjectByName('__clouds'); if (sky?.visible) { sky.visible = false; hidden.push(sky); } }   // the cloud dome (10 m around the camera) would hide the grid
     const bg = scene.background; scene.background = null; scene.overrideMaterial = depthOnlyMat;
     renderer.render(scene, cam); scene.overrideMaterial = null; scene.background = bg; for (const g of hidden) g.visible = true;
     renderer.render(ov, cam); for (const o of back) scene.add(o); renderer.autoClear = true;
@@ -1582,7 +1613,8 @@ const vpApi = {
   get renderer() { return renderer; }, get scene() { return scene; }, camera: () => cam,
   fxViews: () => [...[...fxSystems.values()].map((f) => Object.assign(f.view, { kind: f.view.kind })), ...gasViews()],
   // simulations change every frame (playing, or running live): Rendered shading draws them over the traced picture
-  simsMoving: () => !VP.simPaused && (!!S.playing || !followTimeline) && (liquidSystems.size > 0 || [...fxSystems.values()].some((f) => f.view?.kind === 'mesh')),
+  simsMoving: () => !VP.simPaused && (!!S.playing || !followTimeline) && (liquidSystems.size > 0 || [...fxSystems.values()].some((f) => f.view?.kind === 'mesh') || (!!S.playing && softViewList().length > 0)),
+  softViews: () => softViewList(),
   viewingCamera: () => (VP.viewName.startsWith('Camera · ') ? currentCameraNode() : null),
   currentCameraNode, cameraObjectOf, request: () => { needs = true; }, lightmap: () => LM, postContext,
   beginRender, endRender, prepareFrame, drawHDR, bakeSettings, liquidViews, get toneMapping() { return renderer.toneMapping; }, get exposure() { return renderer.toneMappingExposure; },
