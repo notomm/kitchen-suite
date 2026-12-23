@@ -18,6 +18,7 @@ import { postSettings } from '../post.js';
 import { giSettings } from '../lightingui.js';
 import { adjustOn } from '../screenfx.js';
 import { unrealShaders, unrealNiagara, niagaraBlocker, niagaraBuildSheet, NIAGARA_SPAWN_HLSL, NIAGARA_UPDATE_HLSL, SPRITE_MATERIAL_HLSL, SHADERS_PY, NIAGARA_PY, REAPPLY_NIAGARA_PY, NIAGARA_TEMPLATE } from './unrealfx.js';
+import { cloudSettings } from '../clouds.js';
 
 export const EXPORTS = {
   godot: { label: 'Godot 4 project…', short: 'Godot 4', icon: 'gamepad-2', tip: 'A Godot 4 project folder: GPUParticles3D, .gdshader, AnimationPlayer, WorldEnvironment, all 1:1.' },
@@ -278,6 +279,16 @@ def diffuser_world():
             unreal.log_warning('Diffuser: sky light: %s' % e)
     if W.get('sky_atmosphere'):
         sa = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.SkyAtmosphere, unreal.Vector(0, 0, 0)); sa.set_actor_label('Diffuser Sky Atmosphere')
+    CL = W.get('clouds')
+    if CL:   # Unreal's own volumetric clouds; their look comes from the cloud material, so the rest is a hint
+        vc = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.VolumetricCloud, unreal.Vector(0, 0, 0)); vc.set_actor_label('Diffuser Clouds')
+        c = vc.get_component_by_class(unreal.VolumetricCloudComponent)
+        for k, v in (('layer_bottom_altitude', float(CL['bottom_km'])), ('layer_height', float(CL['height_km']))):
+            try:
+                c.set_editor_property(k, v)
+            except Exception as e:
+                unreal.log_warning('Diffuser: clouds %s: %s' % (k, e))
+        unreal.log('Diffuser: clouds: coverage %.2f, density %.2f, wind %d deg at %.1f m/s. Set them in a Material Instance of the cloud material.' % (CL['coverage'], CL['density'], CL['wind_dir'], CL['wind_speed']))
     if W.get('static_lights'):
         for a in unreal.EditorLevelLibrary.get_all_level_actors():
             if isinstance(a, unreal.Light):
@@ -503,7 +514,9 @@ export function unrealWorld(report = []) {
   const fx = (W.screen_fx || []).filter((e) => e.enabled !== false);
   if (fx.length) report.push(['skip', `${fx.length} screen shader(s)`, `Godot-only: Unreal can't run Godot shaders (${fx.map((e) => e.name).join(', ')}). Rebuild them as Post Process Materials if you need them.`]);
   if (W.sky_shader) report.push(['skip', 'Sky shader', 'Godot-only: Unreal can\'t run it; the Background is used instead.']);
-  return { post, fog, ambient, sky_atmosphere: W.background === 'sky', static_lights: G.mode === 'lightmap' };
+  const cs = cloudSettings(); const clouds = cs && { bottom_km: cs.height / 1000, height_km: cs.thickness / 1000, coverage: cs.coverage, density: cs.density, wind_dir: cs.wind_dir, wind_speed: cs.wind_speed };
+  if (clouds) report.push(['convert', 'Clouds', 'A Volumetric Cloud (with a Sky Atmosphere) at the same height and thickness. Unreal\'s cloud material sets their shape: coverage and wind are in the export log.']);
+  return { post, fog, ambient, clouds, sky_atmosphere: W.background === 'sky' || !!clouds, static_lights: G.mode === 'lightmap' };
 }
 // ---------- Houdini ----------
 async function exportHoudini(folder, { onProgress, report }) {

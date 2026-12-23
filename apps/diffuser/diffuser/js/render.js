@@ -140,7 +140,7 @@ export function buildTraceScene(vp, opts = {}) {
   root.updateMatrixWorld(true);
   root.traverseVisible((o) => {
     // gas volumes are ray-marched and composited on top (compositeParticles), never traced as a box
-    if (o.userData.helper || o.userData.pick || o.userData.glyph || o.userData.caustics || o.userData.volume) return;
+    if (o.userData.helper || o.userData.pick || o.userData.glyph || o.userData.caustics || o.userData.volume || o.userData.sky) return;
     if (!sims && (o.parent?.name === '__liquid' || o.name === '__blobs')) return;
     if (o.isMesh && !o.userData.particleMesh && !o.isLine && o.parent && !isHelper(o)) {
       if (o.material && !Array.isArray(o.material) && o.material.visible === false) return;

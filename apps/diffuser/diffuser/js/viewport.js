@@ -37,6 +37,7 @@ import { FX as WFX } from './whisk/fx.js';
 import { newThreeMaterial, applySpec, applyOverrides } from './pbr.js';
 import { hdriSettings, hdriNow, hdriHemispheres } from './hdri.js';
 import { giSettings, sceneBounds } from './lightingui.js';
+import { updateCloudDome } from './clouds.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 let rectLib = false;   // the LTC tables area lights need in raster shading, loaded with the first one
 
@@ -253,10 +254,10 @@ export function postContext(camera, camNode = viewingCam()) {
   }
   return { world: previewWorld(w), scene, camera, sun, amb, dof, hide: hideForPost };
 }
-// sprites, volumes and editor helpers take no part in occlusion and reflections
+// sprites, volumes, the cloud sky and editor helpers take no part in occlusion and reflections
 function hideForPost(fn) {
   const hidden = [];
-  scene.traverse((o) => { if (o !== scene && o.visible && (isEditorOnly(o) || o.name === '__particles' || o.userData.volume || o.isSprite)) { o.visible = false; hidden.push(o); } });
+  scene.traverse((o) => { if (o !== scene && o.visible && (isEditorOnly(o) || o.name === '__particles' || o.userData.volume || o.userData.sky || o.isSprite)) { o.visible = false; hidden.push(o); } });
   for (const f of [...fxSystems.values(), ...gasSystems.values()]) if (f.view?.group?.visible) { f.view.group.visible = false; hidden.push(f.view.group); }
   try { fn(); } finally { for (const o of hidden) o.visible = true; }
 }
@@ -313,6 +314,7 @@ function applyWorld() {
   postPass.enabled = usePost();
   scene.background = solid ? new THREE.Color(cssVar('view')) : (hdr ? (H.visible ? hdr : new THREE.Color(w.bg)) : (applyWorld.bgTex || new THREE.Color(w.bg)));
   scene.environment = solid ? null : envTex;
+  updateCloudDome(scene, !solid);
   needs = true;
 }
 

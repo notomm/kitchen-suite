@@ -21,6 +21,7 @@ import { sceneGLB } from './scene3.js';
 import { writeVDB } from './vdb.js';
 import { instantiate, clipsOf } from '../importers.js';
 import { exportable, glb } from './gltf.js';
+import { cloudSettings } from '../clouds.js';
 
 export const BLENDER_SCRIPT = String.raw`# Diffuser -> Blender. Run by Diffuser in the background, or by hand:
 #   blender --background --python build_in_blender.py -- <this folder> <output folder>
@@ -231,6 +232,33 @@ try:
         if H.get('visible', True):
             nt.links.new(et.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = H.get('energy', 1) * H.get('bg_energy', 1)
         HDRI_IMG = img
+    # World > Clouds: noise clouds on a plane at the cloud height, mixed over whatever the camera sees; they drift with the frame number
+    if os.path.exists(os.path.join(IN, 'clouds.json')):
+        CL = json.load(open(os.path.join(IN, 'clouds.json'))); N = nt.nodes.new
+        ctc = N('ShaderNodeTexCoord'); sep = N('ShaderNodeSeparateXYZ'); nt.links.new(ctc.outputs['Generated'], sep.inputs[0])
+        zc = N('ShaderNodeMath'); zc.operation = 'MAXIMUM'; zc.inputs[1].default_value = 0.01; nt.links.new(sep.outputs['Z'], zc.inputs[0])
+        dx = N('ShaderNodeMath'); dx.operation = 'DIVIDE'; nt.links.new(sep.outputs['X'], dx.inputs[0]); nt.links.new(zc.outputs[0], dx.inputs[1])
+        dy = N('ShaderNodeMath'); dy.operation = 'DIVIDE'; nt.links.new(sep.outputs['Y'], dy.inputs[0]); nt.links.new(zc.outputs[0], dy.inputs[1])
+        cmb = N('ShaderNodeCombineXYZ'); nt.links.new(dx.outputs[0], cmb.inputs[0]); nt.links.new(dy.outputs[0], cmb.inputs[1])
+        scl = N('ShaderNodeVectorMath'); scl.operation = 'SCALE'; scl.inputs[3].default_value = CL['height'] * CL['scale'] / 1800; nt.links.new(cmb.outputs[0], scl.inputs[0])
+        wnd = N('ShaderNodeVectorMath'); wnd.operation = 'ADD'; nt.links.new(scl.outputs[0], wnd.inputs[0])
+        for i, k in ((0, CL['wind'][0]), (1, -CL['wind'][2])):   # Diffuser's Z is Blender's -Y
+            fc = wnd.inputs[1].driver_add('default_value', i); fc.driver.type = 'SCRIPTED'; fc.driver.expression = 'frame*%.8f' % (k / max(1, sc.render.fps))
+        nz = N('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 1; nz.inputs['Detail'].default_value = 5; nt.links.new(wnd.outputs[0], nz.inputs['Vector'])
+        rp = N('ShaderNodeValToRGB'); cov = max(0.0, min(1.0, CL['coverage'])); lo = 0.47 + (0.5 - cov) * 0.3; rp.color_ramp.elements[0].position = lo; rp.color_ramp.elements[1].position = min(1.0, lo + 0.08)   # Blender's noise stays near 0.5
+        nt.links.new(nz.outputs['Fac'], rp.inputs[0])
+        fd = N('ShaderNodeMapRange'); fd.interpolation_type = 'SMOOTHSTEP'; fd.inputs['From Min'].default_value = 0.01; fd.inputs['From Max'].default_value = 0.12; nt.links.new(sep.outputs['Z'], fd.inputs['Value'])
+        m1 = N('ShaderNodeMath'); m1.operation = 'MULTIPLY'; nt.links.new(rp.outputs['Color'], m1.inputs[0]); nt.links.new(fd.outputs[0], m1.inputs[1])
+        m2 = N('ShaderNodeMath'); m2.operation = 'MULTIPLY'; m2.use_clamp = True; m2.inputs[1].default_value = min(1.0, CL['density']); nt.links.new(m1.outputs[0], m2.inputs[0])
+        lit = N('ShaderNodeMixRGB'); lit.inputs['Color1'].default_value = rgb(CL['shadow']) + [1]; lit.inputs['Color2'].default_value = rgb(CL['color']) + [1]; lit.inputs['Fac'].default_value = 0.75
+        ov = N('ShaderNodeMixRGB'); nt.links.new(m2.outputs[0], ov.inputs['Fac']); nt.links.new(lit.outputs[0], ov.inputs['Color2'])
+        if bg.inputs['Color'].links: nt.links.new(bg.inputs['Color'].links[0].from_socket, ov.inputs['Color1'])
+        elif W.get('background') == 'sky':   # the sky gradient behind the clouds, as in Diffuser and Godot
+            gz = N('ShaderNodeMath'); gz.operation = 'SQRT'; nt.links.new(zc.outputs[0], gz.inputs[0])
+            gr = N('ShaderNodeMixRGB'); nt.links.new(gz.outputs[0], gr.inputs['Fac']); gr.inputs['Color1'].default_value = rgb(W['sky_horizon']) + [1]; gr.inputs['Color2'].default_value = rgb(W['sky_top']) + [1]
+            nt.links.new(gr.outputs[0], ov.inputs['Color1'])
+        else: ov.inputs['Color1'].default_value = bg.inputs['Color'].default_value[:]
+        nt.links.new(ov.outputs[0], bg.inputs['Color'])
     # Material-shading post: EEVEE ambient occlusion and reflections; fog as a world volume (no height falloff in Blender)
     for on, props in ((W.get('ao', {}).get('enabled'), (('use_gtao', True), ('gtao_distance', W.get('ao', {}).get('radius', 0.5) * 2), ('fast_gi_distance', W.get('ao', {}).get('radius', 0.5) * 2))),
                       (W.get('ssr', {}).get('enabled'), (('use_ssr', True), ('use_raytracing', True)))):   # EEVEE Legacy and EEVEE Next (4.2+) names
@@ -477,6 +505,7 @@ export async function blenderInputs({ abc = false, blend = true, fbx = false, us
     const hb = await hdriBytes(hdriSettings().key);
     if (hb) { const f = `hdri/${safeFile(hb.name)}.${hb.ext}`; files[f] = hb.bytes; files['hdri.json'] = enc(JSON.stringify({ file: f, settings: hdriSettings() })); if (hdriSettings().blur > 0.02 && hdriSettings().visible) report.push(['convert', 'HDRI', 'Blender has no background blur for the world: the HDRI shows sharp (its light is the same).']); }
   }
+  { const cs = (blend || renderJob) && cloudSettings(); if (cs) { files['clouds.json'] = enc(JSON.stringify(cs)); report.push(['convert', 'Clouds', 'A world with noise clouds at the same height, coverage, colours and wind (flat, not ray-marched: they look softer than in Diffuser).']); } }
   if (P.doc.world.fog?.enabled && P.doc.world.fog.height_falloff > 0) report.push(['convert', 'Fog', 'Blender\'s world volume has no height falloff: the fog is the same everywhere.']);
   for (const b of r.liquidBins || []) files[b.path] = b.data;
   Object.assign(files, r.materialFiles || {});   // PBR maps (height, AO) that glTF can't carry

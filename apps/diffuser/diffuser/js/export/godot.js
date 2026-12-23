@@ -28,6 +28,7 @@ import { liquidFrameGroup } from './scene3.js';
 import { OutDir, safeFile, exportNames, nodePath, localMatrix, godotTransform, canvasPNG, rgbaPNG, writeEXR } from './common.js';
 import { glb, exportable } from './gltf.js';
 import { lightmapFloats } from '../lightmap.js';
+import { cloudSettings, godotSkyShader } from '../clouds.js';
 
 const num = (v) => { const r = +(+v).toFixed(6); return Number.isInteger(r) ? r + '.0' : String(r); };
 const V3 = (a) => `Vector3(${a.map(num).join(', ')})`;
@@ -564,6 +565,11 @@ export async function exportGodot(folder, { onProgress, report = [] } = {}) {
     const f = `diffuser/shaders/sky_${safeFile(W.sky_shader.name || 'sky')}.gdshader`; out.add(f, withCredit(W.sky_shader, W.sky_shader.code));
     Object.assign(env, { background_mode: '2', background_color: undefined, sky: S('Sky', { sky_material: S('ShaderMaterial', { shader: E1('Shader', f) }) }), sky_rotation: undefined, ambient_light_source: '3', reflected_light_source: '2', ambient_light_color: undefined, ambient_light_energy: undefined });
     report.push(['native', 'Sky shader', `${W.sky_shader.name}: the sky (a Sky with its ShaderMaterial), lighting and reflections from it.${hdriSky ? ' It replaces the HDRI in Godot.' : ''}`]);
+  }
+  else if (cloudSettings()) {   // World ▸ Clouds: the same ray-marched clouds as Diffuser's viewport, as a sky shader
+    const f = 'diffuser/shaders/sky_clouds.gdshader'; out.add(f, godotSkyShader(W));
+    Object.assign(env, { background_mode: '2', background_color: undefined, sky: S('Sky', { sky_material: S('ShaderMaterial', { shader: E1('Shader', f) }) }), sky_rotation: undefined, ambient_light_source: hdriSky ? '3' : '2', reflected_light_source: '2' });
+    report.push(['native', 'Clouds', `A sky shader (${f}) with the same clouds, drifting with TIME and lit by the first DirectionalLight3D.${hdriSky ? ' It replaces the HDRI as the background in Godot.' : ''}`]);
   }
   if (PS.ao.enabled) report.push(['convert', 'Ambient occlusion', 'Godot SSAO: radius and intensity are converted (Godot\'s scale differs), so it may look slightly different.']);
   nodesOut.push(`[node name="WorldEnvironment" type="WorldEnvironment" parent="."]`, `environment = ${S('Environment', env)}`, '');

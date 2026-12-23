@@ -1,0 +1,120 @@
+// SPDX-FileCopyrightText: 2026 Tommaso Monaco and the Kitchen Suite contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Volumetric clouds (World ▸ Clouds): a layer of clouds between two heights, ray-marched in the sky.
+// One shader, written in the subset that GLSL and Godot's shading language share, draws them in three places:
+//   - the viewport and Material renders (a sky dome around the camera, three.js),
+//   - Godot (a Sky with a sky shader: same code, same numbers),
+//   - and it sets the closest native clouds elsewhere: Unreal's Volumetric Cloud and a Blender world (see the exporters).
+// Path-traced renders don't show them yet (the path tracer only takes a picture as background).
+import * as THREE from 'three';
+import { P } from './doc.js';
+import { S } from './state.js';
+
+export const CLOUD_DEFAULTS = { enabled: false, coverage: 0.45, density: 1, height: 1500, thickness: 800, scale: 1, wind_dir: 30, wind_speed: 6, color: '#ffffff', shadow: '#76849a' };
+export const clouds = () => { const w = P.doc.world; return (w.clouds = { ...CLOUD_DEFAULTS, ...(w.clouds || {}) }); };
+
+// ---- the shared code (GLSL ES 3 and Godot 4 shading language) ----
+const CORE = `
+float cl_hash(vec3 p) { p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3)); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float cl_noise(vec3 x) {
+  vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(cl_hash(i + vec3(0.0, 0.0, 0.0)), cl_hash(i + vec3(1.0, 0.0, 0.0)), f.x), mix(cl_hash(i + vec3(0.0, 1.0, 0.0)), cl_hash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+             mix(mix(cl_hash(i + vec3(0.0, 0.0, 1.0)), cl_hash(i + vec3(1.0, 0.0, 1.0)), f.x), mix(cl_hash(i + vec3(0.0, 1.0, 1.0)), cl_hash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);
+}
+float cl_fbm(vec3 p) { float a = 0.5; float s = 0.0; for (int i = 0; i < 5; i++) { s += a * cl_noise(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return s; }
+float cl_density(vec3 p, float h01, float tm) {
+  float shape = cl_fbm(p * cl_scale / 1800.0 + cl_wind * tm);
+  float d = smoothstep(1.0 - cl_coverage, 1.0 - cl_coverage + 0.25, shape);
+  d *= smoothstep(0.0, 0.2, h01) * smoothstep(1.0, 0.6, h01);   // rounded bottoms and tops
+  return d * cl_density_k;
+}
+// the clouds seen along direction dir from the ground: rgb (already lit), a (how much they cover what is behind)
+vec4 cl_clouds(vec3 dir, vec3 sun, float tm) {   // tm: seconds (Godot's TIME only exists inside sky())
+  if (dir.y < 0.01) return vec4(0.0);
+  float t0 = cl_height / dir.y; float t1 = (cl_height + cl_thickness) / dir.y;
+  const int STEPS = 28; float dt = (t1 - t0) / float(STEPS);
+  float trans = 1.0; vec3 col = vec3(0.0);
+  float phase = 0.9 + 0.6 * pow(max(dot(dir, sun), 0.0), 8.0);   // brighter towards the sun (silver lining)
+  for (int i = 0; i < STEPS; i++) {
+    float t = t0 + (float(i) + 0.5) * dt; vec3 p = dir * t; float h01 = (p.y - cl_height) / cl_thickness;
+    float d = cl_density(p, h01, tm);
+    if (d > 0.001) {
+      float toward = cl_density(p + sun * cl_thickness * 0.35, clamp(h01 + sun.y * 0.35, 0.0, 1.0), tm);   // one step towards the sun: self-shadow
+      vec3 lit = mix(cl_shadow, cl_color, clamp(h01 * 0.4 + 0.75 - toward * 0.3, 0.0, 1.0)) * phase;
+      float a = 1.0 - exp(-d * dt * 0.004);
+      col += trans * a * lit; trans *= 1.0 - a;
+      if (trans < 0.02) break;
+    }
+  }
+  float fade = smoothstep(0.01, 0.12, dir.y);   // thin out towards the horizon (distance haze)
+  return vec4(col, (1.0 - trans) * fade);
+}`;
+
+const GLSL_HEAD = `uniform float cl_time; uniform float cl_coverage; uniform float cl_density_k; uniform float cl_height; uniform float cl_thickness; uniform float cl_scale;
+uniform vec3 cl_wind; uniform vec3 cl_color; uniform vec3 cl_shadow; uniform vec3 cl_sun;`;
+
+/** the wind as a velocity (m/s, horizontal) and the sun direction (towards the sun) of the scene */
+function windOf(c) { const a = (c.wind_dir || 0) * Math.PI / 180; return [Math.cos(a) * (c.wind_speed || 0) / 1800 * (c.scale || 1), 0, Math.sin(a) * (c.wind_speed || 0) / 1800 * (c.scale || 1)]; }
+export function sunDirection() {
+  const sun = Object.values(P.doc.scene?.nodes || {}).find((n) => n.type === 'DirectionalLight3D' && n.visible !== false);
+  if (!sun) return [0.35, 0.75, 0.55];
+  const r = (sun.rot || [0, 0, 0]).map((d) => d * Math.PI / 180), e = new THREE.Euler(r[0], r[1], r[2], 'YXZ');
+  return new THREE.Vector3(0, 0, 1).applyEuler(e).normalize().toArray();   // a light shines along -Z: the sun is the other way
+}
+
+// ---------------------------------------------------------------- viewport (three.js)
+let dome = null;
+/** puts the cloud dome in `scene` (or takes it out) to match World ▸ Clouds; `show` false hides it (Solid shading).
+ *  It follows the camera and the timeline on every draw, so the viewport, Material renders and videos all get it. */
+export function updateCloudDome(scene, show = true) {
+  const c = clouds();
+  if (!c.enabled || !show) { dome?.parent?.remove(dome); return false; }
+  if (!dome) {
+    // drawn first among the opaque objects (right after the background), blended over it; everything else covers it
+    const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+      uniforms: { cl_time: { value: 0 }, cl_coverage: { value: 0 }, cl_density_k: { value: 1 }, cl_height: { value: 1500 }, cl_thickness: { value: 800 }, cl_scale: { value: 1 },
+        cl_wind: { value: new THREE.Vector3() }, cl_color: { value: new THREE.Color() }, cl_shadow: { value: new THREE.Color() }, cl_sun: { value: new THREE.Vector3() } },
+      vertexShader: 'varying vec3 vDir; void main(){ vDir = (modelMatrix * vec4(position, 0.0)).xyz; vec4 p = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0); gl_Position = vec4(p.xy, p.w * 0.9999, p.w); }',
+      fragmentShader: `${GLSL_HEAD}\nvarying vec3 vDir;\n${CORE}\nvoid main(){ vec4 c = cl_clouds(normalize(vDir), normalize(cl_sun), cl_time); gl_FragColor = vec4(c.rgb / max(c.a, 1e-4), c.a); }` });
+    dome = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 24), mat); dome.name = '__clouds'; dome.frustumCulled = false; dome.renderOrder = -1000;
+    dome.userData.sky = true; dome.raycast = () => {};   // shows in renders, but isn't traced, picked or exported
+    dome.onBeforeRender = (r, sc, cam) => { dome.matrixWorld.setPosition(new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld)); const u = dome.material.uniforms; u.cl_time.value = S.time || 0; u.cl_sun.value.fromArray(sunDirection()); };
+  }
+  if (dome.parent !== scene) scene.add(dome);
+  const u = dome.material.uniforms; u.cl_coverage.value = c.coverage; u.cl_density_k.value = c.density; u.cl_height.value = c.height; u.cl_thickness.value = c.thickness;
+  u.cl_scale.value = c.scale; u.cl_wind.value.fromArray(windOf(c)); u.cl_color.value.set(c.color); u.cl_shadow.value.set(c.shadow);
+  return true;
+}
+
+// ---------------------------------------------------------------- Godot: a sky shader with the same clouds
+/** shader_type sky code: the world's sky gradient (or background colour) with the clouds on top, lit by the scene's first sun */
+export function godotSkyShader(W) {
+  const c = clouds(), hex = (h) => { const v = new THREE.Color(h); return `vec3(${v.r.toFixed(4)}, ${v.g.toFixed(4)}, ${v.b.toFixed(4)})`; };   // Godot's source_color: sRGB values
+  const sky = W.background === 'sky';
+  return `// Volumetric clouds from Diffuser (World ▸ Clouds). The same shader Diffuser draws them with.
+shader_type sky;
+uniform vec3 sky_top : source_color = ${hex(sky ? W.sky_top : W.bg)};
+uniform vec3 sky_horizon : source_color = ${hex(sky ? (W.sky_horizon || '#b9c6d6') : W.bg)};
+uniform vec3 ground : source_color = ${hex('#3a3530')};
+uniform float cl_coverage : hint_range(0.0, 1.0) = ${c.coverage};
+uniform float cl_density_k : hint_range(0.0, 4.0) = ${c.density};
+uniform float cl_height = ${c.height};
+uniform float cl_thickness = ${c.thickness};
+uniform float cl_scale = ${c.scale};
+uniform vec3 cl_wind = vec3(${windOf(c).map((v) => v.toFixed(6)).join(', ')});
+uniform vec3 cl_color : source_color = ${hex(c.color)};
+uniform vec3 cl_shadow : source_color = ${hex(c.shadow)};
+uniform vec3 cl_sun_fallback = vec3(${sunDirection().map((v) => v.toFixed(4)).join(', ')});
+${CORE}
+void sky() {
+  vec3 d = EYEDIR;
+  vec3 col = d.y >= 0.0 ? mix(sky_horizon, sky_top, sqrt(clamp(d.y, 0.0, 1.0))) : mix(sky_horizon, ground, clamp(-d.y * 4.0, 0.0, 1.0));
+  vec3 sun = LIGHT0_ENABLED ? LIGHT0_DIRECTION : normalize(cl_sun_fallback);
+  vec4 c = cl_clouds(d, sun, TIME);
+  COLOR = mix(col, c.rgb / max(c.a, 1e-4), c.a);
+}
+`;
+}
+
+/** what the other exporters need: plain numbers */
+export function cloudSettings() { const c = clouds(); return c.enabled ? { ...c, wind: windOf(c), sun: sunDirection() } : null; }
