@@ -22,7 +22,8 @@ export const HDRI_YAW_GODOT = 90;
 import { shaderCode, parseGdshader } from '../whisk/fx.js';
 import { TEX } from '../whisk/textures.js';
 import { instantiate, clipsOf } from '../importers.js';
-import { lightmapTargets, currentLightmap, colliderNodes, colliderTris } from '../viewport.js';
+import { customShape, isCutter, shapeOBJ } from '../text3d.js';
+import { settleShapes, contentOf as shapeContent, lightmapTargets, currentLightmap, colliderNodes, colliderTris } from '../viewport.js';
 import { gasFrames, liquidFrames } from '../bake.js';
 import { liquidFrameGroup } from './scene3.js';
 import { OutDir, safeFile, exportNames, nodePath, localMatrix, godotTransform, canvasPNG, rgbaPNG, writeEXR } from './common.js';
@@ -366,6 +367,7 @@ export function processMaterial(p, S) {
   return pm;
 }
 export async function exportGodot(folder, { onProgress, report = [] } = {}) {
+  await settleShapes();
   const base = safeFile(P.doc.name || 'diffuser_scene'); const out = new OutDir(`${folder}/${base}_godot`);
   const names = exportNames(); const ext = [], sub = []; let rid = 0;
   const E = (type, path) => { const id = `${++rid}_${type.toLowerCase()}`; ext.push(`[ext_resource type="${type}" path="res://${path}" id="${id}"]`); return `ExtResource("${id}")`; };
@@ -408,6 +410,7 @@ export async function exportGodot(folder, { onProgress, report = [] } = {}) {
       nodesOut.push(nodeLine(n, null, ` instance=${E('PackedScene', file)}`), ...common(n), `script = ${lmRes.script}`, `lightmap = ${lmRes.tex}`, '', ...godotFur(n, { E1, out, names, str, nodePath, num, V3, C, report }), ...godotSoftExtras(n, { S, E1, out, names, str, nodePath, num, V3, C, report }));
       return;
     }
+    if (isCutter(n)) { nodesOut.push(nodeLine(n, 'Node3D'), ...common(n), ''); return; }   // it only shapes another mesh
     switch (n.type) {
       case 'Node3D': nodesOut.push(nodeLine(n, 'Node3D'), ...common(n), ''); return;
       case 'MeshInstance3D': {
@@ -415,7 +418,9 @@ export async function exportGodot(folder, { onProgress, report = [] } = {}) {
         const meshProps = {};
         for (const [k, v] of Object.entries(mp)) meshProps[k] = Array.isArray(v) ? (v.length === 2 ? V2(v) : V3(v)) : (Number.isInteger(v) && /segments|rings|subdivide/.test(k) ? String(v) : num(v));
         if (godotLM) meshProps.add_uv2 = 'true';   // LightmapGI bakes onto UV2
-        const mesh = S(m.type, meshProps);
+        // text and booleans: their finished shape, as a mesh file Godot imports
+        let mesh; if (customShape(n)) { const file = `diffuser/meshes/${safeFile(names.get(n.id))}_${n.id}.obj`; out.add(file, shapeOBJ(shapeContent(n.id), safeFile(names.get(n.id)))); mesh = E('ArrayMesh', file); report.push(['convert', n.name, 'The finished shape as a mesh (.obj): change the text or the boolean in Diffuser and export again.']); }
+        else mesh = S(m.type, meshProps);
         const mat = p.material || {}; let matRes;
         if (mat.shader) {
           const sh = mat.shader; const code = shaderCode(sh, { unlit: !!sh.unlit });
@@ -430,7 +435,7 @@ export async function exportGodot(folder, { onProgress, report = [] } = {}) {
           matRes = extCache.get(ck);
         }
         if (clothOn(n) && cloth(n).godot === 'baked') nodesOut.push(nodeLine(n, 'Node3D'), ...common(n), '');   // the baked cloth comes as its own .glb (godotBakedSoft)
-        else if (clothOn(n)) { nodesOut.push(nodeLine(n, 'SoftBody3D'), ...common(n), `mesh = ${mesh}`, `surface_material_override/0 = ${matRes}`, ...godotClothProps(n, { S, E1, out, names, str, nodePath, num, V3, C, report }), ''); report.push(['native', `${n.name}: cloth`, 'A SoftBody3D (Godot simulates it live; diffuser_cloth.gd pins it like Diffuser). Godot\'s solver is not Diffuser\'s, so the folds differ.']); }
+        else if (clothOn(n)) { nodesOut.push(nodeLine(n, 'SoftBody3D'), ...common(n), `mesh = ${mesh}`, `surface_material_override/0 = ${matRes}`, ...godotClothProps(n, { S, E1, out, names, str, nodePath, num, V3, C, report }), ''); report.push(['native', `${n.name}: cloth`, 'A SoftBody3D (Godot simulates it live; diffuser_cloth.gd pins it like Diffuser). Godot\'s solver is not Diffuser\'s, so the folds differ, and falling cloth can slip through objects: choose In Godot ▸ Baked for the exact motion.']); }
         else nodesOut.push(nodeLine(n, 'MeshInstance3D'), ...common(n), `mesh = ${mesh}`, `surface_material_override/0 = ${matRes}`, '');
         nodesOut.push(...godotFur(n, { E1, out, names, str, nodePath, num, V3, C, report }), ...godotSoftExtras(n, { S, E1, out, names, str, nodePath, num, V3, C, report }));
         return;

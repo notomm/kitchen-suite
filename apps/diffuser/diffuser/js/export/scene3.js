@@ -9,7 +9,8 @@ import { UNREAL_LAYERS, furSlot } from './furexport.js';
 import * as THREE from 'three';
 import { P, node, nodes, currentAnim } from '../doc.js';
 import { instantiate, clipsOf } from '../importers.js';
-import { contentOf, lightmapTargets, currentLightmap, bakeSettings, forcesNow } from '../viewport.js';
+import { contentOf, settleShapes, lightmapTargets, currentLightmap, bakeSettings, forcesNow } from '../viewport.js';
+import { isCutter } from '../text3d.js';
 import { exportNames, localTRS, evalAt, particleCache, particleCacheMesh, worldMatrix, exportAnim } from './common.js';
 import { exportable, glb } from './gltf.js';
 import { applyOverrides, TEX_SLOTS, imageBytes, applySpec, newThreeMaterial } from '../pbr.js';
@@ -59,6 +60,7 @@ const D2R = Math.PI / 180;
 function animatedNodes(anim) { const s = new Set(); for (const t of anim?.tracks || []) if (t.enabled !== false && ['position_3d', 'rotation_3d', 'scale_3d', 'bezier'].includes(t.type) || (t.type === 'value' && t.prop === 'visible')) s.add(t.node); return s; }
 
 export async function buildExportScene({ particlesAsCache = true, liquidsAsFrames = true, report = [], onProgress, furAs = 'ribbons' } = {}) {
+  await settleShapes();
   const names = exportNames(); const sc = new THREE.Scene(); sc.name = names.get(P.doc.scene.root);
   const groups = new Map(); const lm = currentLightmap(); const lmT = new Map();
   if (lm) for (const t of lightmapTargets()) if (lm.uvs[t.key]) lmT.set(t.mesh, t.key);
@@ -82,7 +84,7 @@ export async function buildExportScene({ particlesAsCache = true, liquidsAsFrame
         g.add(m);
         const mat = n.props.material || {}; if (mat.emission && mat.emission !== '#000000') manifest.emissive.push({ name: g.name, color: mat.emission, energy: mat.emission_energy ?? 1 });
       });
-    } else if (n.type === 'Instance') {
+    } else if (n.type === 'Instance' && !isCutter(n)) {
       const a = P.doc.assets[n.props.asset];
       if (a) {
         const raw = await instantiate(a, n.props.piece); applyOverrides(raw, n);   // library materials over the file's own

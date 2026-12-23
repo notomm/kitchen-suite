@@ -15,6 +15,7 @@ import { FUR_DEFAULTS, FUR_FIELDS, FUR_LOOKS } from './fur.js';
 import { GAS_SECTIONS, GAS_PRESET_LIST, defaultGasProps } from './gas.js';
 import { gasStatus, bakeGas, clearBake, liquidStatus, bakeLiquid, stopLiquidBake } from './bake.js';
 import { LIQUID_SECTIONS, LIQUID_PRESET_LIST, LIQUID_PRESETS, liquidCharacter } from './liquid.js';
+import { textRows, booleanBody } from './shapesui.js';
 import { bakeSettings, isCollider, viewCamera, pilotCamera, piloting } from './viewport.js';
 import { defaultParticleProps, PRESET_LIST } from './particles.js';
 import { PRESETS as WHISK_PRESETS, presetDefaults, CODE_TEMPLATE, defaultGraph as defaultShaderGraph, FX, shaderCode } from './whisk/fx.js';
@@ -32,6 +33,7 @@ export function setInspectorActions(a) { ACT = a; }
 export function createInspector(el) {
   host = h('<div class="pane-scroll" data-doc="inspector"></div>'); el.appendChild(host);
   const re = () => { if (!busy && !typingIn(host)) render(); };
+  bus.on('shapes', () => { if (!host.contains(document.activeElement) || !document.activeElement.matches('input,textarea,select')) re(); });
   bus.on('sel', render); bus.on('doc', re); bus.on('anim', re); bus.on('keysel', render);
   bus.on('evaluated', () => { if (!busy && !typingIn(host)) refreshValues(); });
   render();
@@ -133,12 +135,14 @@ function render() {
     const sel = h(`<div class="prop"><label data-tip="Which Godot primitive mesh this is.">Mesh</label><select>${Object.entries(MESHES).map(([k, v]) => `<option value="${k}" ${k === m.type ? 'selected' : ''}>${v.label} (${k})</option>`).join('')}</select><span></span></div>`);
     $('select', sel).onchange = (e) => { checkpoint(); ids.forEach((id) => { node(id).props.mesh = { type: e.target.value, ...JSON.parse(JSON.stringify(MESHES[e.target.value].params)) }; }); markDirty(); };
     mb.appendChild(sel);
-    for (const [k, v] of Object.entries(MESHES[m.type].params)) {
+    if (m.type === 'TextMesh') textRows(ids, mb, plainNum);
+    else for (const [k, v] of Object.entries(MESHES[m.type].params)) {
       const label = k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
       if (Array.isArray(v)) mb.appendChild(plainVec(ids, label, (x) => x.props.mesh[k], (x, val) => (x.props.mesh[k] = val)));
       else { const seg = /segments|rings|subdivide/.test(k), sub = /subdivide/.test(k); mb.appendChild(plainNum(ids, label, (x) => x.props.mesh[k], (x, val) => (x.props.mesh[k] = seg ? Math.max(sub ? 0 : 3, Math.round(val)) : val), { step: seg ? 1 : 0.02, min: seg ? (sub ? 0 : 3) : 0.001, max: seg ? 256 : Infinity, decimals: seg ? 0 : 3 })); }
     }
-    host.appendChild(section('Mesh', mb, { doc: 'inspector-mesh' }));
+    host.appendChild(section(m.type === 'TextMesh' ? 'Text' : 'Mesh', mb, { doc: m.type === 'TextMesh' ? 'text3d' : 'inspector-mesh' }));
+    host.appendChild(section('Boolean', booleanBody(ids), { doc: 'booleans', open: !!n.props.booleans?.length || ids.length > 1 }));
     const mat = h('<div></div>');
     const linkId = n.props.material?.link; const L = linkId && P.doc.materials?.[linkId];
     if (L) { const users = materialUsers(linkId).length; const lr = h(`<div class="mat-link">${icon('link')}<span class="grow"><b>${esc(L.name)}</b><br><span class="muted">${users > 1 ? `Shared by ${users} nodes: changes reach them all` : 'From the material library'}</span></span><button data-a="unique" data-tip="Give this mesh its own copy, so changes stay here.">Make unique</button></div>`);
@@ -251,7 +255,7 @@ function render() {
     host.appendChild(section('Materials', mb, { doc: 'materials', open: !!Object.keys(ov).length }));
   }
 }
-export const kindLabel = (a) => ({ glb: 'glTF binary (.glb)', gltf: 'glTF (.gltf)', obj: 'Wavefront (.obj)', fbx: 'FBX (.fbx)', stl: 'STL', ply: 'PLY', wsk: 'Whisk kit (.wsk)', hdri: 'HDRI environment (.hdr / .exr)', image: 'Texture (material map)' }[a.kind] || a.kind) + (a.meta?.from ? ` · converted from .${a.meta.from} by Blender` : '');
+export const kindLabel = (a) => ({ glb: 'glTF binary (.glb)', gltf: 'glTF (.gltf)', obj: 'Wavefront (.obj)', fbx: 'FBX (.fbx)', stl: 'STL', ply: 'PLY', wsk: 'Whisk kit (.wsk)', hdri: 'HDRI environment (.hdr / .exr)', font: 'Font (3D text)', image: 'Texture (material map)' }[a.kind] || a.kind) + (a.meta?.from ? ` · converted from .${a.meta.from} by Blender` : '');
 
 function refreshValues() {
   // cheap refresh while playing: only the numbers, keeps focus and scroll

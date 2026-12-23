@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Tommaso Monaco and the Kitchen Suite contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Wiring: top bar and menus, panels, shortcuts, drag and drop, closing.
+import { addText, typeText, typingClick, booleanSelection, carveText, fillCavity } from './shapesui.js';
 import { $, $$, h, esc, icon, menu, closeMenus, toast, status, openDialog, anyDialogOpen, initTooltips, initTextFieldMenus, setDocsOpener, info } from './ui.js';
 import { bus, S, SET, setSetting, loadSettings, flushSettings, APP } from './state.js';
 import { bridge } from './bridge.js';
@@ -79,7 +80,8 @@ function addItems(parentId) {
   };
   return [
     { head: 'Add' },
-    { sub: 'Mesh', icon: 'box', items: Object.entries(MESHES).map(([k, m]) => [m.label + '  (' + k + ')', mk('MeshInstance3D', { mesh: k }), '', 0, 0, m.icon, '#e2a05a']) },
+    ['Text (type it in 3D)', () => addText(parentId), '', 0, 0, 'type', '#e2a05a'],
+    { sub: 'Mesh', icon: 'box', items: Object.entries(MESHES).filter(([k]) => k !== 'TextMesh').map(([k, m]) => [m.label + '  (' + k + ')', mk('MeshInstance3D', { mesh: k }), '', 0, 0, m.icon, '#e2a05a']) },
     { sub: 'Particles (GPUParticles3D)', icon: 'sparkles', items: [...PRESET_LIST.map(([k, l]) => [l, mk('GPUParticles3D', { preset: k }), '', 0, 0, 'sparkles', '#ff9f43']), null, { head: 'Layered effects' }, ...COMPOUND_LIST.map(([k, l]) => [l, mkCompound(k), '', 0, 0, 'boxes', '#ff9f43'])] },
     { sub: 'Quick FX (game effect)', icon: 'wand-sparkles', items: QUICKFX_LIST.flatMap(([k, l]) => [[l + '  (Pixel)', () => addQuickFX(k, 'pixel', { replace: false }), '', 0, 0, 'wand-sparkles', '#ffcf4a'], [l + '  (Hi-bit)', () => addQuickFX(k, 'hibit', { replace: false }), '', 0, 0, 'sparkle', '#ffcf4a']]) },
     { sub: 'Gas and fire (GasVolume3D)', icon: 'flame', items: GAS_PRESET_LIST.map(([k, l]) => [l, mk('GasVolume3D', { preset: k }), '', 0, 0, 'flame', '#ff9f43']) },
@@ -120,6 +122,7 @@ function nodeMenu(ev, id) {
     ['Insert keys (position, rotation, scale)', () => keyTransforms(), 'I', 0, 0, 'key-round'],
     ['Frame in viewport', () => VPm.frameSelected(), 'F', 0, 0, 'focus'],
     ['Hide', () => hideSelected(false), 'H', 0, 0, 'eye-off'],
+    ...(node(id)?.type === 'MeshInstance3D' || node(id)?.type === 'Instance' ? [{ sub: 'Boolean', icon: 'scissors', items: [['Cut the others out of the last one', () => booleanSelection('subtract'), '', selIds().length < 2, 0, 'scissors'], ['Join into the last one', () => booleanSelection('union'), '', selIds().length < 2, 0, 'plus'], ['Keep only the overlap', () => booleanSelection('intersect'), '', selIds().length < 2, 0, 'boxes'], ...(node(id).type === 'MeshInstance3D' && node(id).props.mesh.type !== 'TextMesh' ? [null, ['Carve text into it', () => carveText(id), '', 0, 0, 'type'], ['Fill what was cut out with liquid', () => fillCavity(id), '', !node(id).props.booleans?.length, 0, 'droplets']] : [])] }] : []),
     { sub: 'Add child', icon: 'plus', items: addItems(id).slice(1).filter(Boolean) },
     null,
     ['Delete', deleteSelected, 'X / Del', 0, 0, 'trash-2'],
@@ -452,6 +455,7 @@ async function main() {
   setInspectorActions({ reimport: F.reimport, showAssets: (id) => { showPanel('assets'); showAsset(id); }, deleteKeys, viewCamera: VPm.viewCamera,
     restartParticles: VPm.restartParticles, openNodes: (id) => { VPm.select([id]); if (!isPanelShown('nodes')) switchWorkspace('effects'); showPanel('nodes'); }, editCode: editShaderCode, showCode: showShaderCode });
   setNodeActions({ addParticles: () => { addItems()[2].items[0][1](); } });
+  VPm.setTypeTool({ type: typeText, click: typingClick });
   setAssetActions({ importDialog: () => F.importDialog(), reimport: F.reimport });
   setStartActions({ tour: startTour, switchWorkspace, readDropped });
   F.setViewHooks({ get: VPm.getViewState, set: VPm.setViewState, frame: VPm.frameSelected, select: VPm.select });

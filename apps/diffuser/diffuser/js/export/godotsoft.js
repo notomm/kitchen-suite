@@ -4,7 +4,8 @@
 // with collision bodies for the meshes it can land on; hair is a strand script running Diffuser's solver at run time.
 import * as THREE from 'three';
 import { node, nodes } from '../doc.js';
-import { isCollider, contentOf } from '../viewport.js';
+import { isCollider, contentOf, colliderTris } from '../viewport.js';
+import { customShape } from '../text3d.js';
 import { clothOn, hairOn, cloth, hair, hairRest, softNodes, softFrames, softCacheMesh, windForGodot } from '../softbody.js';
 import { glb, exportable } from './gltf.js';
 import { safeFile } from './common.js';
@@ -257,7 +258,8 @@ export function godotSoftExtras(n, ctx) {
   const anyCloth = softNodes().some(liveCloth);
   if (anyCloth && !clothOn(n) && isCollider(n) && n.type === 'MeshInstance3D') {
     const m = n.props.mesh; let shape = null;
-    if (m.type === 'SphereMesh') shape = S('SphereShape3D', { radius: num(m.radius) });
+    if (customShape(n)) { const t = colliderTris(n); if (t?.tris.length) shape = S('ConcavePolygonShape3D', { data: `PackedVector3Array(${Array.from(t.tris, (v) => +v.toFixed(5)).join(', ')})` }); }
+    else if (m.type === 'SphereMesh') shape = S('SphereShape3D', { radius: num(m.radius) });
     else if (m.type === 'BoxMesh') shape = S('BoxShape3D', { size: V3(m.size) });
     else if (m.type === 'PlaneMesh') shape = S('BoxShape3D', { size: V3([m.size[0], 0.02, m.size[1]]) });
     else if (m.type === 'CapsuleMesh') shape = S('CapsuleShape3D', { radius: num(m.radius), height: num(m.height) });

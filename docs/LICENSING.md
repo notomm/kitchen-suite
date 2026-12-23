@@ -17,6 +17,8 @@ All bundled parts are compatible with GPL-3.0. "Separate program" means it is ru
 | Electron 33 / Chromium / Node.js | all programs | MIT, BSD-3 and others | ✓ | `LICENSE.electron.txt`, `LICENSES.chromium.html` shipped |
 | three.js r170 + add-ons, fflate | Whisk, Spatula, Diffuser | MIT | ✓ | |
 | three-gpu-pathtracer, three-mesh-bvh, oidn-web, gifenc, mp4-muxer, webm-muxer | Diffuser, Spatula | MIT | ✓ | |
+| Manifold (`manifold-3d`) | Diffuser | Apache-2.0 | ✓ | booleans and text outlines |
+| opentype.js | Diffuser | MIT | ✓ | reads fonts for 3D text |
 | Intel Open Image Denoise weights | Diffuser | Apache-2.0 | ✓ | Apache-2.0 is compatible with GPL**v3** (not v2) |
 | LuxCoreRender 2.11 / pyluxcore, Embree, oneTBB | Diffuser (component) | Apache-2.0 | ✓ | |
 | CPython 3.12 (+ OpenSSL Apache-2.0, libffi MIT, zlib…) | Pan, Diffuser | PSF-2.0 etc. | ✓ | |

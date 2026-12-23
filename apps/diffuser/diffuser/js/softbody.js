@@ -10,7 +10,9 @@
 import * as THREE from 'three';
 import { P, node, nodes } from './doc.js';
 import { bus } from './state.js';
-import { contentOf, isCollider, bakeSettings, shadedMaterial } from './viewport.js';
+import { contentOf, isCollider, colliderTris, bakeSettings, shadedMaterial } from './viewport.js';
+import { meshSDF } from './liquidsolver.js';
+import { fur, furOn } from './fur.js';
 import { worldMatrix, evalAt, exportAnim } from './export/common.js';
 
 const F = (k, label, type, o = {}) => ({ k, label, type, ...o });
@@ -95,6 +97,22 @@ function localBounds(id) {
   c.traverse((o) => { if (o.isMesh && !o.userData.pick && !o.userData.glyph && !o.userData.helper && o.geometry) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); bb.copy(o.geometry.boundingBox).applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); b.union(bb); } });
   boundsCache.set(id, { key, b }); return b;
 }
+// ---------- any mesh as a collider: a signed distance grid in the mesh's own space ----------
+const sdfCache = new Map();   // nodeId -> { key, sdf }
+function sdfOf(n) {
+  const t = colliderTris(n); if (!t?.tris.length) return null; const hit = sdfCache.get(n.id); if (hit?.key === t.key) return hit.sdf;
+  const b = new THREE.Box3().setFromArray(t.tris); const sz = b.getSize(new THREE.Vector3()); const h = Math.max(sz.x, sz.y, sz.z, 1e-3) / 64; b.expandByScalar(4 * h); b.getSize(sz);
+  const dim = { nx: Math.ceil(sz.x / h), ny: Math.ceil(sz.y / h), nz: Math.ceil(sz.z / h), h, ox: b.min.x, oy: b.min.y, oz: b.min.z };
+  const sdf = { ...dim, phi: meshSDF(dim, t.tris, t.closed, 0) }; sdfCache.set(n.id, { key: t.key, sdf }); return sdf;
+}
+function sampleSDF(g, x, y, z) {
+  const fx = (x - g.ox) / g.h - 0.5, fy = (y - g.oy) / g.h - 0.5, fz = (z - g.oz) / g.h - 0.5; if (fx < 0 || fy < 0 || fz < 0 || fx >= g.nx - 1 || fy >= g.ny - 1 || fz >= g.nz - 1) return 3 * g.h;
+  const i = fx | 0, j = fy | 0, k = fz | 0, tx = fx - i, ty = fy - j, tz = fz - k, f = g.phi, sy = g.nx, sz = g.nx * g.ny, a = i + sy * j + sz * k;
+  const l = (p, q, t) => p + (q - p) * t; return l(l(l(f[a], f[a + 1], tx), l(f[a + sy], f[a + sy + 1], tx), ty), l(l(f[a + sz], f[a + sz + 1], tx), l(f[a + sz + sy], f[a + sz + sy + 1], tx), ty), tz);
+}
+// fur keeps things off the skin: about as far as its strands stand up
+const furPad = (n) => { if (!furOn(n)) return 0; const p = fur(n); return 0.9 * p.length * Math.max(0.25, Math.cos(p.angle * Math.PI / 180)); };
+const ROUND = { SphereMesh: 1, BoxMesh: 1, CapsuleMesh: 1, CylinderMesh: 1, PlaneMesh: 1 };
 /** every collider at evaluated time `ev`, in world space; `skip`: the simulated node itself */
 function collidersAt(ev, skip, only = null) {
   const out = []; const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
@@ -103,12 +121,16 @@ function collidersAt(ev, skip, only = null) {
     if (clothOn(n)) continue;   // another cloth is not a solid
     const isForce = /^GPUParticlesCollision(Sphere|Box)3D$/.test(n.type);
     if (!only && !isForce && !isCollider(n)) continue;
-    const M = worldMatrix(n.id, ev); M.decompose(p, q, s); const thick = n.props.collider?.thickness || 0;
+    const M = worldMatrix(n.id, ev); M.decompose(p, q, s); const thick = (n.props.collider?.thickness || 0) + furPad(n);
     const R = new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(q));
     const box = (c, h) => out.push({ k: 'box', c: c.toArray(), h, R: R.elements.slice() });
     if (n.type === 'GPUParticlesCollisionSphere3D') { out.push({ k: 'sphere', c: p.toArray(), r: (n.props.radius || 1) * Math.max(s.x, s.y, s.z) }); continue; }
     if (n.type === 'GPUParticlesCollisionBox3D') { box(p, (n.props.size || [2, 2, 2]).map((v, i) => v * s.getComponent(i) / 2)); continue; }
     const m = n.type === 'MeshInstance3D' ? n.props.mesh : null;
+    // text, booleans, models, cones, rings: their real shape
+    if (!only && (!ROUND[m?.type] || n.props.booleans?.length || (m.type === 'CylinderMesh' && m.top_radius !== m.bottom_radius))) {
+      const g = sdfOf(n); if (g) { const sc = (s.x + s.y + s.z) / 3; out.push({ k: 'sdf', g, c: p.toArray(), inv: new THREE.Matrix4().copy(M).invert().elements, N: new THREE.Matrix3().getNormalMatrix(M).elements, s: sc, pad: thick }); continue; }
+    }
     if (m?.type === 'SphereMesh') out.push({ k: 'sphere', c: p.toArray(), r: m.radius * Math.max(s.x, s.y, s.z) + thick });
     else if (m?.type === 'BoxMesh') box(p, m.size.map((v, i) => v * s.getComponent(i) / 2 + thick));
     else if (m?.type === 'CapsuleMesh' || m?.type === 'CylinderMesh') {
@@ -168,8 +190,42 @@ class Solver {
     }
   }
 }
+// ---------- cloth on cloth: the later one in the scene lies on the earlier one ----------
+const clothList = () => Object.values(nodes()).filter(clothOn);
+const clothsBefore = (n) => { const l = clothList(); return l.slice(0, Math.max(0, l.indexOf(n))); };
+/** the other cloth at one moment: points, normals and a hash of them */
+function sheet(e, X) {
+  const I = e.sim.mesh.idx, N = new Float32Array(X.length); const R = e.sim.edge * (e.sim.scale || 1) * 1.1;
+  for (let t = 0; t < I.length; t += 3) { const a = 3 * I[t], b = 3 * I[t + 1], c = 3 * I[t + 2]; const ux = X[b] - X[a], uy = X[b + 1] - X[a + 1], uz = X[b + 2] - X[a + 2], vx = X[c] - X[a], vy = X[c + 1] - X[a + 1], vz = X[c + 2] - X[a + 2]; const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; for (const v of [a, b, c]) { N[v] += nx; N[v + 1] += ny; N[v + 2] += nz; } }
+  for (let i = 0; i < N.length; i += 3) { const L = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= L; N[i + 1] /= L; N[i + 2] /= L; }
+  const H = new Map(); for (let i = 0; i < X.length; i += 3) { const k = cellKey(Math.floor(X[i] / R), Math.floor(X[i + 1] / R), Math.floor(X[i + 2] / R)); const l = H.get(k); if (l) l.push(i); else H.set(k, [i]); }
+  return { X, N, H, R };
+}
+const cellKey = (i, j, k) => (i + 5e4) * 1e10 + (j + 5e4) * 1e5 + (k + 5e4);
+/** keeps solver s on the side of the sheet it was on (its previous positions against the sheet's) */
+function onSheet(s, S, prev, gap, fr) {
+  const { x, o, w, n } = s; const { X, N, H, R } = S;
+  for (let q = 0; q < n; q++) {
+    if (!w[q]) continue; const i = 3 * q; const ci = Math.floor(x[i] / R), cj = Math.floor(x[i + 1] / R), ck = Math.floor(x[i + 2] / R); let best = R * R, b = -1;
+    for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++) for (let d = -1; d <= 1; d++) { const l = H.get(cellKey(ci + a, cj + c, ck + d)); if (l) for (const v of l) { const D = (x[i] - X[v]) ** 2 + (x[i + 1] - X[v + 1]) ** 2 + (x[i + 2] - X[v + 2]) ** 2; if (D < best) { best = D; b = v; } } }
+    if (b < 0) continue; const nx = N[b], ny = N[b + 1], nz = N[b + 2];
+    const was = (o[i] - prev[b]) * nx + (o[i + 1] - prev[b + 1]) * ny + (o[i + 2] - prev[b + 2]) * nz, sg = was < 0 ? -1 : 1; const d = ((x[i] - X[b]) * nx + (x[i + 1] - X[b + 1]) * ny + (x[i + 2] - X[b + 2]) * nz) * sg; if (d >= gap) continue;
+    const m = (gap - d) * sg; x[i] += nx * m; x[i + 1] += ny * m; x[i + 2] += nz * m;
+    // friction against the sheet's own motion
+    const vx = x[i] - o[i] - (X[b] - prev[b]), vy = x[i + 1] - o[i + 1] - (X[b + 1] - prev[b + 1]), vz = x[i + 2] - o[i + 2] - (X[b + 2] - prev[b + 2]), vn = vx * nx + vy * ny + vz * nz; x[i] -= (vx - vn * nx) * fr; x[i + 1] -= (vy - vn * ny) * fr; x[i + 2] -= (vz - vn * nz) * fr;
+  }
+}
 // how deep point p is inside collider c (grown by thick): fills out = [nx, ny, nz, depth] and returns true when inside
 function penetration(px, py, pz, c, thick, out) {
+  if (c.k === 'sdf') {
+    const e = c.inv, g = c.g; const x = e[0] * px + e[4] * py + e[8] * pz + e[12], y = e[1] * px + e[5] * py + e[9] * pz + e[13], z = e[2] * px + e[6] * py + e[10] * pz + e[14];
+    const T = Math.min((thick + c.pad) / c.s, 2.8 * g.h), d = sampleSDF(g, x, y, z); if (d >= T) return false;
+    for (const h of [g.h, 3 * g.h, 8 * g.h]) {   // deep inside, the field is flat: wider steps find the way out
+      const gx = sampleSDF(g, x + h, y, z) - sampleSDF(g, x - h, y, z), gy = sampleSDF(g, x, y + h, z) - sampleSDF(g, x, y - h, z), gz = sampleSDF(g, x, y, z + h) - sampleSDF(g, x, y, z - h); if (Math.hypot(gx, gy, gz) < 1e-6) continue;
+      const N = c.N, nx = N[0] * gx + N[3] * gy + N[6] * gz, ny = N[1] * gx + N[4] * gy + N[7] * gz, nz = N[2] * gx + N[5] * gy + N[8] * gz, L = Math.hypot(nx, ny, nz); out[0] = nx / L; out[1] = ny / L; out[2] = nz / L; out[3] = (T - d) * c.s; return true;
+    }
+    return false;
+  }
   const dx = px - c.c[0], dy = py - c.c[1], dz = pz - c.c[2];
   if (c.k === 'sphere') { const L = Math.hypot(dx, dy, dz), R = c.r + thick; if (L < R && L > 1e-9) { out[0] = dx / L; out[1] = dy / L; out[2] = dz / L; out[3] = R - L; return true; } return false; }
   if (c.k === 'box') {
@@ -329,9 +385,13 @@ function buildHair(n) {
 // ---------------------------------------------------------------- cache: frames along the timeline, computed on demand
 const sims = new Map();   // nodeId -> { key, sim, frames: Float32Array[], fps, total, done }
 let rev = 0; bus.on('dirty', () => { rev++; });
+const meshId = (id) => { let u = ''; contentOf(id)?.traverse((o) => { if (o.isMesh && !o.userData.pick && !o.userData.glyph) u += o.geometry.uuid; }); return u; };
+/** a mesh's geometry was rebuilt (text, booleans): the simulations check their inputs again */
+export const touchSoft = () => { rev++; };
 function inputKey(n) {
   const { fps, length } = bakeSettings(); const anim = exportAnim();
-  const cols = Object.values(nodes()).filter((x) => x.id !== n.id && (isCollider(x) || /^GPUParticlesCollision/.test(x.type) || x.type === 'Wind3D')).map((x) => [x.id, x.pos, x.rot, x.scl, x.parent, x.props.mesh, x.props.collider, x.type === 'Wind3D' ? [x.props, x.visible] : 0]);
+  const cols = Object.values(nodes()).filter((x) => x.id !== n.id && (isCollider(x) || /^GPUParticlesCollision/.test(x.type) || x.type === 'Wind3D')).map((x) => [x.id, x.pos, x.rot, x.scl, x.parent, x.props.mesh, x.props.collider, furPad(x), x.props.booleans?.length ? meshId(x.id) : 0, x.type === 'Wind3D' ? [x.props, x.visible] : 0]);
+  if (clothOn(n)) for (const c of clothsBefore(n)) cols.push(entry(c).key);
   return JSON.stringify([n.type, n.props.cloth, n.props.hair, n.props.mesh, n.props.asset, n.pos, n.rot, n.scl, n.parent, fps, length, anim?.id, anim?.tracks?.length, JSON.stringify(anim?.tracks || []).length, cols, P.doc.physics?.auto_colliders]);
 }
 function entry(n) {
@@ -357,6 +417,7 @@ function step(e, f) {
   const restSrc = sim.kind === 'cloth' ? sim.mesh.pos : sim.H.rest;
   const T0 = e.tgt || xform(worldMatrix(n.id, evAt((f - 1) / fps)), restSrc, new Float32Array(restSrc.length)); const T1 = xform(M1, restSrc, new Float32Array(restSrc.length)); e.tgt = T1;
   const { x, o, w } = s; const nPts = s.n; const damp = Math.pow(1 - Math.min(0.99, p.damping), h * 30);
+  const under = sim.kind === 'cloth' ? clothsBefore(n).map((c) => { const u = entry(c); if (!u.sim || u.sim.empty) return null; while (u.frames.length <= f && u.frames.length < u.total) nextFrame(u); return u.frames[f] ? { e: u, A: u.frames[f - 1], B: u.frames[f], last: u.frames[f - 1] } : null; }).filter(Boolean) : [];
   const wind = p.wind || [0, 0, 0]; const fields = windsAt(ev1); const windOn = fields.length > 0 || wind.some((v) => v); const W3 = [0, 0, 0];
   const ax = new Float32Array(3 * nPts);
   for (let k = 1; k <= sub; k++) {
@@ -390,17 +451,22 @@ function step(e, f) {
     if (sim.kind === 'cloth' && sim.closed && p.pressure > 0) { sim.V0 ??= Math.abs(volumeOf(T1, sim.mesh.idx)); const sg = Math.sign(volumeOf(x, sim.mesh.idx)) || 1; keepVolume(s, sim.mesh.idx, sg * sim.V0 * p.pressure, 0.5); }
     // cloth keeps at least a tenth of an edge away: its flat faces between vertices stay outside round colliders
     s.collide(cols, sim.kind === 'cloth' ? Math.max(p.thickness, sim.edge * sim.scale * 0.1) : 0.002, sim.kind === 'cloth' ? p.friction : 0.3, p.floor);
+    for (const u of under) { const X = new Float32Array(u.B.length); for (let i = 0; i < X.length; i++) X[i] = u.A[i] + (u.B[i] - u.A[i]) * a; onSheet(s, sheet(u.e, X), u.last, Math.max(0.004, p.thickness + (u.e.sim.p.thickness || 0)), p.friction); u.last = X; }
   }
   e.frames[f] = x.slice();
+}
+function nextFrame(e) {
+  const n = node(e.nodeId);
+  const f = e.frames.length;
+  if (f === 0) { const s = e.sim.solver; const src = e.sim.kind === 'cloth' ? e.sim.mesh.pos : e.sim.H.rest; xform(worldMatrix(n.id, evAt(0)), src, s.x); s.o.set(s.x); if (e.sim.kind === 'cloth') for (const i of pinnedOf(src, worldMatrix(n.id, evAt(0)), e.sim.p.pin)) s.w[i] = 0; e.tgt = null; e.frames[0] = s.x.slice(); }
+  else step(e, f);
 }
 /** computes frames up to `want` (or all), spending at most `budget` ms; returns true when something new was computed */
 export function advance(n, want = Infinity, budget = 12) {
   const e = entry(n); if (e.done || !e.sim) return false; const t0 = performance.now(); let did = false;
   want = Math.min(want, e.total - 1);
   while (e.frames.length <= want) {
-    const f = e.frames.length;
-    if (f === 0) { const s = e.sim.solver; const src = e.sim.kind === 'cloth' ? e.sim.mesh.pos : e.sim.H.rest; xform(worldMatrix(n.id, evAt(0)), src, s.x); s.o.set(s.x); if (e.sim.kind === 'cloth') for (const i of pinnedOf(src, worldMatrix(n.id, evAt(0)), e.sim.p.pin)) s.w[i] = 0; e.tgt = null; e.frames[0] = s.x.slice(); }
-    else step(e, f);
+    nextFrame(e);
     did = true; if (performance.now() - t0 > budget) break;
   }
   if (e.frames.length >= e.total) e.done = true;
@@ -408,6 +474,10 @@ export function advance(n, want = Infinity, budget = 12) {
   return did;
 }
 export function softStatus(id) { const n = node(id); if (!n || !(clothOn(n) || hairOn(n))) return { text: '', state: '' }; const e = entry(n); if (e.sim?.empty) return { text: 'No faces grow hair: lower "Facing up at least", raise "Top part", or set "Grows on" to the whole surface.', state: 'warn' }; if (!e.sim) return { text: 'This mesh has no faces to simulate.', state: 'warn' }; return e.done ? { text: `Simulated: ${e.total} frames (${e.sim.kind === 'cloth' ? `${e.sim.solver.n} vertices, ${e.sim.mesh.idx.length / 3} triangles` : `${e.sim.H.strands} strands`}).`, state: 'ok' } : { text: `Simulating… ${e.frames.length} / ${e.total} frames`, state: 'run' }; }
+/** a cloth's whole motion for other simulations, or null while it is still being computed: world positions per frame */
+export function clothMotion(n) { const e = entry(n); return e.done && e.sim && !e.sim.empty ? { key: e.key, frames: e.frames, idx: e.sim.mesh.idx, closed: !!e.sim.closed, thickness: e.sim.p.thickness || 0, friction: e.sim.p.friction } : null; }
+/** a cloth's triangles in world space at time t, as far as it is computed (for particles and gas) */
+export function clothShape(n, t) { const e = entry(n); const f = Math.min(e.frames.length - 1, Math.max(0, Math.round(t * e.fps))); const X = e.frames[f]; if (!X || !e.sim?.mesh) return null; const I = e.sim.mesh.idx, tris = new Float32Array(I.length * 3); for (let i = 0; i < I.length; i++) tris.set(X.subarray(3 * I[i], 3 * I[i] + 3), 3 * i); return { tris, closed: !!e.sim.closed, key: e.rev + ':' + f }; }
 /** every frame, for exports and renders */
 export async function softFrames(id) {
   const n = node(id); if (!n) return null; let e = entry(n);
@@ -479,6 +549,8 @@ export function updateSoft(t, { budget = 10 } = {}) {
 }
 function firstMaterial(c) { let m = null; c.traverse((o) => { if (!m && o.isMesh && !o.userData.pick && !o.userData.glyph && o.material && !Array.isArray(o.material)) m = o.userData.orig || o.material; }); return m || new THREE.MeshStandardMaterial(); }
 function dropView(id) { const v = views.get(id); if (!v) return; v.parent?.remove(v); v.geometry.dispose(); if (v.userData.soft === 'hair') v.userData.orig?.dispose(); views.delete(id); }
+/** removes what is still drawn of cloth and hair that were turned off (also while the simulations are paused) */
+export function dropStaleSoft() { let c = false; for (const id of [...views.keys()]) { const n = node(id); const kind = n && (clothOn(n) ? 'cloth' : hairOn(n) ? 'hair' : ''); if (kind !== views.get(id).userData.soft) { dropView(id); c = true; if (kind !== 'cloth') contentOf(id)?.traverse((o) => { if (o.userData.softHidden) { o.visible = true; o.userData.softHidden = false; } }); } } return c; }
 export const softBusy = () => softNodes().some((n) => !entry(n).done);
 
 // ---------------------------------------------------------------- exports

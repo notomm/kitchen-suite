@@ -46,6 +46,7 @@ export const MESHES = {
   CylinderMesh: { label: 'Cylinder', icon: 'cylinder', params: { top_radius: 0.5, bottom_radius: 0.5, height: 2, radial_segments: 64 } },
   CapsuleMesh: { label: 'Capsule', icon: 'pill', params: { radius: 0.5, height: 2, radial_segments: 64 } },
   PlaneMesh: { label: 'Plane', icon: 'square', params: { size: [2, 2], subdivide_width: 0, subdivide_depth: 0 } },
+  TextMesh: { label: 'Text', icon: 'type', params: { text: 'Text', font: 'Inter-700', size: 0.6, depth: 0.15, bevel: 0.01, align: 'center', letter_spacing: 0, line_spacing: 1, curve: 8 } },
   PrismMesh: { label: 'Prism', icon: 'triangle', params: { left_to_right: 0.5, size: [1, 1, 1] } },
   TorusMesh: { label: 'Torus', icon: 'torus', params: { inner_radius: 0.5, outer_radius: 1, rings: 64, ring_segments: 32 } },
 };
@@ -160,16 +161,17 @@ export function reparent(id, newParent, index = -1) {
   return true;
 }
 export function duplicateNodes(ids) {
-  const out = [];
+  const out = [], map = new Map();
   const copy = (id, parent) => {
     const src = node(id);
     const n = JSON.parse(JSON.stringify(src)); n.id = uid('n'); n.parent = parent; n.children = [];
     if (parent === src.parent) n.name = uniqueName(src.name.replace(/\d+$/, '') || src.name, parent);
-    P.doc.scene.nodes[n.id] = n; node(parent).children.push(n.id);
+    P.doc.scene.nodes[n.id] = n; node(parent).children.push(n.id); map.set(id, n.id);
     src.children.forEach((c) => copy(c, n.id));
     return n.id;
   };
   for (const id of ids) if (id !== P.doc.scene.root && !ids.some((o) => o !== id && isAncestor(o, id))) out.push(copy(id, node(id).parent));
+  for (const id of map.values()) for (const b of node(id).props?.booleans || []) if (map.has(b.id)) b.id = map.get(b.id);   // a carving copied with its surface cuts the copy
   return out;
 }
 // Godot-style path relative to the scene root: "Building/Window"
