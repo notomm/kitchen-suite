@@ -8,7 +8,7 @@ import os, html, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'diffuser', 'docs', 'manual.html')
-VERSION = '1.0.0-beta.4'
+VERSION = '1.0.0-beta.5'
 K = lambda *keys: '+'.join(f'<kbd>{html.escape(k)}</kbd>' for k in keys)
 def fig(img, cap, small=False):
     return f'<figure class="{"small" if small else ""}"><img src="img/{img}" alt=""><figcaption>{cap}</figcaption></figure>'
@@ -52,7 +52,7 @@ chapter('Getting started', 'welcome', 'Welcome', f'''
 {tip('Rest the mouse on any button for half a second: a tip explains it, with <b>Open in docs ›</b> to the right page of this manual. ' + K('F1') + ' opens the manual at any time.')}
 ''')
 chapter('Getting started', 'windows', 'Diffuser on Windows', f'''
-<p>Diffuser needs <b>no installer</b> and no admin rights. Unzip <i>Diffuser 1.0.0-beta.4 (Windows).zip</i> anywhere (for example in Documents) and double-click <b>Diffuser.exe</b>.</p>
+<p>Diffuser needs <b>no installer</b> and no admin rights. Unzip <i>Diffuser 1.0.0-beta.5 (Windows).zip</i> anywhere (for example in Documents) and double-click <b>Diffuser.exe</b>.</p>
 {warn('The first time, Windows SmartScreen may say <i>Windows protected your PC</i>, because Diffuser is not code-signed. Click <b>More info → Run anyway</b>.')}
 <ul><li><b>Start Menu:</b> Diffuser adds (and refreshes) its own Start Menu shortcut every time it starts, so Windows search finds "Diffuser".</li>
 <li><b>Desktop shortcut and file types:</b> on first start the <i>Welcome to Diffuser</i> dialog offers a desktop shortcut and to open <code>.dfsr</code> projects and <code>.uitheme</code> themes with a double-click. Change both later in <a href="#preferences">Preferences ▸ This computer</a>.</li>

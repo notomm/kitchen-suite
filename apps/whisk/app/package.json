@@ -1,1 +1,1 @@
-{ "name": "whisk", "productName": "Whisk", "version": "1.0.0-beta.4", "description": "Low-poly pixel-art modular kit builder for Godot, Unreal Engine and Blender", "main": "main.js", "author": "The Kitchen Suite contributors", "license": "GPL-3.0-or-later" }
+{ "name": "whisk", "productName": "Whisk", "version": "1.0.0-beta.5", "description": "Low-poly pixel-art modular kit builder for Godot, Unreal Engine and Blender", "main": "main.js", "author": "The Kitchen Suite contributors", "license": "GPL-3.0-or-later" }

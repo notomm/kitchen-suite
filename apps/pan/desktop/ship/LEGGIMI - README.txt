@@ -1,4 +1,4 @@
-PAN 1.0.0-beta.4 - sound effects, voices, music and mixing for games (Windows x64)
+PAN 1.0.0-beta.5 - sound effects, voices, music and mixing for games (Windows x64)
 =============================================================================
 
 Start: double-click Pan.exe (no installation, keep the whole folder together).
