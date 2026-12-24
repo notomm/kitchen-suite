@@ -18,7 +18,7 @@ const logErr = (t) => { ERRLOG.push(new Date().toTimeString().slice(0, 8) + ' ' 
 window.addEventListener('error', (e) => { if (e.message) logErr(e.message + ' @ ' + String(e.filename || '').split('/').pop() + ':' + e.lineno); });
 window.addEventListener('unhandledrejection', (e) => { const r = e.reason; logErr('promise: ' + (r?.stack ? r.stack.split('\n').slice(0, 3).join(' | ') : r?.message || r)); });
 { const ce = console.error.bind(console); console.error = (...a) => { try { logErr(a.map(x => x?.stack ? x.stack.split('\n').slice(0, 3).join(' | ') : typeof x === 'object' ? JSON.stringify(x)?.slice(0, 200) : String(x)).join(' ')); } catch { } ce(...a); }; }
-const VERSION = '1.0.0-beta.6';
+const VERSION = '1.0.0-beta.5';
 const S = {
   info: { host: guessHost(), hostName: '', documents: '' },
   build: null,            // the inspected build (desktop app: app/core/target.js) or null

@@ -1,4 +1,4 @@
-KITCHEN SUITE MANAGER 1.0.0-beta.6 - install, update and manage the Kitchen Suite programs
+KITCHEN SUITE MANAGER 1.0.0-beta.5 - install, update and manage the Kitchen Suite programs
 ==========================================================================================
 
 The Manager is optional: every program (Whisk, Pan, Spatula, Diffuser, Colander) can be downloaded, installed and

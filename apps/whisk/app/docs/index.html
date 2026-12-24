@@ -39,7 +39,7 @@ td:first-child { white-space: nowrap; } table.api td:first-child { white-space: 
 </style>
 </head>
 <body>
-<div class="cover"><img src="../assets/icon.svg" alt=""><h1>Whisk</h1><p class="lead" style="font-size:20px;color:#5d6670">Low-poly pixel-art kit builder for Godot, Unreal Engine and Blender<br>User manual · version 1.0.0-beta.6</p><p style="color:#5d6670;margin-top:60px">“Like a blender, but less powerful.”</p></div>
+<div class="cover"><img src="../assets/icon.svg" alt=""><h1>Whisk</h1><p class="lead" style="font-size:20px;color:#5d6670">Low-poly pixel-art kit builder for Godot, Unreal Engine and Blender<br>User manual · version 1.0.0-beta.5</p><p style="color:#5d6670;margin-top:60px">“Like a blender, but less powerful.”</p></div>
 <div class="printtoc"><h2 style="border:0;break-before:auto">Contents</h2><ol>
 <li><a href="#start">Getting started</a></li><li><a href="#interface">The interface</a></li><li><a href="#workspaces">Workspaces &amp; preferences</a></li><li><a href="#navigation">Moving around the viewport</a></li>
 <li><a href="#library">Collections and pieces</a></li><li><a href="#modes">Object Mode</a></li><li><a href="#edit-mode">Edit Mode</a></li><li><a href="#shading">Viewport shading</a></li>
@@ -503,7 +503,7 @@ td:first-child { white-space: nowrap; } table.api td:first-child { white-space: 
 <tr><td>Dragging a texture does nothing</td><td>Drop it on a part in the 3D view (it gets an orange outline). Imported meshes keep their own texture and do not accept textures.</td></tr>
 <tr><td>A face looks missing after editing</td><td>It probably faces inward: select it and press <kbd>Alt</kbd>+<kbd>N</kbd> (Flip normals).</td></tr>
 <tr><td>The computer's fans get loud</td><td>The 3D view only redraws while you work in it (about 30 times a second while animated shaders or animations are on screen, twice a second otherwise, slower when Whisk is in the background). If it is still loud, switch the viewport to <b>Solid</b> while you build (shaders pause there).</td></tr>
-<tr><td>The exe icon is still the old one in File Explorer</td><td>The exe really contains the new icon, but Windows keeps an icon cache per file path. Every version unzips into its own folder (for example “Whisk 1.0.0-beta.6”), so the path is new and Explorer reads the new icon. Otherwise unzip into a <b>new</b> folder (or rename the folder), or rebuild the cache: close Explorer windows and run <code>ie4uinit.exe -show</code> in a command prompt (or restart the PC). Pinned taskbar shortcuts must be unpinned and pinned again.</td></tr>
+<tr><td>The exe icon is still the old one in File Explorer</td><td>The exe really contains the new icon, but Windows keeps an icon cache per file path. Every version unzips into its own folder (for example “Whisk 1.0.0-beta.5”), so the path is new and Explorer reads the new icon. Otherwise unzip into a <b>new</b> folder (or rename the folder), or rebuild the cache: close Explorer windows and run <code>ie4uinit.exe -show</code> in a command prompt (or restart the PC). Pinned taskbar shortcuts must be unpinned and pinned again.</td></tr>
 <tr><td>Does opening another project lose my changes?</td><td>No: Whisk asks to save first, every time the open project has unsaved changes. The library copy of a collection is always auto-saved, so “Don't save” only skips writing the .wsk file (a recovery copy is kept).</td></tr>
 <tr><td>A shader shows “Error on line …”</td><td>The code doesn't compile: the line is red in the editor. Shaders with errors fall back to the plain texture in the 3D view and on export.</td></tr>
 <tr><td>Shaders don't move in Godot</td><td>Copy the shaders/ and textures/ folders next to the .glb and run make_meshlibrary.gd again (the .glb alone has plain textures).</td></tr>
@@ -513,6 +513,6 @@ td:first-child { white-space: nowrap; } table.api td:first-child { white-space: 
 <tr><td>A plugin does not start</td><td>Check Preferences › Plugins for the error, and the console (<kbd>F12</kbd>). Click Reload Whisk after changes.</td></tr>
 <tr><td>Claude Code says Whisk is not running</td><td>Open Whisk first, check the bridge is on (Claude Code dialog), then retry.</td></tr>
 <tr><td>Where is my data?</td><td><code>%APPDATA%\Whisk\WhiskData</code> (collections, your textures and prefabs, settings, plugins). Library › Folder opens it.</td></tr></table>
-<p class="cap" style="margin-top:40px">Whisk 1.0.0-beta.6 · © Tommaso Monaco and the Kitchen Suite contributors · free software under the GNU GPL v3.0 or later (<code>LICENSE.txt</code>, plug-in exception in <code>PLUGIN-EXCEPTION.txt</code>)</p>
+<p class="cap" style="margin-top:40px">Whisk 1.0.0-beta.5 · © Tommaso Monaco and the Kitchen Suite contributors · free software under the GNU GPL v3.0 or later (<code>LICENSE.txt</code>, plug-in exception in <code>PLUGIN-EXCEPTION.txt</code>)</p>
 </main></div>
 </body></html>

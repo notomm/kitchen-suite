@@ -1,1 +1,1 @@
-{ "name": "colander", "productName": "Colander", "version": "1.0.0-beta.6", "description": "Colander - monkey testing for game and app builds", "main": "main.js", "author": "The Kitchen Suite contributors", "license": "GPL-3.0-or-later" }
+{ "name": "colander", "productName": "Colander", "version": "1.0.0-beta.5", "description": "Colander - monkey testing for game and app builds", "main": "main.js", "author": "The Kitchen Suite contributors", "license": "GPL-3.0-or-later" }

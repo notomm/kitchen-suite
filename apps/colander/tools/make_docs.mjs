@@ -6,7 +6,7 @@
 //   node tools/make_docs.mjs          builds the manual and runs the anchor check (fails on a missing anchor)
 import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const VERSION = '1.0.0-beta.6';
+const VERSION = '1.0.0-beta.5';
 const k = (s) => s.split('+').map(x => `<kbd>${x}</kbd>`).join('+');
 const img = (f, cap) => `<figure><img src="img/${f}" alt=""><figcaption>${cap}</figcaption></figure>`;
 const warn = (s) => `<div class="warn">${s}</div>`;
