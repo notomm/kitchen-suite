@@ -193,9 +193,9 @@ export async function renderFrames({ engine, width: w, height: h, start, end, fp
       let res;
       if (nb) {
         const times = []; for (let k = 0; k < nb; k++) times.push(Math.max(0, (f + blur.shutter * ((k + 0.5) / nb - 0.5)) / fps));
-        res = await fr.renderBlurred(times, async (t) => { await vp.prepareFrame(t, cam); cam = fr.camera(); });
+        res = await fr.renderBlurred(times, async (t) => { await vp.prepareFrame(t, cam, { signal }); cam = fr.camera(); });
       } else {
-        await vp.prepareFrame(f / fps, cam); cam = fr.camera();
+        await vp.prepareFrame(f / fps, cam, { signal }); if (signal?.aborted) { cancelled = true; break; } cam = fr.camera();
         res = await fr.render({ signal, onProgress: (pr) => onStatus?.({ phase: `Frame ${f - start + 1} of ${count}: ${pr.phase || `${Math.floor(pr.samples)} / ${pr.total} samples`}` }) });
         if (res.cancelled) { cancelled = true; break; }
       }
@@ -204,7 +204,7 @@ export async function renderFrames({ engine, width: w, height: h, start, end, fp
       await new Promise((r) => setTimeout(r, 0));
     }
     stats.rebuilds = fr.rebuilds;
-  } finally { fr?.dispose(); vp.endRender(); setTime(time0); }
+  } finally { setTime(time0); fr?.dispose(); vp.endRender(); }
   return { cancelled, done, stats };
 }
 

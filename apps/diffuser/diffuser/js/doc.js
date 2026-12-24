@@ -31,7 +31,7 @@ export const NODE_TYPES = {
   GPUParticlesCollisionSphere3D: { label: 'GPUParticlesCollisionSphere3D', icon: 'shield', cls: 'ic-force', tip: 'Particles bounce off (or vanish on) a sphere.' },
   GPUParticlesCollisionBox3D: { label: 'GPUParticlesCollisionBox3D', icon: 'shield', cls: 'ic-force', tip: 'Particles bounce off (or vanish on) a box.' },
   GPUParticlesCollisionHeightField3D: { label: 'GPUParticlesCollisionHeightField3D', icon: 'shield', cls: 'ic-force', tip: 'A floor for particles: they bounce off its top (flat in this version).' },
-  Wind3D: { label: 'Wind3D', icon: 'wind', cls: 'ic-force', tip: 'Wind for cloth and hair, blowing along its arrow (-Z), everywhere or inside a box. Godot: an Area3D with wind (soft bodies feel it); Blender, Unreal, Houdini and glTF get its effect baked into the motion.' },
+  Wind3D: { label: 'Wind3D', icon: 'wind', cls: 'ic-force', tip: 'Wind for liquids, cloth, hair and fur, blowing along its arrow (-Z), everywhere or inside a box. Godot: an Area3D with wind (soft bodies feel it); its effect on liquids, and on everything in Blender, Unreal, Houdini and glTF, is baked into the motion.' },
 };
 // the engine a project is built for (chosen on the start window and in the Inspector's Project section)
 export const TARGETS = {
@@ -180,6 +180,12 @@ export function nodePath(id) {
   return parts.join('/') || '.';
 }
 export function walkNodes(fn, id = P.doc.scene.root, depth = 0) { const n = node(id); if (!n) return; fn(n, depth); n.children.forEach((c) => walkNodes(fn, c, depth + 1)); }
+
+/** "Show in renders" for nodes (a Node3D: everything in it). Off keeps them in the viewport and in the simulations. */
+export function setRendered(ids, on) {
+  const set = (n) => { if (!n) return; if (on) delete n.render; else if (n.id !== P.doc.scene.root) n.render = false; };
+  for (const id of ids) { if (node(id)?.type === 'Node3D') walkNodes(set, id); else set(node(id)); }
+}
 
 // ---------- assets ----------
 export function addAsset({ name, kind, files, main, src = '', meta = {} }) {

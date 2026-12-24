@@ -394,6 +394,17 @@ ${FUR_BLENDER_PY}
         fname = (M.get('file') or 'diffuser_scene') + '.fbx'
         bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, fname), bake_anim=True, bake_anim_use_all_actions=False, bake_anim_use_nla_strips=False, bake_anim_force_startend_keying=True, bake_anim_step=1.0, bake_anim_simplify_factor=0.0, add_leaf_bones=False, path_mode='COPY', embed_textures=True)
         print('DIFFUSER_FBX', fname)
+    # "Show in renders" off in Diffuser: Blender's own switch (the camera icon), so the object stays in the viewport
+    HIDE = set(M.get('hidden_in_renders', []))
+    def base(n):
+        return n[:-4] if len(n) > 4 and n[-4] == '.' and n[-3:].isdigit() else n
+    def hide_from_renders():
+        for ob in bpy.data.objects:
+            up = ob; hidden = base(ob.name) in HIDE
+            while up is not None and not hidden:   # the parts of an imported model
+                hidden = up.name.endswith('_model') and base(up.name) in HIDE; up = up.parent
+            if hidden: ob.hide_render = True
+    hide_from_renders()
     # a render job (Diffuser's Cycles engine): frames as PNG files in OUT/frames
     RJ = M.get('render_job')
     if RJ:
@@ -462,6 +473,7 @@ ${FUR_BLENDER_PY}
                 bpy.data.objects.remove(ob)
         if LIQ:
             bpy.app.handlers.frame_change_pre.remove(liquid_frame)
+        hide_from_renders()   # the liquid caches just made
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, name + '.blend'), compress=True, relative_remap=False)
     print('DIFFUSER_OK', bpy.app.version_string)
 except Exception as e:

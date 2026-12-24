@@ -13,6 +13,7 @@ import { bus } from './state.js';
 import { contentOf, isCollider, colliderTris, bakeSettings, shadedMaterial } from './viewport.js';
 import { meshSDF } from './liquidsolver.js';
 import { fur, furOn } from './fur.js';
+import { customShape } from './text3d.js';
 import { worldMatrix, evalAt, exportAnim } from './export/common.js';
 
 const F = (k, label, type, o = {}) => ({ k, label, type, ...o });
@@ -128,7 +129,7 @@ function collidersAt(ev, skip, only = null) {
     if (n.type === 'GPUParticlesCollisionBox3D') { box(p, (n.props.size || [2, 2, 2]).map((v, i) => v * s.getComponent(i) / 2)); continue; }
     const m = n.type === 'MeshInstance3D' ? n.props.mesh : null;
     // text, booleans, models, cones, rings: their real shape
-    if (!only && (!ROUND[m?.type] || n.props.booleans?.length || (m.type === 'CylinderMesh' && m.top_radius !== m.bottom_radius))) {
+    if (!only && (!ROUND[m?.type] || customShape(n) || (m.type === 'CylinderMesh' && m.top_radius !== m.bottom_radius))) {
       const g = sdfOf(n); if (g) { const sc = (s.x + s.y + s.z) / 3; out.push({ k: 'sdf', g, c: p.toArray(), inv: new THREE.Matrix4().copy(M).invert().elements, N: new THREE.Matrix3().getNormalMatrix(M).elements, s: sc, pad: thick }); continue; }
     }
     if (m?.type === 'SphereMesh') out.push({ k: 'sphere', c: p.toArray(), r: m.radius * Math.max(s.x, s.y, s.z) + thick });
@@ -243,7 +244,7 @@ function penetration(px, py, pz, c, thick, out) {
   const sg = t < 0 ? -1 : 1; out[0] = c.a[0] * sg; out[1] = c.a[1] * sg; out[2] = c.a[2] * sg; out[3] = cap; return true;
 }
 // Wind3D nodes at evaluated time `ev`: velocity (along the node's -Z) and, for a box, world -> box space
-function windsAt(ev) {
+export function windsAt(ev) {
   const out = [];
   for (const n of Object.values(nodes())) {
     if (n.type !== 'Wind3D' || n.visible === false || !(n.props.strength > 0)) continue;
@@ -390,9 +391,9 @@ const meshId = (id) => { let u = ''; contentOf(id)?.traverse((o) => { if (o.isMe
 export const touchSoft = () => { rev++; };
 function inputKey(n) {
   const { fps, length } = bakeSettings(); const anim = exportAnim();
-  const cols = Object.values(nodes()).filter((x) => x.id !== n.id && (isCollider(x) || /^GPUParticlesCollision/.test(x.type) || x.type === 'Wind3D')).map((x) => [x.id, x.pos, x.rot, x.scl, x.parent, x.props.mesh, x.props.collider, furPad(x), x.props.booleans?.length ? meshId(x.id) : 0, x.type === 'Wind3D' ? [x.props, x.visible] : 0]);
+  const cols = Object.values(nodes()).filter((x) => x.id !== n.id && (isCollider(x) || /^GPUParticlesCollision/.test(x.type) || x.type === 'Wind3D')).map((x) => [x.id, x.pos, x.rot, x.scl, x.parent, x.props.mesh, x.props.collider, furPad(x), customShape(x) ? meshId(x.id) : 0, x.type === 'Wind3D' ? [x.props, x.visible] : 0]);
   if (clothOn(n)) for (const c of clothsBefore(n)) cols.push(entry(c).key);
-  return JSON.stringify([n.type, n.props.cloth, n.props.hair, n.props.mesh, n.props.asset, n.pos, n.rot, n.scl, n.parent, fps, length, anim?.id, anim?.tracks?.length, JSON.stringify(anim?.tracks || []).length, cols, P.doc.physics?.auto_colliders]);
+  return JSON.stringify([n.type, n.props.cloth, n.props.hair, n.props.mesh, customShape(n) ? meshId(n.id) : 0, n.props.asset, n.pos, n.rot, n.scl, n.parent, fps, length, anim?.id, anim?.tracks?.length, JSON.stringify(anim?.tracks || []).length, cols, P.doc.physics?.auto_colliders]);
 }
 function entry(n) {
   let e = sims.get(n.id);

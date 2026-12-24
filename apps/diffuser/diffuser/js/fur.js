@@ -4,7 +4,8 @@
 // out, and a shader keeps only the small discs where a strand crosses that layer. No strand exists as geometry, so
 // hundreds of thousands cost the same as a few; comb, sag, wind and the swing of a moving object bend them on the GPU.
 //   - viewport, Material and Baked renders: this shader; Rendered shading and path-traced renders: drawn over the traced
-//     picture with its depth (path tracers can't see shells: no traced shadow or reflection of the fur itself);
+//     picture with its depth. Path tracers can't see shells, so real strands (traceStrands) stand in for them in
+//     reflections, refractions and shadows;
 //   - Godot: the same shader (diffuser_fur.gdshader) in layers set up by diffuser_fur.gd, live, on skinned models too;
 //   - Unreal: a mesh with its layers built in and a masked material with the same maths;
 //   - Blender: its own hair particles; Houdini and glTF: ribbons (exportStrands).
@@ -266,7 +267,71 @@ export function updateFur(contentOf, t, dt, { live = true, show = true, clock = 
   for (const id of [...views.keys()]) if (!alive.has(id)) { drop(id); moving = true; }
   return moving;
 }
-function drop(id) { for (const m of views.get(id)?.meshes || []) { m.parent?.remove(m); m.geometry.dispose(); m.material.dispose(); } views.delete(id); }
+function drop(id) { for (const m of views.get(id)?.meshes || []) { m.userData.strands?.mesh.geometry.dispose(); m.userData.strands?.mesh.material.dispose(); m.parent?.remove(m); m.geometry.dispose(); m.material.dispose(); } views.delete(id); }
+
+// ---------------------------------------------------------------- strands for reflections and shadows (path tracers)
+const STRAND_SHADE = 1.25;   // the tracer already darkens the depth of the coat; this meets the brightness of the drawn fur
+export const TRACE_ONLY = 9;   // a layer no rasteriser draws: only the path tracer, which doesn't look at layers, finds these
+const V = (a) => a.value;
+/** fur_bend in JavaScript: where a strand is at height h, with this frame's wind and swing (n, root: arrays; out: relative to the root, in strand lengths) */
+function bendLive(n, R, free, u, lag, h, out) {
+  const ang = V(u.uAng) * free, cb = V(u.uComb), W = V(u.uWind), gust = V(u.uGust), t = V(u.uTime), S = Math.sin;
+  const cw = [cb.x + 0.35 * S(R[1] * 5.1 + R[2] * 3.7), cb.y + 0.175 * S(R[2] * 4.3 + R[0] * 6.1), cb.z + 0.35 * S(R[0] * 5.7 - R[1] * 4.9)];
+  let d = cw[0] * n[0] + cw[1] * n[1] + cw[2] * n[2]; let c = [cw[0] - n[0] * d, cw[1] - n[1] * d, cw[2] - n[2] * d], L = Math.hypot(...c);
+  if (L < 0.02) { c = [n[0] * n[2], n[1] * n[2], n[2] * n[2] - 1]; L = Math.hypot(...c); } if (L < 0.02) { c = [1, 0, 0]; L = 1; }
+  const ca = Math.cos(ang), sa = S(ang) / L; const b = [n[0] * ca + c[0] * sa, n[1] * ca + c[1] * sa, n[2] * ca + c[2] * sa];
+  const e = [lag[0], lag[1] - 0.8 * V(u.uSag), lag[2]]; const w = Math.hypot(W.x, W.y, W.z);
+  if (w > 0.001) {
+    const wd = [W.x / w, W.y / w, W.z / w], amt = (1 - Math.exp(-w * 0.16)) * V(u.uResp) * 1.6; const x = R[0] * wd[0] + R[1] * wd[1] + R[2] * wd[2];
+    let sd = [wd[1] * 0.05 - wd[2], wd[2] * 0.03 - wd[0] * 0.05, wd[0] - wd[1] * 0.03]; const q = Math.hypot(...sd) || 1; sd = sd.map((v) => v / q); const y = R[0] * sd[0] + R[1] * sd[1] + R[2] * sd[2];
+    const g = 0.55 + 0.45 * gust * (0.6 * S(x * 3.1 - t * (1.6 + 0.35 * w) + 1.7 * S(y * 2.3)) + 0.4 * S(x * 7.3 - t * (3.4 + 0.6 * w) + y * 4.1)), k = amt * gust * 0.22 * S(t * (5 + 0.5 * w) + x * 11 + y * 9);
+    for (let i = 0; i < 3; i++) e[i] += wd[i] * amt * g + sd[i] * k;
+  }
+  const f = 0.25 + 0.75 * free; for (let i = 0; i < 3; i++) out[i] = b[i] * h + e[i] * f * h * h;
+  const s = h / Math.max(1e-4, Math.hypot(out[0], out[1], out[2])); for (let i = 0; i < 3; i++) out[i] *= s;
+  d = Math.max(0, 0.1 * h - (out[0] * n[0] + out[1] * n[1] + out[2] * n[2])); for (let i = 0; i < 3; i++) out[i] += n[i] * d; return out;
+}
+/** real strands of one fur mesh of the viewport as it is now, in world space: fewer and thicker than the drawn ones,
+ *  with the same coverage, colours, wind and swing. Kept until something about the fur changes. */
+export function traceStrands(m, count, segs = 4) {
+  const u = m.material.userData.u, g = m.geometry, M = m.matrixWorld, still = !(u.uWind.value.lengthSq() > 0 && V(u.uResp) > 0);
+  const key = JSON.stringify([count, M.elements, still ? 0 : V(u.uTime), ...Object.entries(u).filter(([k]) => !['uTime', 'uLayers', 'uA2C'].includes(k)).map(([, x]) => (x.value?.isColor ? x.value.getHex() : x.value?.elements || x.value)), m.material.color.getHex(), m.isSkinnedMesh ? m.skeleton.bones.map((b) => b.matrixWorld.elements.reduce((a, v, i) => a + v * (i + 1), 0).toFixed(4)) : 0]);
+  const old = m.userData.strands; if (old?.key === key) return old.mesh;
+  // the surface in world space
+  const P0 = g.attributes.position, N0 = g.attributes.normal, F = g.attributes.furRoot, E = g.attributes.furRest, I = g.index.array, nv = P0.count; const P3 = new Float32Array(nv * 3), N3 = new Float32Array(nv * 3), L3 = new Float32Array(nv * 3); const a = new THREE.Vector3(), b = new THREE.Vector3(), NM = new THREE.Matrix3().getNormalMatrix(M);
+  for (let i = 0; i < nv; i++) {
+    a.fromBufferAttribute(P0, i); b.fromBufferAttribute(N0, i);
+    if (m.isSkinnedMesh) { b.multiplyScalar(0.01).add(a); m.applyBoneTransform(i, a); m.applyBoneTransform(i, b); b.sub(a).normalize(); }
+    b.applyMatrix3(NM).normalize().toArray(N3, 3 * i); b.copy(a).applyMatrix4(u.uLag.value); a.applyMatrix4(M).toArray(P3, 3 * i); b.sub(a).toArray(L3, 3 * i);
+  }
+  const cum = []; let total = 0; const c = new THREE.Vector3();
+  for (let t = 0; t < I.length; t += 3) { const [i, j, k] = [I[t], I[t + 1], I[t + 2]]; if ((F.getW(i) + F.getW(j) + F.getW(k)) / 3 >= 0.05) { a.fromArray(P3, 3 * i); b.fromArray(P3, 3 * j).sub(a); c.fromArray(P3, 3 * k).sub(a); total += b.cross(c).length() / 2; } cum.push(total); }
+  if (!(total > 0)) return null;
+  const D = V(u.uDens), N = Math.max(1, Math.round(Math.min(count, total * D * D))), width = 0.75 * V(u.uThick) * Math.sqrt(total / N), K = segs + 1; let seed = 7; const R = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const nS = N * K * 2, under = []; for (let t = 0; t < I.length; t += 3) if (cum[t / 3] > (t ? cum[t / 3 - 1] : 0)) under.push(nS + I[t], nS + I[t + 1], nS + I[t + 2]);
+  const pos = new Float32Array((nS + nv) * 3), nor = new Float32Array((nS + nv) * 3), col = new Float32Array((nS + nv) * 4), idx = new Uint32Array(N * segs * 6 + under.length); let q6 = 0, q8 = 0, qi = 0; const rc = V(u.uRoot), tc = V(u.uTip), mc = m.material.color, o = [0, 0, 0];
+  for (let s = 0; s < N; s++) {
+    const r = R() * total; let lo = 0, hi = cum.length - 1; while (lo < hi) { const x = (lo + hi) >> 1; if (cum[x] <= r) lo = x + 1; else hi = x; } let p = R(), q = R(); if (p + q > 1) { p = 1 - p; q = 1 - q; } const W3 = [1 - p - q, p, q];
+    const at = [0, 0, 0], n = [0, 0, 0], root = [0, 0, 0], lag = [0, 0, 0]; let mask = 0, free = 0;
+    for (let v = 0; v < 3; v++) { const i = I[3 * lo + v], w = W3[v]; for (let d = 0; d < 3; d++) { at[d] += P3[3 * i + d] * w; n[d] += N3[3 * i + d] * w; root[d] += F.getComponent(i, d) * w; lag[d] += L3[3 * i + d] * w; } mask += F.getW(i) * w; free += E.getW(i) * w; }
+    const nl = Math.hypot(...n) || 1; for (let d = 0; d < 3; d++) n[d] /= nl; const full = V(u.uLen) * mask, len = full * (1 - V(u.uVar) * R()), shade = 1 + V(u.uColVar) * (R() - 0.5) * 1.2; const lk = V(u.uSwing) / Math.max(full, 0.02) * 0.35; for (let d = 0; d < 3; d++) lag[d] *= lk; const ll = Math.hypot(...lag); if (ll > 1.5) for (let d = 0; d < 3; d++) lag[d] *= 1.5 / ll;
+    // each ribbon shows its flat side outwards, turned a little at random (seen from its back it would be lit from inside the coat)
+    bendLive(n, root, free, u, lag, 0.6, o); const ol = Math.hypot(...o) || 1, T = [o[0] / ol, o[1] / ol, o[2] / ol]; let A = [T[1] * n[2] - T[2] * n[1], T[2] * n[0] - T[0] * n[2], T[0] * n[1] - T[1] * n[0]], al = Math.hypot(...A); if (al < 0.05) { A = Math.abs(n[1]) > 0.9 ? [1, 0, 0] : [n[2], 0, -n[0]]; al = Math.hypot(...A); } A = A.map((x) => x / al);
+    const ph = (R() - 0.5) * 1.8, cp = Math.cos(ph), sp = Math.sin(ph), side = [A[0] * cp + (T[1] * A[2] - T[2] * A[1]) * sp, A[1] * cp + (T[2] * A[0] - T[0] * A[2]) * sp, A[2] * cp + (T[0] * A[1] - T[1] * A[0]) * sp]; const base = s * K * 2;
+    for (let k = 0; k <= segs; k++) {
+      const h = k / segs; bendLive(n, root, free, u, lag, h, o); const hw = width * 0.5 * (1 - 0.9 * h);
+      for (const g1 of [-1, 1]) { for (let d = 0; d < 3; d++) { pos[q6 + d] = at[d] + o[d] * len + side[d] * hw * g1; nor[q6 + d] = n[d]; } q6 += 3;   // lit like the coat they belong to, not like flat ribbons
+        const sh = shade * STRAND_SHADE; col[q8] = (rc.r + (tc.r - rc.r) * h) * mc.r * sh; col[q8 + 1] = (rc.g + (tc.g - rc.g) * h) * mc.g * sh; col[q8 + 2] = (rc.b + (tc.b - rc.b) * h) * mc.b * sh; col[q8 + 3] = 1; q8 += 4; }
+      if (k < segs) { const i = base + 2 * k; idx.set([i, i + 1, i + 2, i + 1, i + 3, i + 2], qi); qi += 6; }
+    }
+  }
+  // the undercoat, as in the drawn fur: the skin doesn't show between the strands
+  for (let i = 0; i < nv; i++) { const l = V(u.uLen) * F.getW(i) * 0.12; for (let d = 0; d < 3; d++) { pos[q6 + d] = P3[3 * i + d] + N3[3 * i + d] * l; nor[q6 + d] = N3[3 * i + d]; } q6 += 3; const k = STRAND_SHADE; col[q8] = (rc.r * 0.7 + tc.r * 0.3) * mc.r * k; col[q8 + 1] = (rc.g * 0.7 + tc.g * 0.3) * mc.g * k; col[q8 + 2] = (rc.b * 0.7 + tc.b * 0.3) * mc.b * k; col[q8 + 3] = 1; q8 += 4; }
+  idx.set(under, qi);
+  const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); G.setAttribute('color', new THREE.BufferAttribute(col, 4)); G.setIndex(new THREE.BufferAttribute(idx, 1));
+  const mat = old?.mesh.material || Object.assign(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide, name: 'fur strands' }), { matte: true });   // matte: camera rays pass through (render.js, luxcore.js)
+  const mesh = new THREE.Mesh(G, mat); mesh.name = '__strands'; mesh.userData.strands = true; mesh.matrixAutoUpdate = false; mesh.frustumCulled = false; mesh.layers.set(TRACE_ONLY); old?.mesh.geometry.dispose(); m.userData.strands = { key, mesh }; return mesh;
+}
 
 // ---------------------------------------------------------------- strands as geometry (exports that can't run a shader)
 const fr = Math.fround;

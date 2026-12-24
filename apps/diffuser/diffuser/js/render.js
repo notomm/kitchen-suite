@@ -14,6 +14,7 @@ import { PostFX, postActive, previewWorld } from './post.js';
 import { ScreenFX, screenActive } from './screenfx.js';
 import { hdriSettings, hdriNow } from './hdri.js';
 import { cloudPanorama, clouds as cloudCfg, ORTHO_SKY_TAN } from './clouds.js';
+import { traceStrands, TRACE_ONLY } from './fur.js';
 import { P, node, nodes } from './doc.js';
 import { PL } from './player.js';
 import { bus, S, SET, setSetting } from './state.js';
@@ -148,9 +149,11 @@ export function safeBloom(pass) {
   return pass;
 }
 // meshes from the viewport scene (no helpers, no pick boxes, no particle sprites), lights, environment
+// opts.final: a render, not the viewport: nodes that are not rendered are left out, and fur gets more strands
 // opts.sims === false leaves out what simulations move every frame (liquid surfaces, mesh particles): the
 // viewport's Rendered shading draws those over the traced picture while they play (ViewportTracer.compositeSims)
-export function buildTraceScene(vp, opts = {}) {
+export function buildTraceScene(vp, opts = {}) { return opts.final && vp.withoutUnrendered ? vp.withoutUnrendered(() => traceSceneOf(vp, opts)) : traceSceneOf(vp, opts); }
+function traceSceneOf(vp, opts) {
   const sims = opts.sims !== false;
   const sc = new THREE.Scene();
   const root = vp.scene;
@@ -177,6 +180,10 @@ export function buildTraceScene(vp, opts = {}) {
   });
   // mesh particles (spheres, cubes) are real geometry; sprites are composited on top
   if (sims) for (const fx of vp.fxViews()) if (fx.kind === 'mesh' && fx.mesh?.visible !== false && fx.group.visible) expandInstanced(fx.mesh, sc, 6000);
+  // fur: its layers are drawn over the picture, but mirrors, glass and shadows need something to hit: real strands that
+  // the camera's own rays pass through (see newPathTracer), on a layer the rasterised guides don't draw
+  const furs = vp.furViews?.() || []; const each = Math.round((opts.final ? 9000 : 3500) / Math.max(1, Math.sqrt(furs.length)));
+  for (const f of furs) { const m = traceStrands(f, each); if (m) sc.add(m); }
   // World: background and ambient light from the sky or the colour
   const w = P.doc.world;
   // The background you see and the light the world gives are separate, like in Godot: the
@@ -225,21 +232,41 @@ function expandInstanced(im, sc, cap = 6000) {
   sc.add(new THREE.Mesh(rgbaColors(g), mat));
 }
 
-// The path tracer with Diffuser's one change to its shader: in an orthographic view every ray is parallel, so the whole
-// background was a single colour of the sky; it is seen through a 50 degree lens instead, as in Material shading.
+// The path tracer with Diffuser's changes to its shader:
+//   - one shader for perspective and orthographic cameras. They were two, chosen by a define, so the first switch between
+//     the views compiled the whole tracer again (seconds, with a black background meanwhile);
+//   - in an orthographic view every ray is parallel, so the whole background was a single colour of the sky; it is seen
+//     through a 50 degree lens instead, as in Material shading;
+//   - rays straight from the camera pass through "matte" materials: fur strands, which are drawn over the picture by
+//     their own shader and are here for reflections, refractions and shadows.
+const ORTHO_RAYS = 'invProjectionMatrix[ 2 ][ 3 ] == 0.0';   // the inverse of an orthographic projection keeps w = 1
+const TRACER_PATCH = [
+  ['sampleBackground( ray.direction, rand2( 2 ) )', 'sampleBackground( skyDirection( ray.direction ), rand2( 2 ) )'],
+  ['vec3 sampleBackground( vec3 direction, vec2 uv ) {', `vec3 skyDirection( vec3 direction ) {
+      if ( ! ( ${ORTHO_RAYS} ) ) return direction;
+      vec2 p = 2.0 * vUv - 1.0; vec3 lens = vec3( p.x * resolution.x / resolution.y, p.y, 0.0 ) * ${ORTHO_SKY_TAN.toFixed(6)};
+      return normalize( direction + mat3( cameraWorldMatrix ) * lens );
+    }
+    vec3 sampleBackground( vec3 direction, vec2 uv ) {`],
+  [/#if CAMERA_TYPE == 1(\s+\/\/ Orthographic projection[\s\S]*?)#else(\s+\/\/ Perspective projection[\s\S]*?)#endif/, `if ( ${ORTHO_RAYS} ) {$1} else {$2}`],
+  ['for ( int i = 0; i < bounces; i ++ ) {', 'int strands = 0;\nfor ( int i = 0; i < bounces; i ++ ) {'],
+  [/if \( material\.matte && state\.firstRay \) \{[\s\S]*?\}/, `if ( material.matte && state.firstRay && strands < 128 ) {
+      ray.origin = stepRayOrigin( ray.origin, ray.direction, - surfaceHit.faceNormal, surfaceHit.dist );
+      strands ++; i --; state.depth --; sobolBounceIndex --; continue;
+    }`],
+];
+const RANDOM_COLUMNS = 20;
 function newPathTracer(renderer) {
   const pt = new WebGLPathTracer(renderer);
   for (const m of new Set([pt._pathTracer.material, pt._lowResPathTracer.material])) {
-    const from = 'sampleBackground( ray.direction, rand2( 2 ) )'; if (!m.fragmentShader.includes(from)) { console.warn('path tracer: background patch not applied'); continue; }
-    m.fragmentShader = m.fragmentShader.replace(from, 'sampleBackground( skyDirection( ray.direction ), rand2( 2 ) )').replace('vec3 sampleBackground( vec3 direction, vec2 uv ) {', `vec3 skyDirection( vec3 direction ) {
-      #if CAMERA_TYPE == 1
-        vec2 p = 2.0 * vUv - 1.0; vec3 lens = vec3( p.x * resolution.x / resolution.y, p.y, 0.0 ) * ${ORTHO_SKY_TAN.toFixed(6)};
-        return normalize( direction + mat3( cameraWorldMatrix ) * lens );
-      #else
-        return direction;
-      #endif
-    }
-    vec3 sampleBackground( vec3 direction, vec2 uv ) {`); m.needsUpdate = true;
+    for (const [from, to] of TRACER_PATCH) { const next = m.fragmentShader.replace(from, to); if (next === m.fragmentShader) console.warn('path tracer: a patch was not applied', String(from).slice(0, 60)); m.fragmentShader = next; }
+    // one variant of the shader for every camera Diffuser uses (a lens without blur has an aperture of 0)
+    const set = m.setDefine; m.setDefine = function (k, v) { return set.call(this, k, k === 'CAMERA_TYPE' && v === 1 ? 0 : k === 'FEATURE_DOF' ? 1 : v); };
+    // The table of random numbers has a column for every kind of choice a ray makes (0-16: which light, where on it, ...) and a
+    // row for every bounce, but the library sizes the columns by the bounces: with few of them the last choices read outside
+    // the table and got the same number in every sample, so that some noise stayed however many samples were taken.
+    const st = m.stratifiedTexture, init = st.init; st.init = function (rows, cols, ...a) { return init.call(this, Math.max(rows, cols + 1), RANDOM_COLUMNS, ...a); };
+    m.needsUpdate = true;
   }
   return pt;
 }
@@ -373,11 +400,17 @@ export class ViewportTracer {
   // the timeline moved: rebuild only if something traced (not a simulation) moved too. Rebuilding the BVH on
   // every played frame froze the picture between rebuilds and cost most of the frame rate.
   markEval() { this.evalDirty = true; }
-  staticSig() {
-    let h = ''; this.vp.scene.traverse((o) => {
-      if (!o.visible || o.userData.helper || o.userData.pick || o.userData.glyph || o.parent?.name === '__liquid' || o.name === '__blobs' || o.userData.particleMesh || o.userData.volume) return;
-      if (o.isMesh || o.isLight) { const e = o.matrixWorld.elements; h += e[12].toFixed(4) + e[13].toFixed(4) + e[14].toFixed(4) + e[0].toFixed(4) + e[5].toFixed(4) + e[2].toFixed(4) + (o.intensity ?? '') + (o.morphTargetInfluences?.join() ?? '') + (o.isSkinnedMesh ? o.skeleton.bones.map((b) => b.quaternion.x.toFixed(4)).join() : '') + '|'; }
-    }); return h;
+  // what the traced picture depends on. With `sims` also what the simulations made (they are traced while they stand still)
+  staticSig(sims) {
+    const h = []; const f = (v) => +v.toFixed(4);
+    this.vp.scene.traverse((o) => {
+      if (!o.visible || o.userData.helper || o.userData.pick || o.userData.glyph || o.userData.particleMesh || o.userData.volume || o.userData.fur || o.userData.sky || o.userData.caustics) return;
+      if (o.parent?.name === '__liquid' || o.name === '__blobs' || o.name === '__soft') { if (sims && o.isMesh) h.push(o.geometry.uuid, o.geometry.attributes.position?.version, o.geometry.index?.version, o.count, o.instanceMatrix?.version, matKey(o.userData.orig || o.material)); return; }
+      if (!o.isMesh && !o.isLight) return;
+      h.push(...o.matrixWorld.elements.map(f)); if (o.isLight) h.push(o.intensity, o.color.getHex(), o.distance, o.angle);
+      else { h.push(o.geometry.uuid); for (const m of [].concat(o.userData.orig || o.material)) h.push(matKey(m)); if (o.morphTargetInfluences) h.push(...o.morphTargetInfluences.map(f)); if (o.isSkinnedMesh) for (const b of o.skeleton.bones) h.push(f(b.matrixWorld.elements.reduce((a, v, i) => a + v * (i + 1), 0))); }
+    });
+    h.push(envSig()); return h.join('|');
   }
   reset() { this.denoised = null; this.nextDenoise = 0; runOidn.abort?.(); this.pt.reset(); if (this.pacer) this.pacer.batch = 1; }
   dispose() { try { this.pt.dispose(); } catch { /* the tracer was never drawn */ } if (this.denoisedTex !== this.dnRT?.texture) this.denoisedTex?.dispose(); this.dnRT?.dispose(); this.ms?.dispose(); this.bgCopy?.dispose(); this.pacer?.reset(); }
@@ -389,12 +422,15 @@ export class ViewportTracer {
     const view = vp.camera(); view.updateMatrixWorld(); const sz = r.getDrawingBufferSize(new THREE.Vector2());
     const camNode = vp.viewingCamera();
     const ck = JSON.stringify([view.matrixWorld.elements.map((v) => +v.toFixed(5)), view.fov, view.isOrthographicCamera ? [view.zoom, view.top] : 0, sz.x, sz.y, camNode?.props]);
+    // hold: a final render is running; the Rendered view keeps its picture and sends the GPU nothing new. The render moves
+    // the time and the simulations meanwhile: that is looked at when it ends, or stopping a render rebuilt the whole
+    // scene for nothing (seconds of frozen window with a liquid in it)
+    const moving = this.hold ? !!this.simsOut : !!vp.simsMoving?.();
     // simulations playing: they are drawn over the picture (compositeSims); stopped: traced with the rest
-    const moving = !!vp.simsMoving?.(); if (moving !== this.simsOut) { this.simsOut = moving; this.sceneDirty = true; }
-    if (this.evalDirty) { this.evalDirty = false; const sg = this.staticSig(); if (sg !== this.sig || !moving) { this.sig = sg; this.sceneDirty = true; } }
-    // hold: a final render is running; the Rendered view keeps its picture and sends the GPU nothing new
+    if (moving !== this.simsOut) { this.simsOut = moving; this.sceneDirty = true; }
+    if (this.evalDirty && !this.hold) { this.evalDirty = false; if (!this.sceneDirty && this.staticSig(!moving) !== this.sig) this.sceneDirty = true; }
     if (!this.hold && this.sceneDirty && now - this.lastBuild > Math.max(120, 4 * (this.buildMs || 0))) {
-      this.sceneDirty = false; this.lastBuild = now; this.sig = this.staticSig();
+      this.sceneDirty = false; this.lastBuild = now; this.sig = this.staticSig(!moving);
       this.ptScene = buildTraceScene(vp, { sims: !moving }); this.cam = traceCamera(view, sz.x / sz.y, camNode, vp);
       this.pt.bounces = Math.max(4, q.bounces); this.pt.transmissiveBounces = Math.max(4, q.transmissive); this.pt.renderScale = q.scale; this.pt.lowResScale = q.lowRes; this.pt.filterGlossyFactor = P.doc.render.filter_glossy ?? 0.5;
       this.pt.setScene(this.ptScene, this.cam); this.camKey = ck; this.reset(); this.buildMs = performance.now() - now;
@@ -557,6 +593,8 @@ export class GpuPacer {
     if (!this.q.length && gap < 25) this.batch = Math.min(this.max, this.batch + 1);   // grows gently (a burst right after shaders compile would flood the queue)
     this.blocked = 0; return this.batch;
   }
+  /** true when everything sent has been drawn */
+  idle() { const gl = this.gl; while (this.q.length && gl.clientWaitSync(this.q[0], 0, 0) !== gl.TIMEOUT_EXPIRED) gl.deleteSync(this.q.shift()); return !this.q.length; }
   /** call after sending this frame's pieces */
   sent() { this.q.push(this.gl.fenceSync(this.gl.SYNC_GPU_COMMANDS_COMPLETE, 0)); this.gl.flush(); }
   reset() { for (const f of this.q) this.gl.deleteSync(f); this.q = []; this.batch = 1; this.blocked = 0; }
@@ -585,6 +623,15 @@ export class FrameRenderer {
     // screen shaders and Adjustments of the World (0.13), not on panorama faces (they would seam)
     this.sfx = !plain && (screenActive('spatial') || screenActive('canvas')) ? new ScreenFX(this.r) : null;
     this.rebuilds = 0; this.frames = 0;
+    if (traced) this.warmUp();
+  }
+  // The glow and tone mapping shaders are first needed when the picture is finished or stopped, and compiling them then
+  // froze the window: traced renders compile them in the background while the samples run.
+  warmUp() {
+    const r = this.r, prev = r.getRenderTarget(), cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); const b = this.bloom;
+    r.setRenderTarget(this.hdr);
+    try { for (const m of [this.tm.material, ...(b ? [b.materialHighPassFilter, ...b.separableBlurMaterials, b.compositeMaterial, b.blendMaterial] : [])]) if (m) r.compileAsync(new THREE.Mesh(this.tm._mesh.geometry, m), cam).catch(() => {}); }
+    catch (e) { console.warn('warm-up', e); } finally { r.setRenderTarget(prev); }
   }
   // the camera at the current time: the scene's Camera3D (animated) or the viewport's view as it was when the render started
   camera() {
@@ -604,8 +651,9 @@ export class FrameRenderer {
     } else {
       const res = this.engine === 'luxcore' ? await this.luxTrace(view, { signal, onProgress, t0 }) : await this.trace(view, { signal, onProgress, t0 });
       samples = res.samples; denoiser = res.denoiser; cancelled = res.cancelled; hdrOut = res.out; this.notes = res.notes;
+      if (cancelled && !hdrOut) return { canvas: null, width: this.w, height: this.h, samples: 0, denoiser, cancelled, seconds: (performance.now() - t0) / 1000, hdr: null, hdrPixels: null, notes: [] };   // nothing to show yet
     }
-    await this.post(this.postFx ? this.postFx.apply(this.hdr, this.vp.postContext(view, this.camNode)) : this.hdr);
+    await this.post(this.postFx ? this.vp.withoutUnrendered(() => this.postFx.apply(this.hdr, this.vp.postContext(view, this.camNode))) : this.hdr);
     return { canvas: this.canvas, width: this.w, height: this.h, samples, denoiser, cancelled, seconds: (performance.now() - t0) / 1000, hdr: hdrOut, hdrPixels: this.keepHDR ? this.hdrPixels : null, notes: this.notes || [] };
   }
   // glow, tone mapping, then the picture into this.canvas
@@ -660,7 +708,7 @@ export class FrameRenderer {
     for (const t of times) {
       await prepare(t);
       const vc = this.camera(); this._view = vc; this.vp.drawHDR(this.hdr, vc, { baked: this.engine === 'baked', transparent: this.transparent });
-      this.addQ.material.uniforms.map.value = (this.postFx ? this.postFx.apply(this.hdr, this.vp.postContext(vc, this.camNode)) : this.hdr).texture; this.addQ.material.uniforms.k.value = 1 / times.length;
+      this.addQ.material.uniforms.map.value = (this.postFx ? this.vp.withoutUnrendered(() => this.postFx.apply(this.hdr, this.vp.postContext(vc, this.camNode))) : this.hdr).texture; this.addQ.material.uniforms.k.value = 1 / times.length;
       r.setRenderTarget(this.acc); r.autoClear = false; this.addQ.render(r); r.setRenderTarget(prev); r.autoClear = ac;
     }
     r.setClearColor(cc, ca);
@@ -674,7 +722,7 @@ export class FrameRenderer {
   }
   async trace(view, { signal, onProgress, t0 }) {
     const r = this.tracer(), q = this.q, rs = P.doc.render, W = this.w, H = this.h;
-    const sc = buildTraceScene(this.vp); if (this.transparent) sc.background = null;
+    const sc = buildTraceScene(this.vp, { final: true }); if (this.transparent) sc.background = null;
     const cam = traceCamera(view, W / H, this.camNode && P.doc.scene.nodes[this.camNode.id] ? this.camNode : null, this.vp);
     if (!this.pt) { this.pt = newPathTracer(r); this.pt.renderToCanvas = false; this.pt.tiles.set(Math.ceil(W / 640), Math.ceil(H / 640)); this.pt.bounces = Math.max(4, q.bounces); this.pt.transmissiveBounces = Math.max(4, q.transmissive); this.pt.filterGlossyFactor = rs.filter_glossy ?? 0.5; this.pt.minSamples = 1; }
     const pt = this.pt; const gs = geoSig(sc);
@@ -701,19 +749,28 @@ export class FrameRenderer {
       if (limit && performance.now() - ts > limit) break;
       onProgress?.({ samples: pt.samples, total: q.samples, elapsed: (performance.now() - t0) / 1000 });
     }
+    // stopped: the samples already sent finish first, without the window waiting for them
+    if (cancelled) { while (pacer.q.length && !pacer.idle()) await nextFrame(); if (pt.samples < 1) { pacer.reset(); return { samples: 0, denoiser: 'none', cancelled, out: null }; } }
+    pacer.reset();
     const tgt = pt.target; const color = new Float32Array(W * H * 4); await r.readRenderTargetPixelsAsync(tgt, 0, 0, W, H, color);
     let out = color, denoiser = 'none';
     if (q.denoise !== 'off' && !cancelled) {
       onProgress?.({ samples: pt.samples, total: q.samples, elapsed: (performance.now() - t0) / 1000, phase: 'Denoising…' });
       const net = q.denoise === 'ai' ? await oidn(q.small) : null;
-      if (net) { const { albedo, normal } = await renderAOVs(r, this.ptScene, cam, W, H); try { out = new Float32Array(await runOidn(net, color, albedo, normal, W, H)); denoiser = 'OIDN'; } catch (e) { console.warn(e); out = gpuSmooth(r, tgt.texture, W, H, smoothFor(pt.samples), this.ptScene, cam); denoiser = 'Diffuser GPU denoiser'; } }
+      if (net) { const { albedo, normal } = await renderAOVs(r, this.ptScene, cam, W, H);
+        try {   // Stop during the denoising: the noisy picture is kept
+          const stop = new Promise((res) => { if (signal?.aborted) res(null); else signal?.addEventListener('abort', () => res(null), { once: true }); });
+          const clean = await Promise.race([runOidn(net, color, albedo, normal, W, H), stop]);
+          if (clean) { out = new Float32Array(clean); denoiser = 'OIDN'; } else { runOidn.abort?.(); cancelled = true; }
+        } catch (e) { console.warn(e); out = gpuSmooth(r, tgt.texture, W, H, smoothFor(pt.samples), this.ptScene, cam); denoiser = 'Diffuser GPU denoiser'; } }
       else { out = gpuSmooth(r, tgt.texture, W, H, smoothFor(pt.samples), this.ptScene, cam); denoiser = 'Diffuser GPU denoiser'; }
     }
-    this.showHDR(out, this.ptScene, cam);
+    this.showHDR(out, this.ptScene, cam, cancelled);
     return { samples: Math.floor(pt.samples), denoiser, cancelled, out };
   }
   // the HDR picture into this.hdr, then particle sprites and gas volumes (depth-tested against the scene)
-  showHDR(out, depthScene, cam) {
+  showHDR(out, depthScene, cam, quick = false) { return this.vp.withoutUnrendered(() => this.showHDRNow(out, depthScene, cam, quick)); }
+  showHDRNow(out, depthScene, cam, quick) {
     const W = this.w, H = this.h;
     if (!this.dataTex || this.dataTex.image.width !== W) { this.dataTex?.dispose(); this.dataTex = new THREE.DataTexture(new Float32Array(W * H * 4), W, H, THREE.RGBAFormat, THREE.FloatType); this.raw = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { map: { value: this.dataTex } }, vertexShader: VSQ, fragmentShader: 'uniform sampler2D map; varying vec2 vUv; void main(){ gl_FragColor = texture2D(map, vUv); }', depthWrite: false, depthTest: false })); }
     this.dataTex.image.data.set(out); this.dataTex.needsUpdate = true;
@@ -722,19 +779,20 @@ export class FrameRenderer {
     r.setRenderTarget(this.hdr); r.autoClear = false; r.setClearColor(0x000000, 0); r.clear(); this.raw.render(r);
     r.clearDepth(); const sc2 = depthScene; sc2.overrideMaterial = depthOnly; const bg = sc2.background; sc2.background = null; r.render(sc2, cam); sc2.overrideMaterial = null; sc2.background = bg;
     const ps = new THREE.Scene(); const views = this.vp.fxViews().filter((f) => f.kind === 'quad' && f.group.visible); for (const f of views) { f.group.userData.back = f.group.parent; ps.add(f.group); }
-    this.drawFur(sc2, cam);
+    this.drawFur(sc2, cam, quick ? 4 : 16);
     r.setRenderTarget(this.hdr); r.render(ps, cam); for (const f of views) f.group.userData.back?.add(f.group);
     r.setRenderTarget(prev); r.autoClear = ac; }
   }
   // Fur over a traced picture: lit as in Material shading, hidden by the traced scene's depth, the average of several
   // draws shifted by fractions of a pixel (a real anti-aliasing: every strand keeps its true coverage)
-  drawFur(depthScene, cam) {
-    const list = this.vp.furViews?.() || []; if (!list.length) return; const r = this.r, W = this.w, H = this.h, sc = this.vp.scene, K = 16, L = 7;
+  drawFur(depthScene, cam, K = 16) {
+    const list = this.vp.furViews?.() || []; if (!list.length) return; const r = this.r, W = this.w, H = this.h, sc = this.vp.scene, L = 7;
     if (!this.furRT) {
       const rt = (o) => new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, ...o }); this.furRT = rt({}); this.furAcc = rt({ type: THREE.FloatType, depthBuffer: false });
-      const q = (blendDst, k, src) => new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { map: { value: src } }, vertexShader: VSQ, fragmentShader: `uniform sampler2D map; varying vec2 vUv; void main(){ gl_FragColor = texture2D(map, vUv) * ${k}; }`, depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: blendDst }));
-      this.furAdd = q(THREE.OneFactor, (1 / K).toFixed(6), this.furRT.texture); this.furOver = q(THREE.OneMinusSrcAlphaFactor, '1.0', this.furAcc.texture);
+      const q = (blendDst, k, src) => new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { map: { value: src }, k: { value: k } }, vertexShader: VSQ, fragmentShader: 'uniform sampler2D map; uniform float k; varying vec2 vUv; void main(){ gl_FragColor = texture2D(map, vUv) * k; }', depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: blendDst }));
+      this.furAdd = q(THREE.OneFactor, 1, this.furRT.texture); this.furOver = q(THREE.OneMinusSrcAlphaFactor, 1, this.furAcc.texture);
     }
+    this.furAdd.material.uniforms.k.value = 1 / K;
     const on = []; for (const m of list) { m.layers.enable(L); on.push(m); } sc.traverse((o) => { if (o.isLight && !o.layers.isEnabled(L)) { o.layers.enable(L); on.push(o); } });
     const c = (this.furCam ||= cam.clone()).copy(cam); const bg = sc.background, dbg = depthScene.background; const cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha(); r.setClearColor(0x000000, 0);
     r.setRenderTarget(this.furAcc); r.clear(); const halton = (i, b) => { let f = 1, v = 0; while (i) { f /= b; v += f * (i % b); i = Math.floor(i / b); } return v - 0.5; };
@@ -742,7 +800,7 @@ export class FrameRenderer {
       sc.background = null; depthScene.background = null;
       for (let k = 1; k <= K; k++) {
         c.projectionMatrix.copy(cam.projectionMatrix); const e = c.projectionMatrix.elements, jx = 2 * halton(k, 2) / W * 1.2, jy = 2 * halton(k, 3) / H * 1.2; if (cam.isOrthographicCamera) { e[12] += jx; e[13] += jy; } else { e[8] += jx; e[9] += jy; } c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); c.matrixWorld.copy(cam.matrixWorld); c.matrixWorldInverse.copy(cam.matrixWorldInverse); c.matrixWorldAutoUpdate = false;
-        r.setRenderTarget(this.furRT); r.clear(); c.layers.enableAll(); depthScene.overrideMaterial = depthOnly; r.render(depthScene, c); depthScene.overrideMaterial = null;
+        r.setRenderTarget(this.furRT); r.clear(); c.layers.enableAll(); c.layers.disable(TRACE_ONLY); depthScene.overrideMaterial = depthOnly; r.render(depthScene, c); depthScene.overrideMaterial = null;
         c.layers.set(L); r.render(sc, c); r.setRenderTarget(this.furAcc); this.furAdd.render(r);
       }
     } finally { sc.background = bg; depthScene.background = dbg; for (const o of on) o.layers.disable(L); r.setClearColor(cc, ca); }
@@ -751,7 +809,7 @@ export class FrameRenderer {
   // ---------- LuxCoreRender (0.10): the bundled CPU/GPU renderer, run by the desktop app ----------
   async luxTrace(view, { signal, onProgress, t0 }) {
     const q = this.q, rs = P.doc.render, W = this.w, H = this.h;
-    const sc = buildTraceScene(this.vp);
+    const sc = buildTraceScene(this.vp, { final: true });
     const cam = traceCamera(view, W / H, this.camNode && P.doc.scene.nodes[this.camNode.id] ? this.camNode : null, this.vp);
     const { luxScene } = await import('./luxcore.js'); const { bridge } = await import('./bridge.js');
     this.luxJob ||= 'job-' + Math.random().toString(36).slice(2); this.luxSent ||= new Set();
@@ -793,9 +851,10 @@ export async function renderStill(vp, { onProgress, signal } = {}) {
   let fr = null;
   try {
     fr = new FrameRenderer(vp, { width: w, height: h, engine, transparent: rs.transparent, camera: rs.camera });
-    await vp.prepareFrame(S.time, null);
+    await vp.prepareFrame(S.time, null, { signal });
+    if (signal?.aborted) return { canvas: null, cancelled: true, samples: 0, seconds: (performance.now() - t0) / 1000, engine: fr.engine };
     if (engine === 'baked' && fr.engine === 'baked') onProgress?.({ samples: 0, total: 1, elapsed: 0, phase: 'Drawing with baked lighting…' });
-    const res = await fr.render({ signal, onProgress });
+    const res = await fr.render({ signal, onProgress }); if (!res.canvas) return { ...res, engine: fr.engine };
     const copy = document.createElement('canvas'); copy.width = w; copy.height = h; copy.getContext('2d').drawImage(res.canvas, 0, 0);
     return { ...res, canvas: copy, engine: fr.engine, seconds: (performance.now() - t0) / 1000 };
   } finally { fr?.dispose(); vp.endRender(); }

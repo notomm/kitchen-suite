@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Render panel (engine, quality, output, animation: one choice instead of six menus) and the
 // Render Result panel (stills, and videos while they render and after).
-import { $, $$, h, esc, icon, toast, numField, section, menu } from './ui.js';
+import { $, $$, h, esc, icon, toast, numField, section, menu, T } from './ui.js';
 import { bus, S, SET, APP, setSetting } from './state.js';
 import { bridge } from './bridge.js';
 import { P, checkpoint, markDirty } from './doc.js';
@@ -235,7 +235,7 @@ export function createResultPanel(el) {
     else if (!running) area.appendChild(h('<div class="empty-note">No render yet. Press <kbd>F12</kbd> for a picture or <kbd>Ctrl+F12</kbd> for a video. Settings are in the Render panel.</div>'));
     $('[data-a=go]', tb).onclick = () => renderImage();
     $('[data-a=anim]', tb).onclick = () => renderVideo();
-    const st = $('[data-a=stop]', tb); if (st) st.onclick = () => running?.ctrl.abort();
+    const st = $('[data-a=stop]', tb); if (st) { st.disabled = !!running?.ctrl.signal.aborted; st.onclick = stopRender; }
     const sv = $('[data-a=save]', tb); if (sv) sv.onclick = savePng;
     const fo = $('[data-a=folder]', tb); if (fo) fo.onclick = () => bridge.showInFolder(lastVideo.path);
     const cp = $('[data-a=copy]', tb); if (cp) cp.onclick = async () => { try { const b = await new Promise((res) => last.canvas.toBlob(res, 'image/png')); await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]); toast('Picture copied.'); } catch { toast('Copying pictures is not allowed here: use Save PNG.', 'warn'); } };
@@ -253,7 +253,9 @@ async function savePng() {
   await bridge.writeFile(file, data); toast('Render saved.');
   bus.emit('media-saved', { path: file, kind: 'image', format: 'png', width: last.canvas.width, height: last.canvas.height, engine: P.doc.render.engine || 'path', bytes: data.length, canvas: last.canvas });   // Kits › Media
 }
-const progressUI = () => { const pb = document.querySelector('.rr-prog .progress i'); const tx = document.querySelector('.rr-prog .muted'); if (pb) pb.style.width = Math.round((running?.p || 0) * 100) + '%'; if (tx) tx.textContent = running?.text || ''; };
+// Stop answers at once; the samples already on the graphics card finish in the background
+function stopRender() { if (!running || running.ctrl.signal.aborted) return; running.ctrl.abort(); running.text = T('render.stopping'); progressUI(); document.querySelectorAll('.rr [data-a=stop]').forEach((b) => { b.disabled = true; }); }
+const progressUI = () => { if (running?.ctrl.signal.aborted) running.text = T('render.stopping'); const pb = document.querySelector('.rr-prog .progress i'); const tx = document.querySelector('.rr-prog .muted'); if (pb) pb.style.width = Math.round((running?.p || 0) * 100) + '%'; if (tx) tx.textContent = running?.text || ''; };
 export async function renderImage() {
   if (running) return;
   if (P.doc.render.camera !== 'view' && !viewportApi.currentCameraNode()) { toast('There is no Camera3D: rendering the viewport\'s view instead. Add a camera with Shift+A for a fixed shot.'); }
@@ -269,7 +271,8 @@ export async function renderImage() {
       if (!out.frames.length) throw new Error(out.stopped ? 'Stopped.' : 'Blender rendered nothing.');
       res = { canvas: await pngToCanvas(out.frames[0].png), width: w, height: hh, samples: renderSettings().samples, seconds: (performance.now() - t0) / 1000, denoiser: 'Cycles (OpenImageDenoise)', engine: 'cycles' };
     } else res = await renderStill(viewportApi, { signal: ctrl.signal, onProgress: (pr) => { running.p = pr.total ? pr.samples / pr.total : 0; running.text = pr.phase || `${Math.floor(pr.samples)} / ${pr.total} samples · ${pr.elapsed.toFixed(1)} s`; progressUI(); } });
-    last = { ...res, at: performance.now() }; toast(`Rendered in ${res.seconds.toFixed(1)} s${res.samples ? ` (${res.samples} samples)` : ''}.`);
+    if (!res.canvas) { toast(T('render.stopped_empty')); return; }   // stopped before the first sample: the last picture stays
+    last = { ...res, at: performance.now() }; if (res.cancelled) toast(T('render.stopped', { samples: res.samples })); else toast(`Rendered in ${res.seconds.toFixed(1)} s${res.samples ? ` (${res.samples} samples)` : ''}.`);
     if (res.notes?.length) toast(res.notes.map(esc).join('<br>'), 'warn');   // LuxCoreRender: what it could not use, or a GPU that fell back to the CPU
   } catch (e) { console.error(e); toast('The render failed: ' + esc(e.message), 'warn'); }
   finally { running = null; bus.emit('render-result'); }

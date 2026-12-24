@@ -10,13 +10,13 @@
   "credits": "Translated with AI help (Claude, DeepSeek). It still needs review by a native speaker: corrections are very welcome.",
   "reviewers": [],
   "completion": {
-    "overall": 21,
+    "overall": 20,
     "ui": {
       "common": 100,
       "whisk": 17,
       "pan": 22,
       "spatula": 14,
-      "diffuser": 12,
+      "diffuser": 10,
       "colander": 16,
       "kitchen-suite-manager": 99
     },

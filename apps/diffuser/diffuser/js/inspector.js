@@ -5,10 +5,10 @@
 import * as THREE from 'three';
 import { materialEditor } from './matui.js';
 import { materialUsers, unlink, updateLibraryMaterial } from './pbr.js';
-import { $, $$, h, esc, icon, section, numField, toast, menu, ask, confirmBox, fmtSig, typingIn } from './ui.js';
+import { $, $$, h, esc, icon, section, numField, toast, menu, ask, confirmBox, fmtSig, typingIn, T } from './ui.js';
 import { bridge } from './bridge.js';
 import { bus, S, SET } from './state.js';
-import { P, node, NODE_TYPES, MESHES, TARGETS, checkpoint, markDirty, currentAnim, assetUsers, defaultParticleGraph } from './doc.js';
+import { P, node, NODE_TYPES, MESHES, TARGETS, checkpoint, markDirty, currentAnim, assetUsers, defaultParticleGraph, setRendered } from './doc.js';
 import { MODULES, MODULE_ORDER, activeModules, moduleName, exportNote } from './graph.js';
 import { fieldRow } from './fields.js';
 import { FUR_DEFAULTS, FUR_FIELDS, FUR_LOOKS } from './fur.js';
@@ -16,6 +16,7 @@ import { GAS_SECTIONS, GAS_PRESET_LIST, defaultGasProps } from './gas.js';
 import { gasStatus, bakeGas, clearBake, liquidStatus, bakeLiquid, stopLiquidBake } from './bake.js';
 import { LIQUID_SECTIONS, LIQUID_PRESET_LIST, LIQUID_PRESETS, liquidCharacter } from './liquid.js';
 import { textRows, booleanBody } from './shapesui.js';
+import { inflateBody, inflateOn } from './inflate.js';
 import { bakeSettings, isCollider, viewCamera, pilotCamera, piloting } from './viewport.js';
 import { defaultParticleProps, PRESET_LIST } from './particles.js';
 import { PRESETS as WHISK_PRESETS, presetDefaults, CODE_TEMPLATE, defaultGraph as defaultShaderGraph, FX, shaderCode } from './whisk/fx.js';
@@ -127,7 +128,12 @@ function render() {
   const tr = h('<div></div>');
   tr.append(vecRow(ids, 'position', { step: 0.05 }), vecRow(ids, 'rotation', { step: 1, decimals: 2 }), vecRow(ids, 'scale', { step: 0.02 }));
   host.appendChild(section('Transform', tr, { doc: 'inspector-transform' }));
-  host.appendChild(section('Visibility', boolRow(ids, 'visible'), { doc: 'inspector', open: true }));
+  const vis = h('<div></div>'); vis.appendChild(boolRow(ids, 'visible'));
+  if (n.id !== P.doc.scene.root) {
+    const rr = h(`<div class="prop"><label data-tip="${esc(T('render.insp_tip'))}" data-doc="render-hidden">${esc(T('render.insp'))}</label><label><input type="checkbox" ${n.render !== false ? 'checked' : ''}>${esc(T('render.on'))}</label><span></span></div>`);
+    $('input', rr).onchange = (e) => { checkpoint(); setRendered(ids, e.target.checked); markDirty(); }; vis.appendChild(rr);
+  }
+  host.appendChild(section('Visibility', vis, { doc: 'inspector', open: true }));
   if (!same) return;
 
   if (n.type === 'MeshInstance3D') {
@@ -143,6 +149,7 @@ function render() {
     }
     host.appendChild(section(m.type === 'TextMesh' ? 'Text' : 'Mesh', mb, { doc: m.type === 'TextMesh' ? 'text3d' : 'inspector-mesh' }));
     host.appendChild(section('Boolean', booleanBody(ids), { doc: 'booleans', open: !!n.props.booleans?.length || ids.length > 1 }));
+    { const ib = inflateBody(ids); if (ib) host.appendChild(section(T('inflate.title'), ib, { doc: 'inflatables', open: inflateOn(n) })); }
     const mat = h('<div></div>');
     const linkId = n.props.material?.link; const L = linkId && P.doc.materials?.[linkId];
     if (L) { const users = materialUsers(linkId).length; const lr = h(`<div class="mat-link">${icon('link')}<span class="grow"><b>${esc(L.name)}</b><br><span class="muted">${users > 1 ? `Shared by ${users} nodes: changes reach them all` : 'From the material library'}</span></span><button data-a="unique" data-tip="Give this mesh its own copy, so changes stay here.">Make unique</button></div>`);
@@ -179,7 +186,7 @@ function render() {
       { k: 'turbulence', label: 'Gusts', type: 'float', min: 0, max: 2, step: 0.05, tip: 'How unsteady it is: 0 a steady stream, 1 gusty.' },
       { k: 'shape', label: 'Blows', type: 'select', options: [['everywhere', 'Everywhere'], ['box', 'Inside a box']], tip: 'Everywhere in the scene, or only inside the box drawn around the node.' },
       { k: 'size', label: 'Box size', type: 'vec3', show: (p) => p.shape === 'box' }]) { const r = fieldRow(ids, f); if (r) b.appendChild(r); }
-    b.appendChild(h('<div class="muted" style="font-size:.9em;margin-top:4px">Moves cloth and hair (Inspector ▸ Cloth / Hair). Particles use attractors.</div>'));
+    b.appendChild(h('<div class="muted" style="font-size:.9em;margin-top:4px">Moves liquids, cloth, hair and fur (each has a Wind response or a wind of its own in the Inspector). Particles use attractors.</div>'));
     host.appendChild(section('Wind', b, { doc: 'soft-wind' }));
   }
   if (n.type === 'MeshInstance3D') renderShader(ids, n);

@@ -230,6 +230,7 @@ export async function luxScene(sc, cam, o) {
       }
       const mid = await material(m, !!g.attributes.color);
       const oid = `o${nO++}`; L.push(`scene.objects.${oid}.shape = ${shape}`, `scene.objects.${oid}.material = ${mid}`, `scene.objects.${oid}.transformation = ${me.matrixWorld.elements.map(f).join(' ')}`);
+      if (m.matte) L.push(`scene.objects.${oid}.camerainvisible = 1`);   // fur strands: in reflections and shadows only (the fur itself is drawn over the picture)
     }
   }
   // lights

@@ -46,8 +46,8 @@ export function typingClick(e) {
   const t = (n.props.mesh.depth / 2 - r.origin.z) / r.direction.z; const x = r.origin.x + r.direction.x * t, y = r.origin.y + r.direction.y * t; const pad = L.cap * 0.6; if (!(t > 0) || Math.abs(x) > L.width / 2 + pad || Math.abs(y) > L.height / 2 + pad) { endTyping(); return false; }
   let best = 0, d = Infinity; L.carets.forEach(([cx, cy], i) => { const q = Math.abs(cy + L.cap / 2 - y) * 50 + Math.abs(cx - x); if (q < d) { d = q; best = i; } }); T.ta.setSelectionRange(best, best); T.on = true; caret(); e.preventDefault(); return true;
 }
-export async function addText(parent) {
-  checkpoint(); const n = addNode('MeshInstance3D', { name: 'Text', parent: parent || P.doc.scene.root, pos: [0, 0.35, 0], opts: { mesh: 'TextMesh' } }); const x = node(n.id || n); x.props.material.roughness = 0.4; markDirty(); await typeText(x.id, { fresh: true });
+export async function addText(parent, setup = null) {
+  checkpoint(); const n = addNode('MeshInstance3D', { name: 'Text', parent: parent || P.doc.scene.root, pos: [0, 0.35, 0], opts: { mesh: 'TextMesh' } }); const x = node(n.id || n); x.props.material.roughness = 0.4; setup?.(x); markDirty(); await typeText(x.id, { fresh: true });
 }
 
 // ---------- booleans ----------

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Tommaso Monaco and the Kitchen Suite contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Scene panel: the node tree, like Godot's Scene dock and Blender's Outliner.
-import { $, $$, h, esc, icon, menu } from './ui.js';
+import { $, $$, h, esc, icon, menu, T } from './ui.js';
 import { bus, S } from './state.js';
-import { P, node, NODE_TYPES, MESHES, checkpoint, markDirty, reparent, walkNodes, addNode } from './doc.js';
+import { P, node, NODE_TYPES, MESHES, checkpoint, markDirty, reparent, walkNodes, addNode, setRendered } from './doc.js';
 import { select, isCollider } from './viewport.js';
 import { currentAnim } from './doc.js';
 
@@ -54,6 +54,7 @@ export function createOutliner(el) {
         <span class="name">${esc(n.name)}</span>
         ${an.has(n.id) ? `<span class="ic-anim" data-tip="Animated by the current animation.">${icon('diamond')}</span>` : ''}
         ${colBadge(n)}
+        ${isRoot ? '' : `<span class="rend ${n.render === false ? 'off' : ''}" data-tip="${esc(T(n.render === false ? 'render.off_tip' : 'render.on_tip'))}" data-doc="render-hidden">${icon(n.render === false ? 'camera-off' : 'camera')}</span>`}
         ${isRoot ? '' : `<span class="vis" data-tip="Show or hide in the viewport (H)." data-doc="scene">${icon(n.visible ? 'eye' : 'eye-off')}</span>`}
       </div>`);
       frag.appendChild(r);
@@ -77,6 +78,7 @@ export function createOutliner(el) {
     const r = e.target.closest('.tnode'); if (!r) return;
     const id = r.dataset.id, n = node(id);
     if (e.target.closest('.tw') && n.children.length) { setCollapsed(n, !isCollapsed(n)); draw(); return; }
+    if (e.target.closest('.rend')) { checkpoint(); setRendered(S.sel.includes(id) ? S.sel : [id], n.render === false); markDirty(); return; }   // with several selected: all of them
     if (e.target.closest('.vis')) { checkpoint(); n.visible = !n.visible; markDirty(); return; }
     if (e.target.closest('.col')) { checkpoint(); const m = n.props.collider?.mode || 'auto'; n.props.collider = { ...(n.props.collider || {}), mode: m === 'auto' ? 'on' : m === 'on' ? 'off' : 'auto' }; markDirty(); return; }
     if (e.shiftKey && S.sel.length) {   // range select in tree order

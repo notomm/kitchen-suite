@@ -6,7 +6,7 @@
 import { $, h, esc, icon, openDialog, toast } from './ui.js';
 import { S, SET, bus, APP } from './state.js';
 import { bridge } from './bridge.js';
-import { P, node, nodes, addNode, deleteNodes, checkpoint, markDirty, undo, redo, NODE_TYPES, MESHES, nodePath, animById, currentAnim } from './doc.js';
+import { P, node, nodes, addNode, deleteNodes, checkpoint, markDirty, undo, redo, NODE_TYPES, MESHES, nodePath, animById, currentAnim, setRendered } from './doc.js';
 import { PROPS, TRACK_TYPES, LOOP, newAnimation, addTrack, findTrack, setKey, keyStoreValue, setRest, trackLabel, godotPath, keyDisplayValue } from './anim.js';
 import { setTime, setAnim, play, stop } from './player.js';
 import { insertKey, trackTypeFor } from './edit.js';
@@ -31,7 +31,7 @@ export const TOOLS = [
   { name: 'diffuser_status', description: 'Diffuser version, open project, unsaved state, node and animation counts, playhead.', inputSchema: obj({}) },
   { name: 'get_scene', description: 'The node tree (ids, Godot-style paths, types, transforms with rotation in degrees, properties) and the imported files.', inputSchema: obj({}) },
   { name: 'add_node', description: `Add a node. type: ${Object.keys(NODE_TYPES).filter((t) => t !== 'Instance').join(', ')}. For MeshInstance3D give mesh: ${Object.keys(MESHES).join(', ')}.`, inputSchema: obj({ type: { type: 'string' }, name: { type: 'string' }, parent: { type: 'string', description: 'id or path, default the scene root' }, mesh: { type: 'string' }, position: vec3, rotation: vec3, scale: vec3, props: { type: 'object', description: 'merged into the node properties, e.g. {"material":{"albedo":"#ff0000"}} or {"energy":2}' } }, ['type']) },
-  { name: 'set_node', description: 'Change a node (rest values, not keys): name, position, rotation (degrees), scale, visible, props (merged).', inputSchema: obj({ node: { type: 'string', description: 'id or path' }, name: { type: 'string' }, position: vec3, rotation: vec3, scale: vec3, visible: { type: 'boolean' }, props: { type: 'object' } }, ['node']) },
+  { name: 'set_node', description: 'Change a node (rest values, not keys): name, position, rotation (degrees), scale, visible, render (false: kept in the viewport and in simulations but left out of renders), props (merged).', inputSchema: obj({ node: { type: 'string', description: 'id or path' }, name: { type: 'string' }, position: vec3, rotation: vec3, scale: vec3, visible: { type: 'boolean' }, render: { type: 'boolean' }, props: { type: 'object' } }, ['node']) },
   { name: 'delete_nodes', description: 'Delete nodes (and their children) by id or path.', inputSchema: obj({ nodes: { type: 'array', items: { type: 'string' } } }, ['nodes']) },
   { name: 'select_nodes', description: 'Select nodes in the editor.', inputSchema: obj({ nodes: { type: 'array', items: { type: 'string' } } }, ['nodes']) },
   { name: 'import_file', description: 'Import a model or scene by absolute path: .glb .gltf .obj .fbx .stl .ply .wsk, .hdr/.exr (HDRI), or .blend/.abc/.dae through the user\'s Blender (animations: every action as a clip, plus the scene timeline; the result lists what was not carried). Calling this accepts lossy conversions. For .wsk: wsk = {kit: import the kit library (default true), place: [piece names to place], level: a level name or false (default: the file\'s current level), cell: grid cell in metres (default 2)}; a .wsk without meshes is refused.', inputSchema: obj({ path: { type: 'string' }, wsk: { type: 'object' } }, ['path']) },
@@ -84,7 +84,7 @@ function findNode(ref) {
 function needNode(ref) { const n = findNode(ref); if (!n) throw new Error(`No node "${ref}". Use get_scene to see the ids and paths.`); return n; }
 function findAnim(ref) { if (!ref) return currentAnim(); return animById(ref) || P.doc.animations.find((a) => a.name === ref) || null; }
 function merge(dst, src) { for (const [k, v] of Object.entries(src || {})) { if (v && typeof v === 'object' && !Array.isArray(v) && dst[k] && typeof dst[k] === 'object') merge(dst[k], v); else dst[k] = v; } }
-const nodeInfo = (n) => ({ id: n.id, path: nodePath(n.id), name: n.name, type: n.type, parent: n.parent, position: n.pos, rotation_degrees: n.rot, scale: n.scl, visible: n.visible, props: n.props, children: n.children });
+const nodeInfo = (n) => ({ id: n.id, path: nodePath(n.id), name: n.name, type: n.type, parent: n.parent, position: n.pos, rotation_degrees: n.rot, scale: n.scl, visible: n.visible, render: n.render !== false, props: n.props, children: n.children });
 
 async function call(name, a = {}) {
   switch (name) {
@@ -102,7 +102,7 @@ async function call(name, a = {}) {
       const n = needNode(a.node); checkpoint();
       if (a.name) n.name = String(a.name).replace(/[/:]/g, '_');
       if (a.position) setRest(n, 'position', a.position); if (a.rotation) setRest(n, 'rotation', a.rotation); if (a.scale) setRest(n, 'scale', a.scale);
-      if (a.visible !== undefined) n.visible = !!a.visible; if (a.props) merge(n.props, a.props);
+      if (a.visible !== undefined) n.visible = !!a.visible; if (a.render !== undefined) setRendered([n.id], !!a.render); if (a.props) merge(n.props, a.props);
       markDirty(); return nodeInfo(n);
     }
     case 'delete_nodes': { checkpoint(); const c = deleteNodes(a.nodes.map((r) => needNode(r).id)); markDirty(); bus.emit('sel'); return { deleted: c }; }

@@ -392,7 +392,11 @@ export async function exportGodot(folder, { onProgress, report = [] } = {}) {
 
   // ---------- nodes ----------
   const nodeLine = (n, type, extra = '') => `[node name=${str(names.get(n.id))}${type ? ` type="${type}"` : ''} parent=${str(n.parent === P.doc.scene.root ? '.' : nodePath(n.parent, names))}${extra}]`;
-  const common = (n) => { const l = [`transform = ${godotTransform(localMatrix(n, null))}`]; if (!n.visible) l.push('visible = false'); return l; };
+  const common = (n) => { const l = [`transform = ${godotTransform(localMatrix(n, null))}`]; if (!n.visible) l.push('visible = false');
+    // "Show in renders" off: hidden in the game too. A mesh with nodes inside it only leaves every render layer, so that those still show
+    else if (n.render === false) { const own = n.children.length && ['MeshInstance3D', 'GPUParticles3D'].includes(n.type); l.push(own ? 'layers = 0' : 'visible = false');
+      report.push(['convert', n.name, `Left out of renders in Diffuser, so it is hidden in Godot (${own ? 'layers = 0' : 'visible = false'}). Baked liquids, cloth and collision shapes keep the effect it had on them; if live particles must collide with it, show it while you press "Bake SDF".${!own && n.children.length ? ' The nodes inside it are hidden with it: move them out to keep them visible.' : ''}`]); }
+    return l; };
   const walk = async (id) => {
     for (const cid of node(id).children) { const n = node(cid); if (!n) continue; step(`Node ${n.name}`); await writeNode(n); await walk(cid); }
   };
@@ -419,7 +423,7 @@ export async function exportGodot(folder, { onProgress, report = [] } = {}) {
         for (const [k, v] of Object.entries(mp)) meshProps[k] = Array.isArray(v) ? (v.length === 2 ? V2(v) : V3(v)) : (Number.isInteger(v) && /segments|rings|subdivide/.test(k) ? String(v) : num(v));
         if (godotLM) meshProps.add_uv2 = 'true';   // LightmapGI bakes onto UV2
         // text and booleans: their finished shape, as a mesh file Godot imports
-        let mesh; if (customShape(n)) { const file = `diffuser/meshes/${safeFile(names.get(n.id))}_${n.id}.obj`; out.add(file, shapeOBJ(shapeContent(n.id), safeFile(names.get(n.id)))); mesh = E('ArrayMesh', file); report.push(['convert', n.name, 'The finished shape as a mesh (.obj): change the text or the boolean in Diffuser and export again.']); }
+        let mesh; if (customShape(n)) { const file = `diffuser/meshes/${safeFile(names.get(n.id))}_${n.id}.obj`; out.add(file, shapeOBJ(shapeContent(n.id), safeFile(names.get(n.id)))); mesh = E('ArrayMesh', file); report.push(['convert', n.name, `The finished ${n.props.inflate?.enabled ? 'inflated ' : ''}shape as a mesh (.obj)${n.props.inflate?.enabled ? ': it doesn\'t inflate or deflate in the game' : ''}. To change it, edit it in Diffuser and export again.`]); }
         else mesh = S(m.type, meshProps);
         const mat = p.material || {}; let matRes;
         if (mat.shader) {

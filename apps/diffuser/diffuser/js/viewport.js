@@ -38,8 +38,9 @@ import { newThreeMaterial, applySpec, applyOverrides } from './pbr.js';
 import { hdriSettings, hdriNow, hdriHemispheres } from './hdri.js';
 import { giSettings, sceneBounds } from './lightingui.js';
 import { updateCloudDome, orthoSky } from './clouds.js';
-import { updateSoft, dropStaleSoft, softNodes, softViewList, softFrames, touchSoft, clothOn, clothMotion, clothShape } from './softbody.js';
+import { windsAt, updateSoft, dropStaleSoft, softNodes, softViewList, softFrames, touchSoft, clothOn, clothMotion, clothShape } from './softbody.js';
 import { customShape, textGeometry, isText, isCutter, hiddenCutters, updateBooleans, shapesVersion, shapesReady, readyListeners, textLayout } from './text3d.js';
+import { deflateForBooleans, updateInflate, inflateOn, inflateReady, inflateListeners, inflateBoxed, inflateBox, setInflateBox } from './inflate.js';
 import { fur, furOn, updateFur, furNodes, furViewList, setFurSmooth } from './fur.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 let rectLib = false;   // the LTC tables area lights need in raster shading, loaded with the first one
@@ -69,6 +70,7 @@ export const contentOf = (id) => ownContent(wrappers.get(id));
 export function forcesNow() { return gatherForces(); }
 const sigs = new Map();       // nodeId -> content signature
 let postFx = null, postPass = null, screenFx = null, spatialSP = null, canvasSP = null, traceCanvasSP = null;
+let axisLines = null;   // the axis a G / R / S is locked to
 let needs = true, studio, ambient, hemi, gridFine, gridCoarse, axes, selHelpers = [], pmrem, envTex = null;
 const solidMat = new THREE.MeshStandardMaterial({ color: 0xbdbdbd, roughness: 0.75, metalness: 0 });
 const wireMat = new THREE.MeshBasicMaterial({ color: 0xd8d8d8, wireframe: true });
@@ -128,7 +130,7 @@ export function createViewport(el) {
   controls.addEventListener('start', () => { pressed = true; });
   controls.addEventListener('change', () => { needs = true; if (pressed) firstMove(); leaveAxisView(); if (camDrag) camLockMove(); drawNav(); updateOverlay(); });
   controls.addEventListener('end', () => { pressed = false; if (camDrag) camLockEnd(); });
-  tc.addEventListener('dragging-changed', (e) => { controls.enabled = !e.value; if (e.value) tcStart(); else tcEnd(); });
+  tc.addEventListener('dragging-changed', (e) => { controls.enabled = !e.value; if (e.value) { gizmoUsed = true; tcStart(); } else tcEnd(); });
   tc.addEventListener('objectChange', tcChange);
 
   // studio light for Solid shading, and when a scene has no lights of its own
@@ -413,7 +415,7 @@ function asCutter(c) {
   for (const o of l) { o.visible = false; o.userData.helper = o.userData.cutter = true; o.castShadow = o.receiveShadow = false; const e = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 30), helperMat(0xff9f43)); e.userData.glyph = true; e.position.copy(o.position); e.quaternion.copy(o.quaternion); e.scale.copy(o.scale); o.parent.add(e); }
 }
 function refreshShapes(force = false) {   // booleans follow their nodes; everything that uses the shape is told
-  const ch = updateBooleans(contentOf, { force }); if (!ch.length) return false;
+  deflateForBooleans(contentOf); const ch = [...new Set([...updateBooleans(contentOf, { force }), ...updateInflate(contentOf)])]; if (!ch.length) return false;
   for (const id of ch) { const w = wrappers.get(id); if (w) applyShadingTo(ownContent(w)); }
   touchSoft(); liqDirty = true; tracer?.markScene(); needs = true; bus.emit('shapes'); return true;
 }
@@ -761,11 +763,30 @@ export function autoDomain(n) {
     const sz = cb.getSize(new THREE.Vector3()); if (sz.x < 6 && sz.z < 6) { b.min.x = Math.min(b.min.x, cb.min.x - 0.1); b.max.x = Math.max(b.max.x, cb.max.x + 0.1); b.min.z = Math.min(b.min.z, cb.min.z - 0.1); b.max.z = Math.max(b.max.z, cb.max.z + 0.1); bottom = Math.max(bottom, Math.min(cb.min.y, b.min.y - 0.5)); }
     else bottom = Math.max(bottom, cb.max.y - 0.15); }
   b.min.y = Math.min(b.min.y, bottom);
+  // wind carries it sideways as it falls: room for that, downwind
+  if ((n.props.wind_response ?? 1) > 0) {
+    const mid = b.getCenter(new THREE.Vector3()), W = new THREE.Vector3().fromArray(n.props.wind || [0, 0, 0]);
+    for (const f of windsAt(PL.ev)) { if (f.inv) { const q = mid.clone().applyMatrix4(new THREE.Matrix4().fromArray(f.inv)); if (Math.abs(q.x) > f.h[0] || Math.abs(q.y) > f.h[1] || Math.abs(q.z) > f.h[2]) continue; } W.add(new THREE.Vector3().fromArray(f.v)); }
+    const sp = W.length(); if (sp > 0.1) { const d = Math.min(3.5, 0.011 * sp * sp * (n.props.wind_response ?? 1) * 998 / Math.max(1, n.props.density || 998) * (b.max.y - b.min.y)); W.multiplyScalar(d / sp); b.min.x += Math.min(0, W.x); b.max.x += Math.max(0, W.x); b.min.z += Math.min(0, W.z); b.max.z += Math.max(0, W.z); }
+  }
   const size = b.getSize(new THREE.Vector3()).toArray().map((v) => +Math.min(12, Math.max(0.3, v)).toFixed(2)); const ctr = b.getCenter(new THREE.Vector3()).toArray().map((v) => +v.toFixed(2));
   const same = (a, c) => a.every((v, i) => Math.abs(v - c[i]) < 0.02);
   if (n.parent === P.doc.scene.root && same(size, n.props.size) && same(ctr, n.pos)) return false;
   n.props.size = size; if (n.parent === P.doc.scene.root) { n.pos = ctr; n.rot = [0, 0, 0]; }
   return true;
+}
+// the wind on a liquid, per frame, in its box's space: every Wind3D, and the liquid's own. null: still air
+function liquidWinds(n, dInv, animated, evAt, frames) {
+  const p = n.props, resp = p.wind_response ?? 1; if (!(resp > 0)) return null; const own = p.wind || [0, 0, 0]; const s = Math.max(1e-4, p.unit_scale || 1);
+  const ns = Object.values(nodes()).filter((x) => x.type === 'Wind3D' && shownChain(x)); if (!ns.length && !own.some((v) => v)) return null;
+  const moves = (id) => { for (let x = node(id); x; x = node(x.parent)) if (animated(x.id)) return true; return false; };
+  const R = new THREE.Matrix4().extractRotation(dInv), D = new THREE.Matrix4().copy(dInv).invert(), v = new THREE.Vector3(), r5 = (a) => a.map((e) => +e.toFixed(5));
+  const at = (ev) => {
+    const l = windsAt(ev).map((w) => ({ v: r5(v.fromArray(w.v).divideScalar(s).applyMatrix4(R).toArray()), k: w.k, ph: +w.ph.toFixed(3), ...(w.inv ? { inv: r5(new THREE.Matrix4().fromArray(w.inv).multiply(D).elements), h: w.h } : {}) }));
+    if (own.some((x) => x)) l.push({ v: r5(v.fromArray(own).divideScalar(s).applyMatrix4(R).toArray()), k: p.wind_gusts ?? 0.4, ph: 0 }); return l;
+  };
+  const list = ns.some((x) => moves(x.id)) ? Array.from({ length: frames }, (_, f) => at(evAt(f))) : [at(evAt(0))];
+  return list.some((l) => l.length) ? { resp: +(resp * 998 / Math.max(1, p.density || 998) * s).toPrecision(5), frames: list } : null;
 }
 // everything that decides a liquid's frames: per-frame transforms of inflows, outflows and colliders
 export function liquidJob(n, { bake = false } = {}) {
@@ -798,7 +819,7 @@ export function liquidJob(n, { bake = false } = {}) {
     const cb = worldBox(c.id); if (!cb || !cb.intersectsBox(dBox)) continue; const t = colliderTris(c); if (!t || !t.tris.length) continue;
     const cp = c.props.collider || {};
     colliders.push({ tris: t.tris, closed: t.closed, friction: cp.friction ?? 0.1, stickiness: cp.stickiness ?? 0, thickness: (cp.thickness ?? 0) + (furOn(c) ? fur(c).length * 0.4 : 0), mats: perFrame(c.id, (ev) => new THREE.Matrix4().multiplyMatrices(dInv, worldMatrix(c.id, ev)).elements.map((e) => +e.toFixed(6))) });
-    ids.push(c.id + ':' + t.key.length + ':' + t.tris.length + (c.props.booleans?.length || c.props.mesh?.type === 'TextMesh' ? hashOf(t.key) : ''));
+    ids.push(c.id + ':' + t.key.length + ':' + t.tris.length + (customShape(c) ? hashOf(t.key) : ''));
   }
   for (const c of all) {
     if (!/^GPUParticlesCollision(Sphere|Box)3D$/.test(c.type) || !shownChain(c)) continue;
@@ -806,8 +827,9 @@ export function liquidJob(n, { bake = false } = {}) {
       return c.type.includes('Sphere') ? { c: p.toArray(), r: (c.props.radius || 1) * Math.max(sc.x, sc.y, sc.z) } : { c: p.toArray(), hs: (c.props.size || [2, 2, 2]).map((v, i) => (v * sc.getComponent(i)) / 2) }; });
     colliders.push({ kind: c.type.includes('Sphere') ? 'sphere' : 'box', frames: fr, friction: 0.1 });
   }
-  const scene3 = { inflows, outflows, colliders };
-  const key = liquidSimKey(n.props, bake) + JSON.stringify([fps, frames, inflows, outflows, colliders.map((c, i) => (c.verts ? ids[i] : c.tris ? [ids[i], c.mats, c.friction, c.stickiness, c.thickness] : c))]);
+  const winds = liquidWinds(n, dInv, animated, evAt, frames);
+  const scene3 = { inflows, outflows, colliders, winds };
+  const key = liquidSimKey(n.props, bake) + JSON.stringify([fps, frames, inflows, outflows, colliders.map((c, i) => (c.verts ? ids[i] : c.tris ? [ids[i], c.mats, c.friction, c.stickiness, c.thickness] : c))]) + (winds ? JSON.stringify(winds) : '');   // (only with wind: older bakes stay valid)
   return { fps, frames, scene: scene3, key, cloth };
 }
 const unpackingL = new Set(); let liqDirty = true;
@@ -1004,12 +1026,18 @@ function tcEnd() { markDirty(); if (tcChange.animated) { warnAnimated(tcChange.a
 const r4 = (v) => Math.round(v * 10000) / 10000;
 
 // ---------- pointer: pick, context menu ----------
-let down = null;
+let down = null, gizmoUsed = false, skipMenu = false;
 function bindPointer() {
-  canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, b: e.button }; canvas.focus(); if (modal) { e.preventDefault(); e.stopPropagation(); if (e.button === 0) modalEnd(true); else if (e.button === 2) modalEnd(false); } }, true);
+  canvas.addEventListener('pointerdown', (e) => {
+    canvas.focus(); gizmoUsed = skipMenu = false;
+    // the click that ends a G / R / S only does that: it doesn't pick (which lost the selection), orbit or open the menu
+    if (modal && e.button !== 1) { e.preventDefault(); e.stopImmediatePropagation(); down = null; skipMenu = e.button === 2; modalEnd(e.button === 0); return; }
+    down = { x: e.clientX, y: e.clientY, b: e.button };
+  }, true);
   bindDomainHandles();
   canvas.addEventListener('pointerup', (e) => {
     if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4; const b = down.b; down = null;
+    if (gizmoUsed) { gizmoUsed = false; return; }   // a gizmo was used, however little it moved: what it moved stays selected
     if (moved || tc.dragging || b !== 0 || tc.axis) return;
     if (focusPick) { const f = focusPick; focusPick = null; canvas.style.cursor = ''; f(pickPoint(e)); return; }
     const id = pick(e);
@@ -1017,7 +1045,7 @@ function bindPointer() {
   });
   canvas.addEventListener('contextmenu', (e) => {
     e.preventDefault(); e.stopPropagation();
-    if (modal) return;
+    if (modal || skipMenu) { skipMenu = false; return; }
     if (down && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;
     const id = pick(e);
     if (id && !S.sel.includes(id)) select([id]);
@@ -1040,17 +1068,19 @@ function bindPointer() {
 // ---------- domain resize handles (gas and liquid boxes) ----------
 // Six square handles on the faces of the selected GasVolume3D / FluidDomain3D box. Dragging one moves
 // that face (the opposite face stays put); Shift moves both faces (the centre stays put); snapping uses
-// the Move step. Only props.size and the node's position change, exactly like the Inspector would.
+// the Move step. The box that an inflated shape fills has them too. Only props.size and the node's position change, exactly like the Inspector would.
 const DOMAIN_TYPES = new Set(['GasVolume3D', 'FluidDomain3D']);
 let domHandles = null, domDrag = null;
 const domHover = new THREE.Color();
 function domainNode() {
   const id = S.sel[S.sel.length - 1]; const n = id && node(id);
+  if (inflateBoxed(n) && S.sel.length === 1) return inflateBox(n.id) ? n : null;
   if (n && isText(n) && S.sel.length === 1) return n;   // a text: only its front and back, which change the extrusion
   return n && DOMAIN_TYPES.has(n.type) && S.sel.length === 1 && Array.isArray(n.props.size) ? n : null;
 }
-const handleSize = (n) => { if (!isText(n)) return n.props.size; const L = textLayout(n.props.mesh); return [L?.width || 1, L?.height || 1, n.props.mesh.depth]; };
-const setHandleSize = (n, v) => { if (isText(n)) n.props.mesh.depth = v[2]; else n.props.size = v; };
+const onlyDepth = (n) => isText(n) && !inflateBoxed(n);
+const handleSize = (n) => { if (inflateBoxed(n)) return inflateBox(n.id)?.s || [1, 1, 1]; if (!isText(n)) return n.props.size; const L = textLayout(n.props.mesh); return [L?.width || 1, L?.height || 1, n.props.mesh.depth]; };
+const setHandleSize = (n, v) => { if (inflateBoxed(n)) setInflateBox(n, v); else if (isText(n)) n.props.mesh.depth = v[2]; else n.props.size = v; };
 function ensureDomHandles() {
   if (domHandles) return domHandles;
   domHandles = new THREE.Group(); domHandles.userData.helper = true; domHandles.name = '__domainHandles'; domHandles.renderOrder = 999;
@@ -1059,6 +1089,7 @@ function ensureDomHandles() {
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, depthWrite: false, transparent: true, opacity: 0.95, toneMapped: false }));
     m.userData.helper = true; m.userData.axis = i >> 1; m.userData.sign = i & 1 ? -1 : 1; m.renderOrder = 999; domHandles.add(m);
   }
+  const wire = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ transparent: true, opacity: 0.55, toneMapped: false })); wire.userData.helper = wire.userData.wire = true; wire.matrixAutoUpdate = false; domHandles.add(wire);   // (an inflated shape's box; the simulation boxes draw their own)
   domHandles.visible = false; scene.add(domHandles); return domHandles;
 }
 function updateDomainHandles() {
@@ -1067,9 +1098,10 @@ function updateDomainHandles() {
   const show = !!(w && (domDrag || !modal && !VP.clean && !typingHelper));
   if (!show) { if (domHandles) domHandles.visible = false; return; }
   const g = ensureDomHandles(); g.visible = true; w.updateWorldMatrix(true, false);
-  const acc = cssVar('acc'); const sz = handleSize(n); const p = new THREE.Vector3();
+  const acc = cssVar('acc'); const sz = handleSize(n); const p = new THREE.Vector3(); const mid = inflateBoxed(n) ? inflateBox(n.id)?.c : null;
   for (const m of g.children) {
-    const a = m.userData.axis; m.visible = !isText(n) || a === 2; p.set(0, 0, 0).setComponent(a, m.userData.sign * sz[a] / 2).applyMatrix4(w.matrixWorld);
+    if (m.userData.wire) { m.visible = !!mid; if (mid) { m.material.color.set(acc); m.matrix.compose(p.fromArray(mid), new THREE.Quaternion(), new THREE.Vector3().fromArray(sz)).premultiply(w.matrixWorld); m.matrixWorldNeedsUpdate = true; } continue; }
+    const a = m.userData.axis; m.visible = !onlyDepth(n) || a === 2; p.fromArray(mid || [0, 0, 0]); p.setComponent(a, p.getComponent(a) + m.userData.sign * sz[a] / 2).applyMatrix4(w.matrixWorld);
     m.position.copy(p); m.quaternion.setFromRotationMatrix(w.matrixWorld);
     const d = cam.isOrthographicCamera ? (cam.top - cam.bottom) / cam.zoom : p.distanceTo(cam.position) * Math.tan(((cam.fov || 50) * D2R) / 2) * 2;
     m.scale.setScalar(Math.max(1e-3, d * 0.018));
@@ -1079,7 +1111,7 @@ function updateDomainHandles() {
 }
 function domainHit(e) {
   if (!domHandles?.visible) return null;
-  ray.setFromCamera(ndc(e), cam); const hit = ray.intersectObjects(domHandles.children.filter((m) => m.visible), false)[0];
+  ray.setFromCamera(ndc(e), cam); const hit = ray.intersectObjects(domHandles.children.filter((m) => m.visible && !m.userData.wire), false)[0];
   return hit ? hit.object : null;
 }
 // position along the handle's local axis under the mouse (closest point between the mouse ray and the axis)
@@ -1106,7 +1138,7 @@ function bindDomainHandles() {
   canvas.addEventListener('pointermove', (e) => {
     if (!domDrag) {
       const h0 = domHandles?.visible ? domainHit(e) : null;
-      let ch = false; for (const m of domHandles?.children || []) { const v = m === h0; if (!!m.userData.hover !== v) { m.userData.hover = v; ch = true; } }
+      let ch = false; for (const m of domHandles?.children || []) { if (m.userData.wire) continue; const v = m === h0; if (!!m.userData.hover !== v) { m.userData.hover = v; ch = true; } }
       if (ch) { canvas.style.cursor = h0 ? 'grab' : ''; needs = true; }
       return;
     }
@@ -1115,7 +1147,7 @@ function bindDomainHandles() {
     const delta = (t - domDrag.t0) * sign; const sym = e.shiftKey;
     let size = domDrag.size0[a] + (sym ? 2 : 1) * delta;
     if (VP.snap !== e.ctrlKey) size = Math.round(size / VP.moveStep) * VP.moveStep;
-    size = Math.max(isText(n) ? 0.002 : 0.1, Math.min(200, +size.toFixed(4)));
+    size = Math.max(onlyDepth(n) ? 0.002 : inflateBoxed(n) ? 0.02 : 0.1, Math.min(200, +size.toFixed(4)));
     const grow = size - domDrag.size0[a];
     const next = domDrag.size0.slice(); next[a] = size; setHandleSize(n, next);
     const off = sym ? 0 : grow / 2 * sign;
@@ -1230,6 +1262,17 @@ export function modalStart(kind) {
   modal = { kind, items, centre, cScreen, start: { ...lastMouse }, axis: null, local: false, typed: '' };
   modalEl.style.display = 'block'; modalMove({ clientX: lastMouse.x, clientY: lastMouse.y });
 }
+// the axis the change is locked to, drawn through what moves and across the whole view, as in Blender: the world's axis
+// for G and R; S works along each object's own axes, so it shows those
+function updateAxisLines() {
+  if (axisLines) { scene.remove(axisLines); axisLines.geometry.dispose(); axisLines.material.dispose(); axisLines = null; }
+  const m = modal; if (!m?.axis) return; const L = 1000, pts = [];
+  const line = (at, dir) => pts.push(at.clone().addScaledVector(dir, -L), at.clone().addScaledVector(dir, L));
+  if (m.kind === 'S') for (const it of m.items) line(it.world, AX[m.axis].clone().applyQuaternion(it.w.getWorldQuaternion(new THREE.Quaternion())).normalize());
+  else line(m.centre, AX[m.axis]);
+  axisLines = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: new THREE.Color(cssVar(m.axis)).lerp(new THREE.Color(0xffffff), 0.15), transparent: true, opacity: 0.95, depthTest: false, depthWrite: false, toneMapped: false }));
+  axisLines.name = '__axis'; axisLines.userData.helper = true; axisLines.renderOrder = 998; axisLines.frustumCulled = false; axisLines.raycast = () => {}; scene.add(axisLines);
+}
 function planeHit(e, normal, point) {
   ray.setFromCamera(ndc(e), cam);
   const pl = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, point); const out = new THREE.Vector3();
@@ -1292,7 +1335,7 @@ function modalMove(e) {
   m.last = e; needs = true; updateSelection();
 }
 function modalEnd(ok) {
-  const m = modal; if (!m) return; modal = null; modalEl.style.display = 'none';
+  const m = modal; if (!m) return; modal = null; modalEl.style.display = 'none'; updateAxisLines();
   if (ok) {
     checkpoint();
     let animated = null;
@@ -1310,7 +1353,7 @@ export function modalKey(e) {
   const k = e.key.toLowerCase();
   if (k === 'escape') modalEnd(false);
   else if (k === 'enter') modalEnd(true);
-  else if (['x', 'y', 'z'].includes(k)) { m.axis = m.axis === k ? null : k; modalMove(m.last || { clientX: lastMouse.x, clientY: lastMouse.y }); }
+  else if (['x', 'y', 'z'].includes(k)) { m.axis = m.axis === k ? null : k; updateAxisLines(); modalMove(m.last || { clientX: lastMouse.x, clientY: lastMouse.y }); }
   else if (/^[0-9.\-]$/.test(e.key)) { m.typed += e.key; modalMove(m.last || { clientX: lastMouse.x, clientY: lastMouse.y }); }
   else if (k === 'backspace') { m.typed = m.typed.slice(0, -1); modalMove(m.last || { clientX: lastMouse.x, clientY: lastMouse.y }); }
   else if (['g', 'r', 's'].includes(k)) { const kind = k.toUpperCase(); modalEnd(false); modalStart(kind); }
@@ -1524,7 +1567,7 @@ function renderFrameInner() {
     // helpers (grid, gizmo, selection) on top, like Blender's overlays
     renderer.autoClear = false; renderer.clearDepth();
     const ov = new THREE.Scene(); ov.background = null; const back = [];
-    for (const o of [...selHelpers, gridFine, tc.getHelper(), domHandles, typingHelper]) if (o && o.parent === scene && o.visible) { back.push(o); ov.add(o); }
+    for (const o of [...selHelpers, gridFine, tc.getHelper(), domHandles, typingHelper, axisLines]) if (o && o.parent === scene && o.visible) { back.push(o); ov.add(o); }
     // depth of the real objects first, so the grid hides behind them
     const hidden = []; for (const f of [...fxSystems.values(), ...gasSystems.values()]) if (f.view?.group?.visible) { f.view.group.visible = false; hidden.push(f.view.group); }
     { const sky = scene.getObjectByName('__clouds'); if (sky?.visible) { sky.visible = false; hidden.push(sky); } }   // the cloud dome (10 m around the camera) would hide the grid
@@ -1597,7 +1640,7 @@ function updateGIPreview() {
 export function lightmapTargets() {
   const out = [];
   for (const [id, w] of wrappers) {
-    const n = node(id); if (!n || !['MeshInstance3D', 'Instance'].includes(n.type) || n.props.lightmap === false) continue;
+    const n = node(id); if (!n || !['MeshInstance3D', 'Instance'].includes(n.type) || n.props.lightmap === false || unrendered(n)) continue;
     let vis = true; for (let x = w; x; x = x.parent) if (x.visible === false) vis = false; if (!vis) continue;
     const c = ownContent(w); if (!c) continue; let i = 0;
     c.updateMatrixWorld(true);
@@ -1650,28 +1693,48 @@ export function setExternalRender(fn) { externalRender = fn; needs = true; }
 // ---------- frame by frame (video and still renders) ----------
 // beginRender freezes the viewport (time, particles and gas only move when a render asks) and
 // switches to the real materials; endRender gives it back as it was.
-let renderShading = null;
+// Nodes with "Show in renders" off: they stay in the viewport, in the simulations (liquid still lands on them) and in what
+// they do to others, but no render draws them, reflects them or lets them cast a shadow. Their children are drawn as usual.
+export const unrendered = (n) => n?.render === false;
+function withoutUnrendered(fn) {
+  const hidden = []; const hide = (o) => { if (o?.visible) { o.visible = false; hidden.push(o); } };
+  for (const n of Object.values(nodes())) {
+    if (!unrendered(n)) continue; const w = wrappers.get(n.id);
+    for (const c of w?.children || []) if (wrappers.get(c.userData.nodeId) !== c) hide(c);   // its meshes, light, fur, cloth and hair, not its child nodes
+    for (const m of [fxSystems, gasSystems, liquidSystems]) hide(m.get(n.id)?.view.group);
+  }
+  try { return fn(); } finally { for (const o of hidden) o.visible = true; }
+}
+let renderShading = null, liveBefore = false;
 function beginRender() {
-  frozen = true; renderShading = VP.shading;
+  liveBefore = !followTimeline; frozen = true; renderShading = VP.shading;
   if (VP.shading === 'solid' || VP.shading === 'wire') { VP.shading = 'material'; reshade(); updateLightsMode(); applyWorld(); }
   updateOverlay(); needs = true;
 }
 function endRender() {
   if (renderShading && renderShading !== VP.shading) { VP.shading = renderShading; reshade(); updateLightsMode(); applyWorld(); }
   if (!bakedMode()) leaveBaked();
+  // Live simulations go on from here at once. (They followed the timeline for a moment first, and the Rendered view
+  // rebuilt its whole scene twice for that: with a liquid in it, seconds of frozen window after every Stop.)
+  if (liveBefore) { followTimeline = false; lastScrub = -1e9; liveClock = S.time; }
   renderShading = null; frozen = false; lastFrame = performance.now(); needs = true; if (tracer) tracer.hold = false;
 }
 // puts the whole scene at time t: animation, imported clips, particles (replayed exactly), gas
 // (waits for the frame if the simulation is still running), live shaders
 /** every text and boolean built and up to date (renders, exports) */
-export async function settleShapes() { if (await shapesReady()) { sync(); refreshShapes(true); } }
+export async function settleShapes() {
+  const blown = Object.values(nodes()).some(inflateOn); if (!(await shapesReady()) && !blown) return;
+  sync(); refreshShapes(true); if (blown) { await inflateReady(); refreshShapes(true); }
+}
+inflateListeners.add(() => { needs = true; });
 readyListeners.add(() => { sync(); needs = true; bus.emit('shapes'); });
 // typing in the viewport (shapesui.js): the caret is a helper drawn over everything
 let typingHelper = null;
 export function setTypingHelper(o) { if (typingHelper) scene.remove(typingHelper); typingHelper = o; if (o) scene.add(o); else tc.getHelper().visible = !!tc.object; needs = true; }
 export const rayAt = (e) => { ray.setFromCamera(ndc(e), cam); return ray.ray; };
 let typeTool = null; export const setTypeTool = (t) => { typeTool = t; };
-async function prepareFrame(t, camera, { gasTimeout = 120000 } = {}) {
+async function prepareFrame(t, camera, { gasTimeout = 120000, signal = null } = {}) {
+  const waiting = () => !signal?.aborted && performance.now() - t0 < gasTimeout;   // Stop doesn't wait for a simulation
   followTimeline = true; setTime(t);
   if (whiskFxTime) whiskFxTime.value = t;
   await settleShapes();
@@ -1680,7 +1743,7 @@ async function prepareFrame(t, camera, { gasTimeout = 120000 } = {}) {
   for (const [id, g] of gasSystems) {
     const n = node(id); if (!n) continue;
     const want = Math.max(0, Math.floor(t * fps + 1e-4));
-    while (!g.cache.frames[Math.min(want, Math.max(0, g.cache.total - 1))] && !g.cache.done && performance.now() - t0 < gasTimeout) await new Promise((r) => setTimeout(r, 30));
+    while (!g.cache.frames[Math.min(want, Math.max(0, g.cache.total - 1))] && !g.cache.done && waiting()) await new Promise((r) => setTimeout(r, 30));
   }
   updateGas();
   { const { softFrames } = await import('./softbody.js'); for (const n of softNodes()) await softFrames(n.id); updateSoft(t); }
@@ -1688,7 +1751,7 @@ async function prepareFrame(t, camera, { gasTimeout = 120000 } = {}) {
   liqDirty = true; updateLiquid();
   for (const [id, g] of liquidSystems) {
     if (!node(id)) continue; const want = Math.max(0, Math.floor(t * fps + 1e-4));
-    while (!g.cache.frames[Math.min(want, Math.max(0, g.cache.total - 1))] && !g.cache.done && performance.now() - t0 < gasTimeout) await new Promise((r) => setTimeout(r, 30));
+    while (!g.cache.frames[Math.min(want, Math.max(0, g.cache.total - 1))] && !g.cache.done && waiting()) await new Promise((r) => setTimeout(r, 30));
   }
   updateLiquid();
   fxCam = camera || null; lastFrame = performance.now(); updateFx(); fxCam = null;
@@ -1696,7 +1759,8 @@ async function prepareFrame(t, camera, { gasTimeout = 120000 } = {}) {
 }
 // draws the scene as Material shading (or with the baked light map) into an HDR render target
 const isEditorOnly = (o) => o.userData.helper || o.userData.glyph || o.userData.pick || o.isLine || o.isLineSegments || o.isAxesHelper || o.isTransformControlsGizmo || o.type === 'TransformControlsGizmo' || o.type === 'TransformControlsPlane' || o.isTransformControlsRoot;
-function drawHDR(target, camera, { baked = false, transparent = false } = {}) {
+function drawHDR(target, camera, o = {}) { withoutUnrendered(() => drawHDRNow(target, camera, o)); }
+function drawHDRNow(target, camera, { baked = false, transparent = false } = {}) {
   const hidden = [];
   scene.traverse((o) => { if (o !== scene && o.visible && isEditorOnly(o)) { o.visible = false; hidden.push(o); } });
   const th = tc.getHelper(); if (th.visible) { th.visible = false; hidden.push(th); }
@@ -1724,7 +1788,7 @@ const vpApi = {
   softViews: () => softViewList(), furViews: () => furViewList(),
   viewingCamera: () => (VP.viewName.startsWith('Camera · ') ? currentCameraNode() : null),
   currentCameraNode, cameraObjectOf, request: () => { needs = true; }, lightmap: () => LM, postContext,
-  beginRender, endRender, prepareFrame, drawHDR, bakeSettings, liquidViews, get toneMapping() { return renderer.toneMapping; }, get exposure() { return renderer.toneMappingExposure; },
+  beginRender, endRender, prepareFrame, drawHDR, withoutUnrendered, bakeSettings, liquidViews, get toneMapping() { return renderer.toneMapping; }, get exposure() { return renderer.toneMappingExposure; },
 };
 export const viewportApi = vpApi;
 export function currentCameraNode() { const all = Object.values(nodes()).filter((n) => n.type === 'Camera3D'); return all.find((n) => n.props.current) || all[0] || null; }

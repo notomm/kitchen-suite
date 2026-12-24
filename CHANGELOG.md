@@ -9,6 +9,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 ## [Unreleased]
 
 ### Added
+- **Diffuser: wind moves liquids.** Wind3D nodes, and a **Wind** of the liquid's own, carry streams, drops and spray, ripple pools and are stopped by what stands in the way; **Wind response** sets how much. Baked into the frames every export gets. A liquid baked with a Wind3D already in the scene asks to be baked again.
+- **Diffuser: Show in renders** (the camera icon in the Scene panel, right-click, or the Inspector): leaves objects out of pictures and videos while they stay in the viewport and simulations still land on them, for example to reveal a text with a liquid. Godot, Blender and Unreal get them hidden their own way.
+- **Diffuser: Inflatables** (add-on, off by default): shapes and 3D texts blown up like foil balloons, rubber balloons, pool toys and cushions. **Fill a box** swells all the letters together until they press against the walls of a box and against each other. Exports get the inflated shape baked into the mesh.
+- **Diffuser: axis lines** while moving, rotating or scaling along an axis (G X, R Y, S Z…), as in Blender.
 - **Whisk: Retro low-poly kit** (add-on, off by default): 108 textures (CC0 photos shrunk to a small dithered palette) and 158 prefabs for early-2000s console-style towns.
 - **Whisk: High-poly modular kit** (add-on, off by default): 89 textures (mostly CC0 photos at 512 px) and 158 prefabs (leafy oak, ash, birch-like and pine trees among them) for modern realistic buildings.
 - **Whisk: historic city set** in both style kits: arcades, columns, palazzo windows, church and tower parts, a fountain and stone paving; cast-iron fronts, stacking fire escapes, roof tanks.
@@ -88,6 +92,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - Manuals: new Report a bug chapter, fresh screenshots, PDFs printed again.
 
 ### Fixed
+- **Diffuser: path-traced renders and the Rendered view are much cleaner**: with few bounces some of the noise never went away, however many samples were taken. In a test with soft lights, 8 samples now have less noise than 512 had.
+- **Diffuser: fur shows in reflections**, through glass and in the shadows it casts, in Rendered shading, path-traced and LuxCore renders. With Material shading's Reflections, fur no longer mirrors what is behind it.
+- **Diffuser: objects stay selected** after moving, rotating or scaling them (G / R / S confirmed with a click, and small moves of the gizmo); right-click to cancel no longer opens the menu.
+- **Diffuser: stopping a render** no longer freezes the window: the Rendered view rebuilt its whole scene afterwards even when nothing had changed. Stop also answers during the denoising and while waiting for a simulation.
+- **Diffuser: perspective / orthographic** in Rendered shading switches at once, without a black background for the first seconds.
+- **Diffuser: Add menu**: Text comes after meshes, particles and simulations. **Add particles** in the Nodes panel adds particles again (it added a mesh).
+- **Diffuser: colliders centred on a simulation's grid** (a sphere in the middle of a liquid box) could be hollow along some rows, so liquid got inside.
 - **Whisk: Level Tester** no longer copies whole textures for every cell, so levels with large textures open (they could fail with “Invalid string length”) and the others open faster.
 - **Diffuser: black rectangles in denoised path-traced renders.** One broken sample (common in glass and liquids) made the AI denoiser blank a whole tile; bad pixels are now repaired before denoising, and the GPU denoiser ignores them too.
 - **Diffuser: Rendered view stopped (no grid, no update) when hair was added**, and showed no clouds; hair and cloth are now traced (drawn over the picture while playing) and clouds show as the traced sky, also in path-traced and LuxCore renders.

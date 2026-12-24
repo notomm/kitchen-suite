@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // File › Export: plans what each target gets (1:1, converted, baked, left out), asks first when
 // anything is not 1:1 ("I will convert it, but I can't assure it will work."), then writes it.
-import { $, $$, h, esc, icon, toast, openDialog } from '../ui.js';
+import { $, $$, h, esc, icon, toast, openDialog, T } from '../ui.js';
 import { P, nodes, TARGETS } from '../doc.js';
 import { bridge } from '../bridge.js';
 import { bus } from '../state.js';
@@ -58,7 +58,7 @@ export function planExport(target) {
     if (N.some((n) => n.type === 'AreaLight3D')) add('convert', 'Area lights', 'Godot has no area light: SpotLight3D at 89° with soft shadows (Light Size = half the rectangle).');
     if (parts.length) add('native', `${parts.length} particle effect(s)`, 'GPUParticles3D + ParticleProcessMaterial, 1:1.');
     if (forces.length) add('native', `${forces.length} attractor/collider node(s)`, '1:1.');
-    if (has('Wind3D').length) add('convert', `${has('Wind3D').length} wind node(s)`, 'Area3D with wind: live SoftBody3D cloth feels it (steady, no gusts); cloth and hair set to Baked already carry it.');
+    if (has('Wind3D').length) add('convert', `${has('Wind3D').length} wind node(s)`, 'Area3D with wind: live SoftBody3D cloth feels it (steady, no gusts); liquids, and cloth and hair set to Baked, already carry it.');
     if (furNodes().length) add('native', `${furNodes().length} fur coat(s)`, 'Live, with the same shader: wind, swing and lighting.');
     if (parts.some((n) => n.props.process?.collision_mode && n.props.process.collision_mode !== 'disabled') && colliderNodes().length) add('convert', 'Collider meshes (particles)', 'A GPUParticlesCollisionSDF3D around them: press "Bake SDF" on it once in Godot.');
     if (shaders.length) add('native', `${shaders.length} shader(s)`, '.gdshader files, 1:1.');
@@ -80,7 +80,7 @@ export function planExport(target) {
     if (live.length) add('convert', `${live.length} particle effect(s) as Niagara`, 'Live Niagara systems from the Diffuser template (build it once in Unreal from the build sheet in the export folder); their baked caches come too, as the fallback.');
     if (parts.length > live.length) add('bake', `${parts.length - live.length} particle effect(s)`, target === 'unreal' ? (UO.particles === 'niagara' ? 'Collisions, attractors, mesh particles, liquid drops and effects with timeline keys stay baked: ' : '') + 'Mesh caches written as Alembic (Geometry Cache) by Blender, or as glTF morph targets without it.' : target === 'houdini' ? 'Mesh caches in the Alembic file.' : 'Mesh caches (shape keys): positions and sizes per frame.');
     if (forces.length) add('skip', `${forces.length} attractor/collider node(s)`, 'Their effect is already in the particle caches.');
-    if (has('Wind3D').length) add('skip', `${has('Wind3D').length} wind node(s)`, 'Their effect is already in the baked cloth and hair.');
+    if (has('Wind3D').length) add('skip', `${has('Wind3D').length} wind node(s)`, 'Their effect is already in the baked liquids, cloth and hair.');
     if (furNodes().length) add('convert', `${furNodes().length} fur coat(s)`, target === 'unreal' ? 'Live: a layered mesh with a material that moves in the wind (its parameters stay editable).' : target === 'blender' ? "Blender's own hair particles, still." : 'Ribbons, still (engines without a fur shader).');
     if (parts.some((n) => (n.props.material?.pixel_snap || 0) > 0)) add('convert', 'Pixel snap', 'A Godot shader: the caches keep the exact motion and the pixel sprites come as PNGs in sprites/ (set their filter to Nearest in the target), but positions are not snapped to the pixel grid.');
     if (shaders.length) add('convert', `${shaders.length} Godot shader(s)`, target === 'unreal' && unrealOptions().shaders === 'translate' ? 'Translated to Unreal materials (HLSL Custom nodes, parameters, textures, World Position Offset); a shader that can\'t be translated keeps its base colour or texture (the report says why).' : 'Become their base colour or texture: shader code has no equivalent here.');
@@ -90,6 +90,8 @@ export function planExport(target) {
     if (target === 'houdini' || target === 'blender') add('convert', 'USD', `Blender also writes the scene as .usda (geometry, cameras, lights, the animation) for ${target === 'houdini' ? 'Solaris' : 'USD pipelines (Omniverse, Unreal\'s USD Stage)'}.`);
     if (viaBlender) add(bridge.native ? 'native' : 'skip', 'Blender', bridge.native ? 'Your Blender is used to build the file (Preferences › Blender). Without it, the folder has a script to finish by hand.' : 'Needs the desktop app.');
   }
+  const blown = N.filter((n) => n.type === 'MeshInstance3D' && n.props.inflate?.enabled).length; if (blown) add('bake', T('inflate.plan', { n: blown }), T('inflate.plan_note'));
+  const off = N.filter((n) => n.render === false).length; if (off) add(target === 'godot' || target === 'blender' || target === 'unreal' ? 'convert' : 'skip', T('render.plan', { n: off }), T('render.plan_' + ({ godot: 'godot', blender: 'blender', unreal: 'unreal' }[target] || 'other')));
   // 0.7: HDRI and the Material-shading post effects
   const W = P.doc.world; const hd = W.background === 'hdri'; const post = ['ao', 'ssr', 'fog'].filter((k) => W[k]?.enabled); const camDof = has('Camera3D').filter((n) => n.props.dof).length;
   const PN = { ao: 'ambient occlusion', ssr: 'reflections', fog: 'fog' };
@@ -332,6 +334,24 @@ try:
     diffuser_area_lights()
 except Exception as e:
     unreal.log_warning('Diffuser: area lights: %s' % e)
+# "Show in renders" off in Diffuser: hidden in the game (and in renders), still there in the editor
+def diffuser_hidden():
+    names = set(M.get('hidden_in_renders', []))
+    if not names:
+        return
+    done = set()
+    for a in unreal.EditorLevelLibrary.get_all_level_actors():
+        lb = a.get_actor_label()
+        if lb in names:
+            a.set_actor_hidden_in_game(True); done.add(lb)
+    if done:
+        unreal.log('Diffuser: hidden in game: %s' % ', '.join(sorted(done)))
+    else:
+        unreal.log_warning('Diffuser: place the imported scene in the level and run this script again: the objects left out of renders are hidden in game then.')
+try:
+    diffuser_hidden()
+except Exception as e:
+    unreal.log_warning('Diffuser: hidden objects: %s' % e)
 # PBR materials (Diffuser 0.9): a Material per Diffuser material, built from its maps, on the matching slots
 def diffuser_materials():
     mats = M.get('materials', [])

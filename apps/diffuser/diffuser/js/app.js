@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Wiring: top bar and menus, panels, shortcuts, drag and drop, closing.
 import { addText, typeText, typingClick, booleanSelection, carveText, fillCavity } from './shapesui.js';
-import { $, $$, h, esc, icon, menu, closeMenus, toast, status, openDialog, anyDialogOpen, initTooltips, initTextFieldMenus, setDocsOpener, info } from './ui.js';
+import { $, $$, h, esc, icon, menu, closeMenus, toast, status, openDialog, anyDialogOpen, initTooltips, initTextFieldMenus, setDocsOpener, info, T } from './ui.js';
 import { bus, S, SET, setSetting, loadSettings, flushSettings, APP } from './state.js';
 import { bridge } from './bridge.js';
 import { TARGETS } from './doc.js';
-import { P, node, nodes, NODE_TYPES, MESHES, addNode, defaultProps, deleteNodes, duplicateNodes, checkpoint, markDirty, undo, redo, canUndo, canRedo, currentAnim, defaultParticleGraph } from './doc.js';
+import { P, node, nodes, NODE_TYPES, MESHES, addNode, defaultProps, deleteNodes, duplicateNodes, checkpoint, markDirty, undo, redo, canUndo, canRedo, currentAnim, defaultParticleGraph, setRendered } from './doc.js';
 import { initTheme, renderThemeEditor, applySuiteChoice } from './theme.js';
+import { inflatablesOn, inflatableItems } from './inflate.js';
 import { pbrMakerOn, createMaterialLibrary, createMaterialEditor, MATERIALS_WORKSPACE, dropMaterial } from './pbrmaker.js';
 import { BUILTIN, registerPanel, initWorkspaces, initSplitters, switchWorkspace, leaveTheme, workspaceMenuItems, windowMenuItems, showPanel, resetAllLayouts, activeWorkspace, isPanelShown } from './panels.js';
 import * as VPm from './viewport.js';
@@ -80,16 +81,17 @@ function addItems(parentId) {
   };
   return [
     { head: 'Add' },
-    ['Text (type it in 3D)', () => addText(parentId), '', 0, 0, 'type', '#e2a05a'],
     { sub: 'Mesh', icon: 'box', items: Object.entries(MESHES).filter(([k]) => k !== 'TextMesh').map(([k, m]) => [m.label + '  (' + k + ')', mk('MeshInstance3D', { mesh: k }), '', 0, 0, m.icon, '#e2a05a']) },
-    { sub: 'Particles (GPUParticles3D)', icon: 'sparkles', items: [...PRESET_LIST.map(([k, l]) => [l, mk('GPUParticles3D', { preset: k }), '', 0, 0, 'sparkles', '#ff9f43']), null, { head: 'Layered effects' }, ...COMPOUND_LIST.map(([k, l]) => [l, mkCompound(k), '', 0, 0, 'boxes', '#ff9f43'])] },
+    { sub: 'Particles (GPUParticles3D)', id: 'particles', icon: 'sparkles', items: [...PRESET_LIST.map(([k, l]) => [l, mk('GPUParticles3D', { preset: k }), '', 0, 0, 'sparkles', '#ff9f43']), null, { head: 'Layered effects' }, ...COMPOUND_LIST.map(([k, l]) => [l, mkCompound(k), '', 0, 0, 'boxes', '#ff9f43'])] },
     { sub: 'Quick FX (game effect)', icon: 'wand-sparkles', items: QUICKFX_LIST.flatMap(([k, l]) => [[l + '  (Pixel)', () => addQuickFX(k, 'pixel', { replace: false }), '', 0, 0, 'wand-sparkles', '#ffcf4a'], [l + '  (Hi-bit)', () => addQuickFX(k, 'hibit', { replace: false }), '', 0, 0, 'sparkle', '#ffcf4a']]) },
     { sub: 'Gas and fire (GasVolume3D)', icon: 'flame', items: GAS_PRESET_LIST.map(([k, l]) => [l, mk('GasVolume3D', { preset: k }), '', 0, 0, 'flame', '#ff9f43']) },
     { sub: 'Liquid (FLIP)', icon: 'droplets', items: [...LIQUID_PRESET_LIST.map(([k, l]) => [l, mkLiquid(k), '', 0, 0, 'droplets', '#3fa9f5']), null,
       ['FluidDomain3D (empty liquid)', mk('FluidDomain3D'), '', 0, 0, 'droplets', '#3fa9f5'], ['FluidInflow3D (pours)', mk('FluidInflow3D'), '', 0, 0, 'droplet', '#3fa9f5'], ['FluidInflow3D (fill: a block of liquid)', mk('FluidInflow3D', { inflow: { mode: 'fill', shape: 'box', size: [0.8, 0.6, 0.8] } }), '', 0, 0, 'box', '#6fd3ff'], ['FluidOutflow3D (drain)', mk('FluidOutflow3D'), '', 0, 0, 'circle-arrow-down', '#ff7a59']] },
+    ['Text (type it in 3D)', () => addText(parentId), '', 0, 0, 'type', '#e2a05a'],
+    ...(inflatablesOn() ? [{ sub: T('inflate.menu'), icon: 'donut', items: inflatableItems(parentId, { select: VPm.select, addText }) }] : []),
     { sub: 'Forces and colliders', icon: 'magnet', items: [['GPUParticlesAttractorSphere3D', mk('GPUParticlesAttractorSphere3D'), '', 0, 0, 'magnet', '#e5c07b'], ['GPUParticlesAttractorBox3D', mk('GPUParticlesAttractorBox3D'), '', 0, 0, 'magnet', '#e5c07b'], null,
       ['GPUParticlesCollisionSphere3D', mk('GPUParticlesCollisionSphere3D'), '', 0, 0, 'shield', '#56b6c2'], ['GPUParticlesCollisionBox3D', mk('GPUParticlesCollisionBox3D'), '', 0, 0, 'shield', '#56b6c2'], ['GPUParticlesCollisionHeightField3D (floor)', mk('GPUParticlesCollisionHeightField3D'), '', 0, 0, 'shield', '#56b6c2'], null,
-      ['Wind3D (cloth and hair)', mk('Wind3D'), '', 0, 0, 'wind', '#e5c07b']] },
+      ['Wind3D (liquids, cloth, hair)', mk('Wind3D'), '', 0, 0, 'wind', '#e5c07b']] },
     ['Node3D (empty)', mk('Node3D'), '', 0, 0, 'move-3d', '#e06c75'],
     ['Camera3D', mk('Camera3D'), '', 0, 0, 'video', '#c678dd'],
     { sub: 'Light', icon: 'lightbulb', items: [['DirectionalLight3D (sun)', mk('DirectionalLight3D'), '', 0, 0, 'sun', '#e5c07b'], ['OmniLight3D (bulb)', mk('OmniLight3D'), '', 0, 0, 'lightbulb', '#e5c07b'], ['SpotLight3D (torch)', mk('SpotLight3D'), '', 0, 0, 'flashlight', '#e5c07b'], ['AreaLight3D (soft box)', mk('AreaLight3D'), '', 0, 0, 'square', '#e5c07b']] },
@@ -114,6 +116,10 @@ function hideSelected(show) {
   if (show) Object.values(P.doc.scene.nodes).forEach((n) => (n.visible = true)); else selIds().forEach((id) => (node(id).visible = false));
   markDirty();
 }
+function toggleRendered(ids) {
+  const on = ids.some((id) => node(id)?.render === false); checkpoint(); setRendered(ids, on); markDirty();
+  toast(on ? T('render.on_toast') : T('render.off_toast'));
+}
 function nodeMenu(ev, id) {
   menu(ev, [
     ['Rename', () => startRename(id), 'F2', 0, 0, 'pencil'],
@@ -122,6 +128,7 @@ function nodeMenu(ev, id) {
     ['Insert keys (position, rotation, scale)', () => keyTransforms(), 'I', 0, 0, 'key-round'],
     ['Frame in viewport', () => VPm.frameSelected(), 'F', 0, 0, 'focus'],
     ['Hide', () => hideSelected(false), 'H', 0, 0, 'eye-off'],
+    [T('render.show'), () => toggleRendered(selIds().includes(id) ? selIds() : [id]), '', 0, node(id)?.render !== false, 'camera'],
     ...(node(id)?.type === 'MeshInstance3D' || node(id)?.type === 'Instance' ? [{ sub: 'Boolean', icon: 'scissors', items: [['Cut the others out of the last one', () => booleanSelection('subtract'), '', selIds().length < 2, 0, 'scissors'], ['Join into the last one', () => booleanSelection('union'), '', selIds().length < 2, 0, 'plus'], ['Keep only the overlap', () => booleanSelection('intersect'), '', selIds().length < 2, 0, 'boxes'], ...(node(id).type === 'MeshInstance3D' && node(id).props.mesh.type !== 'TextMesh' ? [null, ['Carve text into it', () => carveText(id), '', 0, 0, 'type'], ['Fill what was cut out with liquid', () => fillCavity(id), '', !node(id).props.booleans?.length, 0, 'droplets']] : [])] }] : []),
     { sub: 'Add child', icon: 'plus', items: addItems(id).slice(1).filter(Boolean) },
     null,
@@ -454,7 +461,7 @@ async function main() {
   setOutlinerActions({ addMenu, importDialog: () => F.importDialog(), nodeMenu });
   setInspectorActions({ reimport: F.reimport, showAssets: (id) => { showPanel('assets'); showAsset(id); }, deleteKeys, viewCamera: VPm.viewCamera,
     restartParticles: VPm.restartParticles, openNodes: (id) => { VPm.select([id]); if (!isPanelShown('nodes')) switchWorkspace('effects'); showPanel('nodes'); }, editCode: editShaderCode, showCode: showShaderCode });
-  setNodeActions({ addParticles: () => { addItems()[2].items[0][1](); } });
+  setNodeActions({ addParticles: () => { addItems().find((x) => x?.id === 'particles').items[0][1](); } });
   VPm.setTypeTool({ type: typeText, click: typingClick });
   setAssetActions({ importDialog: () => F.importDialog(), reimport: F.reimport });
   setStartActions({ tour: startTour, switchWorkspace, readDropped });

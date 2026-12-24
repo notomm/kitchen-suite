@@ -74,6 +74,11 @@ with sync_playwright() as p:
     def clip(name, sel, pad=6):
         bb = pg.locator(sel).last.bounding_box(); pg.wait_for_timeout(250)
         pg.screenshot(path=os.path.join(OUT, name), clip={'x': max(0, bb['x'] - pad), 'y': max(0, bb['y'] - pad), 'width': bb['width'] + pad * 2, 'height': bb['height'] + pad * 2})
+    # Inflatables: a text that fills its box
+    pg.evaluate("""async () => { const d = window.__diffuser, D = await import('./js/doc.js'), V = await import('./js/viewport.js'), I = await import('./js/inflate.js'); await I.setInflatables(true); await d.F.newProject('empty', { skipGuard: true });
+      const n = D.addNode('MeshInstance3D', { name: 'Text', opts: { mesh: 'TextMesh' }, pos: [0, 0.8, 0] }); Object.assign(n.props.mesh, { text: 'FULL\\nOF AIR', depth: 0.12, bevel: 0 }); Object.assign(n.props.material, { albedo: '#ff8fb8', roughness: 0.2, clearcoat: 1 }); n.props.inflate = { enabled: true, box: true, stretch: 0.2, wrinkles: 0.5, detail: 56 };
+      D.addNode('DirectionalLight3D', { name: 'Sun', rot: [-45, -30, 0], pos: [0, 3, 0] }); Object.assign(D.P.doc.world, { background: 'hdri', exposure: 0.22, glow: false, hdri: { key: 'lib:studio', energy: 1 } }); D.markDirty(); await V.settleShapes(); d.VP.select([n.id]); V.setViewState({ pos: [0.7, 1.1, 2.6], target: [0, 0.8, 0], ortho: false, shading: 'material' }); }"""); pg.wait_for_timeout(2500)
+    pg.evaluate("document.querySelector('[data-doc=inflatables]').scrollIntoView()"); shot('inflate-box.jpg'); pg.evaluate("import('./js/inflate.js').then(I => I.setInflatables(false))"); pg.evaluate("window.__diffuser.P.dirty=false"); pg.goto(URL); pg.wait_for_timeout(1500)
     # start window
     pg.evaluate('() => { window.__diffuser.showStart(); }'); shot('start.jpg', wait=600)
     pg.keyboard.press('Escape')

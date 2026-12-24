@@ -150,7 +150,7 @@ export function updateBooleans(contentOf, { force = false } = {}) {
   if (t0) { last = performance.now(); cost = last - t0; } return out;
 }
 /** a mesh the exporters can't describe as a Godot primitive */
-export const customShape = (n) => isText(n) || !!n?.props.booleans?.length;
+export const customShape = (n) => isText(n) || !!n?.props.booleans?.length || (n?.type === 'MeshInstance3D' && !!n.props.inflate?.enabled);
 /** Wavefront OBJ of a node's own shape: Godot imports it as a Mesh, so materials, cloth and scripts keep working on it */
 export function shapeOBJ(content, name) {
   const o = meshesIn(content)[0]; if (!o) return null; const g = o.geometry, p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv; const f = (v) => +v.toFixed(6); const L = [`o ${name}`];
