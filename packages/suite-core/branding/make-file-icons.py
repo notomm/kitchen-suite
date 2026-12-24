@@ -24,6 +24,7 @@ TYPES = {
     'pan':     ('pan',      '#5ebf56', '#0d2a12', 'pan/icon.svg'),
     'spat':    ('spatula',  '#bfa226', '#2a0e12', 'spatula/icon.svg'),
     'dfsr':    ('diffuser', '#b257bc', '#280a2b', 'diffuser/icon.svg'),
+    'recp':    ('recipe',   '#bf5670', '#300a15', 'recipe/icon.svg'),
     'uitheme': ('kitchen',  '#5665bf', '#0d112b', 'kitchen-k-logo.svg'),
 }
 
