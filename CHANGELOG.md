@@ -9,6 +9,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 ## [Unreleased]
 
 ### Added
+- **Whisk: Retro low-poly kit** (add-on, off by default): 108 textures (CC0 photos shrunk to a small dithered palette) and 158 prefabs for early-2000s console-style towns.
+- **Whisk: High-poly modular kit** (add-on, off by default): 89 textures (mostly CC0 photos at 512 px) and 158 prefabs (leafy oak, ash, birch-like and pine trees among them) for modern realistic buildings.
+- **Whisk: historic city set** in both style kits: arcades, columns, palazzo windows, church and tower parts, a fountain and stone paving; cast-iron fronts, stacking fire escapes, roof tanks.
+- **Whisk: cars** in both style kits: saloon, city cab, SUV and van, with 15 interchangeable *Car paint* textures that fit every body. High-poly about 10,000 triangles, low-poly about 2,200.
+- **Whisk: tower set** in both style kits: lobby, glass, slotted, plant, terrace and crown storeys plus a limestone tower, to stack into skyscrapers.
+- **Whisk: Lit materials** for the high-poly kit: tiling textures with normal, roughness, metallic, occlusion and glow maps worked out from the colours (no AI), in the Level Tester (Lit preview) and in the .glb, Godot and Unreal exports. The Godot and Unreal exports also hide the texture repeat with a world-space Voronoi scrambler.
+- **Whisk: contact shadows** under the cars, trees and props of both style kits: a soft patch of 2 triangles, a normal part you can move or delete. Lit materials leave it out.
+- **Whisk: This piece stands on the ground** (bake panel): upper floors no longer get a dark line at the bottom. Kit pieces are guessed from your levels.
+- **Whisk: AO looks**: Pixel bands, Retro vertex shading or Realistic smooth. Whisk asks before baking a piece that uses a style kit; the export windows have the choice too.
 - **Diffuser: Custom viewport quality.** Rendering ▸ Viewport ▸ Custom sets the Rendered view's resolution, bounces, glass bounces, where it stops refining, when it denoises and the resolution while moving; Diffuser keeps them for every project.
 - **Diffuser: cloth and hair simulations (experimental).** Any mesh can be cloth (pinned edge or corners, wind, landing on colliders and the floor) and any mesh or imported model can grow simulated hair. Godot gets them live (a SoftBody3D, and a strand script running Diffuser's solver); Blender, Unreal, Houdini and glTF get the exact motion as shape keys. A Plane now has Subdivide width / depth, like Godot's.
 - **Diffuser: wind for cloth and hair** (Add ▸ Forces and colliders ▸ Wind3D): blows along its arrow, everywhere or inside a box, with gusts. Godot gets an Area3D with wind; other engines get it baked into the motion.
@@ -79,6 +88,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - Manuals: new Report a bug chapter, fresh screenshots, PDFs printed again.
 
 ### Fixed
+- **Whisk: Level Tester** no longer copies whole textures for every cell, so levels with large textures open (they could fail with “Invalid string length”) and the others open faster.
 - **Diffuser: black rectangles in denoised path-traced renders.** One broken sample (common in glass and liquids) made the AI denoiser blank a whole tile; bad pixels are now repaired before denoising, and the GPU denoiser ignores them too.
 - **Diffuser: Rendered view stopped (no grid, no update) when hair was added**, and showed no clouds; hair and cloth are now traced (drawn over the picture while playing) and clouds show as the traced sky, also in path-traced and LuxCore renders.
 - **Diffuser: orthographic views.** Zooming moved only the simulations in Rendered shading, because the path tracer always used a perspective camera; and a sky, HDRI or clouds showed as a small box on a black background. Both now draw the same view, in every shading and in LuxCore. Orbiting out of a front, side or top view goes back to perspective.

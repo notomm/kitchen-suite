@@ -8,7 +8,7 @@ import { buildFaces, newell, faceUV, faceShade, partMatrix, SHAPES } from './geo
 import { TEX, texOrDefault } from './textures.js';
 import { faceMaterial, unwrapPart, vertexAtlasXY, PAINT } from './bake.js';
 import { prefabById } from './prefabs.js';
-import { ASSETS } from './assets.js';
+import { assetOf, isKitAsset } from './assets.js';
 import * as ME from './meshedit.js';
 import { makeFxMaterial, shaderById, tickTime, effectiveShader, makeMaskViewMaterial, capShader, capPart } from './fx.js';
 
@@ -29,7 +29,7 @@ const FRAME_HOOKS = new Set(); export const onFrame = (f) => { FRAME_HOOKS.add(f
 
 // ---------- materials: texture + vertex-colour face shading + HSV + paint overlay ----------
 function makeMat(te, part) {
-  const m = new THREE.MeshBasicMaterial({ map: te.tex, vertexColors: true, side: THREE.FrontSide }); if (te.hasAlpha) { m.alphaTest = 0.5; m.side = THREE.DoubleSide; } // transparent pixels = cut out (pixel art)
+  const m = new THREE.MeshBasicMaterial({ map: te.tex, vertexColors: true, side: THREE.FrontSide }); if (te.blend) { m.transparent = true; m.depthWrite = false; } else if (te.hasAlpha) { m.alphaTest = 0.5; m.side = THREE.DoubleSide; } // transparent pixels = cut out (pixel art)
   m.userData.u = { uHSV: { value: new THREE.Vector3(0, 0, 0) }, uPaint: { value: null }, uHasPaint: { value: 0 } };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, m.userData.u);
@@ -60,11 +60,11 @@ function paintEntry(part, uw, create) {
 }
 
 function buildMeshPartMesh(part) { // imported .glb mesh: its own texture, no extra face shading (it is usually already baked)
-  const a = ASSETS.get(part.p.asset); const faces = buildFaces('mesh', part.p); const pos = [], nor = [], uv = [], col = [], fidx = [];
+  const a = assetOf(part); const faces = buildFaces('mesh', part.p, a); const pos = [], nor = [], uv = [], col = [], fidx = [];
   faces.forEach((f, fi) => { const n = newell(f.v).normalize(); for (let k = 0; k < 3; k++) { pos.push(f.v[k].x, f.v[k].y, f.v[k].z); nor.push(n.x, n.y, n.z); uv.push(...f.uvs[k]); col.push(1, 1, 1); fidx.push(fi); } });
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute('uv1', new THREE.Float32BufferAttribute(new Float32Array(uv.length), 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  geo.userData.faceOfVertex = fidx; geo.computeBoundingSphere(); const mat = makeMat({ tex: a ? a.tex : null }, part); mat.side = THREE.DoubleSide;
+  geo.userData.faceOfVertex = fidx; geo.computeBoundingSphere(); const mat = makeMat({ tex: a ? a.tex : null, hasAlpha: a && a.hasAlpha }, part); mat.side = THREE.DoubleSide;
   const mesh = new THREE.Mesh(geo, [mat]); geo.addGroup(0, pos.length / 3, 0); mesh.matrixAutoUpdate = false; mesh.matrix.copy(partMatrix(part)); mesh.userData.partId = part.id; mesh.userData.uw = null; return mesh;
 }
 export function buildPartMesh(part, forThumb = false) {
@@ -319,7 +319,7 @@ export function ungroupSelection() { const parts = selectedParts(); if (!parts.l
   for (const gid of Object.keys(ED.piece.groups)) if (!ED.piece.parts.some(p => p.group === gid)) delete ED.piece.groups[gid]; emit('changed'); emit('selection'); }
 export function applyShader(shId, ids) { pushUndo(); for (const id of ids) { const p = partById(id); if (!p || p.shape === 'mesh') continue; if (shId) p.mat.shader = shId; else delete p.mat.shader; rebuildPart(p); } emit('changed'); emit('selection'); }
 export function refreshShader(shId) { if (!ED.piece) return; for (const p of ED.piece.parts) if (!shId || (effectiveShader(p) || {}).id === shId || (capShader(p) || {}).id === shId) rebuildPart(p); }
-export function applyTexture(texId, ids, slot = 'main') { pushUndo(); for (const id of ids) { const p = partById(id); if (!p || p.shape === 'mesh') continue; if (slot === 'cap') p.cap = texId; else p.mat.tex = texId; rebuildPart(p); } emit('changed'); emit('selection'); }
+export function applyTexture(texId, ids, slot = 'main') { pushUndo(); for (const id of ids) { const p = partById(id); if (!p || (p.shape === 'mesh' && (slot === 'cap' || !isKitAsset(p)))) continue; if (TEX[texId]?.category === 'Car paint' && isKitAsset(p) && p.name !== 'car paint') continue; if (slot === 'cap') p.cap = texId; else p.mat.tex = texId; rebuildPart(p); } emit('changed'); emit('selection'); }
 // prefab -> local parts relative to an anchor (used by "save selection as prefab")
 export function selectionAsPrefabParts() { const parts = selectedParts(); if (!parts.length) return null; const b = new THREE.Box3(); parts.forEach(p => b.expandByObject(meshes.get(p.id)));
   const c = b.getCenter(new THREE.Vector3()); return parts.map(p => { const d = JSON.parse(JSON.stringify(p)); delete d.id; delete d.group; delete d.paint; d.pos = [p.pos[0] - c.x, p.pos[1] - b.min.y, p.pos[2] - c.z]; return d; }); }
@@ -413,7 +413,7 @@ export function setPaintMode(on) { if (on) ME.exit(); ED.paint = on; if (!on) pa
 let bakeObj = null;
 export function setBakePreview(mesh) {
   if (bakeObj) { scene.remove(bakeObj); bakeObj = null; } ED.bakePreview = mesh;
-  if (mesh) { const m = mesh.clone(); m.material = new THREE.MeshBasicMaterial({ map: mesh.material.map.clone() }); m.material.map.colorSpace = THREE.NoColorSpace; m.material.map.needsUpdate = true; bakeObj = m; scene.add(m); }
+  if (mesh) { const m = mesh.clone(); const raw = (x) => { const y = new THREE.MeshBasicMaterial({ map: x.map.clone(), alphaTest: x.alphaTest, side: x.side, transparent: x.transparent, depthWrite: x.depthWrite }); y.map.colorSpace = THREE.NoColorSpace; y.map.needsUpdate = true; return y; }; m.material = Array.isArray(mesh.material) ? mesh.material.map(raw) : raw(mesh.material); bakeObj = m; scene.add(m); }
   root.visible = !mesh; for (const h of helpers.values()) h.visible = !mesh; if (mesh) tctl.detach(); else attachGizmo(); emit('bakepreview', !!mesh);
 }
 // ---------- thumbnails ----------

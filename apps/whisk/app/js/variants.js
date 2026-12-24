@@ -49,7 +49,7 @@ const widthOf = (pf) => { const b = pfBox(pf); return b.max.x - b.min.x; };
 
 export function makeVariants(base, { count = 6, rules, seed = 1 }) {
   const rnd = mulberry(seed * 7919 + 17); const pick = (a) => a[Math.floor(rnd() * a.length)]; const on = RULES.map(r => r[0]).filter(k => rules[k]); const out = []; const seen = new Set();
-  const winPf = allPrefabs().filter(p => p.cat === 'Windows'); const has = (id) => !!TEX[id];
+  const winPf = allPrefabs().filter(p => p.cat === 'Windows' && !p.kit); const has = (id) => !!TEX[id];
   for (let n = 0, guard = 0; n < count && guard < count * 6; guard++) {
     const v = JSON.parse(JSON.stringify(base)); v.id = uid(); v.groups = v.groups || {}; const ids = {}; v.parts.forEach(p => { const o = p.group; p.id = uid(); if (o) { ids[o] = ids[o] || uid(); p.group = ids[o]; } });
     const g2 = {}; for (const [k, g] of Object.entries(v.groups)) g2[ids[k] || uid()] = g; v.groups = g2; delete v.thumb;

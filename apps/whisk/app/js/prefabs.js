@@ -5,9 +5,9 @@
 import { SHAPES } from './geom.js';
 import { store } from './store.js';
 
-const P = (shape, p, pos, tex, o = {}) => ({ shape, p: { ...SHAPES[shape].params, ...p }, pos, rot: o.rot || [0, 0, 0], mat: { tex, h: 0, s: 0, v: 0, map: o.map || 'auto' },
+export const P = (shape, p, pos, tex, o = {}) => ({ shape, p: { ...SHAPES[shape].params, ...p }, pos, rot: o.rot || [0, 0, 0], mat: { tex, h: 0, s: 0, v: 0, map: o.map || 'auto' },
   cap: o.cap || null, name: o.name || shape, tags: o.tags || [] });
-const row = (n, w, fn) => Array.from({ length: n }, (_, i) => fn(-w / 2 + w * (i + 0.5) / n, i));
+export const row = (n, w, fn) => Array.from({ length: n }, (_, i) => fn(-w / 2 + w * (i + 0.5) / n, i));
 
 function winArch(glass, w = 1.0, h = 1.5, pointed = 0) {
   return [P('box', { w: w + 0.45, h: 0.12, d: 0.24, top: 0.03 }, [0, 0, 0.12], 'stone_l', { name: 'sill', tags: ['sill'] }),
@@ -100,12 +100,12 @@ export const BUILTIN_PREFABS = [
   { id: 'bench', cat: 'Props', name: 'Bench', parts: [P('box', { w: 1.5, h: 0.1, d: 0.5 }, [0, 0.45, 0], 'wood'), P('box', { w: 1.5, h: 0.4, d: 0.08 }, [0, 0.55, -0.24], 'wood'),
       P('box', { w: 0.12, h: 0.7, d: 0.56 }, [-0.72, 0, 0], 'paint_blue'), P('box', { w: 0.12, h: 0.7, d: 0.56 }, [0.72, 0, 0], 'paint_blue')] },
 ];
-export const PREFAB_CATS = ['Windows', 'Sills & trims', 'Doors', 'Facade', 'Roof parts', 'Bodies (4x4 m)', 'Grid tiles (2 m)', 'Props', 'My prefabs'];
+export const PREFAB_CATS = ['Windows', 'Sills & trims', 'Doors', 'Facade', 'Roof parts', 'Bodies (4x4 m)', 'Towers (16 m)', 'Grid tiles (2 m)', 'Cars', 'Props', 'My prefabs'];
 export let USER_PREFABS = [];
 export async function loadUserPrefabs() { USER_PREFABS = await store.listUserPrefabs(); }
 export async function saveUserPrefab(name, parts) {
   const id = 'up_' + Date.now().toString(36); USER_PREFABS.push({ id, cat: 'My prefabs', name, parts, user: true }); await store.saveUserPrefabs(USER_PREFABS); return id; }
 export async function deleteUserPrefab(id) { USER_PREFABS = USER_PREFABS.filter(p => p.id !== id); await store.saveUserPrefabs(USER_PREFABS); }
-export const PLUGIN_PREFABS = [];
-export const allPrefabs = () => [...BUILTIN_PREFABS, ...PLUGIN_PREFABS, ...USER_PREFABS];
+export const PLUGIN_PREFABS = [], KIT_PREFABS = []; // KIT_PREFABS: the style kits that are switched on (kits.js)
+export const allPrefabs = () => [...BUILTIN_PREFABS, ...KIT_PREFABS, ...PLUGIN_PREFABS, ...USER_PREFABS];
 export const prefabById = (id) => allPrefabs().find(p => p.id === id);

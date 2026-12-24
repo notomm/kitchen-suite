@@ -33,6 +33,9 @@ All bundled parts are compatible with GPL-3.0. "Separate program" means it is ru
 | IconPark (ByteDance) | Pan | Apache-2.0 | ✓ | |
 | Inter, Space Grotesk, JetBrains Mono, Silkscreen, Press Start 2P, VT323 | all | SIL OFL 1.1 | ✓ (aggregate) | Fonts stay OFL as separate files; never merge them into code |
 | Poly Haven HDRIs | Diffuser | CC0 | ✓ | |
+| Car models made with @adatechnology/game-vehicles and game-vehicles-fleet | Whisk (style kits) | MIT | ✓ | notice in `apps/whisk/app/assets/kits/CREDITS.txt` |
+| Trees grown with EZ-Tree (@dgreenheck/ez-tree), its leaf and bark pictures | Whisk (High-poly kit) | MIT | ✓ | notice in `apps/whisk/app/assets/kits/CREDITS.txt`; bark from Poly Haven and TextureCan |
+| Poly Haven and ambientCG photo textures | Whisk (style kits) | CC0 | ✓ | sources and authors in `apps/whisk/app/assets/kits/CREDITS.txt` |
 | MakeHuman base mesh and targets | Spatula (Add-ons) | CC0 | ✓ | |
 | Whisk textures, mascots, example files, icons of the programs | all | own work | ✓ | GPL; logos also under TRADEMARKS.md |
 

@@ -57,9 +57,9 @@ function boxFaces(w, h, d, x = 0, y = 0, z = 0) {
 export const MESH_SOURCE = { get: null };
 // shapes added by plugins: id -> build(params) returning [{ v: [[x,y,z], ...], role }] (counter-clockwise seen from outside, metres)
 export const CUSTOM_SHAPES = {};
-export function buildFaces(shape, p) {
+export function buildFaces(shape, p, skin = null) {
   if (shape === 'poly') return p.faces.map(f => ({ v: f.v.map(a => V(a[0], a[1], a[2])), role: f.r || 'side', thin: !!f.th, map: f.m || null, hid: !!f.h }));
-  if (shape === 'mesh') { const a = MESH_SOURCE.get && MESH_SOURCE.get(p.asset); if (!a) return []; const out = []; const P = a.pos, U = a.uv, I = a.idx;
+  if (shape === 'mesh') { const a = MESH_SOURCE.get && MESH_SOURCE.get(p.asset); if (!a) return []; const out = []; const P = a.pos, U = (skin || a).uv, I = a.idx;
     for (let k = 0; k < I.length; k += 3) { const t = [I[k], I[k + 1], I[k + 2]]; out.push({ v: t.map(i => V(P[i * 3] * p.scale, P[i * 3 + 1] * p.scale, P[i * 3 + 2] * p.scale)), uvs: t.map(i => [U[i * 2], U[i * 2 + 1]]), role: 'side', thin: false, mesh: true }); }
     return out.filter(f => newell(f.v).length() > 1e-9); }
   if (CUSTOM_SHAPES[shape]) { let fs = []; try { fs = CUSTOM_SHAPES[shape](p) || []; } catch (e) { console.error(e); } return fs.map((f, i) => ({ v: f.v.map(a => V(a[0], a[1], a[2])), role: f.role || 'side', solid: f.solid ?? 0, ...(f.map ? { map: f.map } : {}) })); }

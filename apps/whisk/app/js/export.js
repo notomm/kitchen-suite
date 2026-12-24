@@ -9,12 +9,13 @@
 //   flat   : (obj) everything baked into the atlas, static
 import * as THREE from '../vendor/three.module.js';
 import { GLTFExporter } from '../vendor/addons/GLTFExporter.js';
-import { bakePiece } from './bake.js';
+import { bakePiece, blendMat } from './bake.js';
 import { partMatrix } from './geom.js';
 import { register as registerTex, TEX, texOrDefault } from './textures.js';
 import { shaderById, effectiveShader, capShader, capPart, shaderCode, convertible, bakeShaderFrame, resolveRef, PRESETS, presetDefaults, guessBindings, graphBindings } from './fx.js';
 import { mainAnim, animatedParts, animGdshader, injectAnim, atlasAnimShader, threeClip } from './anim.js';
 import { ctx as edCtx } from './editor.js';
+import { litMesh, godotTileShader, unrealCode } from './kits/pbr.js';
 
 export const safeName = (s) => (s || 'piece').replace(/[^A-Za-z0-9_\-]+/g, '_').replace(/^_+|_+$/g, '') || 'piece';
 function exportTex(canvas, flipY = true) { const t = new THREE.CanvasTexture(canvas); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace; t.flipY = flipY;
@@ -28,10 +29,11 @@ function bakeFxTexture(sh, part) { const r = edCtx().renderer; if (!r) return nu
 export const XO = { bake: null };
 export async function bakeForExport(piece, settings, progress, target = 'gltf') {
   if (XO.bake) settings = { ...settings, ...XO.bake }; const flat = target === 'flat' || !!settings.bakeMaterials;
+  if (settings.lit && !flat) return { lit: true, piece, anim: null, groups: [], baked: [], target }; // tiling materials with maps: nothing to bake
   const anim = target === 'godot' || target === 'gltf' ? mainAnim(piece) : null; const animIds = anim ? animatedParts(anim) : new Set(); const bakedTex = new Map(); const baked = [];
   for (const p of piece.parts) { const sh = effectiveShader(p); if (!sh) continue;
     if (flat || (target !== 'godot' && !convertible(sh))) { const id = bakeFxTexture(sh, p); if (id) { bakedTex.set(p.id, id); baked.push(sh.name); } } }
-  const res = await bakePiece(piece, settings, progress, { fx: flat ? 'none' : 'live', split: animIds.size ? animIds : null, bakedTex });
+  const res = await bakePiece(piece, settings, progress, { noBlend: target === 'flat', fx: flat ? 'none' : 'live', split: animIds.size ? animIds : null, bakedTex });
   res.piece = piece; res.anim = anim; res.baked = [...new Set(baked)]; res.target = target; return res;
 }
 
@@ -40,6 +42,7 @@ function atlasMat(res, name, opts) {
   let mat;
   if (opts.unlit) mat = new THREE.MeshBasicMaterial({ map: exportTex(res.atlas), name });                 // KHR_materials_unlit -> Godot "Unshaded"
   else { mat = new THREE.MeshStandardMaterial({ map: exportTex(res.atlas), roughness: 1, metalness: 0, name }); if (res.emis) { mat.emissiveMap = exportTex(res.emis); mat.emissive = new THREE.Color(1, 1, 1); } }
+  if (res.smooth) for (const t of [mat.map, mat.emissiveMap]) if (t) t.magFilter = t.minFilter = THREE.LinearFilter; // smooth AO looks are not pixel art
   if (res.hasAlpha) { mat.alphaTest = 0.5; mat.side = THREE.DoubleSide; } // glTF alphaMode MASK -> Godot alpha scissor
   return mat;
 }
@@ -55,16 +58,18 @@ function fxMat(sh, part, name, res) {
 }
 // geometry with only some groups (and optionally moved by a matrix)
 function subGeometry(geo, groups, M = null) { const out = new THREE.BufferGeometry(); const names = Object.keys(geo.attributes); const data = {}; names.forEach(n => data[n] = []); const ng = []; let at = 0;
-  for (const gr of groups) { for (const n of names) { const a = geo.attributes[n]; data[n].push(...a.array.slice(gr.start * a.itemSize, (gr.start + gr.count) * a.itemSize)); } ng.push({ start: at, count: gr.count, mat: gr.mat }); at += gr.count; }
+  for (const gr of groups) { for (const n of names) { const a = geo.attributes[n]; for (const x of a.array.slice(gr.start * a.itemSize, (gr.start + gr.count) * a.itemSize)) data[n].push(x); } ng.push({ start: at, count: gr.count, mat: gr.mat }); at += gr.count; }
   for (const n of names) out.setAttribute(n, new THREE.Float32BufferAttribute(data[n], geo.attributes[n].itemSize));
   if (M) { out.applyMatrix4(M); } if (ng.length > 1) ng.forEach((g, i) => out.addGroup(g.start, g.count, i)); return { geo: out, mats: ng.map(g => g.mat) }; }
 
 // baked piece -> Object3D. opts.mode 'single' (one mesh, one surface per material: MeshLibrary) | 'nodes' (animated parts are child nodes + clip)
 // returns the object; object.whisk = { clip, surfaces: [{ name, kind, part, shader }] }
 export function exportMesh(res, name, opts = {}) {
+  if (res.lit) { const m = litMesh(res.piece, name, false); res.geometry = m.geometry; res.stats = m.stats; return m; }
   const piece = res.piece; const groups = res.groups && res.groups.length ? res.groups : [{ key: 'static', kind: 'static', start: 0, count: res.geometry.attributes.position.count }];
   const base = atlasMat(res, name + '_mat', opts); const surfaces = []; const fxCache = new Map(); const nodes = opts.mode === 'nodes' && res.anim;
   for (const gr of groups) { let part = gr.partId && piece ? piece.parts.find(p => p.id === gr.partId) : null; const sh = part && gr.kind === 'fx' ? (gr.sub === 'cap' ? capShader(part) : effectiveShader(part)) : null; if (part && gr.sub === 'cap') part = capPart(part);
+    if (gr.tex) { gr.mat = blendMat(gr.tex); continue; }
     if (gr.kind === 'static' || !part) { gr.mat = base; continue; }
     if (gr.kind === 'anim') { if (nodes) { gr.mat = base; continue; } const nm = `whisk_anim__${safeName(name)}__${safeName(part.name || part.id)}_${part.id.slice(-4)}`; const m = base.clone(); m.name = nm; gr.mat = m; surfaces.push({ name: nm, kind: 'anim', part }); continue; }
     const animated = res.anim && animatedParts(res.anim).has(part.id) && !nodes; const nm = animated ? `whisk_fxa__${safeName(name)}__${safeName(part.name || part.id)}_${part.id.slice(-4)}${gr.sub ? '_' + gr.sub : ''}` : `whisk_fx__${fxKey(sh, part)}`;
@@ -94,6 +99,8 @@ export async function exportLibraryGLB(col, opts, progress) {
   for (let i = 0; i < pieces.length; i++) { const p = pieces[i]; let nm = safeName(p.name); while (used.has(nm)) nm += '_'; used.add(nm);
     const res = await bakeForExport(p, { ...col.bake, ...(p.bake || {}) }, (f) => progress((i + f) / pieces.length, p.name), 'godot'); const m = exportMesh(res, nm, { ...opts, mode: 'single' }); sc.add(m);
     for (const s of m.whisk.surfaces) { if (SURF[s.name]) continue;
+      if (s.kind === 'pbr') { const r = s.recipe, file = `shaders/whisk_lit${r.leaf ? '_leaf' : r.cut ? '_cut' : ''}.gdshader`; addFile(file, godotTileShader(r.cut, r.leaf)); for (const [f, c] of Object.entries(r.files)) if (!texFiles.has('textures/' + f)) texFiles.set('textures/' + f, c);
+        SURF[s.name] = { shader: file, textures: Object.fromEntries([['albedo_tex', r.albedo], ['normal_tex', r.normal], ['orm_tex', r.orm], ['emission_tex', r.emission]].filter(x => x[1]).map(([u, f]) => [u, 'textures/' + f])), values: { cell_size: r.cell, variation: r.vary * 0.34, ...(r.panes ? { pane_grid: r.panes } : {}) }, atlas: false }; continue; }
       if (s.kind === 'anim') { const file = `shaders/${s.name}.gdshader`; addFile(file, atlasAnimShader(res.anim, s.part, opts.unlit)); SURF[s.name] = { shader: file, textures: {}, atlas: true }; continue; }
       let code = shaderCode(s.shader, { unlit: opts.unlit }); if (s.animated) code = injectAnim(code, animGdshader(res.anim, s.part));
       const file = `shaders/${s.animated ? s.name : safeName(s.shader.name) + '_' + safeName(s.shader.id).slice(-5)}.gdshader`; addFile(file, code);
@@ -106,7 +113,7 @@ export async function exportLibraryGLB(col, opts, progress) {
 const gdStr = (s) => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
 export function godotScript(libName, collision, surfaces = {}) {
   const n = safeName(libName); const keys = Object.keys(surfaces);
-  const dict = keys.length ? '{\n' + keys.map(k => { const s = surfaces[k]; return `\t${gdStr(k)}: {"shader": ${gdStr(s.shader)}, "textures": {${Object.entries(s.textures).map(([u, f]) => `${gdStr(u)}: ${gdStr(f)}`).join(', ')}}, "atlas": ${s.atlas ? 'true' : 'false'}},`; }).join('\n') + '\n}' : '{}';
+  const dict = keys.length ? '{\n' + keys.map(k => { const s = surfaces[k]; return `\t${gdStr(k)}: {"shader": ${gdStr(s.shader)}, "textures": {${Object.entries(s.textures).map(([u, f]) => `${gdStr(u)}: ${gdStr(f)}`).join(', ')}}, "values": {${Object.entries(s.values || {}).map(([u, v]) => `${gdStr(u)}: ${Array.isArray(v) ? `Vector2(${v.join(', ')})` : Number(v).toFixed(3)}`).join(', ')}}, "atlas": ${s.atlas ? 'true' : 'false'}},`; }).join('\n') + '\n}' : '{}';
   return `@tool
 extends EditorScript
 # Whisk -> Godot 4 MeshLibrary.
@@ -132,12 +139,29 @@ func _whisk_material(src: Material, info: Dictionary, base: String) -> Material:
 		var t = load(base.path_join(tex[u]))
 		if t != null:
 			sm.set_shader_parameter(u, t)
+	for u in info["values"]:
+		sm.set_shader_parameter(u, info["values"][u])
 	var bm := src as BaseMaterial3D
 	if info["atlas"] and bm != null:
 		sm.set_shader_parameter("albedo_tex", bm.albedo_texture)
 		if bm.emission_enabled:
 			sm.set_shader_parameter("emission_tex", bm.emission_texture)
 	return sm
+
+# Godot's importer makes simpler meshes for the distance (LODs) and throws leaf cards away in them: trees keep their full mesh
+func _whisk_mesh(src: ArrayMesh) -> ArrayMesh:
+	var leafy := false
+	for s in src.get_surface_count():
+		var m := src.surface_get_material(s)
+		if m != null and SURFACES.has(m.resource_name) and SURFACES[m.resource_name].get("shader", "").ends_with("_leaf.gdshader"):
+			leafy = true
+	if not leafy:
+		return src.duplicate() as ArrayMesh
+	var out := ArrayMesh.new()
+	for s in src.get_surface_count():
+		out.add_surface_from_arrays(src.surface_get_primitive_type(s), src.surface_get_arrays(s))
+		out.surface_set_material(s, src.surface_get_material(s))
+	return out
 
 func _run() -> void:
 	var packed: PackedScene = load(SOURCE)
@@ -153,7 +177,7 @@ func _run() -> void:
 		var mi := node as MeshInstance3D
 		var mesh: Mesh = mi.mesh
 		if mi.mesh is ArrayMesh and not SURFACES.is_empty():
-			var am := (mi.mesh as ArrayMesh).duplicate() as ArrayMesh
+			var am := _whisk_mesh(mi.mesh as ArrayMesh)
 			for s in am.get_surface_count():
 				var m := am.surface_get_material(s)
 				if m != null and SURFACES.has(m.resource_name):
@@ -199,13 +223,14 @@ export async function exportUnreal(pieces, col, opts, progress, folder = '') {
   for (let i = 0; i < pieces.length; i++) { const p = pieces[i]; let nm = safeName(p.name); while (used.has(nm)) nm += '_'; used.add(nm);
     const res = await bakeForExport(p, { ...col.bake, ...(p.bake || {}) }, (f) => progress((i + f) / pieces.length, p.name), 'unreal'); res.baked.forEach(b => baked.add(b));
     const m = exportMesh(res, nm, { ...opts, mode: 'single' }); sc.add(m);
+    if (res.lit) { for (const { recipe: r } of m.whisk.surfaces) { if (mats.some(x => x.slot === r.name)) continue; for (const [f, c] of Object.entries(r.files)) texFiles.set(f, c); const { files: _, name: slot, ...rest } = r; mats.push({ slot, kind: 'lit', tex: r.albedo, ...rest }); } continue; }
     const atlasName = `${nm}_atlas.png`; texFiles.set(atlasName, res.atlas); let glowName = null; if (res.emis && !opts.unlit) { glowName = `${nm}_glow.png`; texFiles.set(glowName, res.emis); }
-    mats.push({ slot: nm + '_mat', kind: 'atlas', tex: atlasName, glow: glowName });
+    mats.push({ slot: nm + '_mat', kind: 'atlas', tex: atlasName, glow: glowName, ...(res.smooth ? { smooth: true } : {}) });
     for (const s of m.whisk.surfaces) { if (s.kind !== 'fx' || mats.some(x => x.slot === s.name)) continue; const bind = shaderBindings(s.shader); const refs = Object.values(bind);
       mats.push({ slot: s.name, kind: 'fx', preset: s.shader.preset, params: { ...presetDefaults(s.shader.preset), ...s.shader.params }, name: s.shader.name, tex: texFile(resolveRef(refs[0] || '@part', s.part), 'fx_'), tex2: refs[1] ? texFile(resolveRef(refs[1], s.part), 'fx_') : null }); } }
   files.push({ name: name + '.glb', data: await toGLB(sc) });
   for (const [nm, cv] of texFiles) files.push({ name: nm, data: await pngBlob(cv) });
-  files.push({ name: 'whisk_unreal.json', data: JSON.stringify({ name, unlit: !!opts.unlit, materials: mats }, null, 1) });
+  files.push({ name: 'whisk_unreal.json', data: JSON.stringify({ name, unlit: !!opts.unlit && !mats.some(x => x.kind === 'lit'), materials: mats, ...(mats.some(x => x.kind === 'lit') ? { code: unrealCode() } : {}) }, null, 1) });
   files.push({ name: 'whisk_unreal_import.py', data: unrealScript(name, folder) });
   files.push({ name: 'README_UNREAL.txt', data: unrealReadme(name, [...baked]) });
   return { files, baked: [...baked] };
@@ -217,6 +242,7 @@ const unrealReadme = (name, baked) => `Whisk -> Unreal Engine 5 - ${name}
    It imports ${name}.glb into /Game/Whisk/${name}, imports the textures with pixel-art settings (Nearest filter, no mipmaps)
    and builds one Unreal material per Whisk material:
    - the baked atlas (colours + pixel AO), unlit or lit like in Whisk
+   - lit materials (high-poly kit): tiling colour, normal, occlusion / roughness / metallic and glow maps, with the Voronoi scrambler as Custom nodes in world space
    - Whisk shader presets rebuilt with Unreal nodes: Scroll -> panner, Spritesheet -> flipbook maths, Glow flow / Pulse / Flicker / Colour cycle -> emissive maths, Hologram -> additive material
 3. Drag the static meshes from /Game/Whisk/${name} into your level.
 ${baked.length ? `\nBaked (Unreal can't run these, they show their first frame): ${baked.join(', ')}\n` : ''}
@@ -253,7 +279,8 @@ def import_file(filename, dest):
 
 
 TEXTURES = {}
-def texture(filename):
+SMOOTH = {f for m in SPEC["materials"] if m.get("smooth") for f in (m["tex"], m["glow"])}  # smooth AO looks: bilinear
+def texture(filename, data=None):
     if not filename:
         return None
     if filename in TEXTURES:
@@ -261,7 +288,15 @@ def texture(filename):
     paths = import_file(filename, DEST + "/Textures")
     tex = EAL.load_asset(paths[0]) if paths else None
     if tex:
-        tex.set_editor_property("filter", unreal.TextureFilter.TF_NEAREST)
+        if data:  # maps of a lit material: mipmaps and smooth filtering; normal and orm maps are plain numbers, not colours
+            if data != "color":
+                tex.set_editor_property("srgb", False)
+                tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_NORMALMAP if data == "normal" else unreal.TextureCompressionSettings.TC_MASKS)
+                tex.set_editor_property("flip_green_channel", data == "normal")
+            EAL.save_loaded_asset(tex)
+            TEXTURES[filename] = tex
+            return tex
+        tex.set_editor_property("filter", unreal.TextureFilter.TF_BILINEAR if filename in SMOOTH else unreal.TextureFilter.TF_NEAREST)
         tex.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS)
         tex.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_PIXELS2D)
         EAL.save_loaded_asset(tex)
@@ -315,8 +350,82 @@ def f(v):
     return "%.6f" % float(v)
 
 
+def build_lit(mat, m):
+    P = unreal.MaterialProperty
+    F1, F3, F4 = unreal.CustomMaterialOutputType.CMOT_FLOAT1, unreal.CustomMaterialOutputType.CMOT_FLOAT3, unreal.CustomMaterialOutputType.CMOT_FLOAT4
+    uv = node(mat, unreal.MaterialExpressionTextureCoordinate, -1500, 0)
+    wp = node(mat, unreal.MaterialExpressionWorldPosition, -1700, 300)
+    cell, w, uvs = float(m["cell"]), None, [uv]
+    if cell > 0:
+        size = node(mat, unreal.MaterialExpressionScalarParameter, -1700, 450)
+        size.set_editor_property("parameter_name", "CellSize")
+        size.set_editor_property("default_value", cell)
+        off = custom(mat, SPEC["code"]["cells"], ["P", "Cell"], F4, -1450, 300)
+        w = custom(mat, SPEC["code"]["weight"], ["P", "Cell"], F1, -1450, 500)
+        for n in (off, w):
+            MEL.connect_material_expressions(wp, "", n, "P"); MEL.connect_material_expressions(size, "", n, "Cell")
+        uvs = []
+        for part in ("xy", "zw"):
+            a = custom(mat, "return UV + O.%s;" % part, ["UV", "O"], unreal.CustomMaterialOutputType.CMOT_FLOAT2, -1150, 0 if part == "xy" else 150)
+            MEL.connect_material_expressions(uv, "", a, "UV"); MEL.connect_material_expressions(off, "", a, "O")
+            uvs.append(a)
+    if m.get("panes"):  # curtain wall: every floor shifted by whole panes
+        a = custom(mat, SPEC["code"]["panes"].replace("N)", "float2(%d, %d))" % tuple(m["panes"])), ["UV", "P"], unreal.CustomMaterialOutputType.CMOT_FLOAT2, -1150, 0)
+        MEL.connect_material_expressions(uv, "", a, "UV"); MEL.connect_material_expressions(node(mat, unreal.MaterialExpressionObjectPositionWS, -1700, 600), "", a, "P")
+        uvs = [a]
+    ddx, ddy = node(mat, unreal.MaterialExpressionDDX, -1150, 600), node(mat, unreal.MaterialExpressionDDY, -1150, 700)
+    MEL.connect_material_expressions(uv, "", ddx, ""); MEL.connect_material_expressions(uv, "", ddy, "")
+
+    def tap(filename, data, y):
+        tex, taps = texture(filename, data), []
+        for i, c in enumerate(uvs):
+            s = sample(mat, tex, -800, y + i * 120, c)
+            s.set_editor_property("sampler_type", {"color": unreal.MaterialSamplerType.SAMPLERTYPE_COLOR, "normal": unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL, "orm": unreal.MaterialSamplerType.SAMPLERTYPE_MASKS}[data])
+            if w is not None or m.get("panes"):  # the shifted UVs jump at cell borders: use the slope of the plain UVs, or thin lines show up
+                s.set_editor_property("mip_value_mode", unreal.TextureMipValueMode.TMVM_DERIVATIVE)
+                MEL.connect_material_expressions(ddx, "", s, "DDX(UVs)"); MEL.connect_material_expressions(ddy, "", s, "DDY(UVs)")
+            taps.append(s)
+        if w is None:
+            return taps[0], "RGB"
+        l = node(mat, unreal.MaterialExpressionLinearInterpolate, -450, y)
+        MEL.connect_material_expressions(taps[1], "RGB", l, "A"); MEL.connect_material_expressions(taps[0], "RGB", l, "B"); MEL.connect_material_expressions(w, "", l, "Alpha")
+        return l, ""
+
+    col, col_pin = tap(m["albedo"], "color", -300)
+    orm, orm_pin = tap(m["orm"], "orm", 300)
+    nor, nor_pin = tap(m["normal"], "normal", 0)
+    MEL.connect_material_property(nor, nor_pin, P.MP_NORMAL)
+    v = None
+    if m["vary"]:
+        v = custom(mat, SPEC["code"]["vary"], ["P"], F1, -450, 800)
+        MEL.connect_material_expressions(wp, "", v, "P")
+    c = custom(mat, "return C * (1.0 + V * 0.34);" if v else "return C;", ["C"] + (["V"] if v else []), F3, -150, -300)
+    MEL.connect_material_expressions(col, col_pin, c, "C")
+    MEL.connect_material_property(c, "", P.MP_BASE_COLOR)
+    for i, (code, prop) in enumerate((("return M.r;", P.MP_AMBIENT_OCCLUSION), ("return clamp(M.g + V * 0.17, 0.04, 1.0);" if v else "return M.g;", P.MP_ROUGHNESS), ("return M.b;", P.MP_METALLIC))):
+        use_v = v is not None and i == 1
+        s = custom(mat, code, ["M"] + (["V"] if use_v else []), F1, -150, 200 + i * 120)
+        MEL.connect_material_expressions(orm, orm_pin, s, "M")
+        if use_v:
+            MEL.connect_material_expressions(v, "", s, "V")
+        MEL.connect_material_property(s, "", prop)
+    if v is not None:
+        MEL.connect_material_expressions(v, "", c, "V")
+    if m["emission"]:
+        MEL.connect_material_property(sample(mat, texture(m["emission"], "color"), -450, 1000, uvs[0]), "RGB", P.MP_EMISSIVE_COLOR)
+    if m["cut"]:
+        mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED)
+        mat.set_editor_property("two_sided", not m.get("leaf"))
+        MEL.connect_material_property(sample(mat, texture(m["albedo"], "color"), -450, 1200, uv), "A", P.MP_OPACITY_MASK)
+    MEL.recompile_material(mat)
+    EAL.save_loaded_asset(mat)
+    return mat
+
+
 def build(m):
     mat = new_material(m["slot"])
+    if m["kind"] == "lit":
+        return build_lit(mat, m)
     if UNLIT:
         mat.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT)
     uv = node(mat, unreal.MaterialExpressionTextureCoordinate, -1100, 0)

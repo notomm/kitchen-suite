@@ -5,19 +5,21 @@ import * as THREE from '../vendor/three.module.js';
 import { store } from './store.js';
 
 export const TEX = {};          // id -> {id,name,category,tile,mode,builtin,scope, img(canvas), emis(canvas|null), data(ImageData), edata, tex(THREE.Texture), etex}
-export const CATEGORIES = ['Walls', 'Brick', 'Stone', 'Roofs', 'Ground', 'Wood', 'Metal & paint', 'Nature', 'Water', 'Windows & glass', 'Details', 'Signs & decals', 'Neon & glow', 'Masks', 'Misc', 'My textures'];
-const listeners = new Set(); export const onTexturesChanged = (f) => listeners.add(f); const changed = () => listeners.forEach(f => f());
+export const CATEGORIES = ['Walls', 'Brick', 'Stone', 'Roofs', 'Ground', 'Wood', 'Metal & paint', 'Car paint', 'Nature', 'Water', 'Windows & glass', 'Details', 'Signs & decals', 'Neon & glow', 'Masks', 'Misc', 'My textures'];
+const listeners = new Set(); export const onTexturesChanged = (f) => listeners.add(f); const changed = () => listeners.forEach(f => f()); export { changed as notifyTextures };
 
 function loadImage(src) { return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; }); }
 function toCanvas(im) { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0); return c; }
-function makeTex(canvas) { const t = new THREE.CanvasTexture(canvas); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
+function makeTex(canvas, kit) { const t = new THREE.CanvasTexture(canvas); t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
+  if (kit) { t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; }   // style kits are not pixel art
   t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }   // raw bytes (NoColorSpace) -> viewport pixels == baked pixels
+const small = (c) => { const s = document.createElement('canvas'); s.width = s.height = 96; s.getContext('2d').drawImage(c, 0, 0, 96, 96); return s; };
 export function register(meta, canvas, ecanvas = null) {
   const old = TEX[meta.id];
   const e = { ...meta, img: canvas, emis: ecanvas, data: canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height),
     edata: ecanvas ? ecanvas.getContext('2d').getImageData(0, 0, ecanvas.width, ecanvas.height) : null, w: canvas.width, h: canvas.height };
-  if (old && old.tex) { old.tex.image = canvas; old.tex.needsUpdate = true; e.tex = old.tex; } else e.tex = makeTex(canvas);
-  e.etex = ecanvas ? makeTex(ecanvas) : null; e.thumb = canvas.toDataURL(); { const A = e.data.data; let t = false; for (let i = 3; i < A.length; i += 4) if (A[i] < 128) { t = true; break; } e.hasAlpha = t; } TEX[meta.id] = e; return e;
+  if (old && old.tex) { old.tex.image = canvas; old.tex.needsUpdate = true; e.tex = old.tex; } else e.tex = makeTex(canvas, meta.kit);
+  e.etex = ecanvas ? makeTex(ecanvas) : null; e.thumb = (meta.kit ? small(canvas) : canvas).toDataURL(); { const A = e.data.data; let t = false; for (let i = 3; i < A.length; i += 4) if (A[i] < 128) { t = true; break; } e.hasAlpha = t; } TEX[meta.id] = e; return e;
 }
 export async function loadBuiltins() {
   const meta = await (await fetch('assets/textures.json')).json();
