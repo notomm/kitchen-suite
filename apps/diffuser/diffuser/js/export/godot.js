@@ -22,12 +22,17 @@ export const HDRI_YAW_GODOT = 90;
 import { shaderCode, parseGdshader } from '../whisk/fx.js';
 import { TEX } from '../whisk/textures.js';
 import { instantiate, clipsOf } from '../importers.js';
-import { lightmapTargets, currentLightmap, colliderNodes, colliderTris } from '../viewport.js';
+import { customShape, isCutter, shapeOBJ } from '../text3d.js';
+import { settleShapes, contentOf as shapeContent, lightmapTargets, currentLightmap, colliderNodes, colliderTris } from '../viewport.js';
 import { gasFrames, liquidFrames } from '../bake.js';
 import { liquidFrameGroup } from './scene3.js';
 import { OutDir, safeFile, exportNames, nodePath, localMatrix, godotTransform, canvasPNG, rgbaPNG, writeEXR } from './common.js';
 import { glb, exportable } from './gltf.js';
 import { lightmapFloats } from '../lightmap.js';
+import { cloudSettings, godotSkyShader } from '../clouds.js';
+import { godotFur } from './furexport.js';
+import { godotSoftExtras, godotClothProps, godotSoftScene, godotBakedSoft } from './godotsoft.js';
+import { clothOn, cloth } from '../softbody.js';
 
 const num = (v) => { const r = +(+v).toFixed(6); return Number.isInteger(r) ? r + '.0' : String(r); };
 const V3 = (a) => `Vector3(${a.map(num).join(', ')})`;
@@ -362,6 +367,7 @@ export function processMaterial(p, S) {
   return pm;
 }
 export async function exportGodot(folder, { onProgress, report = [] } = {}) {
+  await settleShapes();
   const base = safeFile(P.doc.name || 'diffuser_scene'); const out = new OutDir(`${folder}/${base}_godot`);
   const names = exportNames(); const ext = [], sub = []; let rid = 0;
   const E = (type, path) => { const id = `${++rid}_${type.toLowerCase()}`; ext.push(`[ext_resource type="${type}" path="res://${path}" id="${id}"]`); return `ExtResource("${id}")`; };
@@ -386,7 +392,11 @@ export async function exportGodot(folder, { onProgress, report = [] } = {}) {
 
   // ---------- nodes ----------
   const nodeLine = (n, type, extra = '') => `[node name=${str(names.get(n.id))}${type ? ` type="${type}"` : ''} parent=${str(n.parent === P.doc.scene.root ? '.' : nodePath(n.parent, names))}${extra}]`;
-  const common = (n) => { const l = [`transform = ${godotTransform(localMatrix(n, null))}`]; if (!n.visible) l.push('visible = false'); return l; };
+  const common = (n) => { const l = [`transform = ${godotTransform(localMatrix(n, null))}`]; if (!n.visible) l.push('visible = false');
+    // "Show in renders" off: hidden in the game too. A mesh with nodes inside it only leaves every render layer, so that those still show
+    else if (n.render === false) { const own = n.children.length && ['MeshInstance3D', 'GPUParticles3D'].includes(n.type); l.push(own ? 'layers = 0' : 'visible = false');
+      report.push(['convert', n.name, `Left out of renders in Diffuser, so it is hidden in Godot (${own ? 'layers = 0' : 'visible = false'}). Baked liquids, cloth and collision shapes keep the effect it had on them; if live particles must collide with it, show it while you press "Bake SDF".${!own && n.children.length ? ' The nodes inside it are hidden with it: move them out to keep them visible.' : ''}`]); }
+    return l; };
   const walk = async (id) => {
     for (const cid of node(id).children) { const n = node(cid); if (!n) continue; step(`Node ${n.name}`); await writeNode(n); await walk(cid); }
   };
@@ -401,17 +411,20 @@ export async function exportGodot(folder, { onProgress, report = [] } = {}) {
         g.add(m);
       }
       const file = `diffuser/baked/${safeFile(names.get(n.id))}_${n.id}.glb`; out.add(file, await glb(g));
-      nodesOut.push(nodeLine(n, null, ` instance=${E('PackedScene', file)}`), ...common(n), `script = ${lmRes.script}`, `lightmap = ${lmRes.tex}`, '');
+      nodesOut.push(nodeLine(n, null, ` instance=${E('PackedScene', file)}`), ...common(n), `script = ${lmRes.script}`, `lightmap = ${lmRes.tex}`, '', ...godotFur(n, { E1, out, names, str, nodePath, num, V3, C, report }), ...godotSoftExtras(n, { S, E1, out, names, str, nodePath, num, V3, C, report }));
       return;
     }
+    if (isCutter(n)) { nodesOut.push(nodeLine(n, 'Node3D'), ...common(n), ''); return; }   // it only shapes another mesh
     switch (n.type) {
       case 'Node3D': nodesOut.push(nodeLine(n, 'Node3D'), ...common(n), ''); return;
       case 'MeshInstance3D': {
         const m = p.mesh; const mp = { ...m }; delete mp.type;
         const meshProps = {};
-        for (const [k, v] of Object.entries(mp)) meshProps[k] = Array.isArray(v) ? (v.length === 2 ? V2(v) : V3(v)) : (Number.isInteger(v) && /segments|rings/.test(k) ? String(v) : num(v));
+        for (const [k, v] of Object.entries(mp)) meshProps[k] = Array.isArray(v) ? (v.length === 2 ? V2(v) : V3(v)) : (Number.isInteger(v) && /segments|rings|subdivide/.test(k) ? String(v) : num(v));
         if (godotLM) meshProps.add_uv2 = 'true';   // LightmapGI bakes onto UV2
-        const mesh = S(m.type, meshProps);
+        // text and booleans: their finished shape, as a mesh file Godot imports
+        let mesh; if (customShape(n)) { const file = `diffuser/meshes/${safeFile(names.get(n.id))}_${n.id}.obj`; out.add(file, shapeOBJ(shapeContent(n.id), safeFile(names.get(n.id)))); mesh = E('ArrayMesh', file); report.push(['convert', n.name, `The finished ${n.props.inflate?.enabled ? 'inflated ' : ''}shape as a mesh (.obj)${n.props.inflate?.enabled ? ': it doesn\'t inflate or deflate in the game' : ''}. To change it, edit it in Diffuser and export again.`]); }
+        else mesh = S(m.type, meshProps);
         const mat = p.material || {}; let matRes;
         if (mat.shader) {
           const sh = mat.shader; const code = shaderCode(sh, { unlit: !!sh.unlit });
@@ -425,7 +438,10 @@ export async function exportGodot(folder, { onProgress, report = [] } = {}) {
           if (!extCache.has(ck)) extCache.set(ck, await godotStandardMaterial(mat, { S, E: E1, add: (f, b) => out.add(f, b), C, num, V3, name: safeFile(mat.link ? P.doc.materials?.[mat.link]?.name || names.get(n.id) : names.get(n.id)), report }));
           matRes = extCache.get(ck);
         }
-        nodesOut.push(nodeLine(n, 'MeshInstance3D'), ...common(n), `mesh = ${mesh}`, `surface_material_override/0 = ${matRes}`, '');
+        if (clothOn(n) && cloth(n).godot === 'baked') nodesOut.push(nodeLine(n, 'Node3D'), ...common(n), '');   // the baked cloth comes as its own .glb (godotBakedSoft)
+        else if (clothOn(n)) { nodesOut.push(nodeLine(n, 'SoftBody3D'), ...common(n), `mesh = ${mesh}`, `surface_material_override/0 = ${matRes}`, ...godotClothProps(n, { S, E1, out, names, str, nodePath, num, V3, C, report }), ''); report.push(['native', `${n.name}: cloth`, 'A SoftBody3D (Godot simulates it live; diffuser_cloth.gd pins it like Diffuser). Godot\'s solver is not Diffuser\'s, so the folds differ, and falling cloth can slip through objects: choose In Godot ▸ Baked for the exact motion.']); }
+        else nodesOut.push(nodeLine(n, 'MeshInstance3D'), ...common(n), `mesh = ${mesh}`, `surface_material_override/0 = ${matRes}`, '');
+        nodesOut.push(...godotFur(n, { E1, out, names, str, nodePath, num, V3, C, report }), ...godotSoftExtras(n, { S, E1, out, names, str, nodePath, num, V3, C, report }));
         return;
       }
       case 'Instance': {
@@ -437,7 +453,7 @@ export async function exportGodot(folder, { onProgress, report = [] } = {}) {
           const file = `diffuser/models/${safeFile(a.name.replace(/\.[^.]+$/, ''))}${p.piece != null ? '_' + safeFile(p.piece) : ''}${p.material_overrides ? '_' + n.id : ''}.glb`;
           out.add(file, await glb(obj, { animations: clipsOf(a.id, p.piece) })); extCache.set(k, E('PackedScene', file));
         }
-        nodesOut.push(nodeLine(n, null, ` instance=${extCache.get(k)}`), ...common(n), '');
+        nodesOut.push(nodeLine(n, null, ` instance=${extCache.get(k)}`), ...common(n), '', ...godotFur(n, { E1, out, names, str, nodePath, num, V3, C, report }), ...godotSoftExtras(n, { S, E1, out, names, str, nodePath, num, V3, C, report }));
         return;
       }
       case 'Camera3D': nodesOut.push(nodeLine(n, 'Camera3D'), ...common(n), `fov = ${num(p.fov)}`, `near = ${num(p.near)}`, `far = ${num(p.far)}`, p.current ? 'current = true' : '', p.dof ? `attributes = ${cameraDof(n)}` : '', ''); return;
@@ -455,6 +471,13 @@ export async function exportGodot(folder, { onProgress, report = [] } = {}) {
       case 'GPUParticlesAttractorBox3D': nodesOut.push(nodeLine(n, n.type), ...common(n), `strength = ${num(p.strength)}`, `attenuation = ${num(p.attenuation)}`, `directionality = ${num(p.directionality)}`, `size = ${V3(p.size)}`, ''); return;
       case 'GPUParticlesCollisionSphere3D': nodesOut.push(nodeLine(n, n.type), ...common(n), `radius = ${num(p.radius)}`, ''); return;
       case 'GPUParticlesCollisionBox3D': case 'GPUParticlesCollisionHeightField3D': nodesOut.push(nodeLine(n, n.type), ...common(n), `size = ${V3(p.size)}`, ''); return;
+      case 'Wind3D': {   // Godot's soft bodies feel the wind of the areas they are in: blowing along the -Z of its Source child
+        const here = str(nodePath(n.id, names)); const big = p.shape === 'box' ? p.size : [400, 400, 400];
+        nodesOut.push(nodeLine(n, 'Area3D'), ...common(n), `wind_force_magnitude = ${num(p.strength)}`, 'wind_attenuation_factor = 0.0', 'wind_source_path = NodePath("Source")', '',
+          `[node name="Source" type="Node3D" parent=${here}]`, '', `[node name="Shape" type="CollisionShape3D" parent=${here}]`, `shape = ${S('BoxShape3D', { size: V3(big) })}`, '');
+        report.push(['convert', n.name, `An Area3D with wind (${num(p.strength)} m/s): Godot's SoftBody3D cloth feels it (its own solver, so the motion differs a little; gusts are not kept). Set cloth to "Baked" to get Diffuser's exact motion.`]);
+        return;
+      }
       default: nodesOut.push(nodeLine(n, 'Node3D'), ...common(n), ''); report.push(['convert', n.name, `${n.type} has no Godot equivalent: exported as a Node3D.`]);
     }
   };
@@ -565,8 +588,15 @@ export async function exportGodot(folder, { onProgress, report = [] } = {}) {
     Object.assign(env, { background_mode: '2', background_color: undefined, sky: S('Sky', { sky_material: S('ShaderMaterial', { shader: E1('Shader', f) }) }), sky_rotation: undefined, ambient_light_source: '3', reflected_light_source: '2', ambient_light_color: undefined, ambient_light_energy: undefined });
     report.push(['native', 'Sky shader', `${W.sky_shader.name}: the sky (a Sky with its ShaderMaterial), lighting and reflections from it.${hdriSky ? ' It replaces the HDRI in Godot.' : ''}`]);
   }
+  else if (cloudSettings()) {   // World ▸ Clouds: the same ray-marched clouds as Diffuser's viewport, as a sky shader
+    const f = 'diffuser/shaders/sky_clouds.gdshader'; out.add(f, godotSkyShader(W));
+    Object.assign(env, { background_mode: '2', background_color: undefined, sky: S('Sky', { sky_material: S('ShaderMaterial', { shader: E1('Shader', f) }) }), sky_rotation: undefined, ambient_light_source: hdriSky ? '3' : '2', reflected_light_source: '2' });
+    report.push(['native', 'Clouds', `A sky shader (${f}) with the same clouds, drifting with TIME and lit by the first DirectionalLight3D.${hdriSky ? ' It replaces the HDRI as the background in Godot.' : ''}`]);
+  }
   if (PS.ao.enabled) report.push(['convert', 'Ambient occlusion', 'Godot SSAO: radius and intensity are converted (Godot\'s scale differs), so it may look slightly different.']);
   nodesOut.push(`[node name="WorldEnvironment" type="WorldEnvironment" parent="."]`, `environment = ${S('Environment', env)}`, '');
+  nodesOut.push(...godotSoftScene({ S, E1, out, names, str, nodePath, num, V3, C, report }));
+  nodesOut.push(...await godotBakedSoft({ E1, out, names, str, report }));
   // height fog: a world-wide FogVolume whose FogMaterial thins out with height
   if (PS.fog.enabled && PS.fog.height_falloff > 0) nodesOut.push('[node name="DiffuserFog" type="FogVolume" parent="."]', `transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, ${num(PS.fog.height || 0)}, 0)`, 'shape = 4',
     `material = ${S('FogMaterial', { density: num(PS.fog.density), albedo: C(PS.fog.albedo), emission: C(PS.fog.emission, 1, PS.fog.emission_energy ?? 1), height_falloff: num(PS.fog.height_falloff) })}`, '');

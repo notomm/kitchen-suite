@@ -10,12 +10,17 @@ import { TGALoader } from '../vendor/addons/TGALoader.js';
 import { GLTFExporter } from '../vendor/addons/GLTFExporter.js';
 import { OBJExporter } from '../vendor/addons/OBJExporter.js';
 import { exportMesh, safeName, bakeForExport } from './export.js';
+import { TEX } from './textures.js';
+import { kitOf } from './bake.js';
 
 // ---------------- .wsk (gzip-compressed JSON: the whole collection incl. its textures and imported meshes) ----------------
 export const WSK_VERSION = 1;
 async function gzip(bytes, dir) { const s = new Blob([bytes]).stream().pipeThrough(dir === 'c' ? new CompressionStream('gzip') : new DecompressionStream('gzip')); return new Uint8Array(await new Response(s).arrayBuffer()); }
+// the style kits' textures a project uses travel inside the file, so the other programs of the suite can show them (kits.js drops the copies on opening)
+export function withKitTextures(col) { const ids = new Set((col.pieces || []).flatMap(p => p.parts).flatMap(p => [p.mat && p.mat.tex, p.cap]).filter(id => kitOf(id) && TEX[id])); if (!ids.size) return col;
+  return { ...col, textures: [...(col.textures || []), ...[...ids].map(id => { const t = TEX[id]; return { id, name: t.name, category: t.category, tile: t.tile, mode: t.mode, png: t.img.toDataURL('image/png'), emisPng: t.emis ? t.emis.toDataURL('image/png') : null }; })] }; }
 export async function encodeWsk(col) {
-  const c = { ...col }; delete c.wskPath;
+  const c = { ...withKitTextures(col) }; delete c.wskPath;
   const doc = { format: 'whisk', version: WSK_VERSION, app: 'Whisk', saved: new Date().toISOString(), collection: c };
   return gzip(new TextEncoder().encode(JSON.stringify(doc)), 'c');
 }

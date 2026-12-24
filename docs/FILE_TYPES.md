@@ -6,6 +6,7 @@
 | `.pan` | Pan | a project | `application/x-kitchen-pan` | `io.github.notomm.pan.pan` |
 | `.spat` | Spatula | a project | `application/x-kitchen-spat` | `io.github.notomm.spatula.spat` |
 | `.dfsr` | Diffuser | a project | `application/x-kitchen-dfsr` | `io.github.notomm.diffuser.dfsr` |
+| `.recp` | Recipe | a script | `application/x-kitchen-recp` | `io.github.notomm.recipe.recp` |
 | `.uitheme` | every program, the Manager | a theme | `application/x-kitchen-uitheme` | `io.github.notomm.kitchen.uitheme` |
 
 Projects saved as **Kitchen Packages** (`packages/suite-core/src/savefile`) are zip files with `manifest.json`, the project and an

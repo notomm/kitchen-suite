@@ -70,11 +70,12 @@ export function meshSDF(dim, tris, closed, thickness) {
     const hits = new Map();
     for (let t = 0; t < nt; t++) {
       const o = t * 9; const ay = tris[o + 1], az = tris[o + 2], by = tris[o + 4], bz = tris[o + 5], cy = tris[o + 7], cz = tris[o + 8];
-      const j0 = Math.max(0, Math.ceil((Math.min(ay, by, cy) - oy) / h - 0.5)), j1 = Math.min(ny - 1, Math.floor((Math.max(ay, by, cy) - oy) / h - 0.5));
-      const k0 = Math.max(0, Math.ceil((Math.min(az, bz, cz) - oz) / h - 0.5)), k1 = Math.min(nz - 1, Math.floor((Math.max(az, bz, cz) - oz) / h - 0.5));
+      // (from 0.501 cells: the rays below run a hair above the middle, and a row left out here lost the inside of shapes centred on the grid)
+      const j0 = Math.max(0, Math.ceil((Math.min(ay, by, cy) - oy) / h - 0.501)), j1 = Math.min(ny - 1, Math.floor((Math.max(ay, by, cy) - oy) / h - 0.5));
+      const k0 = Math.max(0, Math.ceil((Math.min(az, bz, cz) - oz) / h - 0.501)), k1 = Math.min(nz - 1, Math.floor((Math.max(az, bz, cz) - oz) / h - 0.5));
       const det = (by - ay) * (cz - az) - (cy - ay) * (bz - az); if (Math.abs(det) < 1e-12) continue;
       for (let k = k0; k <= k1; k++) for (let j = j0; j <= j1; j++) {
-        const py = oy + (j + 0.5) * h, pz = oz + (k + 0.5) * h;
+        const py = oy + (j + 0.50013) * h, pz = oz + (k + 0.50029) * h;   // (a hair off centre: rays don't run along the edges of boxes)
         const l1 = ((py - ay) * (cz - az) - (cy - ay) * (pz - az)) / det, l2 = ((by - ay) * (pz - az) - (py - ay) * (bz - az)) / det;
         if (l1 < 0 || l2 < 0 || l1 + l2 > 1) continue;
         const x = tris[o] + (tris[o + 3] - tris[o]) * l1 + (tris[o + 6] - tris[o]) * l2;
@@ -106,7 +107,7 @@ const xform = (m, x, y, z) => [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x 
 export class LiquidSolver {
   // props: FluidDomain3D props; scene: { colliders:[{tris (mesh space), closed, friction, stickiness, thickness, mats:[per-frame 16 floats, mesh → domain]} | {kind:'sphere'|'box', frames:[{c, r|hs}], ...}], inflows:[{shape, mode, frames:[{m: 16 floats inflow → domain, on, v:[x,y,z]}], radius, size, height, spread}], outflows:[...] }
   constructor(props, scene = {}, { maxParticles = 300000 } = {}) {
-    this.props = props; const d = liquidDims(props); Object.assign(this, d);
+    this.props = props; this.windData = scene.winds || null; const d = liquidDims(props); Object.assign(this, d);
     const s = props.size; this.ox = -s[0] / 2; this.oy = -s[1] / 2; this.oz = -s[2] / 2;
     const { nx, ny, nz } = this; const N = nx * ny * nz; this.N = N;
     this.dim = { nx, ny, nz, h: this.h, ox: this.ox, oy: this.oy, oz: this.oz };
@@ -141,6 +142,15 @@ export class LiquidSolver {
     this.colProps = cols.map((c) => ({ friction: c.friction ?? 0.1, stickiness: c.stickiness ?? 0 }));
     cols.forEach((c, ci) => {
       let phi, prev = null, cur;
+      if (c.verts) {   // a simulated cloth: its shape at this frame, and how fast each part of it moves
+        const V = c.verts[Math.min(f, c.verts.length - 1)], P = c.verts[Math.max(0, Math.min(f - 1, c.verts.length - 1))]; const cache = this.colCache[ci]; let d = Infinity; if (cache) { d = 0; for (let q = 0; q < V.length; q++) d = Math.max(d, Math.abs(V[q] - cache.v[q])); }
+        if (d < 0.03 * this.h) phi = cache.phi;
+        else { const I = c.idx, t = new Float32Array(I.length * 3); for (let q = 0; q < I.length; q++) { t[3 * q] = V[3 * I[q]]; t[3 * q + 1] = V[3 * I[q] + 1]; t[3 * q + 2] = V[3 * I[q] + 2]; } phi = meshSDF(this.dim, t, c.closed, c.thickness || 0); this.colCache[ci] = { v: V, phi }; }
+        const { nx, ny, nz, h, svx, svy, svz } = this; const cnt = new Map(); if (V !== P) for (let q = 0; q < V.length; q += 3) { const i = Math.floor((V[q] - this.ox) / h), j = Math.floor((V[q + 1] - this.oy) / h), k = Math.floor((V[q + 2] - this.oz) / h);
+          for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) for (let e = -2; e <= 2; e++) { const x = i + a, y = j + b, z = k + e; if (x < 0 || y < 0 || z < 0 || x >= nx || y >= ny || z >= nz) continue; const id = x + nx * (y + ny * z), w = 1 / (1 + a * a + b * b + e * e); let r = cnt.get(id); if (!r) cnt.set(id, (r = [0, 0, 0, 0])); r[0] += w; r[1] += w * (V[q] - P[q]); r[2] += w * (V[q + 1] - P[q + 1]); r[3] += w * (V[q + 2] - P[q + 2]); } }
+        for (let a = 0; a < N; a++) if (phi[a] < phiS[a]) { phiS[a] = phi[a]; sid[a] = ci; const r = cnt.get(a); if (r) { svx[a] = r[1] / r[0] / dt; svy[a] = r[2] / r[0] / dt; svz[a] = r[3] / r[0] / dt; } else { svx[a] = svy[a] = svz[a] = 0; } }
+        return;
+      }
       if (c.tris) {
         const mats = c.mats; cur = mats[Math.min(f, mats.length - 1)]; prev = f > 0 ? mats[Math.min(f - 1, mats.length - 1)] : cur;
         const cache = this.colCache[ci];
@@ -533,9 +543,42 @@ export class LiquidSolver {
     this.extrapolate(3);
     this.boundary();
     this.g2p();
+    if (this.windData) this.blow(dt, f);
     this.advect(dt);
     this.outflow(f);
     this.time += dt;
+  }
+  // Wind: air dragging on the liquid's surface. Every particle in a cell that touches air is pulled towards the wind's speed,
+  // more the more sides are open (a thin stream or a drop goes with it, a pool only ripples and drifts at the top), and
+  // hardly at all behind something: a wall, a glass, the liquid itself.
+  blow(dt, f) {
+    const W = this.windData; if (!W) return; const winds = W.frames[Math.min(f, W.frames.length - 1)]; if (!winds.length) return;
+    const { nx, ny, nz, h, cell, count, px, py, pz, vx, vy, vz } = this; const sy = nx, sz = nx * ny; const open = (this.openCell ||= new Float32Array(this.N)); this.countCells(); open.fill(-1);
+    const t = this.time; const gust = (t1, x, y, z, k) => 1 + k * (0.6 * Math.sin(1.7 * t1 + 1.3 * x + 0.4 * z) * Math.cos(2.3 * t1 + 1.1 * z + 0.7 * y) + 0.4 * Math.sin(4.1 * t1 + 2.9 * x - 1.7 * y));   // the same gusts as cloth (softbody.js)
+    const mean = [0, 0, 0]; for (const w of winds) for (let c = 0; c < 3; c++) mean[c] += w.v[c]; const ml = Math.hypot(...mean) || 1, ux = mean[0] / ml, uy = mean[1] / ml, uz = mean[2] / ml;
+    const filled = (i, j, k) => { const a = i + sy * j + sz * k; return cell[a] === 2 || count[a] > 0; };
+    const exposure = (i, j, k) => {
+      let e = 0; const a = i + sy * j + sz * k;
+      if (i === 0 || (!count[a - 1] && cell[a - 1] !== 2)) e++; if (i === nx - 1 || (!count[a + 1] && cell[a + 1] !== 2)) e++;
+      if (j === 0 || (!count[a - sy] && cell[a - sy] !== 2)) e++; if (j === ny - 1 || (!count[a + sy] && cell[a + sy] !== 2)) e++;
+      if (k === 0 || (!count[a - sz] && cell[a - sz] !== 2)) e++; if (k === nz - 1 || (!count[a + sz] && cell[a + sz] !== 2)) e++;
+      if (!e) return 0; let x = i + 0.5, y = j + 0.5, z = k + 0.5;
+      for (let s = 0; s < 14; s++) { x -= ux; y -= uy; z -= uz; const p = Math.floor(x), q = Math.floor(y), r = Math.floor(z); if (p < 0 || q < 0 || r < 0 || p >= nx || q >= ny || r >= nz) break; if ((p !== i || q !== j || r !== k) && filled(p, q, r)) return (e / 6) * Math.min(1, 0.15 + s * 0.05); }
+      return e / 6;
+    };
+    for (let p = 0; p < this.n; p++) {
+      const i = Math.floor((px[p] - this.ox) / h), j = Math.floor((py[p] - this.oy) / h), k = Math.floor((pz[p] - this.oz) / h); if (i < 0 || j < 0 || k < 0 || i >= nx || j >= ny || k >= nz) continue;
+      const a = i + sy * j + sz * k; let e = open[a]; if (e < 0) e = open[a] = exposure(i, j, k); if (!e) continue;
+      let wx = 0, wy = 0, wz = 0; const x = px[p], y = py[p], z = pz[p];
+      for (const w of winds) {
+        if (w.inv) { const m = w.inv; if (Math.abs(m[0] * x + m[4] * y + m[8] * z + m[12]) > w.h[0] || Math.abs(m[1] * x + m[5] * y + m[9] * z + m[13]) > w.h[1] || Math.abs(m[2] * x + m[6] * y + m[10] * z + m[14]) > w.h[2]) continue; }
+        const g = gust(t + w.ph, x, y, z, w.k); wx += w.v[0] * g; wy += w.v[1] * g; wz += w.v[2] * g;
+      }
+      if (!wx && !wy && !wz) continue;
+      const rx = wx - vx[p], ry = wy - vy[p], rz = wz - vz[p]; const q = 1 - Math.exp(-0.3 * W.resp * e * Math.hypot(rx, ry, rz) * dt);   // quadratic drag (stronger than real air on drops this coarse, so that a wind you can feel shows); never past the wind's own speed
+      // only what the wind pushes: still air around a falling stream is not a brake
+      const along = (rx * wx + ry * wy + rz * wz) / (wx * wx + wy * wy + wz * wz); if (along <= 0) continue; const m = q * along; vx[p] += wx * m; vy[p] += wy * m; vz[p] += wz * m;
+    }
   }
   // one frame; substeps from the CFL condition (at most cfl cells per step), at least props.substeps
   step(dt, f) {

@@ -79,14 +79,17 @@ const COPY_FS = 'uniform sampler2D tColor; varying vec2 vUv; void main(){ gl_Fra
 
 // ---------- screen-space reflections: normals, roughness and metalness from a material pass ----------
 const SSR_FS = `${VIEWPOS}
-uniform sampler2D tColor, tGbuf; uniform mat4 proj; uniform float intensity, maxDist, thick; uniform vec2 px; varying vec2 vUv;
+uniform sampler2D tColor, tGbuf, tGdepth; uniform mat4 proj; uniform float intensity, maxDist, thick; uniform vec2 px; varying vec2 vUv;
 vec3 decodeN(vec2 f){ f = f * 2.0 - 1.0; vec3 n = vec3(f.x, f.y, 1.0 - abs(f.x) - abs(f.y)); float t = max(-n.z, 0.0); n.x += n.x >= 0.0 ? -t : t; n.y += n.y >= 0.0 ? -t : t; return normalize(n); }
 vec2 toUv(vec3 v){ vec4 p = proj * vec4(v, 1.0); return p.xy / p.w * 0.5 + 0.5; }
 void main(){
   vec4 c = texture2D(tColor, vUv); vec4 gb = texture2D(tGbuf, vUv);
   float d = texture2D(tDepth, vUv).x; float rough = gb.b, metal = gb.a;
   if (d >= 0.99999 || rough > 0.65 || gb.r + gb.g == 0.0) { gl_FragColor = vec4(0.0); return; }
-  vec3 P = viewPos(vUv); vec3 N = decodeN(gb.rg); vec3 V = normalize(P); vec3 R = reflect(V, N);
+  vec3 P = viewPos(vUv);
+  // something in front of the surface that has no material here (fur): it is not what the normals belong to, so it doesn't mirror
+  vec4 gp = projInv * vec4(vUv * 2.0 - 1.0, texture2D(tGdepth, vUv).x * 2.0 - 1.0, 1.0); float gz = gp.z / gp.w; if (P.z - gz > 0.004 * abs(gz) + 2.0 * fwidth(gz) + 0.002) { gl_FragColor = vec4(0.0); return; }
+  vec3 N = decodeN(gb.rg); vec3 V = normalize(P); vec3 R = reflect(V, N);
   float F = mix(0.04, 1.0, metal) + (1.0 - mix(0.04, 1.0, metal)) * pow(1.0 - max(0.0, dot(-V, N)), 5.0);
   float k = F * pow(1.0 - rough / 0.65, 2.0) * intensity; if (k < 0.01) { gl_FragColor = vec4(0.0); return; }
   // start a little off the surface, with a per-pixel jitter so the steps don't band
@@ -127,7 +130,7 @@ export class PostFX {
     this.r = renderer; this.w = 1; this.h = 1; this.gtao = null; this.gtaoPersp = null;
     const rt = () => new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType });
     this.a = rt(); this.b = rt(); this.coc = rt();
-    this.gbuf = new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType, depthBuffer: true });
+    this.gbuf = new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType, depthBuffer: true, depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) });
     const q = (fs, u) => new FullScreenQuad(new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false }));
     const U = () => ({ tDepth: { value: null }, projInv: { value: new THREE.Matrix4() } });
     this.fog = q(FOG_FS, { ...U(), tColor: { value: null }, camWorld: { value: new THREE.Matrix4() }, camPos: { value: new THREE.Vector3() }, density: { value: 0 }, falloff: { value: 0 }, baseY: { value: 0 }, fogLen: { value: 64 }, g: { value: 0 },
@@ -136,7 +139,7 @@ export class PostFX {
     this.bokeh = q(BOKEH_FS, { tCoc: { value: null }, px: { value: new THREE.Vector2() }, maxCoc: { value: 16 } });
     this.ssrMix = q(SSR_MIX_FS, { tColor: { value: null }, tRefl: { value: null }, tGbuf: { value: null }, px: { value: new THREE.Vector2() } });
     this.refl = rt();
-    this.ssr = q(SSR_FS, { ...U(), tColor: { value: null }, tGbuf: { value: null }, proj: { value: new THREE.Matrix4() }, intensity: { value: 1 }, maxDist: { value: 8 }, thick: { value: 0.3 }, px: { value: new THREE.Vector2() } });
+    this.ssr = q(SSR_FS, { ...U(), tColor: { value: null }, tGbuf: { value: null }, tGdepth: { value: null }, proj: { value: new THREE.Matrix4() }, intensity: { value: 1 }, maxDist: { value: 8 }, thick: { value: 0.3 }, px: { value: new THREE.Vector2() } });
     this.copy = q(COPY_FS, { tColor: { value: null } });
     this.gbMats = new WeakMap();
   }
@@ -166,7 +169,7 @@ export class PostFX {
     // reflections: normals, roughness and metalness of every opaque surface, then a ray march in view space
     if (W.ssr.enabled) {
       ctx.hide(() => this.renderGbuf(ctx.scene, cam));
-      const u = this.ssr.material.uniforms; setView(u); u.tColor.value = cur.texture; u.tGbuf.value = this.gbuf.texture; u.proj.value.copy(cam.projectionMatrix);
+      const u = this.ssr.material.uniforms; setView(u); u.tColor.value = cur.texture; u.tGbuf.value = this.gbuf.texture; u.tGdepth.value = this.gbuf.depthTexture; u.proj.value.copy(cam.projectionMatrix);
       u.intensity.value = W.ssr.intensity; u.maxDist.value = Math.max(0.5, W.ssr.max_distance); u.thick.value = Math.max(0.01, W.ssr.thickness); u.px.value.set(1 / this.w, 1 / this.h);
       run(this.ssr, this.refl);
       const m = this.ssrMix.material.uniforms; m.tColor.value = cur.texture; m.tRefl.value = this.refl.texture; m.tGbuf.value = this.gbuf.texture; m.px.value.set(1 / this.w, 1 / this.h);
@@ -218,5 +221,5 @@ export class PostFX {
     r.setRenderTarget(p); r.setClearColor(cc, ca); r.toneMapping = tm; scene.background = bg;
     for (const [o, m] of swapped) { if (m) o.material = m; else o.visible = true; }
   }
-  dispose() { for (const t of [this.a, this.b, this.coc, this.gbuf, this.refl]) t.dispose(); this.gtao?.dispose(); for (const q of [this.fog, this.cocQ, this.bokeh, this.ssr, this.ssrMix, this.copy]) q.dispose(); }
+  dispose() { this.gbuf.depthTexture?.dispose(); for (const t of [this.a, this.b, this.coc, this.gbuf, this.refl]) t.dispose(); this.gtao?.dispose(); for (const q of [this.fog, this.cocQ, this.bokeh, this.ssr, this.ssrMix, this.copy]) q.dispose(); }
 }

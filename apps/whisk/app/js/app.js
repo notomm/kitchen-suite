@@ -6,7 +6,8 @@ import { register as registerTexture, TEX, genTiles, saveTexture, loadBuiltins, 
 import { SHAPES, PARAM_INFO, INT_PARAMS, CUSTOM_SHAPES, DETAIL_PARAMS, buildFaces } from './geom.js';
 import * as THREE from '../vendor/three.module.js';
 import { PLUGINS, loadPlugins } from './plugins.js';
-import { BAKE_DEFAULTS, bakePiece, bakedMesh } from './bake.js';
+import { HOOK, standsAuto, BAKE_DEFAULTS, LOOKS, kitOf, kitsIn, withLook, bakePiece, bakedMesh } from './bake.js';
+import { KITS, kitsOn, kitBadge, setKit, kitsForCollection } from './kits.js';
 import { PLUGIN_PREFABS, BUILTIN_PREFABS, PREFAB_CATS, allPrefabs, prefabById, loadUserPrefabs, saveUserPrefab, deleteUserPrefab } from './prefabs.js';
 import * as E from './editor.js';
 import { openPixelEditor, editorOpen } from './pixeleditor.js';
@@ -24,7 +25,7 @@ import { THEME, applyTheme, initTheme, initThemeModule, renderTheme, importTheme
 import { initAnim, setActive as setAnimActive, render as renderAnim, animKey, AS } from './animui.js';
 import { exportPieceGLB, exportLibraryGLB, godotScript, exportReadme, safeName, exportUnreal, exportLevelGLB, XO } from './export.js';
 import { ENGINES, ENGINE_MAT, exportFate, capShader } from './fx.js';
-import { encodeWsk, decodeWsk, loadModel, THREE_FORMATS, BLENDER_FORMATS, EXPORT_FORMATS, buildExportScene, exportFiles, exportEach } from './fileio.js';
+import { encodeWsk, decodeWsk, withKitTextures, loadModel, THREE_FORMATS, BLENDER_FORMATS, EXPORT_FORMATS, buildExportScene, exportFiles, exportEach } from './fileio.js';
 import { importObject } from './assets.js';
 import * as K from '/kitchen-ui/kitchen-ui.js';   // the suite's shared interface kit (packages/suite-core/ui)
 
@@ -89,7 +90,7 @@ async function openCollection(name) {
 async function useCollection(col) {
   col.bake = { ...BAKE_DEFAULTS, ...(col.bake || {}) }; col.export = { unlit: true, collision: true, separate: false, ...(col.export || {}) }; col.textures = col.textures || [];
   if (COL && COL._fresh && !DIRTY) { /* an untouched new project is simply dropped */ }
-  COL = col; ensureKitFx(col); setShaderLibrary(col.shaders, col.texFx); await loadAssets(col); await loadProjectTextures(col); refreshFxTextures(); const s = await store.getSettings(); if (!col._fresh) { s.last = col.name; s.recentCols = [col.name, ...(s.recentCols || []).filter(x => x !== col.name)].slice(0, 8); } await store.setSettings(s);
+  COL = col; ensureKitFx(col); setShaderLibrary(col.shaders, col.texFx); await loadAssets(col); await kitsForCollection(col); await loadProjectTextures(col); refreshFxTextures(); const s = await store.getSettings(); if (!col._fresh) { s.last = col.name; s.recentCols = [col.name, ...(s.recentCols || []).filter(x => x !== col.name)].slice(0, 8); } await store.setSettings(s);
   E.loadPiece(col.pieces[0] || addPiece('piece_1', true)); renderLibrary(); renderBake(); DIRTY = false; updateTitle(); LVL.LV.undo = []; LVL.LV.redo = []; LVL.refresh();
 }
 function ensureKitFx(col) { col.shaders = col.shaders || []; col.texFx = col.texFx || {}; if (col.kitFx >= 1 && col.kitHolo === undefined) col.kitHolo = 1; if (col.kitFx >= 2 && col.kitBelt === undefined) col.kitBelt = 1; // older files
@@ -196,13 +197,19 @@ function queueThumbs(el) { const job = ++thumbJob; const imgs = [...el.querySele
     if (imgs.length) setTimeout(step, 0); }; step(); }
 // ---------------- left: prefabs ----------------
 let prefabCat = 'Windows';
+// style filter of the Prefabs and Textures tabs: only there while a style kit is on (kits.js)
+let styleF = 'all'; const styleOk = (kit) => styleF === 'all' || styleF === (kit || 'pixel');
+const styleBar = () => { const on = kitsOn(); if (!on.some(k => k.id === styleF) && !(on.length && styleF === 'pixel')) styleF = 'all';
+  return on.length ? `<div class="seg stylebar" data-doc="style-kits">${[['all', 'All'], ['pixel', 'Pixel'], ...on.map(k => [k.id, k.badge])].map(([v, n]) => `<button data-style="${v}" class="${styleF === v ? 'on' : ''}">${n}</button>`).join('')}</div>` : ''; };
+const wireStyleBar = (el) => $$('[data-style]', el).forEach(b => b.onclick = () => { styleF = b.dataset.style; renderPrefabs(); renderTextures(); });
 function renderPrefabs() {
-  const list = allPrefabs().filter(p => p.cat === prefabCat); const el = $('#tab-prefabs');
-  el.innerHTML = `<select id="pfCat">${PREFAB_CATS.map(c => `<option ${c === prefabCat ? 'selected' : ''}>${c}</option>`).join('')}</select>
+  const bar = styleBar(), cats = styleF === 'all' ? PREFAB_CATS : PREFAB_CATS.filter(c => allPrefabs().some(p => p.cat === c && styleOk(p.kit))); if (!cats.includes(prefabCat)) prefabCat = cats[0];
+  const list = allPrefabs().filter(p => p.cat === prefabCat && styleOk(p.kit)); const el = $('#tab-prefabs');
+  el.innerHTML = `${bar}<select id="pfCat">${cats.map(c => `<option ${c === prefabCat ? 'selected' : ''}>${c}</option>`).join('')}</select>
    <div class="hint">Drag onto a wall: it snaps flat on the face. Click to add at the origin. Prefabs stay editable parts.</div>
-   <div class="grid">${list.map(p => `<div class="sw pf" draggable="true" data-id="${p.id}" title="${esc(p.name)}"><img draggable="false" src="${E.thumbnail(p.parts, 'pf:' + p.id, 96)}"><span>${esc(p.name)}</span>${p.user ? '<i class="act" data-del>✕</i>' : ''}</div>`).join('') || '<div class="muted">Nothing here yet. Select parts and press “Save selection as prefab”.</div>'}</div>
+   <div class="grid">${list.map(p => `<div class="sw pf" draggable="true" data-id="${p.id}" title="${esc(p.name)}"><img draggable="false" src="${E.thumbnail(p.parts, 'pf:' + p.id, 96)}">${kitBadge(p.kit)}<span>${esc(p.name)}</span>${p.user ? '<i class="act" data-del>✕</i>' : ''}</div>`).join('') || '<div class="muted">Nothing here yet. Select parts and press “Save selection as prefab”.</div>'}</div>
    <button id="pfSave">★ Save selection as prefab</button>`;
-  $('#pfCat').onchange = (e) => { prefabCat = e.target.value; renderPrefabs(); };
+  wireStyleBar(el); $('#pfCat').onchange = (e) => { prefabCat = e.target.value; renderPrefabs(); };
   $$('.pf', el).forEach(d => { d.ondragstart = (e) => { e.dataTransfer.setData('text/whisk-prefab', d.dataset.id); e.dataTransfer.effectAllowed = 'copy'; };
     d.onclick = async (e) => { if (e.target.dataset.del !== undefined) { await deleteUserPrefab(d.dataset.id); E.dropThumb('pf:' + d.dataset.id); renderPrefabs(); return; } E.placePrefabAt(prefabById(d.dataset.id), null, null); }; });
   $('#pfSave').onclick = async () => { const parts = E.selectionAsPrefabParts(); if (!parts) return toast('Select some parts first', 'warn'); const r = await ask('Save as prefab', [{ label: 'Name', value: 'my prefab' }]); if (!r) return;
@@ -212,14 +219,14 @@ function renderPrefabs() {
 let texCat = 'All', texQ = '';
 function renderTextures() {
   const el = $('#tab-textures'); const all = Object.values(TEX).filter(t => !t.id.endsWith('__emis') && t.scope !== 'temp');
-  const list = all.filter(t => (texCat === 'All' || (texCat === 'This collection' ? t.scope === 'project' : t.category === texCat)) && (!texQ || (t.name + t.id).toLowerCase().includes(texQ)));
-  el.innerHTML = `<div class="row"><input id="txQ" placeholder="search…" value="${esc(texQ)}"><select id="txCat">${['All', ...CATEGORIES, 'This collection'].map(c => `<option ${c === texCat ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
+  const bar = styleBar(); const list = all.filter(t => styleOk(t.kit) && (texCat === 'All' || (texCat === 'This collection' ? t.scope === 'project' : t.category === texCat)) && (!texQ || (t.name + t.id).toLowerCase().includes(texQ)));
+  el.innerHTML = `${bar}<div class="row"><input id="txQ" placeholder="search…" value="${esc(texQ)}"><select id="txCat">${['All', ...CATEGORIES, 'This collection'].map(c => `<option ${c === texCat ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
    <div class="hint">${document.body.classList.contains('texws') ? 'Click a texture to open it in the editor (built-in textures open as a copy).' : '<b>Drag a texture onto a part</b> in the 3D view: the part lights up orange, release to apply (Shift = whole group, Alt = top faces). Or select parts and click a texture. Right-click a texture to edit it.'}</div>
    ${document.body.classList.contains('texws') ? '' : shaderSwatches()}<div class="row"><button id="txNewSh" title="Animated textures and shader materials: conveyor, holo glow, spritesheets, gdshader code, nodes">＋ Shader ▾</button><button id="txGs" title="Find shaders on godotshaders.com">godotshaders.com…</button></div>
-   ${document.body.classList.contains('texws') ? '' : '<div class="sect sm">Textures</div>'}<div class="grid tex">${list.map(t => `<div class="sw tx ${t.scope}" draggable="true" data-id="${t.id}" title="${esc(t.name)} · ${t.category} · ${t.mode === 'decal' ? 'decal' : t.tile + ' m tile'}${t.scope === 'builtin' ? '' : ' · ' + (t.scope === 'library' ? 'my library' : 'this collection')}"><img draggable="false" src="${t.thumb}"><span>${esc(t.name)}</span></div>`).join('')}</div>
+   ${document.body.classList.contains('texws') ? '' : '<div class="sect sm">Textures</div>'}<div class="grid tex">${list.map(t => `<div class="sw tx ${t.scope}" draggable="true" data-id="${t.id}" title="${esc(t.name)} · ${t.category} · ${t.mode === 'decal' ? 'decal' : t.tile + ' m tile'}${t.scope === 'builtin' ? '' : ' · ' + (t.scope === 'library' ? 'my library' : 'this collection')}"><img draggable="false" src="${t.thumb}">${kitBadge(t.kit)}<span>${esc(t.name)}</span></div>`).join('')}</div>
    <div class="row"><button class="primary" id="txNew">✎ New texture</button><button id="txImp">Import image…</button></div>`;
   $('#txQ').oninput = (e) => { texQ = e.target.value.toLowerCase(); const pos = e.target.selectionStart; renderTextures(); const q = $('#txQ'); q.focus(); q.setSelectionRange(pos, pos); };
-  $('#txCat').onchange = (e) => { texCat = e.target.value; renderTextures(); };
+  wireStyleBar(el); $('#txCat').onchange = (e) => { texCat = e.target.value; renderTextures(); };
   $$('.tx', el).forEach(d => { d.ondragstart = (e) => { e.dataTransfer.setData('text/whisk-tex', d.dataset.id); e.dataTransfer.effectAllowed = 'copy'; };
     d.onclick = (e) => { if (document.body.classList.contains('texws')) return openTexEditor(TEX[d.dataset.id]); const ids = [...ED.sel]; if (!ids.length) return toast('Select a part first, or drag the texture onto it', 'warn'); E.applyTexture(d.dataset.id, ids, e.altKey ? 'cap' : 'main'); };
     d.oncontextmenu = (e) => { e.preventDefault(); const t = TEX[d.dataset.id]; menu(e, [[t.builtin ? 'Edit a copy in the Texture Editor' : 'Edit in the Texture Editor', () => openTexEditor(t)],
@@ -508,28 +515,42 @@ function renderInspector() {
 }
 function renderPluginPanels() { const el = $('#pluginPanels'); if (!el) return; el.innerHTML = ''; for (const pp of PLUGINS.panels) { const box = document.createElement('div'); box.innerHTML = `<div class="sect">${esc(pp.title)} <span class="tag">plugin</span></div>`; const body = document.createElement('div'); box.appendChild(body); el.appendChild(box); try { pp.render(body); } catch (e) { body.textContent = 'Error: ' + e.message; } } }
 E.on('selection', renderPluginPanels); E.on('changed', () => { clearTimeout(renderPluginPanels.t); renderPluginPanels.t = setTimeout(renderPluginPanels, 300); });
-E.on('selection', renderInspector); E.on('piece', renderInspector); E.on('editsel', () => { renderInspector(); syncModeSel(); });
+E.on('selection', renderInspector); E.on('piece', () => { renderInspector(); renderBake(); }); E.on('editsel', () => { renderInspector(); syncModeSel(); });
 
 // ---------------- right: bake & export ----------------
+// AO look: 'auto' = every piece in the look of its own style. Only shown when the collection uses a style kit
+const LOOK_OPTS = [['auto', 'Match each piece’s style'], ...Object.entries(LOOKS).map(([k, l]) => [k, l.label])];
+const lookSelect = (attr, val) => kitsIn(COL.pieces).length || (val && val !== 'auto') ? `<label class="num wide" data-doc="ao-look" title="How baked ambient occlusion is drawn: hard pixel bands, soft retro vertex shading or smooth realistic shadows"><span>AO look</span><select ${attr}>${LOOK_OPTS.map(([v, n]) => `<option value="${v}" ${v === (val || 'auto') ? 'selected' : ''}>${n}</option>`).join('')}</select></label>` : '';
+function setLook(look) { Object.assign(COL.bake, withLook(COL.bake, look)); COL.bake.lookFor = kitsIn(COL.pieces).sort().join(); scheduleSave(); renderBake(); }
+// before a bake: ask once which look to use when the piece uses a style kit, and again when another kit joins the collection. false = cancelled
+async function askLook(piece) { if (!kitsIn([piece]).length || piece.bake?.look || COL.bake.lookFor === kitsIn(COL.pieces).sort().join()) return true;
+  const r = await ask('This piece uses a style kit. Which AO look should the bake have?', [{ type: 'select', label: 'AO look', value: LOOK_OPTS.find(o => o[0] === (COL.bake.look || 'auto'))[1], options: LOOK_OPTS.map(o => o[1]) }], 'Bake');
+  if (!r) return false; setLook(LOOK_OPTS.find(o => o[1] === r[0])[0]); return true; }
 function renderBake() {
   const b = COL.bake, x = COL.export; const el = $('#bakePanel');
-  el.innerHTML = `<div class="sect">Pixel AO bake</div>
-   <label class="chk"><input type="checkbox" data-b="ao" ${b.ao ? 'checked' : ''}> Ambient occlusion (3 clean bands)</label>
+  const look = b.look && b.look !== 'auto' ? b.look : 'pixel';
+  el.innerHTML = `<div class="sect">${kitsIn(COL.pieces).length ? 'AO bake' : 'Pixel AO bake'}</div>${lookSelect('id="bkLook"', b.look)}
+   ${(b.look || 'auto') === 'auto' && kitsIn(COL.pieces).length ? '<div class="hint">Kit pieces use their own look; the settings below are for the pixel-art pieces.</div>' : ''}
+   <label class="chk"><input type="checkbox" data-b="ao" ${b.ao ? 'checked' : ''}> Ambient occlusion (${look === 'pixel' ? '3 clean bands' : 'smooth'})</label>
    <label class="chk"><input type="checkbox" data-b="ground" ${b.ground ? 'checked' : ''}> Ground contact band at wall feet</label>
+   <label class="chk" title="Untick it for upper floors and roofs, so they don't get a dark line at the bottom. Whisk guesses it for kit pieces from your levels; click to decide yourself."><input type="checkbox" id="bkFoot" ${ED.piece?.bake?.foot ?? standsAuto(ED.piece) ? 'checked' : ''} ${b.ground ? '' : 'disabled'}> This piece stands on the ground${ED.piece?.bake?.foot === undefined ? ' <span class="muted">(auto)</span>' : ''}</label>
    <label class="chk"><input type="checkbox" data-b="shade" ${b.shade ? 'checked' : ''}> Bake face shading (top bright, back dark)</label>
    <div class="sliders"><label><span>AO strength</span><input type="range" min="0.5" max="2" step="0.1" data-b="strength" value="${b.strength}"><em>${b.strength}</em></label>
    <label><span>AO reach (m)</span><input type="range" min="0.3" max="1.5" step="0.1" data-b="radius" value="${b.radius}"><em>${b.radius}</em></label></div>
    <div class="row"><label class="color">Mid tint <input type="color" data-b="tintMid" value="${b.tintMid}"></label><label class="color">Dark tint <input type="color" data-b="tintDark" value="${b.tintDark}"></label>
-   <label class="num"><span>px/m</span><select data-b="density">${[16, 32].map(n => `<option ${+b.density === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
+   <label class="num"><span>px/m</span><select data-b="density">${LOOKS[look].ppm.map(n => `<option ${+b.density === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
    <div class="row"><button id="bkPrev" class="${ED.bakePreview ? 'on' : ''}">${ED.bakePreview ? '◼ Exit bake preview' : '◉ Preview bake'}</button><button class="primary" id="bkExp" title="Quick export .glb (Ctrl+E) - same folder as last time">⬇ Quick export .glb</button></div>
    <label class="chk"><input type="checkbox" data-x="unlit" ${x.unlit ? 'checked' : ''}> Export unshaded (baked look in Godot)</label>
    <div class="muted" id="bkStat"></div><div class="progress" id="bkProg"><i></i></div>`;
   $$('[data-b]', el).forEach(i => { i.oninput = i.onchange = () => { const k = i.dataset.b; b[k] = i.type === 'checkbox' ? i.checked : (i.type === 'range' || k === 'density') ? +i.value : i.value; if (i.nextElementSibling?.tagName === 'EM') i.nextElementSibling.textContent = i.value; scheduleSave(); if (ED.bakePreview && i.type !== 'range') runBakePreview(); }; });
   $$('[data-b][type=range]', el).forEach(i => i.onchange = () => { scheduleSave(); if (ED.bakePreview) runBakePreview(); });
   $$('[data-x]', el).forEach(i => i.onchange = () => { x[i.dataset.x] = i.checked; scheduleSave(); });
-  $('#bkPrev').onclick = () => { if (ED.bakePreview) { E.setBakePreview(null); renderBake(); renderInspector(); } else runBakePreview(); };
+  $('#bkFoot').onchange = (e) => { ED.piece.bake = { ...(ED.piece.bake || {}), foot: e.target.checked }; scheduleSave(); if (ED.bakePreview) runBakePreview(); else renderBake(); };
+  if ($('#bkLook')) $('#bkLook').onchange = (e) => { setLook(e.target.value); if (ED.bakePreview) runBakePreview(); };
+  $('#bkPrev').onclick = async () => { if (ED.bakePreview) { E.setBakePreview(null); renderBake(); renderInspector(); } else if (await askLook(ED.piece)) runBakePreview(); };
   $('#bkExp').onclick = () => quickExport();
 }
+E.on('changed', () => { const k = kitsIn(COL.pieces).join(); if (k !== renderBake.kits) { renderBake.kits = k; renderBake(); } }); // the AO look row comes and goes with the kits
 const prog = (f, label = '') => { const p = $('#bkProg'); if (!p) return; p.style.opacity = f >= 1 ? 0 : 1; $('i', p).style.width = (f * 100).toFixed(0) + '%'; if (label) $('#bkStat').textContent = label; };
 async function runBakePreview() { try { prog(0, 'baking…'); const res = await bakePiece(ED.piece, { ...COL.bake, ...(ED.piece.bake || {}) }, (f) => prog(f)); E.setBakePreview(bakedMesh(res, ED.piece.name)); renderBake();
   $('#bkStat').textContent = `${res.stats.tris} triangles · atlas ${res.W}×${res.W} px`; renderInspector(); } catch (e) { prog(1); toast(e.message, 'warn'); console.error(e); } }
@@ -590,7 +611,7 @@ const W_ = () => window.whisk;
 const joinPath = (dir, name) => dir.replace(/[\\/]+$/, '') + (/\\/.test(dir) ? '\\' : '/') + name;
 const dirOf = (p) => p.replace(/[\\/][^\\/]*$/, '');
 const baseOf = (p) => p.split(/[\\/]/).pop();
-function updateTitle() { if (!COL) return; const t = (DIRTY ? '* ' : '') + 'Whisk 1.0.0-beta.5 — ' + COL.name + (COL.wskPath ? '  (' + baseOf(COL.wskPath) + ')' : ''); document.title = t; W_()?.setTitle?.(t);
+function updateTitle() { if (!COL) return; const t = (DIRTY ? '* ' : '') + 'Whisk 1.0.0-beta.6 — ' + COL.name + (COL.wskPath ? '  (' + baseOf(COL.wskPath) + ')' : ''); document.title = t; W_()?.setTitle?.(t);
   $('#colName').innerHTML = '<b>' + esc(COL.name) + '</b>' + (COL.wskPath ? ' · ' + esc(baseOf(COL.wskPath)) : '');
   $('#colName').title = COL.wskPath ? 'Project file: ' + COL.wskPath : 'Not saved to a file yet - press Save (Ctrl+S) to choose a name and place';
   const st = $('#saveState'); st.textContent = DIRTY ? (COL.wskPath ? '● unsaved changes' : '● not saved yet') : (COL.wskPath ? 'saved' : ''); st.classList.toggle('dirty', DIRTY); }
@@ -598,7 +619,7 @@ async function recentAdd(p) { const s = await store.getSettings(); s.recent = [p
 // Save (Ctrl+S): like every other program - the first time it asks for a name, place and format (.wsk by default), then it just updates that file.
 // Save As (Ctrl+Shift+S): a new file / another format (.wsk, .json, or a .blend copy made by Blender). The collection is also kept in the Whisk library.
 const SAVE_FORMATS = [{ name: 'Whisk project (*.wsk)', extensions: ['wsk'] }, { name: 'Whisk collection JSON (*.json)', extensions: ['json'] }, { name: 'Blender file - a copy, made by Blender (*.blend)', extensions: ['blend'] }];
-async function writeProject(p) { const bytes = /\.json$/i.test(p) ? JSON.stringify({ ...COL, wskPath: undefined }) : await encodeWsk(COL); await store.writeAbs(p, bytes); return bytes.length; }
+async function writeProject(p) { const bytes = /\.json$/i.test(p) ? JSON.stringify({ ...withKitTextures(COL), wskPath: undefined }) : await encodeWsk(COL); await store.writeAbs(p, bytes); return bytes.length; }
 async function saveDoc() { await saveNow(); if (!store.desktop) { await store.saveFile(safeName(COL.name) + '.wsk', await encodeWsk(COL)); setDirty(false); toast('Downloaded ' + safeName(COL.name) + '.wsk'); return; }
   if (!COL.wskPath) return saveDocAs(); const n = await writeProject(COL.wskPath); setDirty(false); store.clearRecovery(); toast('Saved ' + baseOf(COL.wskPath) + ' (' + Math.round(n / 1024) + ' KB)'); }
 async function saveDocAs() { await saveNow(); if (!store.desktop) return saveDoc();
@@ -642,7 +663,7 @@ async function fileMenu(e) { const s = await store.getSettings(); const recent =
 
 // ---------------- Export: quick export, export as, Godot library ----------------
 // Quick export (Ctrl+E, like Photoshop): open piece -> .glb in the same folder as last time, no questions
-async function quickExport() { const piece = ED.piece; if (!piece.parts.length) return toast('This piece is empty', 'warn');
+async function quickExport() { const piece = ED.piece; if (!piece.parts.length) return toast('This piece is empty', 'warn'); if (!await askLook(piece)) return;
   try { prog(0, 'baking + exporting…'); const { glb, res } = await exportPieceGLB(piece, { ...COL.bake, ...(piece.bake || {}) }, COL.export, (f) => prog(f)); prog(1); const name = safeName(piece.name) + '.glb';
     if (!store.desktop) { await store.saveFile(name, glb); toast('Downloaded ' + name); return; }
     let p; if (COL.export.quickDir) p = joinPath(COL.export.quickDir, name);
@@ -679,20 +700,22 @@ async function exportAs({ scope, format, spread, separate, unlit, godot }, targe
   await write(dir, files); return target || files[0].name;
 }
 // ---------------- export window: bake options + material conversion warning (2.0) ----------------
-const xoInit = (st) => { for (const [k, d] of [['ao', COL.bake.ao !== false], ['shade', COL.bake.shade !== false], ['ground', COL.bake.ground !== false]]) if (st[k] === undefined) st[k] = d; if (!st.mats) st.mats = 'keep'; return st; };
-function exportBakeHTML(st) { return `<div class="sect sm">Bake</div>
+const xoInit = (st) => { for (const [k, d] of [['ao', COL.bake.ao !== false], ['shade', COL.bake.shade !== false], ['ground', COL.bake.ground !== false]]) if (st[k] === undefined) st[k] = d; if (!st.mats) st.mats = 'keep'; st.look = COL.bake.look || 'auto'; return st; };
+function exportBakeHTML(st) { return `<div class="sect sm">Bake</div>${lookSelect('data-xlook', st.look)}
    <label class="chk" title="Pixel ambient occlusion: 3 clean bands of shadow in corners and under overhangs"><input type="checkbox" data-xo="ao" ${st.ao ? 'checked' : ''}> Bake ambient occlusion</label>
    <label class="chk"><input type="checkbox" data-xo="ground" ${st.ground ? 'checked' : ''}> Ground contact band at wall feet</label>
    <label class="chk"><input type="checkbox" data-xo="shade" ${st.shade ? 'checked' : ''}> Face shading (top bright, back dark)</label>
    <div class="sect sm">Materials</div>
    <label class="chk"><input type="radio" name="xm" value="keep" ${st.mats !== 'bake' ? 'checked' : ''}> Keep the materials (shaders stay animated, or are converted for the target)</label>
-   <label class="chk"><input type="radio" name="xm" value="bake" ${st.mats === 'bake' ? 'checked' : ''}> Bake the materials into the texture (one plain atlas, shaders frozen on their first frame - looks the same everywhere)</label>`; }
-function wireExportBake(m, st, redraw) { $$('[data-xo]', m).forEach(c => c.onchange = () => { st[c.dataset.xo] = c.checked; }); $$('[name=xm]', m).forEach(r => r.onchange = () => { st.mats = r.value; redraw(); }); }
-const xoFrom = (st) => ({ ao: !!st.ao, shade: !!st.shade, ground: !!st.ground, bakeMaterials: st.mats === 'bake' });
+   <label class="chk"><input type="radio" name="xm" value="bake" ${st.mats === 'bake' ? 'checked' : ''}> Bake the materials into the texture (one plain atlas, shaders frozen on their first frame - looks the same everywhere)</label>
+   ${kitsOn().some(k => k.id === 'real') || kitsIn(COL.pieces).includes('real') || st.mats === 'lit' ? `<label class="chk"><input type="radio" name="xm" value="lit" ${st.mats === 'lit' ? 'checked' : ''} ${st.format === 'obj' ? 'disabled' : ''}> Lit materials for engines (tiling textures with normal, roughness, metallic, occlusion and glow maps)</label>${st.mats === 'lit' ? '<div class="hint">Nothing is baked: light, shadows and ambient occlusion come from the engine. The maps are worked out from the colours with plain filters (no AI). The Godot library and the Unreal script also rebuild the <b>Voronoi scrambler</b> that hides the texture repeat; plain .glb and Blender files get the maps only. Shader materials, texture paint and idle animations are left out.</div>' : ''}` : ''}`; }
+function wireExportBake(m, st, redraw) { const lk = $('[data-xlook]', m); if (lk) lk.onchange = () => { st.look = lk.value; }; $$('[data-xo]', m).forEach(c => c.onchange = () => { st[c.dataset.xo] = c.checked; }); $$('[name=xm]', m).forEach(r => r.onchange = () => { st.mats = r.value; redraw(); }); }
+const xoFrom = (st) => ({ ...(st.look !== (COL.bake.look || 'auto') ? withLook(COL.bake, st.look) : {}), ao: !!st.ao, shade: !!st.shade, ground: !!st.ground, bakeMaterials: st.mats === 'bake', lit: st.mats === 'lit' && st.format !== 'obj' });
 // where a format sends the materials
 const EXPORT_ENGINE = (st) => st.format === 'unreal' ? 'unreal' : st.format === 'obj' ? 'obj' : st.format === 'fbx' || st.format === 'blend' ? 'blender' : st.format === 'glb' && st.scope === 'collection' && st.godot ? 'godot' : 'gltf';
 const TARGET_NAME = { godot: 'Godot ShaderMaterials (.gdshader)', blender: 'Blender PBR materials (Principled BSDF nodes)', unreal: 'Unreal materials', gltf: 'glTF PBR materials (what Blender and Godot import)', obj: 'OBJ (.mtl: one plain texture, no shaders)' };
 function exportWarnHTML(st, pieces) { const shs = [...new Set(pieces.flatMap(p => p.parts).flatMap(x => [effectiveShader(x), capShader(x)]).filter(Boolean))]; if (!shs.length) return '';
+  if (st.mats === 'lit') return '';
   const eng = EXPORT_ENGINE(st); const L = FX.lang || 'godot'; const names = (l) => esc(l.map(x => x.name).join(', '));
   if (st.mats === 'bake') return `<div class="hint">${shs.length} shader material${shs.length > 1 ? 's' : ''} will be baked into the texture (first frame, no animation).</div>`;
   if (eng === 'godot' && L === 'godot') return '';
@@ -915,7 +938,9 @@ function openPrefs(tab = 'interface') { const focusLang = tab === 'shaders'; if 
       folderNote: 'Plug-ins add shapes, prefabs, textures, menu commands, panels and export formats. A plug-in is a <b>.zip</b> or a folder with a <code>plugin.json</code>, or a single <b>.js</b> file; there is a complete example (hello-whisk) in the plugin-examples folder. Changes apply after reloading Whisk.' }) }); return; }
   if (tab === 'addons') { K.prefs(m, { tabs: TABS, tab, onTab: (t) => openPrefs(t), body: K.addonsPane({ addons: [
       { id: 'refs', name: 'Reference images', icon: 'monitor', on: !!SET.refImages, summary: 'Front and side drawings placed in the 3D view as a modeling guide, like Blender\'s reference images (right-click › Add reference image).',
-        toggle: (on) => { setSetting('refImages', on); E.setRefsEnabled(on); renderInspector(); toast(on ? 'Reference images on: right-click in the 3D view › Add reference image' : 'Reference images hidden'); } }] }) }); return; }
+        toggle: (on) => { setSetting('refImages', on); E.setRefsEnabled(on); renderInspector(); toast(on ? 'Reference images on: right-click in the 3D view › Add reference image' : 'Reference images hidden'); } },
+      ...KITS.map(k => ({ id: k.setting, name: k.name, icon: k.icon, on: !!SET[k.setting], summary: k.summary,
+        toggle: async (on) => { await setKit(k.id, on); setSetting(k.setting, on); styleF = on ? k.id : 'all'; renderPrefabs(); renderTextures(); toast(on ? k.name + ' on: see the Prefabs and Textures tabs' : k.name + ' off: projects that use it keep their look'); } }))] }) }); return; }
   const draw = () => { K.prefs(m, { tabs: TABS, tab: 'interface', onTab: (t) => openPrefs(t), footer: '<button id="pfSave">New workspace…</button>', body: `<div class="prefs">
     <span>Interface scale</span><select id="pfZoom" ${window.whisk?.setZoom ? '' : 'disabled'}>${[0.8, 0.9, 1, 1.1, 1.25, 1.4, 1.6].map(z => `<option value="${z}" ${z === +w.zoom ? 'selected' : ''}>${Math.round(z * 100)} %</option>`).join('')}</select>
     <span>Colours &amp; fonts</span><div><button id="pfTheme">Customize Theme…</button></div>
@@ -966,7 +991,7 @@ function wireTips() {
   for (const ev of ['mousedown', 'wheel', 'keydown']) document.addEventListener(ev, (e) => { if (!tip.contains(e.target)) { clearTimeout(timer); hide(); } }, true);
 }
 // ---------------- plugins ----------------
-const APP_VERSION = '1.0.0-beta.5'; const VERSION_LABEL = '1.0.0-beta.5';
+const APP_VERSION = '1.0.0-beta.6'; const VERSION_LABEL = '1.0.0-beta.6';
 function pluginAPI(p) { const tag = (x) => x;
   return { version: APP_VERSION, plugin: { id: p.id, name: p.name }, THREE, toast, ask, confirm: confirmBox,
     addMenuItem: (label, run, shortcut = '') => { PLUGINS.menu.push([label, run, shortcut]); renderPluginMenu(); },
@@ -1000,13 +1025,13 @@ function closeDialog(verb = 'closing') { return new Promise((res) => { const m =
 let closing = false;
 // ---------------- Level Tester export ----------------
 async function exportLevel(kind) { const L = LVL.level(); if (!Object.keys(L.cells).length) return toast('Paint some cells first', 'warn'); const cell = LVL.cellSize(); await saveNow();
-  try { if (kind === 'glb') { toast('Baking the pieces of the level…'); const r = await exportLevelGLB(COL, L, cell); const p = await store.saveFile(safeName(L.name) + '.glb', r.glb, [{ name: 'glTF binary', extensions: ['glb'] }]); if (p) toast(`Exported ${r.count} cells (${r.pieces} pieces) to ${p}`); return; }
+  try { if (LVL.isLit()) XO.bake = { lit: true }; if (kind === 'glb') { toast('Baking the pieces of the level…'); const r = await exportLevelGLB(COL, L, cell); const p = await store.saveFile(safeName(L.name) + '.glb', r.glb, [{ name: 'glTF binary', extensions: ['glb'] }]); if (p) toast(`Exported ${r.count} cells (${r.pieces} pieces) to ${p}`); return; }
     const { skipped } = LVL.gridMapCells(L); if (skipped) toast(skipped + ' cells use pieces that are no longer in the collection and are left out', 'warn');
     toast('Baking the MeshLibrary pieces…'); const x = COL.export; const r = await exportLibraryGLB(COL, x, () => {}); const n = safeName(COL.name);
     const readme = `WHISK LEVEL - ${L.name}\n\n1. Copy this whole folder into your Godot 4 project as res://whisk/\n2. Open make_meshlibrary.gd and run it (File > Run, Ctrl+Shift+X): it creates res://whisk/${n}.meshlib\n3. Open ${safeName(L.name)}.tscn: the GridMap is already filled in (cell size ${cell.join(' x ')} m, centred X/Z).\n\nThe GridMap item ids follow the order of the pieces in the collection, so re-export the level after adding, removing or reordering pieces.\n\n` + exportReadme(COL.name, r.surfaces);
     const files = [{ name: safeName(L.name) + '.tscn', data: LVL.levelTscn(L, n) }, { name: n + '.glb', data: r.glb }, { name: 'make_meshlibrary.gd', data: godotScript(COL.name, x.collision, r.surfaces) }, { name: 'README.txt', data: readme }, ...r.files];
     const dir = await store.saveFiles(n + '_level', files); if (dir) toast(`Exported ${safeName(L.name)}.tscn + the MeshLibrary to ${dir}`); }
-  catch (e) { console.error(e); toast(e.message, 'warn'); } }
+  catch (e) { console.error(e); toast(e.message, 'warn'); } finally { XO.bake = null; } }
 // before switching to another project / collection: Save / Don't save / Cancel (true = go on)
 async function confirmLeave(noRecovery = false) { if (!COL || !DIRTY || (COL._fresh && !COL.pieces.some(p => p.parts.length))) return true;
   const r = await closeDialog('opening another project'); if (r === 'cancel') return false;
@@ -1275,7 +1300,7 @@ const MCP = {
     else if (action === 'delete') { COL.pieces = COL.pieces.filter(x => x !== p); if (!COL.pieces.length) addPiece('piece_1', true); if (ED.piece === p) E.loadPiece(COL.pieces[0]); }
     renderLibrary(); await saveNow(); return { ok: true, pieces: COL.pieces.map(x => x.name) }; },
   get_piece: async ({ name }) => { const p = findPiece(name); return { name: p.name, parts: p.parts.map(partInfo) }; },
-  list_prefabs: async ({ category }) => ({ categories: PREFAB_CATS, prefabs: allPrefabs().filter(p => !category || p.cat.toLowerCase().includes(category.toLowerCase())).map(p => ({ id: p.id, name: p.name, category: p.cat })) }),
+  list_prefabs: async ({ category }) => ({ categories: PREFAB_CATS, prefabs: allPrefabs().filter(p => !category || p.cat.toLowerCase().includes(category.toLowerCase())).map(p => ({ id: p.id, name: p.name, category: p.cat, ...(p.kit ? { kit: p.kit } : {}) })) }),
   list_textures: async ({ category, search }) => ({ textures: Object.values(TEX).filter(t => (!category || t.category.toLowerCase().includes(category.toLowerCase())) && (!search || (t.id + t.name).toLowerCase().includes(search.toLowerCase())))
     .map(t => ({ id: t.id, category: t.category, mode: t.mode, tile_m: t.tile, size: t.w + 'x' + t.h, glows: !!t.edata, source: t.scope })) }),
   add_part: async ({ shape, params, pos, rot, texture, top_texture, name, main_body }) => { if (!SHAPES[shape]) throw new Error('Unknown shape ' + shape + '. Shapes: ' + Object.keys(SHAPES).join(', '));
@@ -1360,9 +1385,10 @@ async function boot() {
   const deps = { openPrefs, settings: () => SET, setSetting, esc, toast, menu, E, ED, COL: () => COL, scheduleSave, useWorkspace, confirmBox, promptBox, safeName, setTab, renderInspector,
     saveText: async (name, text) => { const W = W_(); if (W) { const p = await W.savePath(name, [{ name: 'Godot shader', extensions: ['gdshader'] }], (await store.getSettings()).exportDir); if (p) { await store.writeAbs(p, text); toast('Saved ' + p); } } else { await store.saveFile(name, text); toast('Downloaded ' + name); } },
     openExternal: (u) => window.whisk?.openUrl ? window.whisk.openUrl(u) : window.open(u, '_blank') };
-  initShading(deps); initAnim(deps); LVL.initLevel({ COL: () => COL, changed: () => { setDirty(true); scheduleSave(); }, toast, ask, confirmBox, exportLevel }); onFx(() => { if (!document.body.classList.contains('texws')) renderTextures(); });
+  HOOK.stands = LVL.stands; initShading(deps); initAnim(deps); LVL.initLevel({ COL: () => COL, changed: () => { setDirty(true); scheduleSave(); }, toast, ask, confirmBox, exportLevel, hasLit: () => kitsOn().some(k => k.id === 'real') || kitsIn(COL.pieces).includes('real') }); onFx(() => { if (!document.body.classList.contains('texws')) renderTextures(); });
   $('#loading').textContent = 'loading textures…'; await loadBuiltins(); await loadUserPrefabs();
   const s = await store.getSettings(); SET = s; FX.lang = s.shaderLang || 'godot'; initTheme(s.theme); E.setRefsEnabled(!!s.refImages); const cols = await store.listCollections();
+  for (const k of KITS) if (s[k.setting]) await setKit(k.id, true).catch(e => console.error(e));
   if (s.startup === 'last' && cols.includes(s.last)) await openCollection(s.last); else await newProject('cube');
   await loadPlugins(pluginAPI, toast); renderPluginPanels(); await loadWS(); wireMcp(); wireFileDrop(); wireTips();
   let files = []; if (window.whisk?.startupFiles) { files = await window.whisk.startupFiles(); window.whisk.onOpenPaths(openPaths); } $('#loading').remove();
@@ -1371,6 +1397,6 @@ async function boot() {
   firstRunQuestions();
   window.addEventListener('beforeunload', (e) => { if (COL && !(COL._fresh && !DIRTY)) store.saveCollection(COL); if (DIRTY) writeRecovery(); if (!window.whisk && DIRTY) { e.preventDefault(); e.returnValue = ''; } });
   if (window.whisk?.onCloseRequest) window.whisk.onCloseRequest(onCloseRequest); startAutosave();
-  window.__whisk = { Layout, WS: () => WS, THEME: () => THEME, importThemeFile, showPanel, firstRunQuestions, newWorkspace, renameWorkspace, deleteWorkspace, resetPanels, allWorkspaces, useCollection, recoverSession, writeRecovery, onCloseRequest, newProject, openSplash, startTour, applyTheme, ME, openDocs, setInteraction, useWorkspace, openTexEditor, saveDoc, saveDocAs, PLUGINS, pluginAPI, E, COL: () => COL, openAny, saveWsk, exportAs, quickExport, encodeWsk, decodeWsk, TEX, bakePiece, exportPieceGLB, exportLibraryGLB, makeVariants, openPixelEditor, prefabById, toast };
+  window.__whisk = { Layout, WS: () => WS, THEME: () => THEME, importThemeFile, showPanel, firstRunQuestions, newWorkspace, renameWorkspace, deleteWorkspace, resetPanels, allWorkspaces, useCollection, recoverSession, writeRecovery, onCloseRequest, newProject, openSplash, startTour, applyTheme, ME, openDocs, setInteraction, useWorkspace, openTexEditor, saveDoc, saveDocAs, PLUGINS, pluginAPI, E, COL: () => COL, openAny, saveWsk, exportAs, quickExport, encodeWsk, decodeWsk, TEX, bakePiece, exportPieceGLB, exportLibraryGLB, makeVariants, openPixelEditor, prefabById, toast, setKit, setLook, askLook };
 }
 boot().catch(e => { console.error(e); const l = $('#loading'); if (l) l.textContent = 'Error: ' + e.message; });

@@ -3,7 +3,7 @@
 // Preferences (Ctrl+,): General, Viewport, Animation, Files & Blender, This computer,
 // Add-ons (built in), Plug-ins (installed), Claude. The frame and the Add-ons / Plug-ins panes are the suite's
 // shared ones (packages/suite-core/ui), so they look the same in every Kitchen program.
-import { $, $$, h, esc, icon, openDialog, toast, confirmBox } from './ui.js';
+import { $, $$, h, esc, icon, openDialog, toast, confirmBox, T } from './ui.js';
 import { SET, setSetting, APP, bus } from './state.js';
 import { bridge } from './bridge.js';
 import { blenderMissing } from './files.js';
@@ -66,12 +66,13 @@ export async function showPrefs(tab = 'general') {
       content.appendChild(box);
     } else if (t === 'addons') {
       // Add-ons: parts of Diffuser that ship with it and are switched on here (suite rule: built in = Add-ons)
-      const { pbrMakerOn, setPbrMaker } = await import('./pbrmaker.js');
+      const { pbrMakerOn, setPbrMaker } = await import('./pbrmaker.js'); const { inflatablesOn, setInflatables } = await import('./inflate.js');
       content.appendChild(K.addonsPane({ addons: [{ id: 'pbr', name: 'PBR Maker · material library', icon: 'palette', on: pbrMakerOn(), needsReload: true,
         summary: 'A <b>Materials</b> workspace for physically based materials: a library of presets (gold, marble, kintsugi, stone, metals, glass, liquids…), your project\'s materials and <b>My library</b> (saved in the data folder for every project).',
         details: 'A studio preview, every map (base colour, normal, roughness, metallic, ORM, height, AO, emission, opacity) and drag-and-drop onto meshes. Materials export to Godot (StandardMaterial3D), Blender (Principled BSDF) and Unreal (Material assets). Works offline.',
         toggle: (on) => setPbrMaker(on),
-        onReload: async () => { const { P } = await import('./doc.js'); if (P.dirty && !(await confirmBox('Reload without saving?', 'The project has unsaved changes. They are lost if Diffuser reloads now.', 'Reload'))) return; const { flushSettings } = await import('./state.js'); await flushSettings(); bridge.reload(); } }] }));
+        onReload: async () => { const { P } = await import('./doc.js'); if (P.dirty && !(await confirmBox('Reload without saving?', 'The project has unsaved changes. They are lost if Diffuser reloads now.', 'Reload'))) return; const { flushSettings } = await import('./state.js'); await flushSettings(); bridge.reload(); } },
+      { id: 'inflatables', name: T('inflate.addon'), icon: 'puzzle', on: inflatablesOn(), summary: T('inflate.addon_summary'), details: T('inflate.addon_details'), toggle: async (on) => { await setInflatables(on); bus.emit('sel'); } }] }));
     } else if (t === 'plugins') {
       // Plug-ins: the suite's shared list and installer; Diffuser keeps its own on/off state
       content.appendChild(K.pluginsPane({ canInstall: bridge.native, list: () => pluginList(), setEnabled: (id, on) => setPluginEnabled(id, on),

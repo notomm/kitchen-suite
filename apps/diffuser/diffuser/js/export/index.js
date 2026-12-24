@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // File › Export: plans what each target gets (1:1, converted, baked, left out), asks first when
 // anything is not 1:1 ("I will convert it, but I can't assure it will work."), then writes it.
-import { $, $$, h, esc, icon, toast, openDialog } from '../ui.js';
+import { $, $$, h, esc, icon, toast, openDialog, T } from '../ui.js';
 import { P, nodes, TARGETS } from '../doc.js';
 import { bridge } from '../bridge.js';
 import { bus } from '../state.js';
@@ -18,6 +18,9 @@ import { postSettings } from '../post.js';
 import { giSettings } from '../lightingui.js';
 import { adjustOn } from '../screenfx.js';
 import { unrealShaders, unrealNiagara, niagaraBlocker, niagaraBuildSheet, NIAGARA_SPAWN_HLSL, NIAGARA_UPDATE_HLSL, SPRITE_MATERIAL_HLSL, SHADERS_PY, NIAGARA_PY, REAPPLY_NIAGARA_PY, NIAGARA_TEMPLATE } from './unrealfx.js';
+import { cloudSettings } from '../clouds.js';
+import { furNodes } from '../fur.js';
+import { FUR_PY, furHLSL, unrealFur } from './furexport.js';
 
 export const EXPORTS = {
   godot: { label: 'Godot 4 project…', short: 'Godot 4', icon: 'gamepad-2', tip: 'A Godot 4 project folder: GPUParticles3D, .gdshader, AnimationPlayer, WorldEnvironment, all 1:1.' },
@@ -55,6 +58,8 @@ export function planExport(target) {
     if (N.some((n) => n.type === 'AreaLight3D')) add('convert', 'Area lights', 'Godot has no area light: SpotLight3D at 89° with soft shadows (Light Size = half the rectangle).');
     if (parts.length) add('native', `${parts.length} particle effect(s)`, 'GPUParticles3D + ParticleProcessMaterial, 1:1.');
     if (forces.length) add('native', `${forces.length} attractor/collider node(s)`, '1:1.');
+    if (has('Wind3D').length) add('convert', `${has('Wind3D').length} wind node(s)`, 'Area3D with wind: live SoftBody3D cloth feels it (steady, no gusts); liquids, and cloth and hair set to Baked, already carry it.');
+    if (furNodes().length) add('native', `${furNodes().length} fur coat(s)`, 'Live, with the same shader: wind, swing and lighting.');
     if (parts.some((n) => n.props.process?.collision_mode && n.props.process.collision_mode !== 'disabled') && colliderNodes().length) add('convert', 'Collider meshes (particles)', 'A GPUParticlesCollisionSDF3D around them: press "Bake SDF" on it once in Godot.');
     if (shaders.length) add('native', `${shaders.length} shader(s)`, '.gdshader files, 1:1.');
     if (anims) add('native', `${anims} animation(s)`, 'AnimationPlayer, 1:1.');
@@ -75,6 +80,8 @@ export function planExport(target) {
     if (live.length) add('convert', `${live.length} particle effect(s) as Niagara`, 'Live Niagara systems from the Diffuser template (build it once in Unreal from the build sheet in the export folder); their baked caches come too, as the fallback.');
     if (parts.length > live.length) add('bake', `${parts.length - live.length} particle effect(s)`, target === 'unreal' ? (UO.particles === 'niagara' ? 'Collisions, attractors, mesh particles, liquid drops and effects with timeline keys stay baked: ' : '') + 'Mesh caches written as Alembic (Geometry Cache) by Blender, or as glTF morph targets without it.' : target === 'houdini' ? 'Mesh caches in the Alembic file.' : 'Mesh caches (shape keys): positions and sizes per frame.');
     if (forces.length) add('skip', `${forces.length} attractor/collider node(s)`, 'Their effect is already in the particle caches.');
+    if (has('Wind3D').length) add('skip', `${has('Wind3D').length} wind node(s)`, 'Their effect is already in the baked liquids, cloth and hair.');
+    if (furNodes().length) add('convert', `${furNodes().length} fur coat(s)`, target === 'unreal' ? 'Live: a layered mesh with a material that moves in the wind (its parameters stay editable).' : target === 'blender' ? "Blender's own hair particles, still." : 'Ribbons, still (engines without a fur shader).');
     if (parts.some((n) => (n.props.material?.pixel_snap || 0) > 0)) add('convert', 'Pixel snap', 'A Godot shader: the caches keep the exact motion and the pixel sprites come as PNGs in sprites/ (set their filter to Nearest in the target), but positions are not snapped to the pixel grid.');
     if (shaders.length) add('convert', `${shaders.length} Godot shader(s)`, target === 'unreal' && unrealOptions().shaders === 'translate' ? 'Translated to Unreal materials (HLSL Custom nodes, parameters, textures, World Position Offset); a shader that can\'t be translated keeps its base colour or texture (the report says why).' : 'Become their base colour or texture: shader code has no equivalent here.');
     if (gas.length) add(target === 'gltf' ? 'skip' : 'bake', `${gas.length} gas simulation(s)`, target === 'gltf' ? 'glTF has no volumes: export to Blender, Unreal or Houdini for .vdb.' : `OpenVDB sequences (density${gas.some((g) => g.props.mode === 'fire') ? ', temperature' : ''})${target === 'unreal' ? ' for Sparse Volume Textures (UE 5.3+)' : ''}.`);
@@ -83,6 +90,8 @@ export function planExport(target) {
     if (target === 'houdini' || target === 'blender') add('convert', 'USD', `Blender also writes the scene as .usda (geometry, cameras, lights, the animation) for ${target === 'houdini' ? 'Solaris' : 'USD pipelines (Omniverse, Unreal\'s USD Stage)'}.`);
     if (viaBlender) add(bridge.native ? 'native' : 'skip', 'Blender', bridge.native ? 'Your Blender is used to build the file (Preferences › Blender). Without it, the folder has a script to finish by hand.' : 'Needs the desktop app.');
   }
+  const blown = N.filter((n) => n.type === 'MeshInstance3D' && n.props.inflate?.enabled).length; if (blown) add('bake', T('inflate.plan', { n: blown }), T('inflate.plan_note'));
+  const off = N.filter((n) => n.render === false).length; if (off) add(target === 'godot' || target === 'blender' || target === 'unreal' ? 'convert' : 'skip', T('render.plan', { n: off }), T('render.plan_' + ({ godot: 'godot', blender: 'blender', unreal: 'unreal' }[target] || 'other')));
   // 0.7: HDRI and the Material-shading post effects
   const W = P.doc.world; const hd = W.background === 'hdri'; const post = ['ao', 'ssr', 'fog'].filter((k) => W[k]?.enabled); const camDof = has('Camera3D').filter((n) => n.props.dof).length;
   const PN = { ao: 'ambient occlusion', ssr: 'reflections', fog: 'fog' };
@@ -278,6 +287,16 @@ def diffuser_world():
             unreal.log_warning('Diffuser: sky light: %s' % e)
     if W.get('sky_atmosphere'):
         sa = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.SkyAtmosphere, unreal.Vector(0, 0, 0)); sa.set_actor_label('Diffuser Sky Atmosphere')
+    CL = W.get('clouds')
+    if CL:   # Unreal's own volumetric clouds; their look comes from the cloud material, so the rest is a hint
+        vc = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.VolumetricCloud, unreal.Vector(0, 0, 0)); vc.set_actor_label('Diffuser Clouds')
+        c = vc.get_component_by_class(unreal.VolumetricCloudComponent)
+        for k, v in (('layer_bottom_altitude', float(CL['bottom_km'])), ('layer_height', float(CL['height_km']))):
+            try:
+                c.set_editor_property(k, v)
+            except Exception as e:
+                unreal.log_warning('Diffuser: clouds %s: %s' % (k, e))
+        unreal.log('Diffuser: clouds: coverage %.2f, density %.2f, wind %d deg at %.1f m/s. Set them in a Material Instance of the cloud material.' % (CL['coverage'], CL['density'], CL['wind_dir'], CL['wind_speed']))
     if W.get('static_lights'):
         for a in unreal.EditorLevelLibrary.get_all_level_actors():
             if isinstance(a, unreal.Light):
@@ -315,6 +334,24 @@ try:
     diffuser_area_lights()
 except Exception as e:
     unreal.log_warning('Diffuser: area lights: %s' % e)
+# "Show in renders" off in Diffuser: hidden in the game (and in renders), still there in the editor
+def diffuser_hidden():
+    names = set(M.get('hidden_in_renders', []))
+    if not names:
+        return
+    done = set()
+    for a in unreal.EditorLevelLibrary.get_all_level_actors():
+        lb = a.get_actor_label()
+        if lb in names:
+            a.set_actor_hidden_in_game(True); done.add(lb)
+    if done:
+        unreal.log('Diffuser: hidden in game: %s' % ', '.join(sorted(done)))
+    else:
+        unreal.log_warning('Diffuser: place the imported scene in the level and run this script again: the objects left out of renders are hidden in game then.')
+try:
+    diffuser_hidden()
+except Exception as e:
+    unreal.log_warning('Diffuser: hidden objects: %s' % e)
 # PBR materials (Diffuser 0.9): a Material per Diffuser material, built from its maps, on the matching slots
 def diffuser_materials():
     mats = M.get('materials', [])
@@ -427,6 +464,11 @@ try:
     diffuser_materials()
 except Exception as e:
     unreal.log_warning('Diffuser: materials: %s' % e)
+${FUR_PY}
+try:
+    diffuser_fur()
+except Exception as e:
+    unreal.log_warning('Diffuser: fur: %s' % e)
 ${SHADERS_PY}
 try:
     diffuser_shaders()
@@ -443,9 +485,10 @@ unreal.log('Diffuser: done. Drag the Scene into your level. Volumes: import the 
 `;
 async function exportUnreal(folder, { onProgress, report }) {
   const base = safeFile(P.doc.name || 'diffuser_scene'); const out = new OutDir(`${folder}/${base}_unreal`);
-  const { files, manifest } = await blenderInputs({ abc: false, blend: false, file: base, report, onProgress, liquidVDB: true });
+  const { files, manifest } = await blenderInputs({ abc: false, blend: false, file: base, report, onProgress, liquidVDB: true, furAs: 'shells' });
   manifest.alembic = [];
-  if (manifest.particles.length || manifest.liquids.length) {
+  if (furNodes().length) { manifest.unreal_fur = unrealFur(); const H = furHLSL(); out.add('fur/pixel.hlsl', H.pixel); out.add('fur/offset.hlsl', H.offset); }
+  if (manifest.particles.length || manifest.liquids.length || manifest.softbodies?.length) {
     onProgress?.('Blender is writing the Alembic caches…');
     const only = { ...files }; const m2 = { ...manifest, abc: true, blend: false, file: 'particles' };
     only['manifest.json'] = new TextEncoder().encode(JSON.stringify(m2));
@@ -503,7 +546,9 @@ export function unrealWorld(report = []) {
   const fx = (W.screen_fx || []).filter((e) => e.enabled !== false);
   if (fx.length) report.push(['skip', `${fx.length} screen shader(s)`, `Godot-only: Unreal can't run Godot shaders (${fx.map((e) => e.name).join(', ')}). Rebuild them as Post Process Materials if you need them.`]);
   if (W.sky_shader) report.push(['skip', 'Sky shader', 'Godot-only: Unreal can\'t run it; the Background is used instead.']);
-  return { post, fog, ambient, sky_atmosphere: W.background === 'sky', static_lights: G.mode === 'lightmap' };
+  const cs = cloudSettings(); const clouds = cs && { bottom_km: cs.height / 1000, height_km: cs.thickness / 1000, coverage: cs.coverage, density: cs.density, wind_dir: cs.wind_dir, wind_speed: cs.wind_speed };
+  if (clouds) report.push(['convert', 'Clouds', 'A Volumetric Cloud (with a Sky Atmosphere) at the same height and thickness. Unreal\'s cloud material sets their shape: coverage and wind are in the export log.']);
+  return { post, fog, ambient, clouds, sky_atmosphere: W.background === 'sky' || !!clouds, static_lights: G.mode === 'lightmap' };
 }
 // ---------- Houdini ----------
 async function exportHoudini(folder, { onProgress, report }) {

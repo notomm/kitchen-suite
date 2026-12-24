@@ -8,9 +8,10 @@
 | Diffuser | `#b257bc` | `#280a2b` | `…/diffuser/` |
 | Colander | `#bc6f57` | `#2d1710` | `…/colander/` |
 | Kitchen Suite Manager | `#5665bf` | `#0d112b` | `…/kitchen-suite-manager/` (made from `kitchen-k-logo.svg`) |
+| Recipe (language, own repository) | `#bf5670` | `#300a15` | `…/recipe/` (masters in `notomm/recipe`, folder `branding/`) |
 
 Every program icon is the same recipe: a rounded square (corner radius 18 % of the side) in the accent darkened to about 11 %
-lightness, the logo in the accent colour, drawn so its line is **about 79 px thick on a 1024 px icon** (measured on all six logos)
+lightness, the logo in the accent colour, drawn so its line is **about 79 px thick on a 1024 px icon** (measured on all seven logos)
 and about 570–650 px wide and 580–690 px tall. Each folder has `icon.svg`, `icon-256.png`, `icon-1024.png` and `icon.ico`.
 
 - **Kitchen Suite Manager:** `python3 packages/suite-core/branding/make-manager-icon.py [A|B|C|D|E]` rebuilds the icon from the

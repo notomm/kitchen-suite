@@ -113,21 +113,21 @@ export async function renderPanorama({ width = 2048, engine = P.doc.render.engin
   const time0 = S.time; vp.beginRender(); let fr = null; const faces = [];
   try {
     fr = new FrameRenderer(vp, { width: N, height: N, engine: eng, camera: 'view', plain: true, keepHDR: true });
-    await vp.prepareFrame(time0, null);
+    await vp.prepareFrame(time0, null, { signal });
     const camNode = P.doc.render.camera !== 'view' ? vp.currentCameraNode() : null;
     const pos = new THREE.Vector3(); (camNode ? vp.cameraObjectOf(camNode.id) : vp.camera()).getWorldPosition(pos);
     for (let i = 0; i < 6; i++) {
       if (signal?.aborted) return null;
       const [d, up] = FACES[i]; const c = new THREE.PerspectiveCamera(90, 1, 0.05, 4000);
       c.position.copy(pos); c.up.set(...up); c.lookAt(pos.x + d[0], pos.y + d[1], pos.z + d[2]); c.updateMatrixWorld(); c.updateProjectionMatrix();
-      fr.fixedCam = c; await vp.prepareFrame(time0, c);
+      fr.fixedCam = c; await vp.prepareFrame(time0, c, { signal });
       const res = await fr.render({ signal, onProgress: (pr) => onStatus?.({ phase: `View ${i + 1} of 6: ${pr.phase || `${Math.floor(pr.samples)} / ${pr.total} samples`}`, done: i, total: 6 }) });
       if (res.cancelled) return null;
       const e = c.matrixWorld.elements;
       faces.push({ px: res.hdrPixels, R: [e[0], e[1], e[2]], U: [e[4], e[5], e[6]], F: [-e[8], -e[9], -e[10]] });
       onStatus?.({ phase: `View ${i + 1} of 6`, done: i + 1, total: 6 });
     }
-  } finally { fr?.dispose(); vp.endRender(); setTime(time0); }
+  } finally { setTime(time0); fr?.dispose(); vp.endRender(); }
   onStatus?.({ phase: 'Joining the views…' }); await new Promise((r) => setTimeout(r, 0));
   const out = new Float32Array(width * H * 3);
   for (let y = 0; y < H; y++) {

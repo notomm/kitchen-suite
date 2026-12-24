@@ -6,6 +6,7 @@ import { bus } from './state.js';
 import { P, checkpoint, markDirty } from './doc.js';
 import { HDRI_DEFAULTS, HDRI_CATEGORIES, hdriSettings, hdriLibrary, loadLibrary, hdriInfo, addHdriFile, hdriTexture } from './hdri.js';
 import { POST_DEFAULTS } from './post.js';
+import { clouds } from './clouds.js';
 
 const setHdri = (patch, soft) => { const w = P.doc.world; w.hdri = { ...hdriSettings(), ...patch }; markDirty(soft ? 'doc-soft' : 'doc'); };
 // a number row writing doc.world[group][key] (or doc.world.hdri)
@@ -98,5 +99,21 @@ export function postSections(host) {
       numRow('Length', () => F.length, (v, s) => setGrp('fog', 'length', v, s), { min: 1, max: 4000, step: 1, unit: 'm', tip: 'How far the fog reaches into the sky. Godot: Volumetric Fog › Length.' }));
   }
   host.appendChild(section('Fog', fg, { doc: 'world-fog', open: F.enabled }));
+  const cl = h('<div></div>'); const C = clouds(); const setC = (key, v, soft) => { clouds()[key] = v; markDirty(soft ? 'doc-soft' : 'doc'); };
+  const on = h(`<div class="prop"><label data-tip="A layer of volumetric clouds in the sky, drifting with the wind on the timeline. Exports: Godot (the same sky shader), Unreal (Volumetric Cloud), Blender (a cloud world). Path-traced renders don't show them yet.">Clouds</label><label><input type="checkbox" ${C.enabled ? 'checked' : ''}>On</label><span></span></div>`);
+  $('input', on).onchange = (e) => { checkpoint(); setC('enabled', e.target.checked); };
+  cl.append(on);
+  if (C.enabled) {
+    const ccol = (key, label, tip) => { const r = h(`<div class="prop"><label data-tip="${esc(tip)}">${label}</label><input type="color" value="${C[key]}"><span></span></div>`); const i = $('input', r); let st = false; i.oninput = () => { if (!st) { checkpoint(); st = true; } setC(key, i.value, true); }; i.onchange = () => { st = false; markDirty(); }; return r; };
+    cl.append(numRow('Coverage', () => C.coverage, (v, s) => setC('coverage', v, s), { max: 1, step: 0.01, tip: 'How much of the sky the clouds cover: 0 clear, 1 overcast.' }),
+      numRow('Density', () => C.density, (v, s) => setC('density', v, s), { max: 4, step: 0.02, tip: 'How thick each cloud is: low values are wispy.' }),
+      numRow('Height', () => C.height, (v, s) => setC('height', v, s), { min: 100, max: 10000, step: 10, decimals: 0, unit: 'm', tip: 'Where the cloud layer starts. Unreal: Layer Bottom Altitude.' }),
+      numRow('Thickness', () => C.thickness, (v, s) => setC('thickness', v, s), { min: 50, max: 8000, step: 10, decimals: 0, unit: 'm', tip: 'How tall the cloud layer is. Unreal: Layer Height.' }),
+      numRow('Size', () => C.scale, (v, s) => setC('scale', v, s), { min: 0.1, max: 8, step: 0.05, tip: 'Higher: more, smaller clouds.' }),
+      numRow('Wind direction', () => C.wind_dir, (v, s) => setC('wind_dir', v, s), { min: -360, max: 360, step: 1, decimals: 0, unit: '°' }),
+      numRow('Wind speed', () => C.wind_speed, (v, s) => setC('wind_speed', v, s), { max: 200, step: 0.5, unit: 'm/s', tip: 'How fast the clouds drift as the timeline plays.' }),
+      ccol('color', 'Lit colour', 'The sunny side of the clouds.'), ccol('shadow', 'Shadow colour', 'The underside and the side away from the sun.'));
+  }
+  host.appendChild(section('Clouds', cl, { doc: 'world-clouds', open: C.enabled }));
   void w;
 }

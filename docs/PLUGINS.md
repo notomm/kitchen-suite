@@ -7,7 +7,7 @@ Every Kitchen Suite program uses the same two words, with the same meaning, in *
 | What | Features that are **already inside** the program you downloaded | Extensions made separately (by you, by the Kitchen Suite team or by anyone) |
 | Where they come from | Nothing to download | A `.zip`, a folder or a `.js` file you install, or the **Official plug-ins** list |
 | How you get them | Switch them on in Preferences ▸ Add-ons | Install them in Preferences ▸ Plug-ins, then switch them on |
-| Examples | Spatula: Faber, MakeHuman base meshes · Diffuser: PBR Maker (material library) · Pan: ElevenLabs · Whisk: reference images · Colander: AI playtest critique | Pan's Auto-pan and Supersaw examples, Whisk's hello-whisk |
+| Examples | Spatula: Faber, MakeHuman base meshes · Diffuser: PBR Maker (material library) · Pan: ElevenLabs · Whisk: reference images, Retro low-poly kit, High-poly modular kit · Colander: AI playtest critique | Pan's Auto-pan and Supersaw examples, Whisk's hello-whisk |
 | Code lives in | the program (`apps/<program>/…`) | its own repository |
 
 The Add-ons and Plug-ins sections look and work the same in every program: they are drawn by the shared interface kit

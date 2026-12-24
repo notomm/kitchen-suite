@@ -122,6 +122,7 @@ export async function godotStandardMaterial(m0, { S, E, add, C, num, V3, name, r
     heightmap_enabled: on(m.height_texture), heightmap_scale: m.height_texture ? num(m.height_scale * 100) : undefined, heightmap_texture: await tex('height_texture'),
     ao_enabled: on(m.ao_texture || orm), ao_texture: (await tex('ao_texture')) || orm, ao_texture_channel: orm && !m.ao_texture ? '0' : undefined, ao_light_affect: m.ao_texture || orm ? num(1 - m.ao_strength * 0.5) : undefined,
     refraction_enabled: on(m.refraction > 0), refraction_scale: m.refraction > 0 ? num(0.05 * m.refraction) : undefined,
+    rim_enabled: on(m.sheen > 0), rim: m.sheen > 0 ? num(m.sheen) : undefined, rim_tint: m.sheen > 0 ? num(0.5) : undefined,   // sheen (velvet): Godot's Rim is its fabric glow
     clearcoat_enabled: on(m.clearcoat > 0), clearcoat: m.clearcoat > 0 ? num(m.clearcoat) : undefined, clearcoat_roughness: m.clearcoat > 0 ? num(m.clearcoat_roughness) : undefined,
     uv1_triplanar: triplanar ? 'true' : undefined,
     uv1_scale: m.uv_scale[0] !== 1 || m.uv_scale[1] !== 1 ? V3([m.uv_scale[0], m.uv_scale[1], 1]) : undefined, uv1_offset: m.uv_offset[0] || m.uv_offset[1] ? V3([m.uv_offset[0], m.uv_offset[1], 0]) : undefined,

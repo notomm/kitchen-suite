@@ -3,6 +3,10 @@
 // Small DOM helpers shared by every module: $, $$, esc, toast, menu, ask, choose,
 // saveChangesDialog, tooltips. Same names and behaviour as Whisk and Pan (guide §5).
 import { ICONS } from './icons.js';
+import { t as kitchenT } from '/kitchen-ui/i18n.js';
+
+/** a string of packages/suite-core/i18n/<locale>/ui/diffuser.json */
+export const T = (key, vars) => kitchenT('diffuser:' + key, vars);
 
 export const $ = (s, el = document) => el.querySelector(s);
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)];

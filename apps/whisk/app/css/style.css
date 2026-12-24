@@ -43,6 +43,8 @@ aside { background: var(--panel); overflow-y: auto; min-height: 0; } aside.left 
 .sw { position: relative; background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 3px; cursor: grab; text-align: center; }
 .sw:hover { border-color: var(--acc); } .sw img { width: 100%; aspect-ratio: 1; object-fit: contain; image-rendering: pixelated; display: block; border-radius: 3px; }
 .sw.tx img { object-fit: cover; } .sw span { display: block; font-size: 10.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; }
+.kbadge { position: absolute; top: 5px; left: 5px; font: 600 9px/1 var(--font, inherit); font-style: normal; padding: 2px 4px; border-radius: 3px; color: #fff; background: #8a5a2ce0; pointer-events: none; } .kbadge.real { background: #3d5f7ee0; }
+.stylebar { margin-bottom: 6px; } .stylebar button { flex: 1; }
 .sw.library { border-color: #5e7a4e; } .sw.project { border-color: #7a6040; } .sw .act { position: absolute; top: 2px; right: 2px; background: #0008; }
 .grid.shapes { grid-template-columns: 1fr 1fr; } .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; } .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; }
 label.num { display: flex; flex-direction: column; gap: 2px; font-size: 11px; color: var(--muted); } label.num.wide { flex-direction: row; align-items: center; gap: 8px; margin: 5px 0; } label.num.wide span { width: 66px; } label.num.wide input, label.num.wide select { flex: 1; }

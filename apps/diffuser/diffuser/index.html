@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Diffuser</title>
 <!-- ws://127.0.0.1 / ws://localhost: local helpers only (NDI, Spout and Maxine bridges are separate native programs the user installs and starts; nothing remote) -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' app: blob: data:; script-src 'self' app: blob: 'sha256-JTC9XiJYqiti1eWzp2KMPoAUTngOSZslQ6Sug0gDdrU='; style-src 'self' app: 'unsafe-inline' blob: data:; img-src 'self' app: blob: data:; font-src 'self' app: blob: data:; connect-src 'self' app: blob: data: ws://127.0.0.1:* ws://localhost:*; frame-src 'self' app: blob:; worker-src 'self' app: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' app: blob: data:; script-src 'self' app: blob: 'wasm-unsafe-eval' 'sha256-hX3PUfiDxe4xtHf7WoPl/Wq5cNWZ+0KJfgATolw38Ak='; style-src 'self' app: 'unsafe-inline' blob: data:; img-src 'self' app: blob: data:; font-src 'self' app: blob: data:; connect-src 'self' app: blob: data: ws://127.0.0.1:* ws://localhost:*; frame-src 'self' app: blob:; worker-src 'self' app: blob:">
 <link rel="icon" href="icons/logo.svg">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/app.css">
@@ -14,6 +14,8 @@
   "three": "./vendor/three/three.module.js",
   "three/addons/": "./vendor/three/addons/",
   "three/examples/jsm/": "./vendor/three/addons/",
+  "manifold-3d": "./vendor/manifold/manifold.js",
+  "opentype": "./vendor/opentype/opentype.min.mjs",
   "three-mesh-bvh": "./vendor/three-mesh-bvh/src/index.js",
   "three-gpu-pathtracer": "./vendor/three-gpu-pathtracer/src/index.js",
   "oidn-web": "./vendor/oidn-web/oidn.js",

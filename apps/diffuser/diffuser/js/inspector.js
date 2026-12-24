@@ -5,16 +5,19 @@
 import * as THREE from 'three';
 import { materialEditor } from './matui.js';
 import { materialUsers, unlink, updateLibraryMaterial } from './pbr.js';
-import { $, $$, h, esc, icon, section, numField, toast, menu, ask, confirmBox, fmtSig, typingIn } from './ui.js';
+import { $, $$, h, esc, icon, section, numField, toast, menu, ask, confirmBox, fmtSig, typingIn, T } from './ui.js';
 import { bridge } from './bridge.js';
 import { bus, S, SET } from './state.js';
-import { P, node, NODE_TYPES, MESHES, TARGETS, checkpoint, markDirty, currentAnim, assetUsers, defaultParticleGraph } from './doc.js';
+import { P, node, NODE_TYPES, MESHES, TARGETS, checkpoint, markDirty, currentAnim, assetUsers, defaultParticleGraph, setRendered } from './doc.js';
 import { MODULES, MODULE_ORDER, activeModules, moduleName, exportNote } from './graph.js';
 import { fieldRow } from './fields.js';
+import { FUR_DEFAULTS, FUR_FIELDS, FUR_LOOKS } from './fur.js';
 import { GAS_SECTIONS, GAS_PRESET_LIST, defaultGasProps } from './gas.js';
 import { gasStatus, bakeGas, clearBake, liquidStatus, bakeLiquid, stopLiquidBake } from './bake.js';
 import { LIQUID_SECTIONS, LIQUID_PRESET_LIST, LIQUID_PRESETS, liquidCharacter } from './liquid.js';
-import { bakeSettings, isCollider } from './viewport.js';
+import { textRows, booleanBody } from './shapesui.js';
+import { inflateBody, inflateOn } from './inflate.js';
+import { bakeSettings, isCollider, viewCamera, pilotCamera, piloting } from './viewport.js';
 import { defaultParticleProps, PRESET_LIST } from './particles.js';
 import { PRESETS as WHISK_PRESETS, presetDefaults, CODE_TEMPLATE, defaultGraph as defaultShaderGraph, FX, shaderCode } from './whisk/fx.js';
 import { translate as gdToUnreal } from './export/gd2hlsl.js';
@@ -23,6 +26,7 @@ import { PROPS, TRACK_TYPES, EASES, INTERP, ease, keyDisplayValue, keyStoreValue
 import { PL, reevaluate } from './player.js';
 import { setProp, insertKey, trackOf, keyAtPlayhead, warnAnimated } from './edit.js';
 import { sceneStats } from './viewport.js';
+import { CLOTH_FIELDS, HAIR_FIELDS, CLOTH_DEFAULTS, HAIR_DEFAULTS, softStatus } from './softbody.js';
 
 let host, busy = false, ACT = {};
 export function setInspectorActions(a) { ACT = a; }
@@ -30,6 +34,7 @@ export function setInspectorActions(a) { ACT = a; }
 export function createInspector(el) {
   host = h('<div class="pane-scroll" data-doc="inspector"></div>'); el.appendChild(host);
   const re = () => { if (!busy && !typingIn(host)) render(); };
+  bus.on('shapes', () => { if (!host.contains(document.activeElement) || !document.activeElement.matches('input,textarea,select')) re(); });
   bus.on('sel', render); bus.on('doc', re); bus.on('anim', re); bus.on('keysel', render);
   bus.on('evaluated', () => { if (!busy && !typingIn(host)) refreshValues(); });
   render();
@@ -123,7 +128,12 @@ function render() {
   const tr = h('<div></div>');
   tr.append(vecRow(ids, 'position', { step: 0.05 }), vecRow(ids, 'rotation', { step: 1, decimals: 2 }), vecRow(ids, 'scale', { step: 0.02 }));
   host.appendChild(section('Transform', tr, { doc: 'inspector-transform' }));
-  host.appendChild(section('Visibility', boolRow(ids, 'visible'), { doc: 'inspector', open: true }));
+  const vis = h('<div></div>'); vis.appendChild(boolRow(ids, 'visible'));
+  if (n.id !== P.doc.scene.root) {
+    const rr = h(`<div class="prop"><label data-tip="${esc(T('render.insp_tip'))}" data-doc="render-hidden">${esc(T('render.insp'))}</label><label><input type="checkbox" ${n.render !== false ? 'checked' : ''}>${esc(T('render.on'))}</label><span></span></div>`);
+    $('input', rr).onchange = (e) => { checkpoint(); setRendered(ids, e.target.checked); markDirty(); }; vis.appendChild(rr);
+  }
+  host.appendChild(section('Visibility', vis, { doc: 'inspector', open: true }));
   if (!same) return;
 
   if (n.type === 'MeshInstance3D') {
@@ -131,12 +141,15 @@ function render() {
     const sel = h(`<div class="prop"><label data-tip="Which Godot primitive mesh this is.">Mesh</label><select>${Object.entries(MESHES).map(([k, v]) => `<option value="${k}" ${k === m.type ? 'selected' : ''}>${v.label} (${k})</option>`).join('')}</select><span></span></div>`);
     $('select', sel).onchange = (e) => { checkpoint(); ids.forEach((id) => { node(id).props.mesh = { type: e.target.value, ...JSON.parse(JSON.stringify(MESHES[e.target.value].params)) }; }); markDirty(); };
     mb.appendChild(sel);
-    for (const [k, v] of Object.entries(MESHES[m.type].params)) {
+    if (m.type === 'TextMesh') textRows(ids, mb, plainNum);
+    else for (const [k, v] of Object.entries(MESHES[m.type].params)) {
       const label = k.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
       if (Array.isArray(v)) mb.appendChild(plainVec(ids, label, (x) => x.props.mesh[k], (x, val) => (x.props.mesh[k] = val)));
-      else { const seg = /segments|rings/.test(k); mb.appendChild(plainNum(ids, label, (x) => x.props.mesh[k], (x, val) => (x.props.mesh[k] = seg ? Math.max(3, Math.round(val)) : val), { step: seg ? 1 : 0.02, min: seg ? 3 : 0.001, max: seg ? 256 : Infinity, decimals: seg ? 0 : 3 })); }
+      else { const seg = /segments|rings|subdivide/.test(k), sub = /subdivide/.test(k); mb.appendChild(plainNum(ids, label, (x) => x.props.mesh[k], (x, val) => (x.props.mesh[k] = seg ? Math.max(sub ? 0 : 3, Math.round(val)) : val), { step: seg ? 1 : 0.02, min: seg ? (sub ? 0 : 3) : 0.001, max: seg ? 256 : Infinity, decimals: seg ? 0 : 3 })); }
     }
-    host.appendChild(section('Mesh', mb, { doc: 'inspector-mesh' }));
+    host.appendChild(section(m.type === 'TextMesh' ? 'Text' : 'Mesh', mb, { doc: m.type === 'TextMesh' ? 'text3d' : 'inspector-mesh' }));
+    host.appendChild(section('Boolean', booleanBody(ids), { doc: 'booleans', open: !!n.props.booleans?.length || ids.length > 1 }));
+    { const ib = inflateBody(ids); if (ib) host.appendChild(section(T('inflate.title'), ib, { doc: 'inflatables', open: inflateOn(n) })); }
     const mat = h('<div></div>');
     const linkId = n.props.material?.link; const L = linkId && P.doc.materials?.[linkId];
     if (L) { const users = materialUsers(linkId).length; const lr = h(`<div class="mat-link">${icon('link')}<span class="grow"><b>${esc(L.name)}</b><br><span class="muted">${users > 1 ? `Shared by ${users} nodes: changes reach them all` : 'From the material library'}</span></span><button data-a="unique" data-tip="Give this mesh its own copy, so changes stay here.">Make unique</button></div>`);
@@ -157,6 +170,7 @@ function render() {
   if (n.type === 'FluidDomain3D') renderLiquid(ids, n);
   if (n.type === 'FluidInflow3D' || n.type === 'FluidOutflow3D') renderFlow(ids, n);
   if (n.type === 'MeshInstance3D' || n.type === 'Instance') renderCollider(ids, n);
+  if (n.type === 'MeshInstance3D' || n.type === 'Instance') { renderFur(ids, n); renderSoft(ids, n); }
   if (/^GPUParticles(Attractor|Collision)/.test(n.type)) {
     const b = h('<div></div>'); const att = n.type.includes('Attractor');
     if (att) { b.append(floatRow(ids, 'attractor:strength', { step: 0.05 }), floatRow(ids, 'attractor:attenuation', { step: 0.05 }), plainNum(ids, 'Directionality', (x) => x.props.directionality, (x, v) => (x.props.directionality = v), { step: 0.01, min: 0, max: 1, tip: '0 pulls towards the centre, 1 pushes along the node\'s -Z axis (like wind).' })); }
@@ -165,6 +179,16 @@ function render() {
     b.appendChild(h(`<div class="muted" style="font-size:.9em;margin-top:4px">${att ? 'Pulls particles whose Attractors module is on. Negative strength pushes.' : 'Particles whose Collision module is on bounce off this or vanish on it.'}</div>`));
     host.appendChild(section(att ? 'Attractor' : 'Collision', b, { doc: 'forces' }));
   }
+  if (n.type === 'Wind3D') {
+    const b = h('<div></div>');
+    for (const f of [
+      { k: 'strength', label: 'Speed', type: 'float', min: 0, max: 60, step: 0.1, unit: 'm/s', tip: 'Wind speed along the arrow (the node\'s -Z): 3 a breeze, 8 a strong wind, 20 a storm. Rotate the node to aim it.' },
+      { k: 'turbulence', label: 'Gusts', type: 'float', min: 0, max: 2, step: 0.05, tip: 'How unsteady it is: 0 a steady stream, 1 gusty.' },
+      { k: 'shape', label: 'Blows', type: 'select', options: [['everywhere', 'Everywhere'], ['box', 'Inside a box']], tip: 'Everywhere in the scene, or only inside the box drawn around the node.' },
+      { k: 'size', label: 'Box size', type: 'vec3', show: (p) => p.shape === 'box' }]) { const r = fieldRow(ids, f); if (r) b.appendChild(r); }
+    b.appendChild(h('<div class="muted" style="font-size:.9em;margin-top:4px">Moves liquids, cloth, hair and fur (each has a Wind response or a wind of its own in the Inspector). Particles use attractors.</div>'));
+    host.appendChild(section('Wind', b, { doc: 'soft-wind' }));
+  }
   if (n.type === 'MeshInstance3D') renderShader(ids, n);
   if (n.type === 'Camera3D') {
     const c = h('<div></div>');
@@ -172,7 +196,9 @@ function render() {
     const cur = h(`<div class="prop"><label data-tip="The current camera is used by the camera view (Numpad 0) and, later, by video renders.">Current</label><label><input type="checkbox" ${n.props.current ? 'checked' : ''}>Use this camera</label><span></span></div>`);
     $('input', cur).onchange = (e) => { checkpoint(); for (const x of Object.values(P.doc.scene.nodes)) if (x.type === 'Camera3D') x.props.current = false; n.props.current = e.target.checked; markDirty(); };
     c.appendChild(cur);
-    const v = h(`<button style="margin-top:4px">${icon('video')}Look through camera</button>`); v.onclick = () => ACT.viewCamera && ACT.viewCamera(); c.appendChild(v);
+    const v = h(`<div class="row" style="margin-top:6px;gap:6px"><button data-a="pilot" class="${piloting() ? 'on' : ''}" style="flex:1" data-tip="Goes to this camera's view and lets you fly it: orbit, pan and zoom move the camera itself (with Auto-key on they write keys). Press again to stop." data-sc="Shift+C" data-doc="viewport-nav">${icon('lock')}${piloting() ? 'Stop piloting' : 'Pilot camera'}</button><button data-a="look" style="flex:1" data-tip="See what this camera sees, without moving it. Press 0 to go back to your view." data-sc="Numpad 0">${icon('video')}Look through</button></div>`);
+    $('[data-a=pilot]', v).onclick = () => pilotCamera(undefined, n.id); $('[data-a=look]', v).onclick = () => viewCamera(n.id); c.appendChild(v);
+    const off = bus.on('vp-state', () => { const b = $('[data-a=pilot]', v); if (!v.isConnected) { off?.(); return; } b.classList.toggle('on', piloting()); b.lastChild.textContent = piloting() ? 'Stop piloting' : 'Pilot camera'; });
     host.appendChild(section('Camera', c, { doc: 'inspector-camera' }));
     const d = h('<div></div>');
     const dof = h(`<div class="prop"><label data-tip="Depth of field: things far from the focus distance get blurry, like a real lens. Shows when looking through this camera (Material and Rendered shading) and in renders.">Depth of field</label><label><input type="checkbox" ${n.props.dof ? 'checked' : ''}>On</label><span></span></div>`);
@@ -236,7 +262,7 @@ function render() {
     host.appendChild(section('Materials', mb, { doc: 'materials', open: !!Object.keys(ov).length }));
   }
 }
-export const kindLabel = (a) => ({ glb: 'glTF binary (.glb)', gltf: 'glTF (.gltf)', obj: 'Wavefront (.obj)', fbx: 'FBX (.fbx)', stl: 'STL', ply: 'PLY', wsk: 'Whisk kit (.wsk)', hdri: 'HDRI environment (.hdr / .exr)', image: 'Texture (material map)' }[a.kind] || a.kind) + (a.meta?.from ? ` · converted from .${a.meta.from} by Blender` : '');
+export const kindLabel = (a) => ({ glb: 'glTF binary (.glb)', gltf: 'glTF (.gltf)', obj: 'Wavefront (.obj)', fbx: 'FBX (.fbx)', stl: 'STL', ply: 'PLY', wsk: 'Whisk kit (.wsk)', hdri: 'HDRI environment (.hdr / .exr)', font: 'Font (3D text)', image: 'Texture (material map)' }[a.kind] || a.kind) + (a.meta?.from ? ` · converted from .${a.meta.from} by Blender` : '');
 
 function refreshValues() {
   // cheap refresh while playing: only the numbers, keeps focus and scroll
@@ -484,6 +510,46 @@ function renderFlow(ids, n) {
   host.appendChild(section(inflow ? 'Inflow' : 'Outflow (drain)', b, { doc: 'liquid-objects' }));
 }
 // ---------- collisions: one switch per mesh ----------
+// cloth (meshes) and hair (meshes and models): softbody.js
+function renderFur(ids, n) {
+  const on = !!n.props.fur?.enabled; const body = h('<div></div>');
+  const tog = h(`<div class="prop"><label data-tip="Dense fur, hair or grass drawn by a shader, in real time: it bends with the wind and swings when the object moves. Godot and Unreal get it live too; Blender gets its own hair. For a few long strands that fall and collide, use Hair." data-doc="fur">Fur</label><label><input type="checkbox" ${on ? 'checked' : ''}>On</label><span></span></div>`);
+  $('input', tog).onchange = (e) => { checkpoint(); for (const id of ids) { const x = node(id); x.props.fur = { ...FUR_DEFAULTS, ...(x.props.fur || {}), enabled: e.target.checked }; } markDirty(); };
+  body.appendChild(tog);
+  if (on) {
+    if (n.props.cloth?.enabled) body.appendChild(h('<div class="muted" style="font-size:.9em">Cloth can\'t carry fur yet: turn Cloth off to see it.</div>'));
+    const lk = h(`<div class="prop"><label data-tip="Ready-made coats: they fill in the settings below, which you can then change.">Look</label><select><option value="">Choose…</option>${Object.entries(FUR_LOOKS).map(([k, [l]]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select><span></span></div>`);
+    $('select', lk).onchange = (e) => { const L = FUR_LOOKS[e.target.value]; if (!L) return; checkpoint(); for (const id of ids) { const x = node(id); const keep = x.props.fur; x.props.fur = { ...FUR_DEFAULTS, cover: keep.cover, region: keep.region, facing: keep.facing, comb: keep.comb, wind: keep.wind, use_base: keep.use_base, ...L[1], enabled: true }; } markDirty(); };
+    body.appendChild(lk);
+    for (const f of FUR_FIELDS) { const r = fieldRow(ids, f); if (r) body.appendChild(r); }
+  }
+  host.appendChild(section('Fur', body, { doc: 'fur', open: on }));
+}
+function renderSoft(ids, n) {
+  // hair saved before "Grows on" existed grew on the top part: show that choice (it doesn't change the simulation)
+  for (const id of ids) { const hp = node(id).props.hair; if (hp && !('cover' in hp)) hp.cover = 'region' in hp ? 'top' : 'all'; }
+  const kinds = n.type === 'MeshInstance3D' ? [['cloth', 'Cloth', CLOTH_FIELDS, CLOTH_DEFAULTS], ['hair', 'Hair', HAIR_FIELDS, HAIR_DEFAULTS]] : [['hair', 'Hair', HAIR_FIELDS, HAIR_DEFAULTS]];
+  for (const [k, title, fields, defs] of kinds) {
+    const on = !!n.props[k]?.enabled; const body = h('<div></div>');
+    const tog = h(`<div class="prop"><label data-tip="${k === 'cloth' ? 'Simulates this mesh as cloth (experimental). Godot gets a SoftBody3D; Blender, Unreal, Houdini and glTF get the motion baked as shape keys.' : 'Grows simulated strands on this mesh (experimental). Godot gets them live (diffuser_hair.gd); Blender, Unreal, Houdini and glTF get them baked as ribbons with shape keys.'}">${title}</label><label><input type="checkbox" ${on ? 'checked' : ''}>Simulate</label><span></span></div>`);
+    $('input', tog).onchange = (e) => {
+      checkpoint();
+      for (const id of ids) { const x = node(id); x.props[k] = { ...defs, ...(x.props[k] || {}), enabled: e.target.checked };
+        // a plane needs vertices to fold: give a bare one a grid
+        if (k === 'cloth' && e.target.checked && x.props.mesh?.type === 'PlaneMesh' && !(x.props.mesh.subdivide_width > 4)) Object.assign(x.props.mesh, { subdivide_width: 31, subdivide_depth: 31 }); }
+      if (k === 'cloth' && e.target.checked && n.props.mesh?.type !== 'PlaneMesh') toast('Cloth drapes best as a Plane with subdivisions (Mesh ▸ Subdivide width / depth). A closed mesh (sphere, box) crumples like an empty bag: give it Pressure to fill it with air.');
+      markDirty();
+    };
+    body.appendChild(tog);
+    if (on) {
+      const st = h('<div class="muted gas-status" style="font-size:.9em;margin:2px 0 6px"></div>'); body.appendChild(st);
+      let offs = []; const upd = () => { if (!st.isConnected) { offs.forEach((f) => f()); offs = []; return; } const r = softStatus(n.id); st.textContent = r.text; st.className = 'muted gas-status ' + r.state; };
+      offs = [bus.on('soft-progress', upd)]; setTimeout(upd, 50);
+      for (const f of fields) { const r = fieldRow(ids, f); if (r) body.appendChild(r); }
+    }
+    host.appendChild(section(title, body, { doc: 'soft-' + k, open: on }));
+  }
+}
 function renderCollider(ids, n) {
   const c = n.props.collider || {}; const mode = c.mode || 'auto'; const eff = isCollider(n);
   const b = h(`<div><div class="prop"><label data-tip="Auto: a collider while it is visible (and the project's automatic colliders are on). On: always. Off: liquids, gas and particles pass through it." data-doc="colliders">Collider</label><div class="seg">${[['auto', 'Auto'], ['on', 'On'], ['off', 'Off']].map(([k, l]) => `<button data-m="${k}" class="${mode === k ? 'on' : ''}">${l}</button>`).join('')}</div><span></span></div>

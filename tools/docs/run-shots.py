@@ -12,10 +12,11 @@ Usage (from the repository root, after npm install):
   python3 tools/docs/run-shots.py apps/colander/tools/docshots.py
 On Linux without a screen, prefix it with: xvfb-run -a -s "-screen 0 1440x900x24"
 Needs: pip install playwright (no browser download: Electron is used)."""
-import os, sys, runpy, socket, subprocess, tempfile, time, http.server, urllib.request
+import json, os, sys, runpy, socket, subprocess, tempfile, time, http.server, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 UI = os.path.join(ROOT, 'packages', 'suite-core', 'ui')
+I18N = os.path.join(ROOT, 'packages', 'suite-core', 'i18n', 'en', 'ui')
 EXE = {'win32': 'electron.exe', 'darwin': 'Electron.app/Contents/MacOS/Electron'}.get(sys.platform, 'electron')
 ELECTRON = os.environ.get('KITCHEN_ELECTRON') or os.path.join(ROOT, 'node_modules', 'electron', 'dist', EXE)
 
@@ -57,8 +58,11 @@ async def launch(self, **kw):
     return b
 _browser_type.BrowserType.launch = launch
 
+# the programs' own English strings (K.t('<program>:key')) come from the desktop shell; here from the same files
+STRINGS = {f[:-5]: json.load(open(os.path.join(I18N, f), encoding='utf-8')) for f in os.listdir(I18N) if f.endswith('.json')}
 async def new_context(self, **kw):
-    ctx = self.contexts[0]; ctx._ks_viewport = kw.get('viewport'); return ctx
+    ctx = self.contexts[0]; ctx._ks_viewport = kw.get('viewport')
+    await ctx.add_init_script('window.kitchen ||= { i18n: { strings: async () => (' + json.dumps({'locale': 'en', 'dir': 'ltr', 'native': 'English', 'en': STRINGS, 'tr': {}}) + ') } };'); return ctx
 _browser.Browser.new_context = new_context
 
 _np = _browser_context.BrowserContext.new_page

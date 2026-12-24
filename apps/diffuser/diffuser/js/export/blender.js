@@ -5,6 +5,8 @@
 // builds a real .blend: lights in Blender's units, cameras with depth of field, particle caches
 // with glowing materials, gas as Volume objects with Principled Volume, the World and Cycles.
 // Without Blender, the same files come with build_in_blender.py to run by hand.
+import { furNodes } from '../fur.js';
+import { blenderFur, FUR_BLENDER_PY } from './furexport.js';
 import * as THREE from 'three';
 import { P, node, nodes } from '../doc.js';
 import { bridge } from '../bridge.js';
@@ -21,6 +23,7 @@ import { sceneGLB } from './scene3.js';
 import { writeVDB } from './vdb.js';
 import { instantiate, clipsOf } from '../importers.js';
 import { exportable, glb } from './gltf.js';
+import { cloudSettings } from '../clouds.js';
 
 export const BLENDER_SCRIPT = String.raw`# Diffuser -> Blender. Run by Diffuser in the background, or by hand:
 #   blender --background --python build_in_blender.py -- <this folder> <output folder>
@@ -163,6 +166,19 @@ try:
               try: mat.blend_method = 'HASHED'
               except Exception: pass
           mat.use_backface_culling = not V.get('double_sided', False)
+    # cloth and hair caches (shape keys): smooth shading from the moving shape, not the first frame's normals
+    for Sb in M.get('softbodies', []):
+        ob = bpy.data.objects.get(Sb['name'])
+        if not ob or ob.type != 'MESH':
+            continue
+        try:
+            with bpy.context.temp_override(object=ob, active_object=ob, selected_objects=[ob]):
+                bpy.ops.mesh.customdata_custom_splitnormals_clear()
+        except Exception:
+            pass
+        for poly in ob.data.polygons:
+            poly.use_smooth = True
+${FUR_BLENDER_PY}
     # particle caches: vertex colours, glow, soft alpha
     for Pt in M['particles']:
         ob = bpy.data.objects.get(Pt['name'])
@@ -231,6 +247,33 @@ try:
         if H.get('visible', True):
             nt.links.new(et.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = H.get('energy', 1) * H.get('bg_energy', 1)
         HDRI_IMG = img
+    # World > Clouds: noise clouds on a plane at the cloud height, mixed over whatever the camera sees; they drift with the frame number
+    if os.path.exists(os.path.join(IN, 'clouds.json')):
+        CL = json.load(open(os.path.join(IN, 'clouds.json'))); N = nt.nodes.new
+        ctc = N('ShaderNodeTexCoord'); sep = N('ShaderNodeSeparateXYZ'); nt.links.new(ctc.outputs['Generated'], sep.inputs[0])
+        zc = N('ShaderNodeMath'); zc.operation = 'MAXIMUM'; zc.inputs[1].default_value = 0.01; nt.links.new(sep.outputs['Z'], zc.inputs[0])
+        dx = N('ShaderNodeMath'); dx.operation = 'DIVIDE'; nt.links.new(sep.outputs['X'], dx.inputs[0]); nt.links.new(zc.outputs[0], dx.inputs[1])
+        dy = N('ShaderNodeMath'); dy.operation = 'DIVIDE'; nt.links.new(sep.outputs['Y'], dy.inputs[0]); nt.links.new(zc.outputs[0], dy.inputs[1])
+        cmb = N('ShaderNodeCombineXYZ'); nt.links.new(dx.outputs[0], cmb.inputs[0]); nt.links.new(dy.outputs[0], cmb.inputs[1])
+        scl = N('ShaderNodeVectorMath'); scl.operation = 'SCALE'; scl.inputs[3].default_value = CL['height'] * CL['scale'] / 1800; nt.links.new(cmb.outputs[0], scl.inputs[0])
+        wnd = N('ShaderNodeVectorMath'); wnd.operation = 'ADD'; nt.links.new(scl.outputs[0], wnd.inputs[0])
+        for i, k in ((0, CL['wind'][0]), (1, -CL['wind'][2])):   # Diffuser's Z is Blender's -Y
+            fc = wnd.inputs[1].driver_add('default_value', i); fc.driver.type = 'SCRIPTED'; fc.driver.expression = 'frame*%.8f' % (k / max(1, sc.render.fps))
+        nz = N('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 1; nz.inputs['Detail'].default_value = 5; nt.links.new(wnd.outputs[0], nz.inputs['Vector'])
+        rp = N('ShaderNodeValToRGB'); cov = max(0.0, min(1.0, CL['coverage'])); lo = 0.47 + (0.5 - cov) * 0.3; rp.color_ramp.elements[0].position = lo; rp.color_ramp.elements[1].position = min(1.0, lo + 0.08)   # Blender's noise stays near 0.5
+        nt.links.new(nz.outputs['Fac'], rp.inputs[0])
+        fd = N('ShaderNodeMapRange'); fd.interpolation_type = 'SMOOTHSTEP'; fd.inputs['From Min'].default_value = 0.01; fd.inputs['From Max'].default_value = 0.12; nt.links.new(sep.outputs['Z'], fd.inputs['Value'])
+        m1 = N('ShaderNodeMath'); m1.operation = 'MULTIPLY'; nt.links.new(rp.outputs['Color'], m1.inputs[0]); nt.links.new(fd.outputs[0], m1.inputs[1])
+        m2 = N('ShaderNodeMath'); m2.operation = 'MULTIPLY'; m2.use_clamp = True; m2.inputs[1].default_value = min(1.0, CL['density']); nt.links.new(m1.outputs[0], m2.inputs[0])
+        lit = N('ShaderNodeMixRGB'); lit.inputs['Color1'].default_value = rgb(CL['shadow']) + [1]; lit.inputs['Color2'].default_value = rgb(CL['color']) + [1]; lit.inputs['Fac'].default_value = 0.75
+        ov = N('ShaderNodeMixRGB'); nt.links.new(m2.outputs[0], ov.inputs['Fac']); nt.links.new(lit.outputs[0], ov.inputs['Color2'])
+        if bg.inputs['Color'].links: nt.links.new(bg.inputs['Color'].links[0].from_socket, ov.inputs['Color1'])
+        elif W.get('background') == 'sky':   # the sky gradient behind the clouds, as in Diffuser and Godot
+            gz = N('ShaderNodeMath'); gz.operation = 'SQRT'; nt.links.new(zc.outputs[0], gz.inputs[0])
+            gr = N('ShaderNodeMixRGB'); nt.links.new(gz.outputs[0], gr.inputs['Fac']); gr.inputs['Color1'].default_value = rgb(W['sky_horizon']) + [1]; gr.inputs['Color2'].default_value = rgb(W['sky_top']) + [1]
+            nt.links.new(gr.outputs[0], ov.inputs['Color1'])
+        else: ov.inputs['Color1'].default_value = bg.inputs['Color'].default_value[:]
+        nt.links.new(ov.outputs[0], bg.inputs['Color'])
     # Material-shading post: EEVEE ambient occlusion and reflections; fog as a world volume (no height falloff in Blender)
     for on, props in ((W.get('ao', {}).get('enabled'), (('use_gtao', True), ('gtao_distance', W.get('ao', {}).get('radius', 0.5) * 2), ('fast_gi_distance', W.get('ao', {}).get('radius', 0.5) * 2))),
                       (W.get('ssr', {}).get('enabled'), (('use_ssr', True), ('use_raytracing', True)))):   # EEVEE Legacy and EEVEE Next (4.2+) names
@@ -351,6 +394,17 @@ try:
         fname = (M.get('file') or 'diffuser_scene') + '.fbx'
         bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, fname), bake_anim=True, bake_anim_use_all_actions=False, bake_anim_use_nla_strips=False, bake_anim_force_startend_keying=True, bake_anim_step=1.0, bake_anim_simplify_factor=0.0, add_leaf_bones=False, path_mode='COPY', embed_textures=True)
         print('DIFFUSER_FBX', fname)
+    # "Show in renders" off in Diffuser: Blender's own switch (the camera icon), so the object stays in the viewport
+    HIDE = set(M.get('hidden_in_renders', []))
+    def base(n):
+        return n[:-4] if len(n) > 4 and n[-4] == '.' and n[-3:].isdigit() else n
+    def hide_from_renders():
+        for ob in bpy.data.objects:
+            up = ob; hidden = base(ob.name) in HIDE
+            while up is not None and not hidden:   # the parts of an imported model
+                hidden = up.name.endswith('_model') and base(up.name) in HIDE; up = up.parent
+            if hidden: ob.hide_render = True
+    hide_from_renders()
     # a render job (Diffuser's Cycles engine): frames as PNG files in OUT/frames
     RJ = M.get('render_job')
     if RJ:
@@ -419,6 +473,7 @@ try:
                 bpy.data.objects.remove(ob)
         if LIQ:
             bpy.app.handlers.frame_change_pre.remove(liquid_frame)
+        hide_from_renders()   # the liquid caches just made
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, name + '.blend'), compress=True, relative_remap=False)
     print('DIFFUSER_OK', bpy.app.version_string)
 except Exception as e:
@@ -461,10 +516,12 @@ export async function gasVDBs(n, onProgress) {
   return out;
 }
 // everything Blender needs, as {path: bytes}
-export async function blenderInputs({ abc = false, blend = true, fbx = false, usd = false, file, report = [], onProgress, renderJob = null, liquidVDB = false } = {}) {
+export async function blenderInputs({ abc = false, blend = true, fbx = false, usd = false, file, report = [], onProgress, renderJob = null, liquidVDB = false, furAs = 'ribbons' } = {}) {
   const files = {}; const enc = (s) => new TextEncoder().encode(s);
   onProgress?.('Building the scene');
-  const r = await sceneGLB({ report, onProgress, liquidsAsFrames: false });
+  const hairFur = blend || !!renderJob;   // Blender grows its own hair; what it only converts gets ribbons, Unreal its layers
+  const r = await sceneGLB({ report, onProgress, liquidsAsFrames: false, furAs: hairFur ? 'none' : furAs });
+  if (hairFur && furNodes().length) { r.manifest.fur = blenderFur(r.names); report.push(['convert', 'Fur', "Blender's own hair particles with the same length, comb, clumps and colours (still: Diffuser's wind is not carried over)."]); }
   files['scene.glb'] = r.data;
   for (const g of r.manifest.gas) {
     const n = node(g.node); const vdbs = await gasVDBs(n, onProgress);
@@ -477,6 +534,7 @@ export async function blenderInputs({ abc = false, blend = true, fbx = false, us
     const hb = await hdriBytes(hdriSettings().key);
     if (hb) { const f = `hdri/${safeFile(hb.name)}.${hb.ext}`; files[f] = hb.bytes; files['hdri.json'] = enc(JSON.stringify({ file: f, settings: hdriSettings() })); if (hdriSettings().blur > 0.02 && hdriSettings().visible) report.push(['convert', 'HDRI', 'Blender has no background blur for the world: the HDRI shows sharp (its light is the same).']); }
   }
+  { const cs = (blend || renderJob) && cloudSettings(); if (cs) { files['clouds.json'] = enc(JSON.stringify(cs)); report.push(['convert', 'Clouds', 'A world with noise clouds at the same height, coverage, colours and wind (flat, not ray-marched: they look softer than in Diffuser).']); } }
   if (P.doc.world.fog?.enabled && P.doc.world.fog.height_falloff > 0) report.push(['convert', 'Fog', 'Blender\'s world volume has no height falloff: the fog is the same everywhere.']);
   for (const b of r.liquidBins || []) files[b.path] = b.data;
   Object.assign(files, r.materialFiles || {});   // PBR maps (height, AO) that glTF can't carry

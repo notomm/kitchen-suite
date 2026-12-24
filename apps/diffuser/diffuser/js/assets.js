@@ -19,7 +19,8 @@ export function showAsset(id) { highlight = id; bus.emit('assets-focus'); }
 // textures (0.9) are used by materials, not by nodes
 const imgRef = (id) => 'img:' + id;
 function imageUses(id) { const r = imgRef(id); let n = 0; for (const m of Object.values(P.doc.materials || {})) if (Object.values(m.spec || {}).includes(r)) n++; for (const x of Object.values(P.doc.scene.nodes)) if (x.props?.material && !x.props.material.link && Object.values(x.props.material).includes(r)) n++; return n; }
-const KIND_ICON = { image: 'image', glb: 'box', gltf: 'box', obj: 'shapes', fbx: 'boxes', stl: 'triangle', ply: 'triangle', wsk: 'package', hdri: 'sun' };
+const fontUses = (id) => Object.values(P.doc.scene.nodes).filter((x) => x.props?.mesh?.font === 'asset:' + id);
+const KIND_ICON = { image: 'image', glb: 'box', gltf: 'box', obj: 'shapes', fbx: 'boxes', stl: 'triangle', ply: 'triangle', wsk: 'package', hdri: 'sun', font: 'type' };
 export function createAssets(el) {
   const tb = h(`<div class="toolbar"><button data-a="import" data-tip="Import a model or scene (.blend, .wsk, .glb, .gltf, .obj, .fbx…). You can also drop files on the window." data-sc="Ctrl+I" data-doc="import">${icon('file-input')}Import…</button><span class="grow"></span><span class="muted" data-a="n"></span></div>`);
   const list = h('<div class="pane-scroll" data-doc="assets"></div>');
@@ -31,7 +32,7 @@ export function createAssets(el) {
     list.innerHTML = '';
     if (!as.length) { list.appendChild(h(`<div class="empty-note">No imported files yet.<br>Import a <b>.blend</b>, a Whisk <b>.wsk</b> kit or a <b>.glb/.fbx/.obj</b> model, or drop it on the window.</div>`)); return; }
     for (const a of as) {
-      const users = a.kind === 'image' ? imageUses(a.id) : assetUsers(a.id).length; const size = [...(P.blobs.get(a.id)?.values() || [])].reduce((s, d) => s + d.length, 0);
+      const users = a.kind === 'image' ? imageUses(a.id) : a.kind === 'font' ? fontUses(a.id).length : assetUsers(a.id).length; const size = [...(P.blobs.get(a.id)?.values() || [])].reduce((s, d) => s + d.length, 0);
       const r = h(`<div class="tnode ${highlight === a.id ? 'sel' : ''}" data-id="${a.id}" style="height:auto;padding:5px 6px;align-items:flex-start" data-tip="Double-click to add another copy to the scene. Right-click for more." data-doc="assets">
         <span class="ic-scene" style="margin-top:1px">${icon(KIND_ICON[a.kind] || 'file')}</span>
         <span class="grow" style="min-width:0"><div class="name" style="overflow:hidden;text-overflow:ellipsis">${esc(a.name)}</div><div class="muted" style="font-size:.88em">${esc(kindLabel(a))} · ${(size / 1024).toFixed(0)} KB · ${a.kind === 'image' ? `in ${users} material${users === 1 ? '' : 's'}` : `used by ${users}`}</div></span>
@@ -93,6 +94,10 @@ async function removeAsset(id) {
     checkpoint(); const r = imgRef(id); const clear = (m) => { for (const [k, v] of Object.entries(m || {})) if (v === r) m[k] = null; };
     for (const m of Object.values(P.doc.materials || {})) clear(m.spec); for (const x of Object.values(P.doc.scene.nodes)) clear(x.props?.material);
     delete P.doc.assets[id]; markDirty(); bus.emit('materials'); toast('Texture removed from the project.'); return;
+  }
+  if (P.doc.assets[id]?.kind === 'font') {
+    const u = fontUses(id); if (u.length && !(await confirmBox('Remove this font?', `${u.length} text${u.length > 1 ? 's use' : ' uses'} it and will change to Inter. You can undo this with Ctrl+Z.`, 'Remove'))) return;
+    checkpoint(); for (const x of u) x.props.mesh.font = 'Inter-700'; delete P.doc.assets[id]; markDirty(); toast('Font removed from the project.'); return;
   }
   const users = assetUsers(id);
   if (users.length && !(await confirmBox('Remove this file from the project?', `${users.length} node(s) use it and will be deleted too. You can undo this with Ctrl+Z.`, 'Remove'))) return;

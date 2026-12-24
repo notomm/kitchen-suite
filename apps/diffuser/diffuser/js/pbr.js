@@ -15,6 +15,7 @@
 //   opacity, transparency      Alpha, blend mode                Opacity / Opacity Mask, Blend Mode
 //   refraction, ior            Transmission Weight, IOR         Refraction (translucent)
 //   clearcoat(_roughness)      Coat Weight / Roughness          Clear Coat shading model
+//   sheen, sheen_color         Sheen Weight / Tint (glTF sheen)  (none: Godot gets Rim, Unreal nothing)
 //   orm_texture                (split into its channels)        ORM packed texture (R AO, G rough, B metal)
 //
 // Textures are project assets of kind 'image' (the original PNG/JPG bytes), referred to as 'img:<id>'.
@@ -31,7 +32,7 @@ export const MAT_DEFAULTS = {
   emission: '#000000', emission_energy: 1, emission_texture: null,
   height_texture: null, height_scale: 0.03, height_mode: 'bump',
   ao_texture: null, ao_strength: 1,
-  refraction: 0, ior: 1.5, clearcoat: 0, clearcoat_roughness: 0.03,
+  refraction: 0, ior: 1.5, clearcoat: 0, clearcoat_roughness: 0.03, sheen: 0, sheen_color: '#ffffff',
   uv_scale: [1, 1], uv_offset: [0, 0], double_sided: false,
 };
 export const TEX_SLOTS = [
@@ -88,6 +89,7 @@ export function applySpec(mat, m0, anim = {}) {
   mat.specularIntensity = Math.min(1, m.specular * 2); mat.ior = m.ior;
   mat.transmission = m.refraction; mat.thickness = m.refraction > 0 ? 0.5 : 0;
   mat.clearcoat = m.clearcoat; mat.clearcoatRoughness = m.clearcoat_roughness;
+  mat.sheen = m.sheen || 0; mat.sheenColor?.set(m.sheen_color || '#ffffff'); mat.sheenRoughness = 0.45;   // velvet, satin: a soft glow at grazing angles
   const op = anim['material:opacity'] ?? m.opacity;
   mat.transparent = m.transparency === 'alpha'; mat.opacity = m.transparency === 'disabled' ? 1 : op;
   mat.alphaTest = m.transparency === 'alpha_scissor' ? m.alpha_scissor_threshold : 0; mat.alphaHash = m.transparency === 'alpha_hash';
@@ -113,6 +115,7 @@ export async function specFromThree(mat, name = 'material') {
   if (mat.emissive) { m.emission = '#' + mat.emissive.getHexString(THREE.SRGBColorSpace); m.emission_energy = +(mat.emissiveIntensity ?? 1).toFixed(3); }
   if (mat.specularIntensity != null) m.specular = +(mat.specularIntensity / 2).toFixed(3);
   if (mat.transmission) m.refraction = +mat.transmission.toFixed(3); if (mat.ior) m.ior = +mat.ior.toFixed(3);
+  if (mat.sheen) { m.sheen = +mat.sheen.toFixed(3); m.sheen_color = '#' + mat.sheenColor.getHexString(); }
   if (mat.clearcoat) { m.clearcoat = +mat.clearcoat.toFixed(3); m.clearcoat_roughness = +(mat.clearcoatRoughness || 0).toFixed(3); }
   if (mat.transparent && mat.opacity < 1) { m.transparency = 'alpha'; m.opacity = +mat.opacity.toFixed(3); } else if (mat.alphaTest > 0) { m.transparency = 'alpha_scissor'; m.alpha_scissor_threshold = mat.alphaTest; }
   m.double_sided = mat.side === THREE.DoubleSide;

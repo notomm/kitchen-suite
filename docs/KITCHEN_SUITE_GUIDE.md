@@ -103,7 +103,7 @@ bg #1d1d1d   panel #303030   raised #3d3d3d   header #2b2b2b   panel2 #545454 (b
 hover #656565   primary #6a6a6a (main buttons)   field #1d1d1d   text #e5e5e5   muted #a0a0a0
 border #3a3a3a   line #232323   sel #4a4a4a
 font "Segoe UI" 13px, radius 4px
-acc = the program's accent colour (Whisk #56a3c1, Pan #5ebf56, Spatula #bfa226, Diffuser #b257bc, Colander #bc6f57, a new program picks its own)
+acc = the program's accent colour (Whisk #56a3c1, Pan #5ebf56, Spatula #bfa226, Diffuser #b257bc, Colander #bc6f57, Recipe #bf5670, a new program picks its own)
 ```
 
 These are CSS variables on `:root` (`--bg`, `--panel`, `--acc`…). The program also derives, from them and never stored in a theme: `--onbg` (a toggle that is on), `--border2` (button and menu borders), `--htext` / `--ptext` (text on the header and on panels, readable on light themes), `--warm` (warnings) and `--acc2` (a lighter accent for text on dark backgrounds). **Never hard-code colours** in components. Use the variables, or `color-mix()` with them.
@@ -138,7 +138,7 @@ App-specific extra colours are allowed:
 - **Dialogs** (`.mini`): dark card, bold title, muted explanation, then the controls, then buttons on the right. Order the buttons Cancel → secondary → **primary**.
 - **Toasts:** bottom right, short. Warnings use the danger colour.
 - **Logo and icon:**
-  - A simple mark in the accent colour (Whisk: a "W"; Pan: its own green mark; Diffuser: its purple swirl `#b257bc` on `#280a2b`; Spatula: its mustard swirl `#bfa226` on wine red `#2a0e12`; Colander: its copper loop mark `#bc6f57` on `#2d1710`) on a dark rounded square, Adobe-style. The square's colour is the accent's hue at about 10 % lightness; the mark fills about two thirds of its height; corner radius 18 %. Diffuser's `tools/make_icons.py` is the reference script.
+  - A simple mark in the accent colour (Whisk: a "W"; Pan: its own green mark; Diffuser: its purple swirl `#b257bc` on `#280a2b`; Spatula: its mustard swirl `#bfa226` on wine red `#2a0e12`; Colander: its copper loop mark `#bc6f57` on `#2d1710`; Recipe: its raspberry quill, an R, `#bf5670` on `#300a15`) on a dark rounded square, Adobe-style. The square's colour is the accent's hue at about 10 % lightness; the mark fills about two thirds of its height; corner radius 18 %. Diffuser's `tools/make_icons.py` is the reference script.
   - **Inside the program** (top-left of the top bar, theme previews, the manual's sidebar) the bare mark is used, **without** the rounded square; the square is for the exe/taskbar icon, the Start Menu, the loading screen, the start window and the manual cover.
   - The Windows `.ico` must contain 16, 20, 24, 32, 40, 48, 64, 96, 128 and 256 px, each rendered from the SVG (not scaled down from 256), so the taskbar icon is sharp.
 

@@ -7,7 +7,7 @@ import { bus } from './state.js';
 import { toast, esc, choose } from './ui.js';
 import * as THREE from 'three';
 import { liquidCharacter } from './liquid.js';
-import { liquidState, liquidJob, colliderNodes, colliderTris, isCollider, touchLiquid, gasState, gasJob, bakeSettings, lightmapTargets, setLightmap, getRenderer, currentLightmap, viewportApi, setExternalRender } from './viewport.js';
+import { liquidState, liquidJob, settleCloth, colliderNodes, colliderTris, isCollider, touchLiquid, gasState, gasJob, bakeSettings, lightmapTargets, setLightmap, getRenderer, currentLightmap, viewportApi, setExternalRender } from './viewport.js';
 import { unwrap, bakeLightmap, packLightmap, unpackLightmap } from './lightmap.js';
 import { packGas } from './gas.js';
 import { packLiquid } from './liquid.js';
@@ -62,14 +62,15 @@ export function liquidStatus(id) {
   if (g.cache.error) return { text: 'The simulation stopped: ' + g.cache.error, state: 'stale' };
   if (it && g.cache.baked) return { text: `Baked · ${it.frames} frames at detail ${it.resolution} · ${mb(it.bytes || 0)}`, state: 'baked' };
   if (it) return { text: `Baked, but the scene or settings changed since: live preview (${pc}%)${info}`, state: 'stale' };
+  if (g.waiting) return { text: 'Waiting for the cloth it touches to be computed…', state: 'run' };
   if (!g.cache.done) return { text: `Live preview… ${pc}% of ${g.cache.total} frames${info}`, state: 'run' };
-  return { text: `Live preview ready (${g.cache.total} frames${info}). Bake for the smooth surface and white water.`, state: 'live' };
+  return { text: `Live preview ready (${g.cache.total} frames${info}).${g.cloth ? ' It touches cloth, so it follows the timeline: press Play.' : ''} Bake for the smooth surface and white water.`, state: 'live' };
 }
 export function stopLiquidBake(id) { const g = liquidState(id); if (g?.cache.busyBake) { g.cache.stop(); g.cache.busyBake = false; touchLiquid(); bus.emit('liquid-progress', id); } }
 export async function bakeLiquid(id, { checked = false } = {}) {
   const n = node(id); const g = liquidState(id); if (!n || !g) return false;
   if (!checked && !(await preBakeCheck([id]))) return false;
-  const job = liquidJob(n, { bake: true }); if (!job) return false;
+  await settleCloth(); const job = liquidJob(n, { bake: true }); if (!job || job.waiting) return false;
   g.cache.busyBake = true; bus.emit('liquid-progress', id); const t0 = performance.now();
   let frames;
   try { frames = await g.cache.run(n.props, job, 'bake'); }
@@ -84,6 +85,7 @@ export async function bakeLiquid(id, { checked = false } = {}) {
 }
 // frames for exporters: the bake, else the live preview (waits for it to finish)
 export async function liquidFrames(id) {
+  await settleCloth();
   const g = liquidState(id); if (!g) return null;
   if (!g.cache.done) await new Promise((res) => { const f = (i) => { if (i === -1 || g.cache.done) { g.cache.listeners.delete(f); res(); } }; g.cache.listeners.add(f); });
   return { meta: g.cache.meta, frames: g.cache.frames, fps: bakeSettings().fps, baked: !!g.cache.baked };

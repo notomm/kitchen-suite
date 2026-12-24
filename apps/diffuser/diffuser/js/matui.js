@@ -81,8 +81,9 @@ export function materialEditor(host, get, set, { skip = [], open = {} } = {}) {
   tr.append(num('refraction', 'Refraction', G, S, { tip: 'Glass and liquids: light passes through and bends (Blender Transmission, Unreal refraction, Godot refraction). Best in Rendered shading and renders.' }));
   if (G().refraction > 0) tr.append(num('ior', 'IOR', G, S, { min: 1, max: 2.5, step: 0.01, tip: 'Index of refraction: water 1.33, glass 1.5, diamond 2.42.' }));
   tr.append(num('clearcoat', 'Clear coat', G, S, { tip: 'A thin varnish layer on top (car paint, lacquer, kintsugi).' })); if (G().clearcoat > 0) tr.append(num('clearcoat_roughness', 'Coat roughness', G, S));
+  tr.append(num('sheen', 'Sheen', G, S, { tip: 'The soft glow of fabric at grazing angles: velvet, satin, felt. Godot: Rim. Blender: Sheen (through glTF). Unreal has no plain equivalent.' })); if (G().sheen > 0) tr.append(col('sheen_color', 'Sheen colour', G, S, 'The colour of the glow (usually white or a light shade of the fabric).'));
   tr.append(chk('double_sided', 'Double sided', G, S, 'Show the back faces too (leaves, cloth, thin glass). Godot: Cull Mode Disabled.'));
-  host.appendChild(section('Transparency, glass, coat', tr, { doc: 'materials', open: open.glass ?? (G().transparency !== 'disabled' || G().refraction > 0 || G().clearcoat > 0) }));
+  host.appendChild(section('Transparency, glass, coat, sheen', tr, { doc: 'materials', open: open.glass ?? (G().transparency !== 'disabled' || G().refraction > 0 || G().clearcoat > 0 || G().sheen > 0) }));
   const uv = h('<div></div>');
   const vecRow = (key, label, tip) => { const r = h(`<div class="prop"><label data-tip="${esc(tip)}">${esc(label)}</label><div class="fv row"><input data-i="0" value="${G()[key][0]}"><input data-i="1" value="${G()[key][1]}"></div><span></span></div>`);
     $$('input', r).forEach((inp) => numField(inp, { step: 0.05, min: key === 'uv_scale' ? 0.001 : -100, max: 100, decimals: 3, onStart: () => S({}, false, true), onChange: (v) => { const a = [...G()[key]]; a[+inp.dataset.i] = v; S({ [key]: a }, true); }, onEnd: () => S({}, false) })); return r; };

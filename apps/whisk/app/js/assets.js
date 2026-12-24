@@ -4,9 +4,22 @@
 import * as THREE from '../vendor/three.module.js';
 import { GLTFLoader } from '../vendor/addons/GLTFLoader.js';
 import { MESH_SOURCE } from './geom.js';
+import { texOrDefault } from './textures.js';
 
 export const ASSETS = new Map();
-MESH_SOURCE.get = (id) => ASSETS.get(id);
+// models that come with a style kit (its cars): shared by every project and never written into a .wsk. They wear the part's texture like a Whisk shape
+export const KIT_ASSETS = new Map(), SKINS = new Map();
+export const isKitAsset = (part) => !!part && part.shape === 'mesh' && KIT_ASSETS.has(part.p.asset);
+export function addKitAsset(id, rec) { KIT_ASSETS.set(id, { id, kit: true, ...rec }); }
+MESH_SOURCE.get = (id) => ASSETS.get(id) || KIT_ASSETS.get(id);
+// the asset of a mesh part with the picture it shows now: { pos, uv, idx, w, h, canvas, data, tex }
+export function assetOf(part) { const own = ASSETS.get(part.p.asset); if (own) return own; const a = KIT_ASSETS.get(part.p.asset); if (!a) return null; const te = texOrDefault(part.mat.tex), low = a.role === 'low', key = a.id + '|' + te.id, old = SKINS.get(key); if (old && old.src === te.data) return old;
+  const n = a.look || a.tone || a.role === 'bark' ? 512 : a.role === 'plate' ? 128 : 16, c = document.createElement('canvas'); c.width = n; c.height = a.role === 'plate' ? 48 : n; const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(te.img, 0, 0, c.width, c.height);
+  if (a.look) { const D = g.getImageData(0, 0, 512, 512), d = D.data, { color, mask } = a.look; for (let i = 0; i < d.length; i += 4) { const m = mask[i] / 255, s = m > 0.6 ? (color[i] / 255) ** 1.15 : 0.7, grey = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; for (let k = 0; k < 3; k++) d[i + k] = low ? color[i + k] * (1 - m) + (grey + (d[i + k] - grey) * 0.8) * [0.95, 0.94, 0.9][k] * s * m : d[i + k] * s; } g.putImageData(D, 0, 0);
+    if (low) { const E = g.getImageData(0, 0, 512, 512), e = E.data; for (let i = 0; i < e.length; i++) if (i % 4 < 3) { const p = i >> 2, o = ([0, 2, 3, 1][(p & 1) + 2 * ((p >> 9) & 1)] + 0.5) / 4 - 0.5; e[i] = Math.round(e[i] / 5 + o) * 5; } g.putImageData(E, 0, 0); } }
+  let uv = a.uv; if (a.tone) { const D = g.getImageData(0, 0, 512, 512).data, o = g.createImageData(1024, 512); [0.65, 0.85, 1.05, 1.25].forEach((s, q) => { for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) { const i = (y * 2 * 512 + x * 2) * 4, j = (y * 1024 + x + q * 256) * 4; for (let k = 0; k < 3; k++) o.data[j + k] = D[i + k] * s; o.data[j + 3] = D[i + 3] < 128 ? 0 : 255; } }); // four tones side by side
+    c.width = 1024; c.height = 256; g.putImageData(o, 0, 0); uv = Float32Array.from(a.uv, (v, i) => i % 2 ? v : (a.tone[i >> 1] + 0.002 + v * 0.996) / 4); }
+  const data = g.getImageData(0, 0, c.width, c.height), tex = texFromCanvas(c); if (a.look || a.tone || a.role === 'bark') { tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true; } const r = { ...a, uv, uvLit: a.uv, hasAlpha: !!a.tone, w: c.width, h: c.height, canvas: c, data, tex, te, src: te.data, low }; SKINS.set(key, r); return r; }
 const rnd = (a, k = 4) => Array.from(a, v => +v.toFixed(k));
 function texFromCanvas(c) { const t = new THREE.CanvasTexture(c); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
 const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });

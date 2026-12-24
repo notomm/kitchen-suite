@@ -32,7 +32,7 @@ export function defaultLiquidProps(preset = 'water') {
   return {
     preset, size: [3, 2.5, 3], auto_size: true, walls: 'floor', resolution: 40, bake_resolution: 72,
     gravity: -9.81, mu: p.mu, density: p.density, sigma: p.sigma, unit_scale: 1, flip_ratio: p.flip_ratio, damping: p.damping,
-    substeps: 1, cfl: 2, max_particles: 400000, time_scale: 1,
+    substeps: 1, cfl: 2, max_particles: 400000, time_scale: 1, wind: [0, 0, 0], wind_response: 1, wind_gusts: 0.4,
     mesh_scale: 2, smoothing: 3, mesh_relax: 6, temporal: 0.25, spray: p.foam, foam_speed: 1.4,
     display: 'surface', ...JSON.parse(JSON.stringify(p.look)), particle_color: '#6cc3ff',
   };
@@ -78,7 +78,10 @@ export const LIQUID_SECTIONS = [
     F('unit_scale', 'Scale', 'float', { min: 0.001, max: 1000, log: true, unit: 'm / unit', tip: 'How many real metres one scene unit is. 1 = the scene is real size. A glass modelled 2 units tall that is 20 cm in reality: 0.1. Real liquids only look right at their real size (honey looks thick in a jar, not across a 3 m box).' }),
     F('flip_ratio', 'Splashiness', 'float', { min: 0, max: 1, step: 0.01, tip: 'FLIP ratio (a solver setting, not a property of the liquid): high keeps lively splashes and detail (water 0.96), low smooths the motion and the noise of thick liquids.' }),
     F('damping', 'Damping', 'float', { min: 0, max: 2, step: 0.01, tip: 'An extra, unphysical slowing each second (0 for real liquids).' }),
-    F('gravity', 'Gravity', 'float', { min: -50, max: 50, step: 0.1, unit: 'm/s²', tip: 'Real gravity, downwards is negative (Earth -9.81). The Scale turns it into scene units.' })]],
+    F('gravity', 'Gravity', 'float', { min: -50, max: 50, step: 0.1, unit: 'm/s²', tip: 'Real gravity, downwards is negative (Earth -9.81). The Scale turns it into scene units.' }),
+    F('wind_response', 'Wind response', 'float', { min: 0, max: 5, step: 0.05, def: 1, tip: 'How much wind moves it (Add ▸ Forces and colliders ▸ Wind3D, and the wind below). Thin streams, drops and spray go with the wind, the top of a pool ripples and drifts, and what is behind something is sheltered. Heavy liquids move less. 0 ignores wind.' }),
+    F('wind', 'Wind', 'vec3', { def: [0, 0, 0], tip: 'A wind of its own, in metres per second, added to the Wind3D nodes.' }),
+    F('wind_gusts', 'Gusts', 'float', { min: 0, max: 2, step: 0.05, def: 0.4, show: (p) => (p.wind || []).some((v) => v), tip: 'How unsteady its own wind is.' })]],
   ['Quality', 'liquid-quality', [
     F('substeps', 'Min substeps', 'int', { min: 1, max: 16, tip: 'Steps per frame at least. More are added automatically when the liquid is fast (CFL).' }),
     F('mesh_scale', 'Surface detail', 'int', { min: 1, max: 3, tip: 'Baked surface grid, times finer than the simulation (2 is smooth).' }),

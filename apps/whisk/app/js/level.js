@@ -25,13 +25,21 @@ export function initLevel(a) { api = a; }
 const col = () => api.COL();
 export function cellSize() { const c = ED.grid.cell || 2; return [c, 1, c]; }
 export function level() { const c = col(); c.levels = c.levels || []; if (!c.levels.length) c.levels.push({ id: uid(), name: 'level_1', cells: {} }); c.levelIdx = Math.min(c.levelIdx || 0, c.levels.length - 1); return c.levels[c.levelIdx]; }
+// is a piece used at street level? A cell counts as an upper storey when another piece stands 2 or more levels below it in the same column
+export function stands(piece) { let seen = false; for (const L of (api && col() && col().levels) || []) { const low = new Map(), mine = []; for (const [k, c] of Object.entries(L.cells)) { const [x, y, z] = unK(k), q = x + ',' + z; if (!low.has(q) || y < low.get(q)) low.set(q, y); if (c.p === piece.id) mine.push([q, y]); }
+  for (const [q, y] of mine) { seen = true; if (y - low.get(q) < 2) return true; } } return seen ? false : null; }
 const sets = () => { const c = col(); c.tileSets = c.tileSets || []; return c.tileSets; };
 const pieceById = (id) => col().pieces.find(p => p.id === id);
 const K = (x, y, z) => x + ',' + y + ',' + z; const unK = (k) => k.split(',').map(Number);
 
 // ---------- scene ----------
+// lit preview: the tiling materials with their maps under a sun and a sky (what "Lit materials" exports), instead of the flat pixel view
+let rig = null, LIT = null;
+export const isLit = () => !!LV.lit;
+export async function setLit(on) { LV.lit = on; const { scene, renderer } = E.ctx(); if (on && LV.active && !rig) { LIT = { ...await import('./kits/pbr.js'), ...await import('./kits/litview.js') }; if (!LV.active || !LV.lit || rig) return; rig = LIT.lightRig(scene, renderer); } else if (!on && rig) { rig.off(); rig = null; } tpls.clear(); if (LV.active) { rebuild(); makeGhost(); if (rig) rig.fit(new THREE.Box3().setFromObject(G)); E.invalidate(); } }
 function tpl(piece) { let t = tpls.get(piece.id); if (t) return t; t = new THREE.Group(); let fx = false;
-  for (const part of piece.parts) { if (part.hidden) continue; try { t.add(buildPartMesh(part)); if (effectiveShader(part) || capShader(part)) fx = true; } catch (e) { console.warn(e); } }
+  if (rig) { const m = LIT.litMesh(piece, piece.name); m.castShadow = m.receiveShadow = true; for (const x of [].concat(m.material)) x.emissiveIntensity = rig.glow; t.add(m); tpls.set(piece.id, t); return t; }
+  for (const part of piece.parts) { if (part.hidden) continue; try { const m = buildPartMesh(part); m.userData.uw = null; t.add(m); /* paint data: clone() would copy whole textures as text */ if (effectiveShader(part) || capShader(part)) fx = true; } catch (e) { console.warn(e); } }
   t.userData.fx = fx; tpls.set(piece.id, t); return t; }
 function cellPos(x, y, z, out = new THREE.Vector3()) { const [cx, cy, cz] = cellSize(); return out.set((x + 0.5) * cx, y * cy, (z + 0.5) * cz); }
 function makeObj(x, y, z, cell) { const pc = pieceById(cell.p); if (!pc) return null; const o = tpl(pc).clone(); cellPos(x, y, z, o.position); o.rotation.y = cell.r * Math.PI / 2; o.updateMatrixWorld(true); return o; }
@@ -46,8 +54,8 @@ export function enter() { if (LV.active) return; LV.active = true; const { scene
   rectBox = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0x56a3c1, transparent: true, opacity: 0.18, depthWrite: false })); rectBox.visible = false; scene.add(rectBox);
   layerGrid = new THREE.GridHelper(80, 40, 0x56a3c1, 0x2b4a57); layerGrid.material.transparent = true; layerGrid.material.opacity = 0.55; layerGrid.position.set(0, 0, 0); scene.add(layerGrid);
   if (!LV.brush) { const first = col().pieces.find(p => p.parts.length); if (first) LV.brush = { p: first.id }; }
-  E.setLevelHook({ down, move, up, rclick, leave, nav: () => LV.tool === 'nav' || LV.space }); window.addEventListener('keyup', spaceUp); window.addEventListener('blur', spaceUp); rebuild(); setFloor(LV.floor); makeGhost(); render(); frameLevel(); }
-export function exit() { if (!LV.active) return; LV.active = false; const { scene, root } = E.ctx(); root.visible = true; E.setLevelHook(null); window.removeEventListener('keyup', spaceUp); window.removeEventListener('blur', spaceUp); LV.space = false;
+  E.setLevelHook({ down, move, up, rclick, leave, nav: () => LV.tool === 'nav' || LV.space }); window.addEventListener('keyup', spaceUp); window.addEventListener('blur', spaceUp); rebuild(); setFloor(LV.floor); makeGhost(); render(); frameLevel(); if (LV.lit) setLit(true); }
+export function exit() { if (!LV.active) return; LV.active = false; if (rig) { rig.off(); rig = null; } const { scene, root } = E.ctx(); root.visible = true; E.setLevelHook(null); window.removeEventListener('keyup', spaceUp); window.removeEventListener('blur', spaceUp); LV.space = false;
   for (const o of [G, cursor, rectBox, layerGrid, ghost]) if (o) scene.remove(o); G = cursor = rectBox = layerGrid = ghost = null; objs.clear(); tpls.clear(); E.setAnimating(false); E.invalidate(); }
 export function refresh() { if (!LV.active) return; tpls.clear(); rebuild(); makeGhost(); render(); }
 
@@ -177,6 +185,7 @@ export function render() { const el = $('#inspector'); if (!el || !LV.active) re
    <span class="sep"></span><button class="icb" id="lvRotB" title="Rotate the brush 90° (R, Shift+R the other way)">${ic('rotate-cw', 17)}<span id="lvRot">${LV.rot * 90}°</span></button>
    <span style="flex-basis:100%;height:0"></span><span class="lvfloor">Floor</span><button class="icb" id="lvDn" title="Floor down (Q)">${ic('arrow-big-down', 16)}</button><b id="lvFloor" class="lvfloor" title="Current floor (cell layer)">${LV.floor}</b><button class="icb" id="lvUp" title="Floor up (E)">${ic('arrow-big-up', 16)}</button></div>
   <div class="hint"><b>Building:</b> left-drag paints · <b>right-drag orbits</b> (Shift+right pans) · right-click erases · wheel zooms · hold <kbd>Space</kbd> or press <kbd>Tab</kbd> to look around with the left mouse · cells ${cellSize().join(' × ')} m like a GridMap · <span id="lvCount">${Object.keys(L.cells).length}</span> cells</div>
+  ${api.hasLit() || LV.lit ? `<label class="chk" title="Sun, sky, reflections and the normal / roughness / metallic maps. The level exports below then write lit materials too."><input type="checkbox" id="lvLit" ${LV.lit ? 'checked' : ''}> Lit preview and export (normal maps, scrambled tiling)</label>` : ''}
   <div class="sect">Pieces</div><div class="row"><input id="lvQ" placeholder="Search pieces…" value="${esc(LV.q)}"></div>
   <div class="lvpal">${pieces.map(p => `<button data-pc="${p.id}" class="${b.p === p.id ? 'on' : ''}" title="${esc(p.name)}"><img data-th="${p.id}" alt=""><span>${esc(p.name)}</span></button>`).join('') || '<div class="muted">No pieces with parts in this collection.</div>'}</div>
   <div class="sect">Autotile sets ${ic('wand-sparkles', 14)}</div>
@@ -189,6 +198,7 @@ export function render() { const el = $('#inspector'); if (!el || !LV.active) re
   <div class="row"><button id="lvClear" title="Remove every cell of this level">${ic('trash-2', 14)} Clear level</button></div>`;
   // thumbnails, a few per frame
   const job = ++thumbJob; const imgs = $$('img[data-th]', el); const step = () => { if (job !== thumbJob) return; const t0 = performance.now(); while (imgs.length && performance.now() - t0 < 30) { const im = imgs.shift(); const p = pieceById(im.dataset.th); if (p) im.src = E.thumbnail(p.parts, 'piece:' + p.id, 96); } if (imgs.length) requestAnimationFrame(step); }; step();
+  if ($('#lvLit')) $('#lvLit').onchange = (e) => setLit(e.target.checked);
   $('#lvSel').onchange = (e) => { c.levelIdx = +e.target.value; LV.undo = []; LV.redo = []; rebuild(); render(); api.changed(); };
   $('#lvNew').onclick = async () => { const r = await api.ask('New level', [{ label: 'Name', value: 'level_' + (c.levels.length + 1) }]); if (!r) return; c.levels.push({ id: uid(), name: r[0] || 'level', cells: {} }); c.levelIdx = c.levels.length - 1; rebuild(); render(); api.changed(); };
   $('#lvRen').onclick = async () => { const r = await api.ask('Rename level', [{ label: 'Name', value: L.name }]); if (!r) return; L.name = r[0] || L.name; render(); api.changed(); };

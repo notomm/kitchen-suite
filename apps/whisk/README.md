@@ -1,4 +1,4 @@
-WHISK 1.0.0-beta.5 - low-poly pixel-art kit builder
+WHISK 1.0.0-beta.6 - low-poly pixel-art kit builder
 ===================================================
 "Like a blender, but less powerful."
 

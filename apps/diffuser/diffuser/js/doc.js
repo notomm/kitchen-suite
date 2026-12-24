@@ -31,6 +31,7 @@ export const NODE_TYPES = {
   GPUParticlesCollisionSphere3D: { label: 'GPUParticlesCollisionSphere3D', icon: 'shield', cls: 'ic-force', tip: 'Particles bounce off (or vanish on) a sphere.' },
   GPUParticlesCollisionBox3D: { label: 'GPUParticlesCollisionBox3D', icon: 'shield', cls: 'ic-force', tip: 'Particles bounce off (or vanish on) a box.' },
   GPUParticlesCollisionHeightField3D: { label: 'GPUParticlesCollisionHeightField3D', icon: 'shield', cls: 'ic-force', tip: 'A floor for particles: they bounce off its top (flat in this version).' },
+  Wind3D: { label: 'Wind3D', icon: 'wind', cls: 'ic-force', tip: 'Wind for liquids, cloth, hair and fur, blowing along its arrow (-Z), everywhere or inside a box. Godot: an Area3D with wind (soft bodies feel it); its effect on liquids, and on everything in Blender, Unreal, Houdini and glTF, is baked into the motion.' },
 };
 // the engine a project is built for (chosen on the start window and in the Inspector's Project section)
 export const TARGETS = {
@@ -44,7 +45,8 @@ export const MESHES = {
   SphereMesh: { label: 'Sphere', icon: 'circle', params: { radius: 0.5, height: 1, radial_segments: 64, rings: 32 } },
   CylinderMesh: { label: 'Cylinder', icon: 'cylinder', params: { top_radius: 0.5, bottom_radius: 0.5, height: 2, radial_segments: 64 } },
   CapsuleMesh: { label: 'Capsule', icon: 'pill', params: { radius: 0.5, height: 2, radial_segments: 64 } },
-  PlaneMesh: { label: 'Plane', icon: 'square', params: { size: [2, 2] } },
+  PlaneMesh: { label: 'Plane', icon: 'square', params: { size: [2, 2], subdivide_width: 0, subdivide_depth: 0 } },
+  TextMesh: { label: 'Text', icon: 'type', params: { text: 'Text', font: 'Inter-700', size: 0.6, depth: 0.15, bevel: 0.01, align: 'center', letter_spacing: 0, line_spacing: 1, curve: 8 } },
   PrismMesh: { label: 'Prism', icon: 'triangle', params: { left_to_right: 0.5, size: [1, 1, 1] } },
   TorusMesh: { label: 'Torus', icon: 'torus', params: { inner_radius: 0.5, outer_radius: 1, rings: 64, ring_segments: 32 } },
 };
@@ -71,6 +73,7 @@ export function defaultProps(type, opts = {}) {
     case 'GPUParticlesCollisionSphere3D': return { radius: 1 };
     case 'GPUParticlesCollisionBox3D': return { size: [2, 2, 2] };
     case 'GPUParticlesCollisionHeightField3D': return { size: [10, 2, 10] };
+    case 'Wind3D': return { strength: 5, turbulence: 0.5, shape: 'everywhere', size: [6, 6, 6] };
     default: return {};
   }
 }
@@ -158,16 +161,17 @@ export function reparent(id, newParent, index = -1) {
   return true;
 }
 export function duplicateNodes(ids) {
-  const out = [];
+  const out = [], map = new Map();
   const copy = (id, parent) => {
     const src = node(id);
     const n = JSON.parse(JSON.stringify(src)); n.id = uid('n'); n.parent = parent; n.children = [];
     if (parent === src.parent) n.name = uniqueName(src.name.replace(/\d+$/, '') || src.name, parent);
-    P.doc.scene.nodes[n.id] = n; node(parent).children.push(n.id);
+    P.doc.scene.nodes[n.id] = n; node(parent).children.push(n.id); map.set(id, n.id);
     src.children.forEach((c) => copy(c, n.id));
     return n.id;
   };
   for (const id of ids) if (id !== P.doc.scene.root && !ids.some((o) => o !== id && isAncestor(o, id))) out.push(copy(id, node(id).parent));
+  for (const id of map.values()) for (const b of node(id).props?.booleans || []) if (map.has(b.id)) b.id = map.get(b.id);   // a carving copied with its surface cuts the copy
   return out;
 }
 // Godot-style path relative to the scene root: "Building/Window"
@@ -176,6 +180,12 @@ export function nodePath(id) {
   return parts.join('/') || '.';
 }
 export function walkNodes(fn, id = P.doc.scene.root, depth = 0) { const n = node(id); if (!n) return; fn(n, depth); n.children.forEach((c) => walkNodes(fn, c, depth + 1)); }
+
+/** "Show in renders" for nodes (a Node3D: everything in it). Off keeps them in the viewport and in the simulations. */
+export function setRendered(ids, on) {
+  const set = (n) => { if (!n) return; if (on) delete n.render; else if (n.id !== P.doc.scene.root) n.render = false; };
+  for (const id of ids) { if (node(id)?.type === 'Node3D') walkNodes(set, id); else set(node(id)); }
+}
 
 // ---------- assets ----------
 export function addAsset({ name, kind, files, main, src = '', meta = {} }) {
