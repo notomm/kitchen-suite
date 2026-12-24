@@ -59,5 +59,5 @@ The page also runs in a plain browser (`python3 -m http.server` in `diffuser/`, 
 
 ## Build the Windows deliverables
     bash tools/build_win.sh [electron-v33.4.11-win32-x64.zip]
-Writes `dist/Diffuser 1.0.0-beta.5 (Windows).zip`, `dist/Diffuser 1.0.0-beta.1 - source code.zip`
+Writes `dist/Diffuser 1.0.0-beta.6 (Windows).zip`, `dist/Diffuser 1.0.0-beta.1 - source code.zip`
 and `dist/Diffuser Manual.pdf`. Needs node, python3 + playwright, a Chrome, rsvg-convert, zip.
