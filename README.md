@@ -50,8 +50,8 @@ Low-poly pixel-art 3D **modular kits** for Godot, Unreal and Blender. Model, pai
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/images/readme/whisk.jpg" alt="Whisk"></td>
-<td width="50%" valign="top"><img src="docs/images/readme/pan.jpg" alt="Pan"></td>
+<td width="50%" valign="top"><img src="docs/images/readme/whisk.webp" alt="Whisk"></td>
+<td width="50%" valign="top"><img src="docs/images/readme/pan.webp" alt="Pan"></td>
 </tr>
 <tr>
 <td width="50%" valign="top">
@@ -68,8 +68,8 @@ Real-time **VFX**: particles, liquids, gas, shaders, path tracing and renders fo
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/images/readme/spatula.jpg" alt="Spatula"></td>
-<td width="50%" valign="top"><img src="docs/images/readme/diffuser.jpg" alt="Diffuser"></td>
+<td width="50%" valign="top"><img src="docs/images/readme/spatula.webp" alt="Spatula"></td>
+<td width="50%" valign="top"><img src="docs/images/readme/diffuser.webp" alt="Diffuser"></td>
 </tr>
 <tr>
 <td width="50%" valign="top">
@@ -86,8 +86,8 @@ The hub: **install, update and launch** every program, switch release channels, 
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/images/readme/colander.jpg" alt="Colander"></td>
-<td width="50%" valign="top"><img src="docs/images/readme/manager-apps.jpg" alt="Kitchen Suite Manager"></td>
+<td width="50%" valign="top"><img src="docs/images/readme/colander.webp" alt="Colander"></td>
+<td width="50%" valign="top"><img src="docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
 </tr>
 </table>
 
@@ -99,7 +99,7 @@ The hub: **install, update and launch** every program, switch release channels, 
 A **scripting language** for games, written as text or as nodes: change one and the other follows. One script builds to GDScript, C# or Unreal C++, from VS Code, Godot or Unreal. It lives in its own repository.<br>
 <sub>early preview · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
 </td>
-<td width="50%" valign="top"><img src="docs/images/readme/recipe.jpg" alt="Recipe"></td>
+<td width="50%" valign="top"><img src="docs/images/readme/recipe.webp" alt="Recipe"></td>
 </tr>
 </table>
 

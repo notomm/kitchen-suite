@@ -50,8 +50,8 @@ Low-Poly-Pixel-Art-3D-**Baukästen** für Godot, Unreal und Blender. Modelliere,
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../../docs/images/readme/whisk.jpg" alt="Whisk"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/pan.jpg" alt="Pan"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/whisk.webp" alt="Whisk"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/pan.webp" alt="Pan"></td>
 </tr>
 <tr>
 <td width="50%" valign="top">
@@ -68,8 +68,8 @@ Echtzeit-**VFX**: Partikel, Flüssigkeiten, Gas, Shader, Pathtracing und Renderi
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../../docs/images/readme/spatula.jpg" alt="Spatula"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/diffuser.jpg" alt="Diffuser"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/spatula.webp" alt="Spatula"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/diffuser.webp" alt="Diffuser"></td>
 </tr>
 <tr>
 <td width="50%" valign="top">
@@ -86,8 +86,8 @@ Die Zentrale: jedes Programm **installieren, aktualisieren und starten**, Releas
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../../docs/images/readme/colander.jpg" alt="Colander"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/manager-apps.jpg" alt="Kitchen Suite Manager"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/colander.webp" alt="Colander"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
 </tr>
 </table>
 
@@ -99,7 +99,7 @@ Die Zentrale: jedes Programm **installieren, aktualisieren und starten**, Releas
 Eine **Skriptsprache** für Spiele, als Text oder als Nodes: Änderst du das eine, folgt das andere. Aus einem Skript wird GDScript, C# oder Unreal-C++, direkt in VS Code, Godot oder Unreal. Recipe hat ein eigenes Repository.<br>
 <sub>frühe Vorschau · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
 </td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/recipe.jpg" alt="Recipe"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/recipe.webp" alt="Recipe"></td>
 </tr>
 </table>
 

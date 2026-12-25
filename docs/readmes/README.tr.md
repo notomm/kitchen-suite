@@ -50,8 +50,8 @@ Oyunlar için **ses**: efektler, sesler, yaratık çığlıkları, MIDI müzik, 
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../../docs/images/readme/whisk.jpg" alt="Whisk"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/pan.jpg" alt="Pan"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/whisk.webp" alt="Whisk"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/pan.webp" alt="Pan"></td>
 </tr>
 <tr>
 <td width="50%" valign="top">
@@ -68,8 +68,8 @@ Gerçek zamanlı **VFX**: parçacıklar, sıvılar, gaz, gölgelendiriciler, ı�
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../../docs/images/readme/spatula.jpg" alt="Spatula"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/diffuser.jpg" alt="Diffuser"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/spatula.webp" alt="Spatula"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/diffuser.webp" alt="Diffuser"></td>
 </tr>
 <tr>
 <td width="50%" valign="top">
@@ -86,8 +86,8 @@ Merkez: her programı **kurun, güncelleyin ve başlatın**, sürüm kanalını 
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../../docs/images/readme/colander.jpg" alt="Colander"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/manager-apps.jpg" alt="Kitchen Suite Manager"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/colander.webp" alt="Colander"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
 </tr>
 </table>
 
@@ -99,7 +99,7 @@ Merkez: her programı **kurun, güncelleyin ve başlatın**, sürüm kanalını 
 Oyunlar için metin ya da düğüm olarak yazılan bir **betik dili**: birini değiştirin, diğeri de değişir. Aynı betik VS Code, Godot ya da Unreal içinden GDScript, C# veya Unreal C++ üretir. Kendi deposu vardır.<br>
 <sub>erken önizleme · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
 </td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/recipe.jpg" alt="Recipe"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/recipe.webp" alt="Recipe"></td>
 </tr>
 </table>
 
