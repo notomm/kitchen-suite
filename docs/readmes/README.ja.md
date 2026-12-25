@@ -91,6 +91,18 @@ Godot、Unreal、Blender 向けのローポリ・ピクセルアート 3D **モ�
 </tr>
 </table>
 
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
+テキストでもノードでも書けるゲーム用**スクリプト言語**。片方を変えると、もう片方も変わります。1 つのスクリプトから GDScript、C#、Unreal C++ を生成でき、VS Code、Godot、Unreal で使えます。専用のリポジトリがあります。<br>
+<sub>早期プレビュー · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+</td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/recipe.jpg" alt="Recipe"></td>
+</tr>
+</table>
+
 <br>
 
 ## クロスプラットフォーム

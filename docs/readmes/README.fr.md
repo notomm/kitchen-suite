@@ -92,6 +92,18 @@ Le centre de contrôle : **installer, mettre à jour et lancer** chaque programm
 </tr>
 </table>
 
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
+Un **langage de script** pour les jeux, écrit en texte ou en nœuds : modifiez l'un, l'autre suit. Un même script produit du GDScript, du C# ou du C++ pour Unreal, depuis VS Code, Godot ou Unreal. Il a son propre dépôt.<br>
+<sub>aperçu · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+</td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/recipe.jpg" alt="Recipe"></td>
+</tr>
+</table>
+
 <br>
 
 ## Multiplateforme

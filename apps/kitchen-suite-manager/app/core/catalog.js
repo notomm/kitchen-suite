@@ -9,6 +9,9 @@ const path = require('path');
 const REPO = 'notomm/kitchen-suite';
 const MANIFEST = `https://raw.githubusercontent.com/${REPO}/main/suite-manifest.json`;
 const RELEASES = `https://api.github.com/repos/${REPO}/releases?per_page=50`;
+// Recipe is a language with its own repository, not a program the Manager installs: it only shows where to get it.
+const RECIPE_REPO = 'notomm/recipe';
+const RECIPE = `https://api.github.com/repos/${RECIPE_REPO}/releases?per_page=10`;
 const TTL = 30 * 60 * 1000;
 
 // Built-in list, used before the first successful download (and offline on a fresh computer).
@@ -29,7 +32,15 @@ function create({ cacheFile, fetchImpl, updates }) {
     finally { clearTimeout(t); }
   }
 
-  /** → { at, online, why?, apps: [{ id, name, description, accent, versions: { stable, rc, beta } }] } */
+  /** Recipe's newest release → { url, version }, version null while nothing is released, or null while its repository is not public (then the card stays hidden). Without an answer: what was known. */
+  async function recipe(before) {
+    try {
+      const list = (await get((process.env.KITCHEN_UPDATE_TEST && process.env.KITCHEN_RECIPE_URL) || RECIPE)).filter((r) => !r.draft), r = list[0];
+      return { url: `https://github.com/${RECIPE_REPO}${r ? `/releases/tag/${encodeURIComponent(r.tag_name)}` : ''}`, version: r ? String(r.tag_name).replace(/^v/, '') : null };
+    } catch (e) { return e.status === 404 ? null : before || null; }
+  }
+
+  /** → { at, online, why?, recipe, apps: [{ id, name, description, accent, versions: { stable, rc, beta } }] } */
   async function load({ force = false } = {}) {
     const cached = read();
     if (!force && cached && Date.now() - cached.at < TTL) return { ...cached, fromCache: true };
@@ -40,7 +51,7 @@ function create({ cacheFile, fetchImpl, updates }) {
     const base = (manifest && Array.isArray(manifest.apps) ? manifest.apps : BUILTIN).filter((a) => a.id !== 'kitchen-suite-manager').map((a) => ({ ...(BUILTIN.find((b) => b.id === a.id) || {}), id: a.id, name: a.name, description: a.description, accent: a.accent, fileTypes: a.file_types || a.fileTypes || [] }));
     const slim = releases.filter((r) => !r.draft).map((r) => ({ tag_name: r.tag_name, html_url: r.html_url, published_at: r.published_at, body: String(r.body || '').slice(0, 3000),
       assets: (r.assets || []).map((x) => ({ name: x.name, browser_download_url: x.browser_download_url, size: x.size })) }));
-    const out = { at: Date.now(), online: true, apps: base, releases: slim };
+    const out = { at: Date.now(), online: true, apps: base, releases: slim, recipe: await recipe(cached && cached.recipe) };
     write(out); return out;
   }
 

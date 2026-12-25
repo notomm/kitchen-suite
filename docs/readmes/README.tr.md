@@ -91,6 +91,18 @@ Merkez: her programı **kurun, güncelleyin ve başlatın**, sürüm kanalını 
 </tr>
 </table>
 
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
+Oyunlar için metin ya da düğüm olarak yazılan bir **betik dili**: birini değiştirin, diğeri de değişir. Aynı betik VS Code, Godot ya da Unreal içinden GDScript, C# veya Unreal C++ üretir. Kendi deposu vardır.<br>
+<sub>erken önizleme · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+</td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/recipe.jpg" alt="Recipe"></td>
+</tr>
+</table>
+
 <br>
 
 ## Çapraz platform

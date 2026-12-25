@@ -92,6 +92,18 @@
 </tr>
 </table>
 
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
+**لغة برمجة نصية** للألعاب تُكتب كنص أو كعُقد: غيّر أحدهما فيتبعه الآخر. يُنتج النص الواحد GDScript أو C#‎ أو C++‎ لمحرك Unreal، من داخل VS Code أو Godot أو Unreal. لها مستودع خاص بها.<br>
+<sub>معاينة مبكرة · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+</td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/recipe.jpg" alt="Recipe"></td>
+</tr>
+</table>
+
 <br>
 
 ## متعدد المنصات

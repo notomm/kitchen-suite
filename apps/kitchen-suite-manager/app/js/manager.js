@@ -49,7 +49,8 @@ function pageApps() {
     <button id="chk">${ic('refresh-cw', 15)}${esc(T('apps.check'))}</button><button class="primary" id="updAll" ${updates.length ? '' : 'disabled'}>${ic('download', 15)}${esc(updates.length ? T('apps.update_all_n', { n: updates.length }) : T('apps.update_all'))}</button>
     <div class="sub">${esc(T('apps.sub'))} ${S.checked ? esc(T('apps.last_checked', { when: ago(S.checked) })) : ''}</div></div>
     ${S.why ? `<div class="notice">${esc(S.why)}</div>` : ''}${S.selfUpdate ? `<div class="notice">${esc(T('mgr.self_update', { version: S.selfUpdate.version }))} <button class="primary" id="selfUpd">${esc(T('update.install'))}</button></div>` : ''}
-    <div class="cards">${S.apps.map(card).join('')}</div>`;
+    <div class="cards">${S.apps.map(card).join('')}</div>${S.recipe ? `<h2>${esc(T('recipe.section'))}</h2><div class="cards">${recipeCard(S.recipe)}</div>` : ''}`;
+  if (S.recipe) $('#recipeGet').onclick = () => M.openExternal(S.recipe.url);
   $('#suiteCh').onchange = async (e) => { await M.setChannel(null, e.target.value); toast(T('apps.channel_toast', { channel: CH[e.target.value] })); refresh(); };
   languageSelect($('#suiteLang'));
   $('#chk').onclick = () => refresh(true);
@@ -75,6 +76,14 @@ function card(a) {
     </div>
     <div class="bar" data-bar="${a.id}" hidden><i></i></div><div class="small muted" data-st="${a.id}"></div>
     <div class="acts"><button class="primary" data-a="main" ${busy || (!i && !a.latest) ? 'disabled' : ''}>${main}</button><div class="grow"></div><button class="ghost" data-a="more" title="${esc(T('card.more'))}">⋯</button></div></div>`;
+}
+/** Recipe is a language for code editors and engines, so there is nothing to install or open here: the card leads to its own page. */
+function recipeCard(r) {
+  return `<div class="card" data-card="recipe" style="--acc-app:#bf5670">
+    <div class="top"><img src="assets/recipe.png" alt=""><div style="min-width:0"><b>Recipe</b><div class="desc">${esc(T('recipe.desc'))}</div></div></div>
+    <div class="meta"><span>${esc(T('recipe.works_in'))}</span><span>VS Code · Godot · Unreal</span>
+      <span>${esc(T('card.latest'))}</span><span>${r.version ? esc(r.version) : `<span class="muted">${esc(T('recipe.preview'))}</span>`}</span></div>
+    <div class="acts"><button class="primary" id="recipeGet">${ic('external-link', 15)}${esc(T(r.version ? 'recipe.get' : 'recipe.github'))}</button></div></div>`;
 }
 async function act(id, what) {
   const a = S.apps.find((x) => x.id === id);

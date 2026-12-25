@@ -91,6 +91,18 @@ El centro de mando: **instala, actualiza y abre** cada programa, cambia de canal
 </tr>
 </table>
 
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
+Un **lenguaje de scripting** para juegos, escrito como texto o como nodos: cambia uno y el otro lo sigue. El mismo script genera GDScript, C# o C++ para Unreal, desde VS Code, Godot o Unreal. Tiene su propio repositorio.<br>
+<sub>versión preliminar · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+</td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/recipe.jpg" alt="Recipe"></td>
+</tr>
+</table>
+
 <br>
 
 ## Multiplataforma

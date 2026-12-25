@@ -91,6 +91,18 @@ Die Zentrale: jedes Programm **installieren, aktualisieren und starten**, Releas
 </tr>
 </table>
 
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
+Eine **Skriptsprache** für Spiele, als Text oder als Nodes: Änderst du das eine, folgt das andere. Aus einem Skript wird GDScript, C# oder Unreal-C++, direkt in VS Code, Godot oder Unreal. Recipe hat ein eigenes Repository.<br>
+<sub>frühe Vorschau · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+</td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/recipe.jpg" alt="Recipe"></td>
+</tr>
+</table>
+
 <br>
 
 ## Plattformübergreifend

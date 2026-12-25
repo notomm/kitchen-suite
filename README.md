@@ -91,6 +91,18 @@ The hub: **install, update and launch** every program, switch release channels, 
 </tr>
 </table>
 
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### <sub><img src="docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
+A **scripting language** for games, written as text or as nodes: change one and the other follows. One script builds to GDScript, C# or Unreal C++, from VS Code, Godot or Unreal. It lives in its own repository.<br>
+<sub>early preview · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+</td>
+<td width="50%" valign="top"><img src="docs/images/readme/recipe.jpg" alt="Recipe"></td>
+</tr>
+</table>
+
 <br>
 
 ## Cross-platform

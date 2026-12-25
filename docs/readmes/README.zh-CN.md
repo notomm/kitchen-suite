@@ -89,6 +89,18 @@
 </tr>
 </table>
 
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
+面向游戏的**脚本语言**，可用文本或节点编写：修改其中一个，另一个随之更新。同一个脚本可在 VS Code、Godot 或 Unreal 中生成 GDScript、C# 或 Unreal C++。它有自己的仓库。<br>
+<sub>早期预览 · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+</td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/recipe.jpg" alt="Recipe"></td>
+</tr>
+</table>
+
 <br>
 
 ## 跨平台
