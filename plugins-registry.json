@@ -2,5 +2,42 @@
   "$comment": "Official Kitchen Suite plug-ins. Every program's Preferences ▸ Plug-ins ▸ Official plug-ins reads this file from the main branch. How to add one: docs/PLUGINS.md.",
   "format": "kitchen-plugin-registry",
   "version": 1,
-  "plugins": []
+  "plugins": [
+    {
+      "id": "diffuser-vjing",
+      "app": "diffuser",
+      "name": "VJing",
+      "description": "Play Diffuser live: a clip launcher with layers, effects and projector mapping, and a node graph with live previews.",
+      "author": "The Kitchen Suite contributors",
+      "version": "1.0.0",
+      "repository": "notomm/diffuser-vjing",
+      "download": "https://github.com/notomm/diffuser-vjing/releases/download/v1.0.0/diffuser-vjing.zip",
+      "sha256": "76151aadc7a7db7440f72f1f992812056c29b155c7dc1ecdfbc1c75a35406e8d",
+      "min_app_version": "1.0.0-beta.2"
+    },
+    {
+      "id": "spatula-montage",
+      "app": "spatula",
+      "name": "Montage",
+      "description": "Edit footage, pictures, sounds, rigged characters and cutscenes into one film on a timeline.",
+      "author": "The Kitchen Suite contributors",
+      "version": "1.0.0",
+      "repository": "notomm/spatula-montage",
+      "download": "https://github.com/notomm/spatula-montage/releases/download/v1.0.0/spatula-montage.zip",
+      "sha256": "a80426d0bfd52610c5103cea5a4945efdb28a1d087a1b13a60167c26f3663db8",
+      "min_app_version": "1.0.0-beta.2"
+    },
+    {
+      "id": "character-creator",
+      "app": "spatula",
+      "name": "Character Creator",
+      "description": "Design rigged characters: anime, realistic, low-poly, PS2-era, voxel and 2D pixel, with hair, clothes and texture painting.",
+      "author": "The Kitchen Suite contributors",
+      "version": "1.0.0",
+      "repository": "notomm/character-creator",
+      "download": "https://github.com/notomm/character-creator/releases/download/v1.0.0/character-creator.zip",
+      "sha256": "591a510949bfeb91f9efe784458a33b1b5ddf49ce415a44f7d81f65d8ddcb46d",
+      "min_app_version": "1.0.0-beta.2"
+    }
+  ]
 }
