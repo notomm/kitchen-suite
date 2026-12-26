@@ -92,6 +92,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - Manuals: new Report a bug chapter, fresh screenshots, PDFs printed again.
 
 ### Fixed
+- **Pan: the song generator stays in key.** Melodies were carried from chord to chord in semitones, so many of their notes fell outside the scale. They now move in steps of the scale, land on the chord on strong beats and end every phrase on a held note; the bass walks to the next chord inside the scale too. The same seed gives a different song than before.
+- **Whisk: no more flickering on prefabs whose parts shared a surface**: plant floor, slotted glass tower and limestone tower, covered walk and battlement, railings, pilaster, bench, crate and a few windows. Pieces already in your projects keep their old parts.
 - **Diffuser: path-traced renders and the Rendered view are much cleaner**: with few bounces some of the noise never went away, however many samples were taken. In a test with soft lights, 8 samples now have less noise than 512 had.
 - **Diffuser: fur shows in reflections**, through glass and in the shadows it casts, in Rendered shading, path-traced and LuxCore renders. With Material shading's Reflections, fur no longer mirrors what is behind it.
 - **Diffuser: objects stay selected** after moving, rotating or scaling them (G / R / S confirmed with a click, and small moves of the gizmo); right-click to cancel no longer opens the menu.
