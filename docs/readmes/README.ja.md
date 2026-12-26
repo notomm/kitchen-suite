@@ -50,8 +50,8 @@ Godot、Unreal、Blender 向けのローポリ・ピクセルアート 3D **モ�
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../../docs/images/readme/whisk.jpg" alt="Whisk"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/pan.jpg" alt="Pan"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/whisk.webp" alt="Whisk"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/pan.webp" alt="Pan"></td>
 </tr>
 <tr>
 <td width="50%" valign="top">
@@ -68,8 +68,8 @@ Godot、Unreal、Blender 向けのローポリ・ピクセルアート 3D **モ�
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../../docs/images/readme/spatula.jpg" alt="Spatula"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/diffuser.jpg" alt="Diffuser"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/spatula.webp" alt="Spatula"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/diffuser.webp" alt="Diffuser"></td>
 </tr>
 <tr>
 <td width="50%" valign="top">
@@ -86,8 +86,20 @@ Godot、Unreal、Blender 向けのローポリ・ピクセルアート 3D **モ�
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../../docs/images/readme/colander.jpg" alt="Colander"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/manager-apps.jpg" alt="Kitchen Suite Manager"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/colander.webp" alt="Colander"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
+テキストでもノードでも書けるゲーム用**スクリプト言語**。片方を変えると、もう片方も変わります。1 つのスクリプトから GDScript、C#、Unreal C++ を生成でき、VS Code、Godot、Unreal で使えます。専用のリポジトリがあります。<br>
+<sub>早期プレビュー · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+</td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/recipe.webp" alt="Recipe"></td>
 </tr>
 </table>
 

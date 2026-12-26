@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 ## [Unreleased]
 
 ### Added
+- **Recipe joins the suite**: the scripting language for games, written as text or as nodes, has its place in the README and a card in Kitchen Suite Manager that leads to its own repository.
 - **Diffuser: wind moves liquids.** Wind3D nodes, and a **Wind** of the liquid's own, carry streams, drops and spray, ripple pools and are stopped by what stands in the way; **Wind response** sets how much. Baked into the frames every export gets. A liquid baked with a Wind3D already in the scene asks to be baked again.
 - **Diffuser: Show in renders** (the camera icon in the Scene panel, right-click, or the Inspector): leaves objects out of pictures and videos while they stay in the viewport and simulations still land on them, for example to reveal a text with a liquid. Godot, Blender and Unreal get them hidden their own way.
 - **Diffuser: Inflatables** (add-on, off by default): shapes and 3D texts blown up like foil balloons, rubber balloons, pool toys and cushions. **Fill a box** swells all the letters together until they press against the walls of a box and against each other. Exports get the inflated shape baked into the mesh.

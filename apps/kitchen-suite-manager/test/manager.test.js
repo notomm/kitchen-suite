@@ -31,6 +31,21 @@ test('catalog: per-channel latest, exact versions for Repair, offline keeps the 
   assert.equal(off.online, false); assert.equal(off.apps[0].id, 'pan');
 });
 
+test('catalog: Recipe shows once its repository is public, and is remembered offline', async () => {
+  let answer = 404;
+  const c = catalog.create({ cacheFile: path.join(tmp(), 'r.json'), updates: core.updates, fetchImpl: async (u) => {
+    if (!u.includes('/recipe/')) return { ok: true, json: async () => (u.includes('releases') ? [] : { apps: [] }) };
+    if (answer === 'offline') throw new Error('offline');
+    return Array.isArray(answer) ? { ok: true, json: async () => answer } : { ok: false, status: answer };
+  } });
+  assert.equal((await c.load({ force: true })).recipe, null);
+  answer = []; assert.deepEqual((await c.load({ force: true })).recipe, { url: 'https://github.com/notomm/recipe', version: null });
+  answer = [{ tag_name: 'v0.7.0', draft: true }, { tag_name: 'v0.6.0' }];
+  const out = { url: 'https://github.com/notomm/recipe/releases/tag/v0.6.0', version: '0.6.0' };
+  assert.deepEqual((await c.load({ force: true })).recipe, out);
+  answer = 'offline'; assert.deepEqual((await c.load({ force: true })).recipe, out);
+});
+
 test('installer: AppImage install, verify, uninstall (what the Manager installed only)', async () => {
   const hubDir = tmp(), folder = tmp(), trashed = [];
   const i = installer.create({ hubDir, tempDir: tmp(), plat: 'linux', shell: { trashItem: async (p) => { trashed.push(p); fs.rmSync(p, { force: true }); } },

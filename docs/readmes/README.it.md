@@ -50,8 +50,8 @@ Kit 3D, suono, animazione, effetti e test: cinque programmi mirati che lavorano 
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../../docs/images/readme/whisk.jpg" alt="Whisk"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/pan.jpg" alt="Pan"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/whisk.webp" alt="Whisk"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/pan.webp" alt="Pan"></td>
 </tr>
 <tr>
 <td width="50%" valign="top">
@@ -68,8 +68,8 @@ Kit 3D, suono, animazione, effetti e test: cinque programmi mirati che lavorano 
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../../docs/images/readme/spatula.jpg" alt="Spatula"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/diffuser.jpg" alt="Diffuser"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/spatula.webp" alt="Spatula"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/diffuser.webp" alt="Diffuser"></td>
 </tr>
 <tr>
 <td width="50%" valign="top">
@@ -86,8 +86,20 @@ Il centro di controllo: **installa, aggiorna e avvia** ogni programma, cambia ca
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../../docs/images/readme/colander.jpg" alt="Colander"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/manager-apps.jpg" alt="Kitchen Suite Manager"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/colander.webp" alt="Colander"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
+Un **linguaggio di scripting** per giochi, scritto come testo o come nodi: cambi uno e l'altro lo segue. Lo stesso script diventa GDScript, C# o C++ per Unreal, da VS Code, Godot o Unreal. Ha un repository tutto suo.<br>
+<sub>anteprima · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+</td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/recipe.webp" alt="Recipe"></td>
 </tr>
 </table>
 
