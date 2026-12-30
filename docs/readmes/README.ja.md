@@ -40,13 +40,13 @@
 
 ### <sub><img src="../../docs/images/readme/icons/whisk.png" width="44" height="42" alt=""></sub> Whisk
 Godot、Unreal、Blender 向けのローポリ・ピクセルアート 3D **モジュラーキット**。レベルキット全体をモデリング、ペイント、シェーディングして書き出せます。<br>
-<sub><code>.wsk</code> · <a href="../../apps/whisk/docs/Whisk%20Manual.pdf">マニュアル</a></sub>
+<sub><code>.wsk</code> · <a href="../VIDEOS.md#whisk">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Whisk">マニュアル</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/pan.png" width="44" height="42" alt=""></sub> Pan
 ゲームの**サウンド**：効果音、ボイス、クリーチャーの鳴き声、MIDI 音楽、録音、本格的なミキサー。オフラインで動作します。<br>
-<sub><code>.pan</code> · <a href="../../apps/pan/docs/Pan%20Manual.pdf">マニュアル</a></sub>
+<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">マニュアル</a></sub>
 </td>
 </tr>
 <tr>
@@ -58,13 +58,13 @@ Godot、Unreal、Blender 向けのローポリ・ピクセルアート 3D **モ�
 
 ### <sub><img src="../../docs/images/readme/icons/spatula.png" width="44" height="42" alt=""></sub> Spatula
 2D と 3D の**リギングとアニメーション**、自動リグ、リターゲット、スプライトシート、動画からのモーションキャプチャ。<br>
-<sub><code>.spat</code> · <a href="../../apps/spatula/docs/Spatula%20Manual.pdf">マニュアル</a></sub>
+<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">マニュアル</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/diffuser.png" width="44" height="42" alt=""></sub> Diffuser
 リアルタイム **VFX**：パーティクル、液体、ガス、シェーダー、パストレーシング、Godot と Unreal 向けのレンダー。<br>
-<sub><code>.dfsr</code> · <a href="../../apps/diffuser/docs/Diffuser%20Manual.pdf">マニュアル</a></sub>
+<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">マニュアル</a></sub>
 </td>
 </tr>
 <tr>
@@ -76,13 +76,13 @@ Godot、Unreal、Blender 向けのローポリ・ピクセルアート 3D **モ�
 
 ### <sub><img src="../../docs/images/readme/icons/colander.png" width="44" height="42" alt=""></sub> Colander
 ビルド済みのゲームやアプリを AI なしで**モンキーテスト**：ランダム入力、クラッシュとフリーズのレポート、動画。<br>
-<sub><a href="../../apps/colander/docs/Colander%20Manual.pdf">マニュアル</a></sub>
+<sub><a href="../VIDEOS.md#colander">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Colander">マニュアル</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
 ゲームの中でそのまま動く**インターフェース、HUD、モーションデザイン**：描いて、動かして、シェーダーや動作するボタンを加え、Godot、Unreal、動画に書き出せます。<br>
-<sub><code>.ladl</code> · <a href="../../apps/ladle/docs/Ladle%20Manual.pdf">マニュアル</a></sub>
+<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">マニュアル</a></sub>
 </td>
 </tr>
 <tr>
@@ -97,7 +97,7 @@ Godot、Unreal、Blender 向けのローポリ・ピクセルアート 3D **モ�
 
 ### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
 ハブ：すべてのプログラムを**インストール、アップデート、起動**し、リリースチャンネルを切り替え、プラグインを管理し、テーマを統一します。<br>
-<sub>任意 · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">マニュアル</a></sub>
+<sub>任意 · <a href="../VIDEOS.md#kitchen-suite-manager">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Kitchen-Suite-Manager">マニュアル</a></sub>
 </td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
 </tr>
@@ -106,7 +106,7 @@ Godot、Unreal、Blender 向けのローポリ・ピクセルアート 3D **モ�
 
 ### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
 テキストでもノードでも書けるゲーム用**スクリプト言語**。片方を変えると、もう片方も変わります。1 つのスクリプトから GDScript、C#、Unreal C++ を生成でき、VS Code、Godot、Unreal で使えます。専用のリポジトリがあります。<br>
-<sub>早期プレビュー · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+<sub>早期プレビュー · <code>.recp</code> · <a href="../VIDEOS.md#recipe">▶ 動画</a> · <a href="https://github.com/notomm/recipe/wiki">マニュアル</a> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
 </td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/recipe.webp" alt="Recipe"></td>
 </tr>

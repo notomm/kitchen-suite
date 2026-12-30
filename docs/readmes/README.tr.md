@@ -40,13 +40,13 @@
 
 ### <sub><img src="../../docs/images/readme/icons/whisk.png" width="44" height="42" alt=""></sub> Whisk
 Godot, Unreal ve Blender için düşük poligonlu piksel sanatı 3D **modüler kitler**. Bütün bir seviye kitini modelleyin, boyayın, gölgelendirin ve dışa aktarın.<br>
-<sub><code>.wsk</code> · <a href="../../apps/whisk/docs/Whisk%20Manual.pdf">kılavuz</a></sub>
+<sub><code>.wsk</code> · <a href="../VIDEOS.md#whisk">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Whisk">kılavuz</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/pan.png" width="44" height="42" alt=""></sub> Pan
 Oyunlar için **ses**: efektler, sesler, yaratık çığlıkları, MIDI müzik, kayıt ve eksiksiz bir mikser. Çevrimdışı çalışır.<br>
-<sub><code>.pan</code> · <a href="../../apps/pan/docs/Pan%20Manual.pdf">kılavuz</a></sub>
+<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">kılavuz</a></sub>
 </td>
 </tr>
 <tr>
@@ -58,13 +58,13 @@ Oyunlar için **ses**: efektler, sesler, yaratık çığlıkları, MIDI müzik, 
 
 ### <sub><img src="../../docs/images/readme/icons/spatula.png" width="44" height="42" alt=""></sub> Spatula
 2D ve 3D **rigging ve animasyon**, otomatik rig, yeniden hedefleme, sprite sayfaları ve videodan hareket yakalama.<br>
-<sub><code>.spat</code> · <a href="../../apps/spatula/docs/Spatula%20Manual.pdf">kılavuz</a></sub>
+<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">kılavuz</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/diffuser.png" width="44" height="42" alt=""></sub> Diffuser
 Gerçek zamanlı **VFX**: parçacıklar, sıvılar, gaz, gölgelendiriciler, ışın izleme ve Godot ile Unreal için işlemeler.<br>
-<sub><code>.dfsr</code> · <a href="../../apps/diffuser/docs/Diffuser%20Manual.pdf">kılavuz</a></sub>
+<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">kılavuz</a></sub>
 </td>
 </tr>
 <tr>
@@ -76,13 +76,13 @@ Gerçek zamanlı **VFX**: parçacıklar, sıvılar, gaz, gölgelendiriciler, ı�
 
 ### <sub><img src="../../docs/images/readme/icons/colander.png" width="44" height="42" alt=""></sub> Colander
 Derlenmiş oyun ve uygulama sürümleri için yapay zekâsız **maymun testi**: rastgele girdi, çökme ve donma raporları, video.<br>
-<sub><a href="../../apps/colander/docs/Colander%20Manual.pdf">kılavuz</a></sub>
+<sub><a href="../VIDEOS.md#colander">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Colander">kılavuz</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
 Oyunda çalışan **arayüz, HUD ve hareketli grafik tasarımı**: çizin, canlandırın, shader ve çalışan düğmeler ekleyin; Godot'a, Unreal'a ve videoya aktarın.<br>
-<sub><code>.ladl</code> · <a href="../../apps/ladle/docs/Ladle%20Manual.pdf">kılavuz</a></sub>
+<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">kılavuz</a></sub>
 </td>
 </tr>
 <tr>
@@ -97,7 +97,7 @@ Oyunda çalışan **arayüz, HUD ve hareketli grafik tasarımı**: çizin, canla
 
 ### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
 Merkez: her programı **kurun, güncelleyin ve başlatın**, sürüm kanalını değiştirin, eklentileri yönetin, herkes için tek tema.<br>
-<sub>isteğe bağlı · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">kılavuz</a></sub>
+<sub>isteğe bağlı · <a href="../VIDEOS.md#kitchen-suite-manager">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Kitchen-Suite-Manager">kılavuz</a></sub>
 </td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
 </tr>
@@ -106,7 +106,7 @@ Merkez: her programı **kurun, güncelleyin ve başlatın**, sürüm kanalını 
 
 ### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
 Oyunlar için metin ya da düğüm olarak yazılan bir **betik dili**: birini değiştirin, diğeri de değişir. Aynı betik VS Code, Godot ya da Unreal içinden GDScript, C# veya Unreal C++ üretir. Kendi deposu vardır.<br>
-<sub>erken önizleme · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+<sub>erken önizleme · <code>.recp</code> · <a href="../VIDEOS.md#recipe">▶ video</a> · <a href="https://github.com/notomm/recipe/wiki">kılavuz</a> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
 </td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/recipe.webp" alt="Recipe"></td>
 </tr>

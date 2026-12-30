@@ -95,6 +95,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - Manuals: new Report a bug chapter, fresh screenshots, PDFs printed again.
 
 ### Fixed
+- **Manager:** the help link on the Plug-ins page is readable in every theme.
 - **Project files open with a double-click and show their own icon**, also when the program came from Kitchen Suite Manager or the portable .zip. The Manager registers them when it installs a program, and each program repairs them when it starts. Whisk's `.wsk` files now have the document icon instead of the program's.
 - **Pan: exports keep every note.** In a long song, or on a slow computer, some notes were cut before they were rendered, a different few each time.
 - **Pan: Mutate and blending work in the SFX workspace.** They stopped with a server error. Mutate also changes lengths in proportion, so a sound no longer shrinks to a click.

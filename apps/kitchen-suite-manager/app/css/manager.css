@@ -36,6 +36,7 @@ svg { flex: none; }
 #page { grid-area: page; overflow: auto; padding: 22px 28px 40px; min-width: 0; }
 h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin: 24px 0 10px; }
 .head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.head .sub a { color: color-mix(in srgb, var(--acc) 50%, var(--text)); }
 .head .sub { color: var(--muted); width: 100%; margin-top: -2px; }
 .notice { background: color-mix(in srgb, var(--acc) 12%, var(--panel)); border: 1px solid color-mix(in srgb, var(--acc) 35%, var(--border)); border-radius: 8px; padding: 10px 14px; margin: 0 0 14px; }
 

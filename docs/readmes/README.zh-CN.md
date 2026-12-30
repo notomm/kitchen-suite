@@ -38,13 +38,13 @@
 
 ### <sub><img src="../../docs/images/readme/icons/whisk.png" width="44" height="42" alt=""></sub> Whisk
 面向 Godot、Unreal 和 Blender 的低多边形像素风 3D **模块化套件**。建模、绘制、着色并导出整套关卡套件。<br>
-<sub><code>.wsk</code> · <a href="../../apps/whisk/docs/Whisk%20Manual.pdf">手册</a></sub>
+<sub><code>.wsk</code> · <a href="../VIDEOS.md#whisk">▶ 视频</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Whisk">手册</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/pan.png" width="44" height="42" alt=""></sub> Pan
 游戏**声音**：音效、语音、生物叫声、MIDI 音乐、录音和完整的混音器。可离线使用。<br>
-<sub><code>.pan</code> · <a href="../../apps/pan/docs/Pan%20Manual.pdf">手册</a></sub>
+<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ 视频</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">手册</a></sub>
 </td>
 </tr>
 <tr>
@@ -56,13 +56,13 @@
 
 ### <sub><img src="../../docs/images/readme/icons/spatula.png" width="44" height="42" alt=""></sub> Spatula
 2D 和 3D **绑定与动画**、自动绑定、重定向、精灵表，以及从视频进行动作捕捉。<br>
-<sub><code>.spat</code> · <a href="../../apps/spatula/docs/Spatula%20Manual.pdf">手册</a></sub>
+<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ 视频</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">手册</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/diffuser.png" width="44" height="42" alt=""></sub> Diffuser
 实时**特效**：粒子、液体、气体、着色器、路径追踪，以及面向 Godot 和 Unreal 的渲染。<br>
-<sub><code>.dfsr</code> · <a href="../../apps/diffuser/docs/Diffuser%20Manual.pdf">手册</a></sub>
+<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ 视频</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">手册</a></sub>
 </td>
 </tr>
 <tr>
@@ -74,13 +74,13 @@
 
 ### <sub><img src="../../docs/images/readme/icons/colander.png" width="44" height="42" alt=""></sub> Colander
 对已编译的游戏和应用进行不含 AI 的**猴子测试**：随机输入、崩溃和卡死报告、视频。<br>
-<sub><a href="../../apps/colander/docs/Colander%20Manual.pdf">手册</a></sub>
+<sub><a href="../VIDEOS.md#colander">▶ 视频</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Colander">手册</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
 能在游戏中直接使用的**界面、HUD 和动态设计**：绘制、制作动画、添加着色器和可用的按钮，导出到 Godot、Unreal 和视频。<br>
-<sub><code>.ladl</code> · <a href="../../apps/ladle/docs/Ladle%20Manual.pdf">手册</a></sub>
+<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ 视频</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">手册</a></sub>
 </td>
 </tr>
 <tr>
@@ -95,7 +95,7 @@
 
 ### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
 中枢：**安装、更新和启动**每个程序，切换发布渠道，管理插件，一个主题通用全部。<br>
-<sub>可选 · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">手册</a></sub>
+<sub>可选 · <a href="../VIDEOS.md#kitchen-suite-manager">▶ 视频</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Kitchen-Suite-Manager">手册</a></sub>
 </td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
 </tr>
@@ -104,7 +104,7 @@
 
 ### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
 面向游戏的**脚本语言**，可用文本或节点编写：修改其中一个，另一个随之更新。同一个脚本可在 VS Code、Godot 或 Unreal 中生成 GDScript、C# 或 Unreal C++。它有自己的仓库。<br>
-<sub>早期预览 · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+<sub>早期预览 · <code>.recp</code> · <a href="../VIDEOS.md#recipe">▶ 视频</a> · <a href="https://github.com/notomm/recipe/wiki">手册</a> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
 </td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/recipe.webp" alt="Recipe"></td>
 </tr>
