@@ -10,6 +10,7 @@ Inside a program, press **F1** (or the **?** button at the top right). On GitHub
 | <img src="../../apps/spatula/spatula/docs/img/animation-ws.jpg" width="220" alt="Spatula"> | **Spatula** | [Spatula Manual.pdf](../../apps/spatula/docs/Spatula%20Manual.pdf) | [`apps/spatula/spatula/docs.html`](../../apps/spatula/spatula/docs.html), made by [`tools/make_docs.py`](../../apps/spatula/tools/make_docs.py) |
 | <img src="../../apps/diffuser/diffuser/docs/img/layout.jpg" width="220" alt="Diffuser"> | **Diffuser** | [Diffuser Manual.pdf](../../apps/diffuser/docs/Diffuser%20Manual.pdf) | [`apps/diffuser/diffuser/docs/manual.html`](../../apps/diffuser/diffuser/docs/manual.html), made by [`tools/make_docs.py`](../../apps/diffuser/tools/make_docs.py) |
 | <img src="../../apps/colander/colander/docs/img/main-build.jpg" width="220" alt="Colander"> | **Colander** | [Colander Manual.pdf](../../apps/colander/docs/Colander%20Manual.pdf) | [`apps/colander/colander/docs/manual.html`](../../apps/colander/colander/docs/manual.html), made by [`tools/make_docs.mjs`](../../apps/colander/tools/make_docs.mjs) |
+| <img src="../../apps/ladle/ladle/docs/img/motion.jpg" width="220" alt="Ladle"> | **Ladle** (in development) | [Ladle Manual.pdf](../../apps/ladle/docs/Ladle%20Manual.pdf) | [`apps/ladle/ladle/docs/manual.html`](../../apps/ladle/ladle/docs/manual.html) |
 | <img src="../../apps/kitchen-suite-manager/app/docs/img/apps.jpg" width="220" alt="Kitchen Suite Manager"> | **Kitchen Suite Manager** | [Kitchen Suite Manager Manual.pdf](../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf) | [`apps/kitchen-suite-manager/app/docs/index.html`](../../apps/kitchen-suite-manager/app/docs/index.html) |
 
 The packaging script puts each PDF next to the program and in `resources/docs/`, where every app's **Open PDF** looks for it.
@@ -31,6 +32,7 @@ long lines, tables and pictures inside the manual window. A manual opened straig
    python3 tools/docs/run-shots.py apps/diffuser/tools/shots.py
    python3 tools/docs/run-shots.py apps/spatula/tools/shots.py
    python3 tools/docs/run-shots.py apps/colander/tools/docshots.py
+   python3 tools/docs/run-shots.py apps/ladle/tools/docshots.py
    ```
    (Linux without a screen: put `xvfb-run -a -s "-screen 0 1440x900x24"` in front; needs `pip install playwright`.)
    Whisk and Pan pictures are taken by hand at 1440 × 860, keeping the file names.

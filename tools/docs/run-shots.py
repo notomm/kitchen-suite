@@ -10,6 +10,7 @@ Usage (from the repository root, after npm install):
   python3 tools/docs/run-shots.py apps/diffuser/tools/shots.py
   python3 tools/docs/run-shots.py apps/spatula/tools/shots.py
   python3 tools/docs/run-shots.py apps/colander/tools/docshots.py
+  python3 tools/docs/run-shots.py apps/ladle/tools/docshots.py
 On Linux without a screen, prefix it with: xvfb-run -a -s "-screen 0 1440x900x24"
 Needs: pip install playwright (no browser download: Electron is used)."""
 import json, os, sys, runpy, socket, subprocess, tempfile, time, http.server, urllib.request

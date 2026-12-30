@@ -20,7 +20,7 @@ const TOKEN = String.raw`\d+\.\d+(?:\.\d+)?(?:-(?:alpha|beta|rc)(?:\.\d+)?|[ ](?
 /** JSON files whose top-level "version" is the suite version. */
 const JSON_FILES = ['package.json', 'packages/suite-core/package.json', 'apps/whisk/app/package.json', 'apps/pan/desktop/package.json',
   'apps/spatula/app/package.json', 'apps/diffuser/app/package.json', 'apps/diffuser/package.json', 'apps/colander/app/package.json',
-  'apps/kitchen-suite-manager/app/package.json'];
+  'apps/ladle/app/package.json', 'apps/kitchen-suite-manager/app/package.json'];
 
 /** Text files: each anchor is a regular expression with {V} where the version sits. Upper = write it in capitals. */
 const TEXT = [
@@ -52,6 +52,9 @@ const TEXT = [
   ['apps/diffuser/LEGGIMI - README.txt', [{ re: '^DIFFUSER {V}$', upper: true }]],
   ['apps/diffuser/README.md', ['`dist/Diffuser {V} \\(Windows\\)\\.zip`, `dist/Diffuser {V} - source code\\.zip`']],
   ['apps/diffuser/app/loading.html', ['Diffuser</b>{V} · loading']],
+  // Ladle
+  ['apps/ladle/ladle/docs/manual.html', ['User manual · version {V}</p>', '<p>Ladle {V} · ©']],
+  ['apps/ladle/ship/README.txt', [{ re: '^LADLE {V}  -', upper: true }]],
   // Colander
   ['apps/colander/colander/js/app.js', ["^const VERSION = '{V}'"]],
   ['apps/colander/colander/index.html', ['title="Colander {V}:']],

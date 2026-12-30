@@ -18,6 +18,7 @@ const BUILTIN = [
   { id: 'spatula', name: 'Spatula', description: '2D and 3D rigging and animation, motion capture from video', accent: '#bfa226', fileTypes: ['.spat'] },
   { id: 'diffuser', name: 'Diffuser', description: 'Real-time VFX: particles, liquids, gas, path tracing, renders', accent: '#b257bc', fileTypes: ['.dfsr'] },
   { id: 'colander', name: 'Colander', description: 'Zero-AI monkey testing of compiled game and app builds', accent: '#bc6f57', fileTypes: [] },
+  { id: 'ladle', name: 'Ladle', description: 'UI, HUD and motion design for games', accent: '#9474d6', fileTypes: ['.ladl'], inDevelopment: true },
 ];
 
 function create({ cacheFile, fetchImpl, updates }) {
@@ -37,7 +38,7 @@ function create({ cacheFile, fetchImpl, updates }) {
     try { [manifest, releases] = await Promise.all([get(MANIFEST).catch(() => null), get((process.env.KITCHEN_UPDATE_TEST && process.env.KITCHEN_RELEASES_URL) || RELEASES)]); }
     catch (e) { why = e.status === 404 ? 'The Kitchen Suite repository is not public yet, so no downloads are listed.' : 'Offline: showing the last list the Manager saw.'; }
     if (!releases) return cached ? { ...cached, online: false, why } : { at: 0, online: false, why, apps: BUILTIN.map((a) => ({ ...a, versions: {} })), releases: [] };
-    const base = (manifest && Array.isArray(manifest.apps) ? manifest.apps : BUILTIN).filter((a) => a.id !== 'kitchen-suite-manager').map((a) => ({ ...(BUILTIN.find((b) => b.id === a.id) || {}), id: a.id, name: a.name, description: a.description, accent: a.accent, fileTypes: a.file_types || a.fileTypes || [] }));
+    const base = (manifest && Array.isArray(manifest.apps) ? manifest.apps : BUILTIN).filter((a) => a.id !== 'kitchen-suite-manager').map((a) => ({ ...(BUILTIN.find((b) => b.id === a.id) || {}), id: a.id, name: a.name, description: a.description, accent: a.accent, fileTypes: a.file_types || a.fileTypes || [], inDevelopment: !!a.in_development }));
     const slim = releases.filter((r) => !r.draft).map((r) => ({ tag_name: r.tag_name, html_url: r.html_url, published_at: r.published_at, body: String(r.body || '').slice(0, 3000),
       assets: (r.assets || []).map((x) => ({ name: x.name, browser_download_url: x.browser_download_url, size: x.size })) }));
     const out = { at: Date.now(), online: true, apps: base, releases: slim };

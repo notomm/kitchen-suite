@@ -16,7 +16,7 @@ import { channelOf, assetNames } from './lib.mjs';
 const FILE = path.join(ROOT, 'suite-manifest.json');
 const REPO = process.env.GITHUB_REPOSITORY || 'notomm/kitchen-suite';
 const PLATFORMS = ['windows-x64', 'macos-arm64', 'linux-x64'];
-const ACCENTS = { whisk: '#56a3c1', pan: '#5ebf56', spatula: '#bfa226', diffuser: '#b257bc', colander: '#bc6f57', 'kitchen-suite-manager': '#5665bf' };
+const ACCENTS = { whisk: '#56a3c1', pan: '#5ebf56', spatula: '#bfa226', diffuser: '#b257bc', colander: '#bc6f57', ladle: '#9474d6', 'kitchen-suite-manager': '#5665bf' };
 
 const args = process.argv.slice(2);
 const tag = args.includes('--tag') ? args[args.indexOf('--tag') + 1] : null;
@@ -45,10 +45,12 @@ man.apps = appIds().map((id) => {
     id, name: app.name, description: app.description, accent: ACCENTS[id] || null,
     latest_stable_version: prev.latest_stable_version ?? null,
     latest_prerelease_version: prev.latest_prerelease_version ?? null,
-    platforms: PLATFORMS,
+    ...(app.inDevelopment ? { in_development: true } : {}),   // not in the release matrices yet: listed, never with downloads
+    platforms: app.inDevelopment ? [] : PLATFORMS,
     file_types: (app.fileTypes || []).map((t) => '.' + t.ext),
     releases: { stable: prev.releases?.stable ?? null, prerelease: prev.releases?.prerelease ?? null },
   };
+  if (app.inDevelopment) return e;
   if (!tag && e.latest_prerelease_version === null && /-/.test(app.version)) e.latest_prerelease_version = app.version;   // first run: the betas already shipped by hand
   if (channel) {
     const rel = { version: app.version, tag, published: now, url: `https://github.com/${REPO}/releases/tag/${tag}`, assets: assetNames(app.name, app.version) };

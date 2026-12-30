@@ -65,6 +65,14 @@ Rendered videos and pictures are files on disk already. Godot imports them witho
 
 Options: `withAnims` (true), `reset` (true), `bakeTree` (true). `meta` lists `characters`, `cutscenes` and `animations`. Files inside each folder point to each other with relative paths.
 
+## Ladle (`.ladl`)
+
+| `what` | Item `kind` | What it holds |
+|---|---|---|
+| `pieces` (default) | `ladle-piece` | One item for each artboard: `pieces/<artboard>.tscn` (Control nodes and an AnimationPlayer), with the `pieces/art/`, `pieces/fonts/`, `pieces/shaders/` and `pieces/models/` files it uses, and `ladle_ui.gd` or `ladle_3d.gd` when it has buttons or 3D views. Artboards of one project share those folders. |
+
+Options: `piece`: the name or id of one artboard (all of them without it). `meta` has `size` and `animations`. Ids use the artboard's own id, so renaming it doesn't change them. Files point to each other with relative paths.
+
 ## Pan (`.pan`)
 
 Pan has no export job. A `.pan` file is a zip with the project JSON and its audio files, which the add-on reads directly.

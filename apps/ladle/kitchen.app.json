@@ -1,0 +1,39 @@
+{
+  "$comment": "How this app is packaged for Windows, macOS and Linux. Read by tools/packaging/package-app.mjs; see docs/PACKAGING.md.",
+  "id": "ladle",
+  "name": "Ladle",
+  "description": "UI, HUD and motion design for games",
+  "inDevelopment": true,
+  "shell": "app",
+  "resources": [
+    {
+      "from": "ladle",
+      "to": "ladle"
+    }
+  ],
+  "components": [],
+  "beside": [
+    {
+      "from": "ship/README.txt",
+      "to": "LEGGIMI - README.txt"
+    },
+    {
+      "from": "ship/THIRD-PARTY LICENSES.txt",
+      "to": "THIRD-PARTY LICENSES.txt"
+    }
+  ],
+  "fileTypes": [
+    {
+      "ext": "ladl",
+      "name": "Ladle project",
+      "role": "Editor"
+    },
+    {
+      "ext": "uitheme",
+      "name": "Kitchen Suite theme",
+      "role": "Viewer"
+    }
+  ],
+  "linuxCategory": "Graphics",
+  "manual": "docs/Ladle Manual.pdf"
+}

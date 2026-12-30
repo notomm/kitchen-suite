@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' data: blob:">
+<title>Ladle</title>
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="/kitchen-ui/kitchen-ui.css"><!-- the suite's shared interface kit (packages/suite-core/ui) -->
+</head>
+<body>
+<header class="topbar">
+  <img class="logo" src="assets/mark.svg" alt="Ladle"><span class="brand">Ladle</span>
+  <div class="seg menus"><button id="mFile" data-doc="projects"></button><button id="mEdit"></button><button id="mObject"></button><button id="mView"></button><button id="mWindow" data-doc="panels"></button><button id="mWorkspace" data-doc="workspaces"></button></div>
+  <nav id="wsTabs"></nav>
+  <div class="grow"></div><button class="icb" id="tryBtn" data-doc="try"></button><span class="projname" id="projName" data-doc="projects" data-user></span><button class="icb" id="backBtn" data-doc="saveback" hidden></button><button class="icb" id="saveBtn" data-doc="projects"></button><button id="mcpBtn" data-doc="claude-code"></button><button id="helpBtn" data-doc="start"></button>
+</header>
+<main id="editor">
+  <aside class="left dock" id="dockL" data-dock="L"><div class="dgroups"></div></aside>
+  <div id="center">
+    <div class="centre-row"><nav id="tools" data-doc="draw"></nav><div id="stage" data-doc="draw"></div></div>
+    <div class="splitter" id="splitB"></div>
+    <aside class="dock" id="dockB" data-dock="B"><div class="dgroups"></div></aside>
+  </div>
+  <aside class="right dock" id="dockR" data-dock="R"><div class="dgroups"></div><div id="themePanel" hidden></div></aside>
+  <div class="splitter" id="splitL"></div><div class="splitter" id="splitR"></div>
+</main>
+<footer class="status"><span id="hint"></span><span class="grow"></span><span class="aids" data-doc="snapping"><button class="ghost" id="aidR"></button><button class="ghost" id="aidG"></button><button class="ghost" id="aidS"></button></span><button class="ghost" id="zoomBtn"></button></footer>
+<div id="panelStore" hidden><div class="pnl" data-panel="artboards" data-doc="artboards" id="pnPieces"><button class="padd" data-add></button><div class="pb"></div></div><div class="pnl" data-panel="layers" data-doc="layers" id="pnLayers"><div class="pb"></div></div><div class="pnl" data-panel="inspector" data-doc="inspector" id="pnInsp"><div class="pb"></div></div><div class="pnl" data-panel="swatches" data-doc="swatches" id="pnSwatches"><div class="pb"></div></div><div class="pnl" data-panel="pathfinder" data-doc="combine" id="pnPath"><div class="pb"></div></div><div class="pnl" data-panel="scene3d" data-doc="view3d" id="pn3d"><div class="pb"></div></div><div class="pnl" data-panel="movements" data-doc="movements" id="pnMoves"></div><div class="pnl" data-panel="timeline" data-doc="timeline"></div><div class="pnl" data-panel="graph" data-doc="shader-graph"></div><div class="pnl" data-panel="paintings" data-doc="raster" id="rpCanvases"><button class="padd" data-add></button><div class="pb"></div></div><div class="pnl" data-panel="rlayers" data-doc="raster" id="rpLayers"><button class="padd" data-add></button><div class="pb"></div></div><div class="pnl" data-panel="brush" data-doc="brushes" id="rpBrush"><div class="pb"></div></div></div>
+<div id="floatLayer"></div><div id="dropHint"></div>
+<div id="dropOverlay"><div></div></div>
+<div class="modal" id="splash"></div><div class="modal" id="prefs"></div><div class="modal" id="askModal"></div><div class="modal" id="docsModal"></div>
+<div id="toasts"></div><div id="tip"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

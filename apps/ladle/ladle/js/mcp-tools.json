@@ -1,0 +1,1274 @@
+[
+ {
+  "name": "ladle_status",
+  "description": "What is open: project, artboards, animations, and the names of the ready-made movements, shaders, button feels and actions. Call this first.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {}
+  }
+ },
+ {
+  "name": "get_artboard",
+  "description": "Everything on an artboard: its layers (back to front, nested), their looks, buttons, and every animation with its keys. Rotation keys are in radians.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    }
+   }
+  }
+ },
+ {
+  "name": "screenshot",
+  "description": "A picture of an artboard, at rest or at a moment of an animation. Use it to check your work.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "animation": {
+     "type": "string",
+     "description": "Animation name; leave out for the finished layout"
+    },
+    "time": {
+     "type": "number",
+     "description": "seconds"
+    },
+    "width": {
+     "type": "number",
+     "description": "px, up to 2000; default 1000"
+    }
+   }
+  }
+ },
+ {
+  "name": "new_artboard",
+  "description": "Make an artboard (one screen or piece of UI, exported as one scene or widget) and open it.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "name": {
+     "type": "string",
+     "description": "Name"
+    },
+    "width": {
+     "type": "number",
+     "description": "px, default 1280"
+    },
+    "height": {
+     "type": "number",
+     "description": "px, default 720"
+    },
+    "background": {
+     "description": "\"#rrggbb\", \"#rrggbbaa\" or [r, g, b, a] from 0 to 1; leave out for a transparent one"
+    }
+   }
+  }
+ },
+ {
+  "name": "set_artboard",
+  "description": "Rename or resize an artboard, change its background, or choose what plays when it opens.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "name": {
+     "type": "string",
+     "description": "New name"
+    },
+    "width": {
+     "type": "number",
+     "description": "px"
+    },
+    "height": {
+     "type": "number",
+     "description": "px"
+    },
+    "background": {
+     "description": "\"#rrggbb\", \"#rrggbbaa\" or [r, g, b, a] from 0 to 1; null = transparent"
+    },
+    "opens_with": {
+     "type": "string",
+     "description": "Animation that plays when the UI opens; empty = none"
+    },
+    "then_repeats": {
+     "type": "string",
+     "description": "Animation that plays after it, over and over; empty = none"
+    }
+   }
+  }
+ },
+ {
+  "name": "add_layer",
+  "description": "Add a rectangle, ellipse, path, text or empty group. New layers are in front.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "type": {
+     "type": "string",
+     "description": "rect, ellipse, path, text or group"
+    },
+    "inside": {
+     "type": "string",
+     "description": "Parent layer; leave out for the artboard"
+    },
+    "path": {
+     "type": "string",
+     "description": "SVG path data, for type path"
+    },
+    "name": {
+     "type": "string",
+     "description": "Name: it becomes the node's name in the engine"
+    },
+    "position": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "[x, y] of the top-left corner, in pixels from the parent's"
+    },
+    "size": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "[width, height]. Texts and groups size themselves"
+    },
+    "fill": {
+     "description": "\"#rrggbb\", \"#rrggbbaa\" or [r, g, b, a] from 0 to 1; null = none"
+    },
+    "gradient": {
+     "type": "object",
+     "description": "{ kind: linear|radial, angle: degrees (90 = downwards), colours: [colour, …] or [{ t: 0-1, c: colour }] }"
+    },
+    "outline": {
+     "description": "\"#rrggbb\", \"#rrggbbaa\" or [r, g, b, a] from 0 to 1; null = none"
+    },
+    "outline_width": {
+     "type": "number",
+     "description": "px"
+    },
+    "corners": {
+     "description": "Corner radius of a rectangle: a number, or [top left, top right, bottom right, bottom left]"
+    },
+    "text": {
+     "type": "string",
+     "description": "What a text says; \\n for a new line"
+    },
+    "font": {
+     "type": "string",
+     "description": "Inter, Space Grotesk, JetBrains Mono, Silkscreen, Press Start 2P, VT323, or an installed font"
+    },
+    "font_size": {
+     "type": "number",
+     "description": "px"
+    },
+    "bold": {
+     "type": "boolean",
+     "description": "Bold text"
+    },
+    "align": {
+     "type": "string",
+     "description": "left, centre or right"
+    },
+    "opacity": {
+     "type": "number",
+     "description": "0 to 1"
+    },
+    "rotation": {
+     "type": "number",
+     "description": "degrees, clockwise"
+    },
+    "scale": {
+     "description": "a number or [x, y]; 1 = normal"
+    },
+    "pivot": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "[0-1, 0-1]: the point it turns and scales around; [0.5, 0.5] = centre"
+    },
+    "hidden": {
+     "type": "boolean",
+     "description": "Hide the layer"
+    },
+    "glow": {
+     "type": "boolean",
+     "description": "Add blending"
+    },
+    "pin": {
+     "type": "string",
+     "description": "Side of the screen it stays next to (top-level layers): tl, t, tr, l, c, r, bl, b, br"
+    },
+    "value": {
+     "type": "string",
+     "description": "Name with which the game changes this text, or fills this bar; empty = none"
+    }
+   },
+   "required": [
+    "type"
+   ]
+  }
+ },
+ {
+  "name": "set_layer",
+  "description": "Change a layer. Only what you pass changes. If a position is animated, the whole movement shifts.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "layer": {
+     "type": "string",
+     "description": "Name or id"
+    },
+    "inside": {
+     "type": "string",
+     "description": "Move it into this layer; empty = onto the artboard"
+    },
+    "order": {
+     "description": "\"front\", \"back\" or a position from the back, starting at 0"
+    },
+    "name": {
+     "type": "string",
+     "description": "Name: it becomes the node's name in the engine"
+    },
+    "position": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "[x, y] of the top-left corner, in pixels from the parent's"
+    },
+    "size": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "[width, height]. Texts and groups size themselves"
+    },
+    "fill": {
+     "description": "\"#rrggbb\", \"#rrggbbaa\" or [r, g, b, a] from 0 to 1; null = none"
+    },
+    "gradient": {
+     "type": "object",
+     "description": "{ kind: linear|radial, angle: degrees (90 = downwards), colours: [colour, …] or [{ t: 0-1, c: colour }] }"
+    },
+    "outline": {
+     "description": "\"#rrggbb\", \"#rrggbbaa\" or [r, g, b, a] from 0 to 1; null = none"
+    },
+    "outline_width": {
+     "type": "number",
+     "description": "px"
+    },
+    "corners": {
+     "description": "Corner radius of a rectangle: a number, or [top left, top right, bottom right, bottom left]"
+    },
+    "text": {
+     "type": "string",
+     "description": "What a text says; \\n for a new line"
+    },
+    "font": {
+     "type": "string",
+     "description": "Inter, Space Grotesk, JetBrains Mono, Silkscreen, Press Start 2P, VT323, or an installed font"
+    },
+    "font_size": {
+     "type": "number",
+     "description": "px"
+    },
+    "bold": {
+     "type": "boolean",
+     "description": "Bold text"
+    },
+    "align": {
+     "type": "string",
+     "description": "left, centre or right"
+    },
+    "opacity": {
+     "type": "number",
+     "description": "0 to 1"
+    },
+    "rotation": {
+     "type": "number",
+     "description": "degrees, clockwise"
+    },
+    "scale": {
+     "description": "a number or [x, y]; 1 = normal"
+    },
+    "pivot": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "[0-1, 0-1]: the point it turns and scales around; [0.5, 0.5] = centre"
+    },
+    "hidden": {
+     "type": "boolean",
+     "description": "Hide the layer"
+    },
+    "glow": {
+     "type": "boolean",
+     "description": "Add blending"
+    },
+    "pin": {
+     "type": "string",
+     "description": "Side of the screen it stays next to (top-level layers): tl, t, tr, l, c, r, bl, b, br"
+    },
+    "value": {
+     "type": "string",
+     "description": "Name with which the game changes this text, or fills this bar; empty = none"
+    }
+   },
+   "required": [
+    "layer"
+   ]
+  }
+ },
+ {
+  "name": "delete_layers",
+  "description": "Delete layers with everything inside them. undo brings them back.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "layers": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Names or ids"
+    }
+   },
+   "required": [
+    "layers"
+   ]
+  }
+ },
+ {
+  "name": "group_layers",
+  "description": "Put layers into one group, in place.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "layers": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Names or ids"
+    },
+    "name": {
+     "type": "string",
+     "description": "Group name"
+    }
+   },
+   "required": [
+    "layers"
+   ]
+  }
+ },
+ {
+  "name": "make_mask",
+  "description": "Clipping mask: the last layer of the list is the shape that shows the others. release: true takes a mask away (give its group).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "layers": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Names or ids"
+    },
+    "release": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "layers"
+   ]
+  }
+ },
+ {
+  "name": "set_effects",
+  "description": "Drop shadow, glow, or corners that keep their size when resized (9-slice) for a layer. null removes one.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "layer": {
+     "type": "string",
+     "description": "Name or id"
+    },
+    "shadow": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "description": "{ x, y, blur, colour }"
+    },
+    "glow": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "description": "{ blur, strength 0-6, colour }"
+    },
+    "stretch": {
+     "type": [
+      "array",
+      "null"
+     ],
+     "items": {
+      "type": "number"
+     },
+     "description": "Paths and pictures: [left, top, right, bottom] margins in pixels"
+    }
+   },
+   "required": [
+    "layer"
+   ]
+  }
+ },
+ {
+  "name": "repeat_layer",
+  "description": "Repeat a layer in a circle or a grid. On a group made this way it changes the repeat. delay = seconds between the animations of the copies.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "layer": {
+     "type": "string",
+     "description": "Name or id"
+    },
+    "kind": {
+     "type": "string",
+     "enum": [
+      "circle",
+      "grid"
+     ]
+    },
+    "count": {
+     "type": "number"
+    },
+    "radius": {
+     "type": "number"
+    },
+    "from": {
+     "type": "number",
+     "description": "Degrees, -90 = top"
+    },
+    "arc": {
+     "type": "number",
+     "description": "Degrees, 360 = whole circle"
+    },
+    "turn": {
+     "type": "boolean"
+    },
+    "columns": {
+     "type": "number"
+    },
+    "rows": {
+     "type": "number"
+    },
+    "gap": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "[x, y]"
+    },
+    "delay": {
+     "type": "number"
+    }
+   },
+   "required": [
+    "layer"
+   ]
+  }
+ },
+ {
+  "name": "combine_shapes",
+  "description": "Pathfinder, like Illustrator's: unite, subtract (cut the others out of the back shape), minus_back (cut them out of the front shape), intersect, exclude, divide (every part becomes a shape, in a group), trim, merge, crop (to the front shape).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "layers": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Two or more shapes"
+    },
+    "how": {
+     "type": "string",
+     "description": "unite, subtract, minus_back, intersect, exclude, divide, trim, merge or crop"
+    }
+   },
+   "required": [
+    "layers",
+    "how"
+   ]
+  }
+ },
+ {
+  "name": "cut_sheet",
+  "description": "Sprite sheet: a picture layer shows the frames of a grid (columns, rows). Or trim sheet: with pieces, a layer for every part of the picture, sharing it. plays loop = by itself, keys = animate the property frame with set_keys (0 = the first).",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "layer": {
+     "type": "string",
+     "description": "Name or id of a picture layer"
+    },
+    "columns": {
+     "type": "number",
+     "description": "Frames in a row"
+    },
+    "rows": {
+     "type": "number",
+     "description": "Rows"
+    },
+    "frames": {
+     "type": "number",
+     "description": "How many frames. Default: all"
+    },
+    "gap": {
+     "type": "number",
+     "description": "Pixels between frames"
+    },
+    "fps": {
+     "type": "number",
+     "description": "Default 12"
+    },
+    "plays": {
+     "type": "string",
+     "enum": [
+      "loop",
+      "keys"
+     ]
+    },
+    "pieces": {
+     "description": "\"auto\" (finds the separate drawings) or a list of [x, y, width, height] in the picture's pixels"
+    }
+   },
+   "required": [
+    "layer"
+   ]
+  }
+ },
+ {
+  "name": "low_poly",
+  "description": "Turn the curves of shapes into straight edges (like Blender's Un-Subdivide / Decimate): a circle with 6 points becomes a hexagon. rough makes the edges uneven.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "layers": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Shapes, or groups with shapes"
+    },
+    "points": {
+     "type": "number",
+     "description": "Points of the longest outline. Default 6"
+    },
+    "how": {
+     "type": "string",
+     "enum": [
+      "even",
+      "shape"
+     ],
+     "description": "even: edges of the same length. shape: the points that say most about the shape"
+    },
+    "keep_corners": {
+     "type": "boolean",
+     "description": "Default true"
+    },
+    "keep_size": {
+     "type": "boolean",
+     "description": "Same area as before. Default true"
+    },
+    "turn": {
+     "type": "number",
+     "description": "even: where the points start, 0 to 1 of an edge"
+    },
+    "rough": {
+     "type": "number",
+     "description": "0 to 1"
+    },
+    "seed": {
+     "type": "number",
+     "description": "Another number, another random look"
+    }
+   },
+   "required": [
+    "layers"
+   ]
+  }
+ },
+ {
+  "name": "puppet_pins",
+  "description": "Puppet warp: put pins on a layer and bend it like rubber (replaces the pins it had and their keys; an empty list removes them). Pins without turn turn by themselves with the others. Animate a pin with set_keys, property \"pin:<name>\", values [move x, move y, degrees].",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "layer": {
+     "type": "string",
+     "description": "Name or id"
+    },
+    "pins": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     },
+     "description": "[{ at: [x, y] in the layer's pixels, move: [x, y], turn: degrees, name }]"
+    },
+    "detail": {
+     "type": "number",
+     "description": "How fine the mesh is, 6 to 40. Default 20"
+    }
+   },
+   "required": [
+    "layer",
+    "pins"
+   ]
+  }
+ },
+ {
+  "name": "simplify_path",
+  "description": "Remove the points paths do not need, keeping their look.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "layers": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Paths, or groups with paths"
+    },
+    "angle": {
+     "type": "number",
+     "description": "Points that turn more than this many degrees are corners and stay. Default 15"
+    },
+    "tolerance": {
+     "type": "number",
+     "description": "How many pixels the outline may move. Default 0.5"
+    }
+   },
+   "required": [
+    "layers"
+   ]
+  }
+ },
+ {
+  "name": "add_movement",
+  "description": "Animate layers with a ready-made movement. Coming in goes to the animation \"in\" (plays when the UI opens), going out to \"out\", loops to \"idle\".",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "layers": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Names or ids, in the order they start"
+    },
+    "movement": {
+     "type": "string",
+     "description": "pop, fade, up, down, left, right, drop, pulse, shake… (all in ladle_status)"
+    },
+    "way": {
+     "type": "string",
+     "description": "in or out"
+    },
+    "animation": {
+     "type": "string",
+     "description": "Another animation name"
+    },
+    "time": {
+     "type": "number",
+     "description": "seconds for each layer"
+    },
+    "start": {
+     "type": "number",
+     "description": "seconds before the first one"
+    },
+    "stagger": {
+     "type": "number",
+     "description": "seconds between one layer and the next"
+    },
+    "distance": {
+     "type": "number",
+     "description": "px, for movements that slide; default 80"
+    },
+    "plays_on_open": {
+     "type": "boolean",
+     "description": "false = do not play it when the UI opens"
+    }
+   },
+   "required": [
+    "layers",
+    "movement"
+   ]
+  }
+ },
+ {
+  "name": "set_keys",
+  "description": "Write the keys of one property in one animation, replacing the old ones. An empty list removes them. Makes the animation if it is not there.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "animation": {
+     "type": "string",
+     "description": "Name"
+    },
+    "layer": {
+     "type": "string",
+     "description": "Name or id"
+    },
+    "property": {
+     "type": "string",
+     "description": "position, scale, rotation (degrees), opacity, tint, or a shader value from add_shader (fx:…). In a 3D view: 3d:<object>.position and so on (see object_3d)"
+    },
+    "keys": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     },
+     "description": "[{ t: seconds, v: number or list, ease: linear|ease|in|out|in_out|back|anticipate|hold or [x1, y1, x2, y2] }]"
+    },
+    "loop": {
+     "type": "string",
+     "description": "none, linear or pingpong"
+    },
+    "length": {
+     "type": "number",
+     "description": "seconds"
+    }
+   },
+   "required": [
+    "animation",
+    "layer",
+    "property",
+    "keys"
+   ]
+  }
+ },
+ {
+  "name": "make_button",
+  "description": "Turn a layer into a working button or toggle, with states and actions. Calling it again changes it.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "layer": {
+     "type": "string",
+     "description": "Name or id"
+    },
+    "kind": {
+     "type": "string",
+     "description": "button or toggle"
+    },
+    "feel": {
+     "type": "string",
+     "description": "bounce, sink, dim or none"
+    },
+    "states": {
+     "type": "object",
+     "description": "{ hover|pressed|disabled|on: { self or a layer inside: { opacity, scale, rotation, tint, position } } }; position is a distance from the normal place"
+    },
+    "actions": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     },
+     "description": "[{ on: press|hover|leave|on|off, do: play|show|hide|flip|go|signal|recipe|quit, to: animation, layer, artboard or signal/function name, wait: true = the next action waits for the animation }]"
+    }
+   },
+   "required": [
+    "layer"
+   ]
+  }
+ },
+ {
+  "name": "make_component",
+  "description": "Turn a layer into a component: change it once and every copy changes. A copy takes its place.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "layer": {
+     "type": "string",
+     "description": "Name or id"
+    }
+   },
+   "required": [
+    "layer"
+   ]
+  }
+ },
+ {
+  "name": "place_component",
+  "description": "Place another copy of a component.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "component": {
+     "type": "string",
+     "description": "Component name"
+    },
+    "name": {
+     "type": "string",
+     "description": "Name of the copy"
+    },
+    "position": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "[x, y]; default: the middle"
+    }
+   },
+   "required": [
+    "component"
+   ]
+  }
+ },
+ {
+  "name": "set_copy",
+  "description": "Give one copy its own texts and button actions.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "layer": {
+     "type": "string",
+     "description": "The copy"
+    },
+    "texts": {
+     "type": "object",
+     "description": "{ text layer inside: new text }"
+    },
+    "actions": {
+     "type": "array",
+     "items": {
+      "type": "object"
+     },
+     "description": "[{ on: press|hover|leave|on|off, do: play|show|hide|flip|go|signal|recipe|quit, to: animation, layer, artboard or signal/function name, wait: true = the next action waits for the animation }]"
+    }
+   },
+   "required": [
+    "layer"
+   ]
+  }
+ },
+ {
+  "name": "apply_effects",
+  "description": "Effect gallery: gives a layer a stack of effects, first to last (replaces the stack it had; an empty list removes it). They stay editable and can be animated. effects = [{ effect: 'blur', radius: 8 }, 'grey']. Names: brightness hue levels warmth threshold posterize gradmap filter grey invert solarize blur motion zoom spin sharpen twirl bulge waves ripples glass scatter shear lens polar mirror mosaic crystals points halftone print tiles emboss edges neon oil split scan noise vignette bloom. A wrong name or value answers with what there is.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "layer": {
+     "type": "string",
+     "description": "Name or id"
+    },
+    "effects": {
+     "type": "array",
+     "items": {
+      "type": [
+       "object",
+       "string"
+      ]
+     }
+    },
+    "flatten": {
+     "type": "boolean",
+     "description": "Turn the layer into a picture with the effects in it"
+    }
+   },
+   "required": [
+    "layer",
+    "effects"
+   ]
+  }
+ },
+ {
+  "name": "add_shader",
+  "description": "Give a layer a ready-made shader, one of the project's, or Godot code (canvas_item). Answers with its values and how to animate them.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "layer": {
+     "type": "string",
+     "description": "Name or id"
+    },
+    "shader": {
+     "type": "string",
+     "description": "Preset or shader name; empty = remove"
+    },
+    "values": {
+     "type": "object",
+     "description": "{ value name: number or colour }"
+    },
+    "code": {
+     "type": "string",
+     "description": "Godot canvas_item shader code; shader is then its name"
+    }
+   },
+   "required": [
+    "layer"
+   ]
+  }
+ },
+ {
+  "name": "import_file",
+  "description": "Import .ai, .svg, .psd, .psb, .procreate, .png, .jpg, .webp, .spat or a Godot .tscn as new artboards. Layers named “Start button” with normal, hover and pressed inside become working buttons.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "Full path"
+    }
+   },
+   "required": [
+    "path"
+   ]
+  }
+ },
+ {
+  "name": "export_godot",
+  "description": "Write the artboards as Godot 4 scenes into a folder of a Godot project. Files that Ladle wrote there before are replaced.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "folder": {
+     "type": "string",
+     "description": "Full path of a folder inside the Godot project"
+    },
+    "artboards": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Default: all"
+    }
+   },
+   "required": [
+    "folder"
+   ]
+  }
+ },
+ {
+  "name": "export_unreal",
+  "description": "Write the artboards into an Unreal 5.9 project, for its menu Tools > Import from Ladle.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "project": {
+     "type": "string",
+     "description": "Full path of the folder with the .uproject"
+    },
+    "artboards": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Default: all"
+    }
+   },
+   "required": [
+    "project"
+   ]
+  }
+ },
+ {
+  "name": "undo",
+  "description": "Undo the last steps, yours and the user's alike.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "steps": {
+     "type": "number",
+     "description": "default 1"
+    }
+   }
+  }
+ },
+ {
+  "name": "save_project",
+  "description": "Save the project. A new path must end in .ladl.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "Full path; default: its own file"
+    },
+    "overwrite": {
+     "type": "boolean",
+     "description": "Replace another file that is there already"
+    }
+   }
+  }
+ },
+ {
+  "name": "open_project",
+  "description": "Open a .ladl project. Refuses while there are unsaved changes.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "path": {
+     "type": "string",
+     "description": "Full path"
+    },
+    "discard": {
+     "type": "boolean",
+     "description": "Throw the unsaved changes away: only if the user said so"
+    }
+   },
+   "required": [
+    "path"
+   ]
+  }
+ },
+ {
+  "name": "view_3d",
+  "description": "3D HUD add-on: add a 3D view (a layer with a camera, lights and models; it starts behind the other layers, with a sun), or change one. Metres, Y is up, the camera looks along -Z. Fill it with object_3d.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "layer": {
+     "type": "string",
+     "description": "A 3D view to change. Without it a new one is made"
+    },
+    "name": {
+     "type": "string",
+     "description": "Name of the layer"
+    },
+    "position": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "[x, y] on the artboard"
+    },
+    "size": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "[width, height]"
+    },
+    "camera": {
+     "type": "object",
+     "description": "{ position: [x, y, z], rotation: [x, y, z] degrees, look_at: [x, y, z], fov: degrees, flat_height: metres it sees without perspective (0 = perspective) }"
+    },
+    "ambient": {
+     "type": "string",
+     "description": "#rrggbb"
+    },
+    "ambient_strength": {
+     "type": "number",
+     "description": "Default 0.35"
+    },
+    "pixels": {
+     "type": "number",
+     "description": "1 is smooth; 2 to 8 draws large pixels"
+    },
+    "only_to_design": {
+     "type": "boolean",
+     "description": "A backdrop: seen in Ladle, not exported"
+    }
+   }
+  }
+ },
+ {
+  "name": "object_3d",
+  "description": "3D HUD add-on: add an object to a 3D view (a shape, a model file or a light), or change or remove one. Animate with set_keys: property \"3d:<object>.position\", \".rotation\", \".scale\", \".strength\", \".<value of its look>\", or \"3d:camera.position\", \".rotation\", \".fov\".",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "artboard": {
+     "type": "string",
+     "description": "Artboard name. Default: the open one"
+    },
+    "layer": {
+     "type": "string",
+     "description": "The 3D view. Default: the first one"
+    },
+    "object": {
+     "type": "string",
+     "description": "An object to change"
+    },
+    "name": {
+     "type": "string",
+     "description": "Its name"
+    },
+    "shape": {
+     "type": "string",
+     "description": "box, sphere, cylinder, cone, torus, plane, capsule, prism or gem"
+    },
+    "model": {
+     "type": "string",
+     "description": "Full path of a .glb, .gltf, .fbx or .obj file"
+    },
+    "meshes": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Only these meshes of the model"
+    },
+    "light": {
+     "type": "string",
+     "description": "sun, omni or spot"
+    },
+    "position": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "[x, y, z]"
+    },
+    "rotation": {
+     "type": "array",
+     "items": {
+      "type": "number"
+     },
+     "description": "[x, y, z] degrees"
+    },
+    "scale": {
+     "description": "[x, y, z] or one number"
+    },
+    "visible": {
+     "type": "boolean",
+     "description": ""
+    },
+    "look": {
+     "type": "string",
+     "description": "model (the materials of its file), std, flat, toon, halftone, glow, hologram or dissolve"
+    },
+    "values": {
+     "type": "object",
+     "description": "Values of the look by name, for example { \"Amount\": 0.4 }"
+    },
+    "shader": {
+     "type": "string",
+     "description": "Your own Godot code instead of a look (shader_type spatial;)"
+    },
+    "clip": {
+     "type": "string",
+     "description": "An animation of the model to play; empty stops it"
+    },
+    "colour": {
+     "type": "string",
+     "description": "#rrggbb"
+    },
+    "strength": {
+     "type": "number",
+     "description": "Of a light"
+    },
+    "range": {
+     "type": "number",
+     "description": "Of a lamp or spotlight, metres"
+    },
+    "angle": {
+     "type": "number",
+     "description": "Of a spotlight, degrees"
+    },
+    "remove": {
+     "type": "boolean",
+     "description": "Remove the object"
+    }
+   }
+  }
+ }
+]

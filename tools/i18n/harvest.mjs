@@ -16,9 +16,10 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SRC = { 'kitchen-suite-manager': ['apps/kitchen-suite-manager/app/js', 'apps/kitchen-suite-manager/app/index.html'], whisk: ['apps/whisk/app/js', 'apps/whisk/app/index.html'], pan: ['apps/pan/static/js', 'apps/pan/static/index.html'],
   spatula: ['apps/spatula/spatula/js', 'apps/spatula/spatula/index.html'], diffuser: ['apps/diffuser/diffuser/js', 'apps/diffuser/diffuser/index.html'],
-  colander: ['apps/colander/colander/js', 'apps/colander/colander/index.html'] };
+  colander: ['apps/colander/colander/js', 'apps/colander/colander/index.html'],
+  ladle: ['apps/ladle/ladle/js', 'apps/ladle/ladle/index.html'] };
 const app = process.argv[2];
-if (!SRC[app]) { console.error('usage: harvest.mjs <whisk|pan|spatula|diffuser|colander|kitchen-suite-manager> [--live file] [--deep] [--write]'); process.exit(2); }
+if (!SRC[app]) { console.error('usage: harvest.mjs <whisk|pan|spatula|diffuser|colander|ladle|kitchen-suite-manager> [--live file] [--deep] [--write]'); process.exit(2); }
 const arg = (n) => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : null);
 const files = [];
 for (const s of SRC[app]) { const p = path.join(ROOT, s); if (fs.statSync(p).isDirectory()) { for (const f of fs.readdirSync(p, { recursive: true })) if (/\.js$/.test(f) && !/vendor|icons\.js|mcp-tools|three|(^|[\/\\])lib[\/\\]/.test(f)) files.push(path.join(p, f)); } else files.push(p); }
@@ -56,7 +57,7 @@ if (process.argv.includes('--deep')) {
       .replace(/^[^\p{L}\p{N}“"({]+/u, '').replace(/\s*▾$/, '');   // ✨ Variants…  ＋ New piece  Window ▾ (the page matches the words)
     if (s.length < 2 || s.length > 600 || !/[A-Za-z]{3}/.test(s)) return null;
     if (/^[\w$.-]+$/.test(s) && !/^[A-Z][a-z]+$/.test(s)) return null;          // identifiers, file names
-    if (/^(Kitchen Suite( Manager)?|Whisk|Pan|Spatula|Diffuser|Colander|Godot( 4)?|Unreal( Engine)?( 5)?|Blender|Houdini|Mixamo|MediaPipe|ElevenLabs|OpenRouter|Claude( Code| Desktop)?|GitHub|Niagara|Cycles|LuxCoreRender)$/.test(s)) return null;   // names stay as they are
+    if (/^(Kitchen Suite( Manager)?|Whisk|Pan|Spatula|Diffuser|Colander|Ladle|Godot( 4)?|Unreal( Engine)?( 5)?|Blender|Houdini|Mixamo|MediaPipe|ElevenLabs|OpenRouter|Claude( Code| Desktop)?|GitHub|Niagara|Cycles|LuxCoreRender)$/.test(s)) return null;   // names stay as they are
     if (CODE.test(s.replace(/\{v\d+\}/g, ''))) return null;
     if (!/^[A-Z0-9“"(✕▸⋯…+•·↑↓←→⟳{]/.test(s)) return null;                     // fragments of a longer sentence
     if (/^\{v\d+\}/.test(s) && s.replace(/\{v\d+\}/g, '').trim().length < 4) return null;

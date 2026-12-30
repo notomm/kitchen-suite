@@ -12,7 +12,9 @@ const T = (k, v) => K.t(`kitchen-suite-manager:${k}`, v);   // the Manager's own
 const fmtSize = (b) => (!b ? '—' : b > 1e9 ? `${(b / 1e9).toFixed(1)} GB` : b > 1e6 ? `${Math.round(b / 1e6)} MB` : `${Math.round(b / 1e3)} kB`);
 const ago = (t) => { const d = (Date.now() - t) / 864e5; return d < 1 ? T('ago.today') : d < 2 ? T('ago.yesterday') : d < 30 ? T('ago.days', { n: Math.round(d) }) : new Date(t).toLocaleDateString(K.lang().locale); };
 const CH = new Proxy({}, { get: (_o, k) => T(`channel.${k}`), ownKeys: () => ['stable', 'rc', 'beta'], getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }) });
-const APPS = ['whisk', 'pan', 'spatula', 'diffuser', 'colander'];
+const APPS = ['whisk', 'pan', 'spatula', 'diffuser', 'colander', 'ladle'];
+/** a program in development shows only on computers that already have it */
+const shown = (id) => { const a = S.apps.find((x) => x.id === id); return a ? !a.inDevelopment || !!a.installed : id !== 'ladle'; };
 function toast(msg, kind = '') { const t = document.createElement('div'); t.className = kind; t.textContent = msg; $('#toasts').appendChild(t); setTimeout(() => t.remove(), kind === 'warn' ? 7000 : 4000); }
 
 let S = null, PAGE = 'apps', BUSY = {}, PLUG_APP = 'all', RECENT_APP = 'all';
@@ -42,6 +44,7 @@ function render() { ({ apps: pageApps, plugins: pagePlugins, themes: pageThemes,
 
 // ---------------------------------------------------------------- Apps
 function pageApps() {
+  S.apps = S.apps.filter((a) => shown(a.id));
   const updates = S.apps.filter((a) => a.update);
   $('#page').innerHTML = `<div class="head"><h1>${esc(T('nav.apps'))}</h1><div class="grow"></div>
     <label class="row small muted">${ic('languages', 14)}<select id="suiteLang" title="${esc(T('apps.language_tip'))}"></select></label>
@@ -112,11 +115,11 @@ function menu(at, items) {
 
 // ---------------------------------------------------------------- Plug-ins
 async function pagePlugins() {
-  const ids = PLUG_APP === 'all' ? APPS : [PLUG_APP];
+  const ids = PLUG_APP === 'all' ? APPS.filter(shown) : [PLUG_APP];
   $('#page').innerHTML = `<div class="head"><h1>${esc(T('nav.plugins'))}</h1><div class="grow"></div>
     <button id="pInst" ${PLUG_APP === 'all' ? `disabled title="${esc(T('plugins.pick_first'))}"` : ''}>${ic('upload', 15)}${esc(T('plugins.install_file'))}</button>
     <div class="sub">${T('plugins.sub')} <a href="#" id="pHow">${esc(T('plugins.howto'))}</a></div></div>
-    <div class="tabs">${['all', ...APPS].map((id) => `<button data-pa="${id}" class="${PLUG_APP === id ? 'on' : ''}">${id === 'all' ? esc(T('all_programs')) : `<img src="assets/${id}.png" alt="">${esc(S.apps.find((a) => a.id === id)?.name || id)}`}</button>`).join('')}</div>
+    <div class="tabs">${['all', ...APPS.filter(shown)].map((id) => `<button data-pa="${id}" class="${PLUG_APP === id ? 'on' : ''}">${id === 'all' ? esc(T('all_programs')) : `<img src="assets/${id}.png" alt="">${esc(S.apps.find((a) => a.id === id)?.name || id)}`}</button>`).join('')}</div>
     <h2>${esc(T('plugins.installed'))}</h2><div class="list" id="pList"><div class="empty">${esc(T('loading'))}</div></div>
     <h2 class="row">${esc(T('plugins.official'))} <button class="ghost" id="pRef">${ic('refresh-cw', 14)}${esc(T('refresh'))}</button></h2><div class="list" id="pOff"><div class="empty">${esc(T('plugins.official_hint'))}</div></div>`;
   $$('[data-pa]').forEach((b) => b.onclick = () => { PLUG_APP = b.dataset.pa; pagePlugins(); });
@@ -220,13 +223,13 @@ async function applyOwnTheme(t) {
 // ---------------------------------------------------------------- Recent projects
 async function pageRecent() {
   $('#page').innerHTML = `<div class="head"><h1>${esc(T('nav.recent'))}</h1><div class="sub">${esc(T('recent.sub'))}</div></div>
-    <div class="tabs">${['all', 'whisk', 'pan', 'spatula', 'diffuser', 'colander'].map((id) => `<button data-ra="${id}" class="${RECENT_APP === id ? 'on' : ''}">${id === 'all' ? esc(T('all_programs')) : `<img src="assets/${id}.png" alt="">${esc(S.apps.find((a) => a.id === id)?.name || id)}`}</button>`).join('')}</div>
+    <div class="tabs">${['all', ...APPS.filter(shown)].map((id) => `<button data-ra="${id}" class="${RECENT_APP === id ? 'on' : ''}">${id === 'all' ? esc(T('all_programs')) : `<img src="assets/${id}.png" alt="">${esc(S.apps.find((a) => a.id === id)?.name || id)}`}</button>`).join('')}</div>
     <div id="rList" class="recent"><div class="empty">${esc(T('loading'))}</div></div>`;
   $$('[data-ra]').forEach((b) => b.onclick = () => { RECENT_APP = b.dataset.ra; pageRecent(); });
   const list = (await M.recent()).filter((r) => RECENT_APP === 'all' || r.app === RECENT_APP);
   const ext = (p) => (p.match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase();
   $('#rList').innerHTML = list.length ? list.map((r, n) => `<button class="proj" data-r="${n}" title="${esc(r.path)}">
-    <div class="thumb" style="${r.preview ? `background-image:url('${r.preview}')` : ''}">${r.preview ? '' : `<img class="ft" src="assets/file-icons/${['wsk', 'pan', 'spat', 'dfsr'].includes(ext(r.path)) ? ext(r.path) : 'uitheme'}-128.png" alt="">`}<img class="app" src="assets/${r.app}.png" alt=""></div>
+    <div class="thumb" style="${r.preview ? `background-image:url('${r.preview}')` : ''}">${r.preview ? '' : `<img class="ft" src="assets/file-icons/${['wsk', 'pan', 'spat', 'dfsr', 'ladl'].includes(ext(r.path)) ? ext(r.path) : 'uitheme'}-128.png" alt="">`}<img class="app" src="assets/${r.app}.png" alt=""></div>
     <div class="tx"><b>${esc(r.title || r.name)}</b><span>${ago(r.time)} · ${fmtSize(r.size)}</span></div></button>`).join('')
     : `<div class="empty" style="grid-column:1/-1">${esc(T('recent.none'))}</div>`;
   $$('[data-r]').forEach((b) => {
