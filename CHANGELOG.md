@@ -95,6 +95,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - Manuals: new Report a bug chapter, fresh screenshots, PDFs printed again.
 
 ### Fixed
+- **Pan: exports keep every note.** In a long song, or on a slow computer, some notes were cut before they were rendered, a different few each time.
+- **Pan: Mutate and blending work in the SFX workspace.** They stopped with a server error. Mutate also changes lengths in proportion, so a sound no longer shrinks to a click.
 - **Pan: the song generator stays in key.** Melodies were carried from chord to chord in semitones, so many of their notes fell outside the scale. They now move in steps of the scale, land on the chord on strong beats and end every phrase on a held note; the bass walks to the next chord inside the scale too. The same seed gives a different song than before.
 - **Whisk: no more flickering on prefabs whose parts shared a surface**: plant floor, slotted glass tower and limestone tower, covered walk and battlement, railings, pilaster, bench, crate and a few windows. Pieces already in your projects keep their old parts.
 - **Diffuser: path-traced renders and the Rendered view are much cleaner**: with few bounces some of the noise never went away, however many samples were taken. In a test with soft lights, 8 samples now have less noise than 512 had.

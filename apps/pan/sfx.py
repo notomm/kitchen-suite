@@ -45,6 +45,8 @@ PARAMS = [
     ("volume", 0.8, 0, 1, 0.01, "FX", "Volume"),
 ]
 DEFAULTS = {p[0]: p[1] for p in PARAMS}
+LOG_PARAMS = {"freq", "lpf"}
+SCALE_PARAMS = {"attack", "sustain", "decay", "freq_min"}   # Mutate changes these in proportion, and 0 stays 0
 
 QUALITIES = {
     "retro": {"icon": "gamepad-2", "desc": "8-bit crunch and lower sample rate", "mods": {"bitcrush": ("set", 6), "downsample": ("set", 3)}},

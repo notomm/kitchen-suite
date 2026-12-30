@@ -139,7 +139,7 @@ def blend(mix, library, mod=synth):
             acc += v * w / tot
         out[name] = math.exp(acc) if name in mod.LOG_PARAMS else acc
     # ring mod freq of 0 is "off": don't let log-blend invent one
-    if all(full_params(pr["params"], mod)["ring_freq"] == 0 for pr, _ in items):
+    if "ring_freq" in out and all(full_params(pr["params"], mod)["ring_freq"] == 0 for pr, _ in items):
         out["ring_freq"] = 0
     quals = {}
     for pr, w in items:
@@ -157,8 +157,10 @@ def mutate(params, amount=0.3, rng=None, mod=synth):
     for name, _d, lo, hi, step, _g, _l in mod.PARAMS:
         if name in SKIP_MUTATE or rng.random() > 0.6:
             continue
-        if name in mod.LOG_PARAMS and p[name] > 0:
+        if name in mod.LOG_PARAMS | getattr(mod, "SCALE_PARAMS", set()) and p[name] > 0:
             p[name] *= math.exp(rng.gauss(0, 1) * amount * 0.5)
+        elif name in getattr(mod, "SCALE_PARAMS", ()):
+            continue
         else:
             p[name] += rng.gauss(0, 1) * amount * (hi - lo) * 0.12
     return mod.clamp_params(p)
