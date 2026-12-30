@@ -12,13 +12,22 @@ import { fitText } from './render.js';
 import { redraw, normalize } from './canvas.js';
 import { hexOf, rgbOf } from './panels.js';
 import * as R from './rasterui.js';
+import * as V3 from './stageui.js';
 import { T } from './text.js';
 const free = () => topSelected().filter((n) => !n.locked), step = (f) => { checkpoint(); f(); changed(); };
 
 // ---------------------------------------------------------------- clipping mask
 export const canMask = () => { const L = free(); return L.length > 1 || (L.length === 1 && L[0].type === 'group' && L[0].children.length > 1 && !X.maskOf(L[0])); };
-/** the layer in front becomes the mask of the others, as in Illustrator */
-export function makeMask() { const L = free(); if (!canMask()) return toast(T('mask.need'), 'warn'); step(() => { const g = L.length === 1 ? L[0] : groupNodes(L, T('mask.group')), k = g.children.at(-1); k.mask = true; if (SHAPE.test(k.type) && !k.style.fill) k.style.fill = [1, 1, 1, 1]; delete k.blend; select([g.id]); }); }
+/** the layer that others are clipped to: the only plain shape among them, else the one in front, as in Illustrator */
+const maskFor = (L) => { const S = L.filter((n) => SHAPE.test(n.type)); return S.length === 1 ? S[0] : L[L.length - 1]; };
+/** in the order they are drawn */
+const drawn = (L) => { const O = []; walk(piece().nodes, (n) => { if (L.includes(n)) O.push(n); }); return O; };
+/** which = the layer that says where the others show. When it was behind them and has a colour, a copy stays there: only the part outside goes away */
+export function makeMask(which = null) {
+  const L = drawn(free()); if (!canMask()) return toast(T('mask.need'), 'warn'); step(() => { const g = L.length === 1 ? L[0] : null, all = g ? g.children : L, k = which?.id ? which : g ? g.children.at(-1) : maskFor(L), back = all[0] === k && all.length > 1 && SHAPE.test(k.type) && (k.style.fill || k.style.stroke), box = g || groupNodes(L, T('mask.group')); if (back) { const c = structuredClone(k), f = find(k.id); c.id = newId(); c.name = uniqueName(k.name + ' ' + T('mask.behind'), nodeNames()); f.list.splice(f.index, 0, c); } k.mask = true; if (SHAPE.test(k.type) && !k.style.fill) k.style.fill = [1, 1, 1, 1]; delete k.blend; select([box.id]); }); toast(T('mask.done'));
+}
+/** for the menus: one line for each layer that could be the mask */
+export const maskItems = () => { const L = drawn(free()); return L.length < 2 || L.length > 6 ? [] : [...L].reverse().filter((n) => n.type !== 'view3d').map((n) => [T('mask.inside', { name: n.name }), () => makeMask(n), n === maskFor(L) ? 'Ctrl+Shift+M' : '', false, false, 'scissors']); };
 const maskGroup = () => { const n = selected().at(-1); if (!n) return null; if (X.maskOf(n) || n.children.some((k) => k.mask)) return n; const p = find(n.id)?.parent; return n.mask && p ? p : null; };
 export const canRelease = () => !!maskGroup();
 export function releaseMask() { const g = maskGroup(); if (g) step(() => { for (const k of g.children) delete k.mask; select([g.id]); }); }
@@ -65,14 +74,14 @@ function makeSlice(n) { if (n.type === 'path') { if (n.shape) normalize(n); cons
 // ---------------------------------------------------------------- swatches
 const list = () => (P.doc.swatches ||= []), rgb = (c) => `rgb(${c.slice(0, 3).map((v) => Math.round(v * 255)).join(',')})`, near = (a, b) => a.slice(0, 3).every((v, i) => Math.abs(v - b[i]) < 0.004);
 /** gives the selection the colour of a swatch, and keeps following it */
-export function applySwatch(id, k = 'fill') { const s = X.swatch(id); if (!s) return; if ($('#editor').classList.contains('raster')) return R.setColor(hexOf(s.c)); const L = selected().filter((n) => n.style?.[k] !== undefined); if (!L.length) { const p = piece(); if (p && !selected().length) return step(() => { p.bg = [...s.c, p.bg?.[3] ?? 1]; p.sw = id; }); return toast(T('sw.need'), 'warn'); } step(() => { for (const n of L) { if (k === 'fill') delete n.style.grad; n.style[k] = [...s.c, n.style[k]?.[3] ?? 1]; (n.style.sw ||= {})[k] = id; } }); }
+export function applySwatch(id, k = 'fill') { const s = X.swatch(id); if (!s) return; if ($('#editor').classList.contains('raster')) return R.setColor(hexOf(s.c)); const L = selected().filter((n) => n.style?.[k] !== undefined); if (!L.length) { const p = piece(); if (p && !selected().length) return step(() => { p.bg = [...s.c, p.bg?.[3] ?? 1]; p.sw = id; }); return toast(T('sw.need'), 'warn'); } step(() => { for (const n of L) { if (k === 'fill') { delete n.style.grad; delete n.style.pat; } n.style[k] = [...s.c, n.style[k]?.[3] ?? 1]; (n.style.sw ||= {})[k] = id; } }); }
 const freshName = () => uniqueName(T('sw.one'), new Set(list().map((s) => s.name)));
 export function addSwatch(c, name = freshName()) { const s = { id: newId('w'), name, c: c.slice(0, 3).map((v) => +v.toFixed(4)) }; list().push(s); return s; }
 /** all the colours on this artboard that are not swatches yet; the layers then follow them */
 export function collect() { const p = piece(); if (!p) return; step(() => { const of = (c) => list().find((s) => near(s.c, c)) || addSwatch(c); if (p.bg) p.sw = of(p.bg).id; walk(p.nodes, (n) => { const s = n.style || {}; for (const k of ['fill', 'stroke']) if (s[k] && !(k === 'fill' && s.grad)) (s.sw ||= {})[k] = of(s[k]).id; if (s.fill) for (const q of s.grad?.stops || []) q.sw = of(q.c).id; }); }); }
 export function renderSwatches() {
-  const el = $('#pnSwatches .pb'); if (!el || !P.doc) return; const L = list(), n = selected().at(-1), now = n?.style?.sw; el.innerHTML = `<div class="swg">${L.map((s) => `<button data-w="${s.id}" class="${now?.fill === s.id || now?.stroke === s.id ? 'on' : ''}" title="${esc(s.name)}"><i style="background:${rgb(s.c)}"></i><span data-user>${esc(s.name)}</span></button>`).join('')}</div>${L.length ? '' : `<div class="hint">${esc(T('sw.empty'))}</div>`}<div class="row"><button data-swa>${ic('plus', 14)} ${esc(T('sw.add'))}</button><button data-swc ${piece() ? '' : 'disabled'}>${ic('pipette', 14)} ${esc(T('sw.collect'))}</button></div>${L.length ? `<div class="hint">${esc(T('sw.hint'))}</div>` : ''}<input type="color" data-swe hidden>`;
-  $$('[data-w]', el).forEach((b) => { b.onclick = (e) => applySwatch(b.dataset.w, e.shiftKey ? 'stroke' : 'fill'); b.ondblclick = () => edit(b.dataset.w); }); $('[data-swa]', el).onclick = () => step(() => addSwatch($('#editor').classList.contains('raster') ? rgbOf(R.S.color) : n?.style?.fill || n?.style?.stroke || [0.58, 0.455, 0.84])); $('[data-swc]', el).onclick = collect;
+  const el = $('#pnSwatches .pb'); if (!el || !P.doc) return; const L = list(), n = selected().at(-1), now = n?.style?.sw; el.innerHTML = `<div class="swg">${L.map((s) => `<button draggable="true" data-w="${s.id}" class="${now?.fill === s.id || now?.stroke === s.id ? 'on' : ''}" title="${esc(s.name)}"><i style="background:${rgb(s.c)}"></i><span data-user>${esc(s.name)}</span></button>`).join('')}</div>${L.length ? '' : `<div class="hint">${esc(T('sw.empty'))}</div>`}<div class="row"><button data-swa>${ic('plus', 14)} ${esc(T('sw.add'))}</button><button data-swc ${piece() ? '' : 'disabled'}>${ic('pipette', 14)} ${esc(T('sw.collect'))}</button></div>${L.length ? `<div class="hint">${esc(T('sw.hint'))}</div>` : ''}<input type="color" data-swe hidden>`;
+  $$('[data-w]', el).forEach((b) => { b.ondragstart = (e) => { const s = X.swatch(b.dataset.w); V3.DRAG.what = { colour: s.c }; V3.DRAG.name = s.name; e.dataTransfer.setData('text/ladle-swatch', s.id); }; b.ondragend = () => { V3.DRAG.what = null; }; b.onclick = (e) => applySwatch(b.dataset.w, e.shiftKey ? 'stroke' : 'fill'); b.ondblclick = () => edit(b.dataset.w); }); $('[data-swa]', el).onclick = () => step(() => addSwatch($('#editor').classList.contains('raster') ? rgbOf(R.S.color) : n?.style?.fill || n?.style?.stroke || [0.58, 0.455, 0.84])); $('[data-swc]', el).onclick = collect;
 }
 function edit(id) { const s = X.swatch(id), i = $('#pnSwatches [data-swe]'); if (!s) return; i.value = hexOf(s.c); i.oninput = () => { checkpoint('swatch' + id); X.swatch(id).c = rgbOf(i.value); X.useSwatches(id); P.dirty = true; redraw(); const d = $(`#pnSwatches [data-w="${id}"] i`); if (d) d.style.background = i.value; }; i.onchange = () => changed(); i.click(); }
 export function initSwatches() {

@@ -162,7 +162,7 @@ FLadle L; L.size = Size.xy; L.area = Area; L.pre = Pre;
 float4 o = L.run(Tex, TexSampler, (UV * Area.zw + Area.xy) / Size.xy, Seconds${P.map((p) => (p.colour ? `, L.toScreen(P_${p.name}.rgb)` : `, P_${p.name}`)).join('')});
 o = clamp(o, 0.0, 1.0); o.rgb *= Tint.rgb;
 float3 light = L.toLight(o.rgb) * Vertex.rgb; float alpha = o.a * Vertex.a;
-return ${add ? 'float4(L.toLight(L.toScreen(light) * alpha), 0.0)' : 'float4(light, alpha)'};
+return ${add === 'mul' ? 'float4(L.toLight(lerp((float3)(1.0), L.toScreen(light), alpha)), 1.0)' : add ? 'float4(L.toLight(L.toScreen(light) * alpha), 0.0)' : 'float4(light, alpha)'};
 ` };
 }
 

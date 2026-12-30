@@ -50,6 +50,7 @@ function serveFile(base, rel) {
 function registerProtocol() {
   protocol.handle('app', (req) => {
     const u = new URL(req.url), rel = decodeURIComponent(u.pathname).replace(/^\/+/, '');
+    if (u.host === 'ladle' && rel.startsWith('ai-cutout/')) return cutout.serve(rel, serveFile);   // the optional AI add-on, when it is installed
     if (u.host === 'ladle') return kitchen.serveUi(rel) || serveFile(ROOT, rel || 'index.html');   // /kitchen-ui/: suite-core's shared interface kit
     return new Response('not found', { status: 404 });
   });
@@ -137,6 +138,9 @@ ipcMain.handle('firstRunDone', (e, choices = {}) => { fs.writeFileSync(FIRST(), 
 
 // ---------------- drawing on a tablet (the add-on), only while its window is open: app/tablet.js ----------------
 const tablet = require('./tablet'), toPage = (ch, m) => { if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send(ch, m); };
+// the optional AI add-on of Remove background (cutout.js): nothing of it is in Ladle until it is installed
+const cutout = require('./cutout')({ data: DATA, net, send: (o) => toPage('cutout-progress', o) });
+ipcMain.handle('cutoutStatus', () => cutout.status()); ipcMain.handle('cutoutInstall', () => cutout.install()); ipcMain.handle('cutoutCancel', () => cutout.cancel()); ipcMain.handle('cutoutFile', (e, p) => cutout.fromFile(String(p))); ipcMain.handle('cutoutRemove', () => cutout.remove());
 ipcMain.handle('tabletStart', () => tablet.start({ root: ROOT, message: (m) => toPage('tablet-msg', m), state: (i) => toPage('tablet-state', i) }));
 ipcMain.handle('tabletStop', () => tablet.stop()); ipcMain.handle('tabletSend', (e, m) => tablet.send(m)); app.on('will-quit', () => tablet.stop());
 

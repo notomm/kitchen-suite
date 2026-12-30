@@ -7,13 +7,13 @@ const E = 1e-7; export const B = (s, t) => { const u = 1 - t, a = u * u * u, b =
 export const D = (s, t) => { const u = 1 - t, a = 3 * u * u, b = 6 * u * t, c = 3 * t * t; return [a * (s[2] - s[0]) + b * (s[4] - s[2]) + c * (s[6] - s[4]), a * (s[3] - s[1]) + b * (s[5] - s[3]) + c * (s[7] - s[5])]; };
 const cut = (s, t) => { const L = (a, b) => a + (b - a) * t, r = (k) => { const [a, b, c, d] = [s[k], s[k + 2], s[k + 4], s[k + 6]], ab = L(a, b), bc = L(b, c), cd = L(c, d), x = L(ab, bc), y = L(bc, cd); return [[a, ab, x, L(x, y)], [L(x, y), y, cd, d]]; }, X = r(0), Y = r(1); return [0, 1].map((i) => [X[i][0], Y[i][0], X[i][1], Y[i][1], X[i][2], Y[i][2], X[i][3], Y[i][3]]); };
 export const sub = (s, a, b) => { let q = s; if (b < 1) q = cut(q, b)[0]; if (a > 0) q = cut(q, a / b)[1]; return q; };
-const box = (s) => [Math.min(s[0], s[2], s[4], s[6]), Math.min(s[1], s[3], s[5], s[7]), Math.max(s[0], s[2], s[4], s[6]), Math.max(s[1], s[3], s[5], s[7])];
-const far = (a, b, e) => a[0] > b[2] + e || b[0] > a[2] + e || a[1] > b[3] + e || b[1] > a[3] + e;
+export const box = (s) => [Math.min(s[0], s[2], s[4], s[6]), Math.min(s[1], s[3], s[5], s[7]), Math.max(s[0], s[2], s[4], s[6]), Math.max(s[1], s[3], s[5], s[7])];
+export const far = (a, b, e) => a[0] > b[2] + e || b[0] > a[2] + e || a[1] > b[3] + e || b[1] > a[3] + e;
 const flat = (s) => { const dx = s[6] - s[0], dy = s[7] - s[1], L = Math.hypot(dx, dy) || 1; return Math.max(Math.abs((s[2] - s[0]) * dy - (s[3] - s[1]) * dx), Math.abs((s[4] - s[0]) * dy - (s[5] - s[1]) * dx)) / L; };
 /** where on s is the point nearest to p → [t, distance] */
 export function near(s, p) { let best = [0, Infinity]; for (let i = 0; i <= 16; i++) { const q = B(s, i / 16), d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < best[1]) best = [i / 16, d]; } let lo = Math.max(0, best[0] - 1 / 16), hi = Math.min(1, best[0] + 1 / 16); for (let i = 0; i < 40; i++) { const a = lo + (hi - lo) / 3, b = hi - (hi - lo) / 3, u = B(s, a), v = B(s, b); if ((u[0] - p[0]) ** 2 + (u[1] - p[1]) ** 2 < (v[0] - p[0]) ** 2 + (v[1] - p[1]) ** 2) hi = b; else lo = a; } const t = (lo + hi) / 2, q = B(s, t); return [t, Math.hypot(q[0] - p[0], q[1] - p[1])]; }
 /** the places where two segments meet, as pairs [t, u] */
-function meet(a, b, tol, same) {
+export function meet(a, b, tol, same) {
   const out = [], put = (t, u) => { if (!out.some((o) => Math.abs(o[0] - t) < 1e-4 && Math.abs(o[1] - u) < 1e-4)) out.push([t, u]); }; let n = 0;
   if (!same) { for (const [t, p] of [[0, [a[0], a[1]]], [1, [a[6], a[7]]]]) { const [u, d] = near(b, p); if (d < tol) put(t, u); } for (const [u, p] of [[0, [b[0], b[1]]], [1, [b[6], b[7]]]]) { const [t, d] = near(a, p); if (d < tol) put(t, u); } }
   if (out.length > 1) { const T = out.map((o) => o[0]), lo = Math.min(...T), hi = Math.max(...T); if (hi - lo > 1e-3 && [0.2, 0.5, 0.8].every((k) => near(b, B(a, lo + (hi - lo) * k))[1] < tol * 2)) return out; }   // one lies on the other: they only meet at the ends
@@ -25,8 +25,8 @@ function meet(a, b, tol, same) {
 /** Newton's steps to the exact crossing */
 function polish(a, b, t, u) { for (let i = 0; i < 6; i++) { const p = B(a, t), q = B(b, u), v = D(a, t), w = D(b, u), x = q[0] - p[0], y = q[1] - p[1], k = -v[0] * w[1] + v[1] * w[0]; if (Math.abs(k) < 1e-12) break; const dt = (-x * w[1] + y * w[0]) / k, du = (v[0] * y - v[1] * x) / k; if (Math.abs(dt) > 0.1 || Math.abs(du) > 0.1) break; t = Math.max(0, Math.min(1, t + dt)); u = Math.max(0, Math.min(1, u + du)); } return [t, u]; }
 /** pieces that only go up or only go down, to count how often an outline goes around a point */
-const rising = (s) => { const [a, b, c, d] = [s[1], s[3], s[5], s[7]], A = -a + 3 * b - 3 * c + d, Q = 2 * (a - 2 * b + c), C = b - a, T = [0]; let r = []; if (Math.abs(A) < 1e-9) { if (Math.abs(Q) > 1e-9) r = [-C / Q]; } else { const K = Q * Q - 4 * A * C; if (K >= 0) r = [(-Q - Math.sqrt(K)) / (2 * A), (-Q + Math.sqrt(K)) / (2 * A)]; } r.filter((t) => t > E && t < 1 - E).sort((x, y) => x - y).forEach((t) => T.push(t)); T.push(1); return T.slice(1).map((t, i) => ({ s, t0: T[i], t1: t, y0: B(s, T[i])[1], y1: B(s, t)[1] })); };
-function around(P, x, y) { let w = 0; for (const p of P) { const up = p.y1 > p.y0; if (up ? y < p.y0 || y >= p.y1 : y < p.y1 || y >= p.y0) continue; if (p.x1 < x) continue; let lo = p.t0, hi = p.t1; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if ((B(p.s, m)[1] < y) === up) lo = m; else hi = m; } if (B(p.s, (lo + hi) / 2)[0] > x) w += up ? 1 : -1; } return w; }
+export const rising = (s) => { const [a, b, c, d] = [s[1], s[3], s[5], s[7]], A = -a + 3 * b - 3 * c + d, Q = 2 * (a - 2 * b + c), C = b - a, T = [0]; let r = []; if (Math.abs(A) < 1e-9) { if (Math.abs(Q) > 1e-9) r = [-C / Q]; } else { const K = Q * Q - 4 * A * C; if (K >= 0) r = [(-Q - Math.sqrt(K)) / (2 * A), (-Q + Math.sqrt(K)) / (2 * A)]; } r.filter((t) => t > E && t < 1 - E).sort((x, y) => x - y).forEach((t) => T.push(t)); T.push(1); return T.slice(1).map((t, i) => ({ s, t0: T[i], t1: t, y0: B(s, T[i])[1], y1: B(s, t)[1] })); };
+export function around(P, x, y) { let w = 0; for (const p of P) { const up = p.y1 > p.y0; if (up ? y < p.y0 || y >= p.y1 : y < p.y1 || y >= p.y0) continue; if (p.x1 < x) continue; let lo = p.t0, hi = p.t1; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if ((B(p.s, m)[1] < y) === up) lo = m; else hi = m; } if (B(p.s, (lo + hi) / 2)[0] > x) w += up ? 1 : -1; } return w; }
 
 /** combine.gap: how much outline of the last result could not be closed (0 = all is well). shapes = paths in the same space, the one at the back first. op: unite | subtract | intersect | exclude → a path, or null when nothing is left */
 export function combine(shapes, op) {
@@ -47,6 +47,6 @@ function once(shapes, op) {
     const pts = L.map((p, i) => { const v = L[(i + L.length - 1) % L.length], r = (a) => +a.toFixed(4); return { x: r(p.q[0]), y: r(p.q[1]), i: v.line ? [0, 0] : [r(v.q[4] - v.q[6]), r(v.q[5] - v.q[7])], o: p.line ? [0, 0] : [r(p.q[2] - p.q[0]), r(p.q[3] - p.q[1])] }; }); if (pts.length > 1) out.push({ closed: true, pts }); }
   return { open, path: out.length ? { ...out[0], ...(out.length > 1 ? { subs: out.slice(1) } : {}) } : null };
 }
-const line = (a, b, c, d) => [a, b, a + (c - a) / 3, b + (d - b) / 3, a + (c - a) * 2 / 3, b + (d - b) * 2 / 3, c, d];
-const straight = (p, q) => { const a = [p[6] - p[0], p[7] - p[1]], b = [q[6] - q[0], q[7] - q[1]], L = Math.hypot(...a) * Math.hypot(...b); return Math.abs(a[0] * b[1] - a[1] * b[0]) < L * 1e-5 && a[0] * b[0] + a[1] * b[1] > 0; };
-const whole = (s, a, b) => { if (a < b) return sub(s, a, b); const q = sub(s, b, a); return [q[6], q[7], q[4], q[5], q[2], q[3], q[0], q[1]]; };
+export const line = (a, b, c, d) => [a, b, a + (c - a) / 3, b + (d - b) / 3, a + (c - a) * 2 / 3, b + (d - b) * 2 / 3, c, d];
+export const straight = (p, q) => { const a = [p[6] - p[0], p[7] - p[1]], b = [q[6] - q[0], q[7] - q[1]], L = Math.hypot(...a) * Math.hypot(...b); return Math.abs(a[0] * b[1] - a[1] * b[0]) < L * 1e-5 && a[0] * b[0] + a[1] * b[1] > 0; };
+export const whole = (s, a, b) => { if (a < b) return sub(s, a, b); const q = sub(s, b, a); return [q[6], q[7], q[4], q[5], q[2], q[3], q[0], q[1]]; };

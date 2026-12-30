@@ -69,6 +69,8 @@ func _fit(look: Material, own: Material) -> Material:
 	var copy: ShaderMaterial = null
 	for uniform in from.shader.get_shader_uniform_list():
 		if uniform.name in OWN:
+			if uniform.name == "texture_albedo" and from.get_shader_parameter("texture_albedo") != null:
+				continue
 			if copy == null:
 				copy = from.duplicate()
 			copy.set_shader_parameter(uniform.name, base.albedo_color if uniform.name == "own_colour" else base.albedo_texture)

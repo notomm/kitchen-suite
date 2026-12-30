@@ -28,8 +28,8 @@ const rng = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>
 export const LOW = { points: 6, how: 'even', corners: true, size: true, start: 0, rough: 0, seed: 1 };
 /** o = { points: of the longest outline (shorter ones get fewer), how: 'even' | 'shape', corners: keep them, size: keep the area, start: 0…1 of a step, rough: 0…1, seed } */
 export function lowPoly(path, o = {}) {
-  o = { ...LOW, ...o }; const S = parts(rounded(path)).map((p) => ({ p, ...sample(p) })), far = Math.max(...S.map((q) => q.L)) || 1, r = rng(o.seed * 7919), n = (v) => +v.toFixed(3) || 0;
-  const out = S.map(({ p, Q, L }) => { const low = p.closed ? 3 : 2, N = Math.max(low, Math.min(Q.length, Math.round(o.points * L / far))); if (Q.length <= low) return { closed: p.closed, pts: Q.map((q) => ({ x: n(q.x), y: n(q.y), i: [0, 0], o: [0, 0] })) };
+  o = { ...LOW, ...o }; const S = parts(rounded(path)).map(({ closed, pts }) => ({ closed, pts })).map((p) => ({ p, ...sample(p) })), far = Math.max(...S.map((q) => q.L)) || 1, r = rng(o.seed * 7919), n = (v) => +v.toFixed(3) || 0;
+  const out = S.map(({ p, Q, L }) => { const low = p.closed ? 3 : 2, /* a small part keeps its corners as long as the number allows, or a kite would become a triangle */ N = Math.max(low, Math.min(Q.length, Math.max(Math.round(o.points * L / far), o.corners ? Math.min(o.points, Q.filter((q) => q.c).length) : 0))); if (Q.length <= low) return { closed: p.closed, pts: Q.map((q) => ({ x: n(q.x), y: n(q.y), i: [0, 0], o: [0, 0] })) };
     const sharp = o.corners && Q.filter((q) => q.c).length > N, R = o.how === 'shape' || sharp ? decimate(Q, N, p.closed, o.corners && !sharp) : even(Q, L, N, p.closed, o.corners, o.start);
     const full = area(Q.map((q) => [q.x, q.y])), step = L / Math.max(1, R.length), out_ = (V) => V.map((q, i) => { const a = V[(i + V.length - 1) % V.length], b = V[(i + 1) % V.length], x = b.y - a.y, y = a.x - b.x, l = Math.hypot(x, y) || 1, s = Math.sign(full) || 1; return [x / l * s, y / l * s]; });
     // straight edges cut the bulges off, so the points go out until the area is the one of the drawing

@@ -31,6 +31,9 @@ function sync() {
     for (const c of P.doc.canvases) if (c.board === p.id) c.layers.forEach((l, i) => { if (l.board) return; const g = R.paintedBox(R.pixels(l)); if (!g) return; l.board = true; const n = newNode('image', { name: uniqueName(l.name, nodeNames(p)), live: true, ...g, src: { canvas: c.id, layer: l.id, ...g } }), under = c.layers.slice(0, i).reverse().map((q) => have.get(q.id)).find((q) => q && p.nodes.includes(q)); if (under) p.nodes.splice(p.nodes.indexOf(under) + 1, 0, n); else p.nodes.push(n); }); }
 }
 on('change', sync);
+/** the layer of artboard p that shows paint layer l */
+export function nodeOf(p, l) { let r = null; if (p && l) walk(p.nodes, (n) => { if (n.live && n.src.layer === l.id) { r = n; return false; } }); return r; }
+export const placeOf = (n, l) => M({ n, l });
 const M = (t) => { const o = t.n.src; return mul(world(t.n), [t.n.w / o.w, 0, 0, t.n.h / o.h, -o.x * t.n.w / o.w, -o.y * t.n.h / o.h]); };   // painting → artboard
 const pressure = (e) => (e.pointerType === 'pen' ? e.pressure : 1);
 export function down(e, x, y) {

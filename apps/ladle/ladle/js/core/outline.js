@@ -17,7 +17,7 @@ export function outline(n, m, edge = false) {
 }
 /** makes layer n a path with this outline (given in its parent's space); its colours, gradient and animations stay. evenodd: how holes count */
 export function setShape(n, r, m = local(n, null), anims = true) {
-  const b = pathBounds(r), size = { w: Math.max(1, b.w), h: Math.max(1, b.h) }, dx = b.x - n.x, dy = b.y - n.y, st = n.style; r = mapPath(r, [1, 0, 0, 1, -b.x, -b.y]); if (st.grad) st.grad = through(st.grad, n, m, { ...b, ...size }); delete st.radius;
+  const b = pathBounds(r), size = { w: Math.max(1, b.w), h: Math.max(1, b.h) }, dx = b.x - n.x, dy = b.y - n.y, st = n.style; r = mapPath(r, [1, 0, 0, 1, -b.x, -b.y]); if (st.pat) { const o = apply(m, st.pat.x || 0, st.pat.y || 0), k = Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2])); st.pat = { ...st.pat, x: +(o[0] - b.x).toFixed(2), y: +(o[1] - b.y).toFixed(2), r: +((st.pat.r || 0) + Math.atan2(m[1], m[0]) * 180 / Math.PI).toFixed(2), s: +((st.pat.s || 1) * k).toFixed(4) }; } if (st.grad) st.grad = through(st.grad, n, m, { ...b, ...size }); delete st.radius;
   Object.assign(n, { type: 'path', path: r, x: b.x, y: b.y, ...size, rot: 0, sx: 1, sy: 1 }); delete n.shape; if (anims) for (const a of piece().anims) for (const t of a.tracks) if (t.node === n.id && t.prop === 'position') for (const k of t.keys) k.v = [k.v[0] + dx, k.v[1] + dy];
 }
 /** a rectangle or circle becomes a path that looks the same and turns and moves the same */

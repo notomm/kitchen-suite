@@ -23,7 +23,7 @@ import { drawnDraft } from './drawn.js';
 import { T } from '../text.js';
 export const IMPORTS = ['svg', 'png', 'jpg', 'jpeg', 'webp', 'psd', 'psb', 'procreate', 'ai', 'spat', 'tscn', 'ttf', 'otf', 'woff', 'woff2', 'ladlepen'], canImport = (name) => IMPORTS.includes(name.split('.').pop().toLowerCase());
 L.setPdfBase(new URL('../../vendor/pdfjs/', import.meta.url).href);
-const BLEND = { multiply: 'multiply', screen: 'screen', overlay: 'overlay', darken: 'darken', lighten: 'lighten', 'soft light': 'soft-light', 'color dodge': 'color-dodge', 'linear dodge (add)': 'add', 'linear dodge': 'add', add: 'add' };
+const BLEND = { multiply: 'multiply', screen: 'screen', overlay: 'overlay', darken: 'darken', lighten: 'lighten', 'soft light': 'soft-light', 'color dodge': 'color-dodge', 'color burn': 'color-burn', 'hard light': 'hard-light', difference: 'difference', exclusion: 'exclusion', hue: 'hue', saturation: 'saturation', color: 'color', luminosity: 'luminosity', 'linear dodge (add)': 'add', 'linear dodge': 'add', add: 'add' };
 const own = (doc) => doc.warnings.filter((w) => !/^Blend modes imported as Normal/.test(w));   // Ladle keeps some of them and says it itself
 const plain = (b) => !b || /^(normal|pass ?through)$/i.test(b);
 
@@ -64,9 +64,9 @@ export function layeredPainting(doc, name) {
 }
 /** a layered file as separate pieces: groups stay groups, each layer is a picture you can move */
 export async function layeredPieces(doc, name) {
-  const D = draft(name, doc.W, doc.H); own(doc).forEach((w) => D.notes.add(w)); const go = async (list) => { const out = []; for (const q of list) { const o = { name: q.name || 'Layer', mod: [1, 1, 1, q.opacity ?? 1], visible: q.visible !== false }, add = BLEND[String(q.blend || '').toLowerCase()] === 'add'; if (!plain(q.blend) && !add) D.notes.add('imp.blend');
+  const D = draft(name, doc.W, doc.H); own(doc).forEach((w) => D.notes.add(w)); const go = async (list) => { const out = []; for (const q of list) { const o = { name: q.name || 'Layer', mod: [1, 1, 1, q.opacity ?? 1], visible: q.visible !== false }, add = BLEND[String(q.blend || '').toLowerCase()]; if (add) o.blend = add; if (!plain(q.blend) && !add) D.notes.add('imp.blend');
     if (q.type === 'group') { const kids = await go(q.children); if (!kids.length) continue; const b = boundsOf(kids.flatMap((k) => [[k.x, k.y], [k.x + k.w, k.y + k.h]])), g = newNode('group', { ...o, x: b.x, y: b.y, w: Math.max(1, b.w), h: Math.max(1, b.h) }); for (const k of kids) { k.x -= b.x; k.y -= b.y; } g.children = kids; out.push(g); continue; }
-    if (!(q.w > 0 && q.h > 0)) continue; const c = pxLayer(q), b = R.paintedBox(c); if (!b) continue; const k = R.makeCanvas(b.w, b.h); k.getContext('2d').drawImage(c, -b.x, -b.y); const bytes = await png(k), a = { id: newId('i'), name: o.name, ext: 'png', bytes, w: b.w, h: b.h }; D.assets.push(a); out.push(newNode('image', { ...o, asset: a.id, x: q.x + b.x, y: q.y + b.y, w: b.w, h: b.h, ...(add ? { blend: 'add' } : {}) })); } return out; };
+    if (!(q.w > 0 && q.h > 0)) continue; const c = pxLayer(q), b = R.paintedBox(c); if (!b) continue; const k = R.makeCanvas(b.w, b.h); k.getContext('2d').drawImage(c, -b.x, -b.y); const bytes = await png(k), a = { id: newId('i'), name: o.name, ext: 'png', bytes, w: b.w, h: b.h }; D.assets.push(a); out.push(newNode('image', { ...o, asset: a.id, x: q.x + b.x, y: q.y + b.y, w: b.w, h: b.h, })); } return out; };
   D.nodes = await go(doc.children); return D;
 }
 const png = async (c) => new Uint8Array(await (await new Promise((r) => c.toBlob(r, 'image/png'))).arrayBuffer());

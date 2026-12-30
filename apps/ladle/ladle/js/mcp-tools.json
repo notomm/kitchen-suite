@@ -208,6 +208,11 @@
      "type": "boolean",
      "description": "Add blending"
     },
+    "blend": {
+     "type": "string",
+     "enum": ["normal", "darken", "multiply", "color-burn", "lighten", "screen", "color-dodge", "add", "overlay", "soft-light", "hard-light", "difference", "exclusion", "hue", "saturation", "color", "luminosity"],
+     "description": "How it mixes with what is behind it"
+    },
     "pin": {
      "type": "string",
      "description": "Side of the screen it stays next to (top-level layers): tl, t, tr, l, c, r, bl, b, br"
@@ -323,6 +328,11 @@
     "glow": {
      "type": "boolean",
      "description": "Add blending"
+    },
+    "blend": {
+     "type": "string",
+     "enum": ["normal", "darken", "multiply", "color-burn", "lighten", "screen", "color-dodge", "add", "overlay", "soft-light", "hard-light", "difference", "exclusion", "hue", "saturation", "color", "luminosity"],
+     "description": "How it mixes with what is behind it"
     },
     "pin": {
      "type": "string",

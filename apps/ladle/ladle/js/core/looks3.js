@@ -70,6 +70,27 @@ void light() {
 	DIFFUSE_LIGHT += smoothstep(-0.05, 0.05, grid - (1.0 - l) * 0.7 * dark) / PI * LIGHT_COLOR;
 }
 ` },
+  threshold: { code: HEAD + `render_mode specular_disabled, ambient_light_disabled;
+uniform vec4 light_colour : source_color = vec4(0.97, 0.95, 0.88, 1.0);
+uniform vec4 dark_colour : source_color = vec4(0.04, 0.03, 0.07, 1.0);
+uniform float level : hint_range(0, 1) = 0.45;
+uniform float softness : hint_range(0, 0.5) = 0.005;
+uniform float picture : hint_range(0, 1) = 0.7;
+uniform vec4 own_colour : source_color = vec4(1.0);
+uniform sampler2D texture_albedo : source_color, hint_default_white;
+varying float tone;
+void fragment() {
+	vec3 t = own_colour.rgb * texture(texture_albedo, UV).rgb;
+	float b = dot(t, vec3(0.299, 0.587, 0.114));
+	tone = mix(1.0, OUTPUT_IS_SRGB ? b : pow(b, 0.4545), picture);
+	ALBEDO = max(light_colour.rgb - dark_colour.rgb, vec3(0.0));
+	EMISSION = dark_colour.rgb;
+}
+void light() {
+	float l = (dot(NORMAL, LIGHT) * 0.5 + 0.5) * min(ATTENUATION, 1.0) * tone;
+	DIFFUSE_LIGHT += smoothstep(level - softness, level + softness + 0.0001, l) * LIGHT_COLOR / PI;
+}
+` },
   glow: { code: HEAD + `render_mode unshaded, cull_disabled, depth_draw_never;
 uniform vec4 colour : source_color = vec4(0.25, 0.85, 1.0, 1.0);
 uniform float power : hint_range(0.5, 8) = 2.0;

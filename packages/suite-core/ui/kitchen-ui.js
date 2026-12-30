@@ -14,8 +14,10 @@
 //   checkForUpdates() Godot-style update prompt in the start window (Install now · Later · Skip this version)
 //   syncSuiteTheme()  applies the theme the Kitchen Suite Manager set for the whole suite
 //   languagePane()  Preferences ▸ Language: switch, install or uninstall Language Packs (docs/LOCALIZATION.md)
+//   mac.js          on a Mac: every Ctrl shortcut works with Cmd, and menus, tooltips and manuals say so
 //   t() / watchI18n() translations (i18n.js); init() loads them and shows the first-start language picker
 // Styling: kitchen-ui.css (uses the theme colours every program already defines: --panel, --acc, --text …).
+import './mac.js';   // first: Cmd works like Ctrl on a Mac
 import { icon, ICONS } from './icons.js';
 import { initI18n, t, tx, lang, localize, watchI18n, pluginStrings } from './i18n.js';
 export { icon, t, tx, lang, localize, watchI18n, pluginStrings };
@@ -246,7 +248,7 @@ export function addonsPane(o) {
   if (!o.addons.length) list.appendChild(el(`<div class="k-empty">${icon('puzzle', 18)}<span>${esc(t('addons.empty', { app: STATE.app.name }))}</span></div>`));
   for (const a of o.addons) {
     const card = el(`<div class="k-card ${a.on ? 'on' : ''}" data-addon="${esc(a.id)}">
-      <div class="k-card-head"><label class="k-switch"><input type="checkbox" ${a.on ? 'checked' : ''}><i></i></label>${icon(a.icon || 'puzzle', 16)}<b>${esc(a.name)}</b><span class="k-badge">${esc(t('addons.built_in'))}</span></div>
+      <div class="k-card-head"><label class="k-switch"><input type="checkbox" ${a.on ? 'checked' : ''}><i></i></label>${icon(a.icon || 'puzzle', 16)}<b>${esc(a.name)}</b><span class="k-badge">${esc(a.badge || t('addons.built_in'))}</span></div>
       <div class="k-muted">${a.summary}</div>${a.details ? `<div class="k-small">${a.details}</div>` : ''}
       ${a.settings ? `<div class="k-card-settings">${a.settings}</div>` : ''}
       <div class="k-row k-reload" hidden><span class="k-muted k-grow">${esc(t('addons.reload_note', { app: STATE.app.name }))}</span><button class="primary k-primary">${icon('refresh-cw', 14)} ${esc(t('addons.reload_now'))}</button></div></div>`);

@@ -98,14 +98,17 @@ export function ungroup(g) { const f = find(g.id); const kids = [...g.children];
 // ---- undo (about 80 steps), dirty state
 const U = { past: [], future: [], tag: null, at: 0 };
 const snap = () => JSON.stringify({ d: P.doc, c: P.cur, s: P.sel, a: P.anim, rc: P.canvas, rl: P.layer });
+let held = 0;   // 1 = a drag has begun, 2 = it has its undo step
+/** from the first to the last movement of a drag that sets a value again and again: one undo step for all */
+export const gesture = (on) => { held = on ? 1 : 0; U.tag = null; };
 /** call before a change; the same tag within a second (a slider, a drag) stays one step */
-export function checkpoint(tag = null) { const now = Date.now(); if (tag && tag === U.tag && now - U.at < 1000) { U.at = now; return; } U.tag = tag; U.at = now; U.past.push(snap()); if (U.past.length > 80) U.past.shift(); U.future.length = 0; }
+export function checkpoint(tag = null) { if (held === 2) return; if (held) held = 2; const now = Date.now(); if (tag && tag === U.tag && now - U.at < 1000) { U.at = now; return; } U.tag = tag; U.at = now; U.past.push(snap()); if (U.past.length > 80) U.past.shift(); U.future.length = 0; }
 function restore(s) { const o = JSON.parse(s); P.doc = o.d; P.cur = o.c; P.sel = o.s; P.anim = o.a; P.canvas = o.rc; P.layer = o.rl; P.keys = []; U.tag = null; changed(); emit('piece'); emit('select'); }
 useSnapshots(() => [...U.past, ...U.future, JSON.stringify(P.doc)]);
 export const undo = () => { if (U.past.length) { U.future.push(snap()); restore(U.past.pop()); } };
 export const redo = () => { if (U.future.length) { U.past.push(snap()); restore(U.future.pop()); } };
 export const canUndo = () => [U.past.length > 0, U.future.length > 0];
-export const dropCheckpoint = () => { U.past.pop(); U.tag = null; };
+export const dropCheckpoint = () => { if (held === 2) return; U.past.pop(); U.tag = null; };
 export function changed() { P.dirty = true; emit('change'); }
-export function openDoc(doc, path = null) { P.doc = doc; P.path = path; P.dirty = false; P.sel = []; P.keys = []; P.time = 0; doc.canvases ||= []; doc.shaders ||= []; P.canvas = doc.canvases[0]?.id || null; P.layer = doc.canvases[0]?.layers.at(-1)?.id || null; P.cur = doc.pieces[0]?.id || null; P.anim = doc.pieces[0]?.anims[0]?.id || null; U.past.length = U.future.length = 0; for (const e of ['open', 'piece', 'select', 'time', 'saved']) emit(e); }
+export function openDoc(doc, path = null) { P.doc = doc; P.path = path; P.dirty = false; P.sel = []; P.keys = []; P.time = 0; doc.canvases ||= []; doc.shaders ||= []; doc.patterns ||= []; { const c = doc.canvases.find((q) => !q.pat); P.canvas = c?.id || null; P.layer = c?.layers.at(-1)?.id || null; } { const p = doc.pieces.find((q) => !q.pat); P.cur = p?.id || null; P.anim = p?.anims[0]?.id || null; } U.past.length = U.future.length = 0; for (const e of ['open', 'piece', 'select', 'time', 'saved']) emit(e); }
 export function markSaved(path) { P.path = path; P.dirty = false; emit('saved'); }

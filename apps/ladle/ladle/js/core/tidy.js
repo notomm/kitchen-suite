@@ -40,7 +40,7 @@ export const countPoints = (p) => parts(p).reduce((n, o) => n + o.pts.length, 0)
 
 // ---------------------------------------------------------------- smooth
 /** an outline as many small steps, ready for the brush. step = their length */
-export function relax(path, step) { return parts(rounded(path)).map((p) => { const C = cubics(p), S = []; C.forEach((s, k) => { let L = 0, a = B(s, 0); for (let i = 1; i <= 16; i++) { const b = B(s, i / 16); L += Math.hypot(b[0] - a[0], b[1] - a[1]); a = b; } const n = Math.max(2, Math.min(400, Math.ceil(L / step))); for (let i = 0; i < n; i++) { const [x, y] = B(s, i / n); S.push({ x, y, k, t: i / n, m: 0 }); } }); if (!p.closed && C.length) { const s = C.at(-1); S.push({ x: s[6], y: s[7], k: C.length - 1, t: 1, m: 0 }); } return { p, C, S, step }; }); }
+export function relax(path, step) { return parts(rounded(path)).map((p) => { const C = cubics({ closed: p.closed, pts: p.pts }), S = []; C.forEach((s, k) => { let L = 0, a = B(s, 0); for (let i = 1; i <= 16; i++) { const b = B(s, i / 16); L += Math.hypot(b[0] - a[0], b[1] - a[1]); a = b; } const n = Math.max(2, Math.min(400, Math.ceil(L / step))); for (let i = 0; i < n; i++) { const [x, y] = B(s, i / n); S.push({ x, y, k, t: i / n, m: 0 }); } }); if (!p.closed && C.length) { const s = C.at(-1); S.push({ x: s[6], y: s[7], k: C.length - 1, t: 1, m: 0 }); } return { p, C, S, step }; }); }
 const even = (L, step) => { const T = [0]; for (let i = 1; i < L.length; i++) T.push(T[i - 1] + Math.hypot(L[i].x - L[i - 1].x, L[i].y - L[i - 1].y)); const n = Math.max(2, Math.round(T.at(-1) / step)), out = [L[0]]; let j = 1; for (let i = 1; i < n; i++) { const v = T.at(-1) * i / n; while (T[j] < v) j++; const k = (v - T[j - 1]) / (T[j] - T[j - 1] || 1); out.push({ x: L[j - 1].x + (L[j].x - L[j - 1].x) * k, y: L[j - 1].y + (L[j].y - L[j - 1].y) * k, k: L[0].k, t: 0, m: 1 }); } out.push(L.at(-1)); return out; };
 /** one touch of the brush at (x, y) with radius r; strength 0…1 → did anything move */
 export function brush(R, x, y, r, strength) {
@@ -60,4 +60,29 @@ export function unrelax(R, tol) {
       for (let a = i; a < j;) { const q = at(a); let b = a; while (b < j && at(b).k === q.k && (b === a || at(b).t > at(b - 1).t)) b++; const e = at(b), t1 = b < j || e.k !== q.k || e.t <= q.t ? (e.k === q.k && e.t > q.t ? e.t : 1) : e.t; segs.push(q.t < 1e-9 && t1 > 1 - 1e-9 ? C[q.k] : sub(C[q.k], q.t, t1)); a = b; } i = j; }
     const line = (s) => { const d = [s[6] - s[0], s[7] - s[1]], L = len(d) || 1; return Math.max(Math.abs((s[2] - s[0]) * d[1] - (s[3] - s[1]) * d[0]), Math.abs((s[4] - s[0]) * d[1] - (s[5] - s[1]) * d[0])) / L < 1e-4; }, r = (v) => +v.toFixed(4), pts = segs.map((s, i) => { const v = i || p.closed ? segs[(i + segs.length - 1) % segs.length] : null; return { x: r(s[0]), y: r(s[1]), i: !v || line(v) ? [0, 0] : [r(v[4] - v[6]), r(v[5] - v[7])], o: line(s) ? [0, 0] : [r(s[2] - s[0]), r(s[3] - s[1])] }; }); if (!p.closed) { const s = segs.at(-1); pts.push({ x: r(s[6]), y: r(s[7]), i: line(s) ? [0, 0] : [r(s[4] - s[6]), r(s[5] - s[7])], o: [0, 0] }); } return { closed: p.closed, pts }; };
   return R.map(one);
+}
+
+// ---------------------------------------------------------------- whole shapes: smooth, scramble
+const areaOf = (S) => S.reduce((s, q, i) => { const b = S[(i + 1) % S.length]; return s + q.x * b.y - b.x * q.y; }, 0) / 2;
+/** smooths a whole outline. amount 0…1; a closed shape keeps its area, an open line keeps its ends */
+export function smoothAll(path, amount) {
+  if (!(amount > 0)) return structuredClone(path); const L = parts(rounded(path)).map((p) => cubics({ closed: p.closed, pts: p.pts }).reduce((s, c) => s + Math.hypot(c[2] - c[0], c[3] - c[1]) + Math.hypot(c[4] - c[2], c[5] - c[3]) + Math.hypot(c[6] - c[4], c[7] - c[5]), 0)), far = Math.max(...L) || 1, step = far / 260;
+  const R = relax(path, step); for (const o of R) { const { p } = o; if (o.S.length < 5) continue; o.S = p.closed ? even([...o.S, o.S[0]], step).slice(0, -1) : even(o.S, step); const n = o.S.length, a0 = p.closed ? areaOf(o.S) : 0, w = Math.max(1, Math.round(amount ** 1.6 * n * 0.11)); let X = o.S.map((q) => [q.x, q.y]);
+    for (let it = 0; it < 3; it++) { const Y = X.map((q, i) => { const r = p.closed ? w : Math.min(w, i, n - 1 - i); let a = 0, b = 0; for (let j = -r; j <= r; j++) { const k = X[(i + j + n) % n]; a += k[0]; b += k[1]; } return [a / (2 * r + 1), b / (2 * r + 1)]; }); X = Y; }
+    let S = X.map(([x, y], i) => ({ ...o.S[i], x, y, k: 0, t: 0, m: 1 })); if (p.closed) { const a1 = areaOf(S), k = Math.abs(a1) > 1e-6 && a0 / a1 > 0 ? Math.min(4, Math.sqrt(a0 / a1)) : 1, cx = S.reduce((s, q) => s + q.x, 0) / n, cy = S.reduce((s, q) => s + q.y, 0) / n; S = S.map((q) => ({ ...q, x: cx + (q.x - cx) * k, y: cy + (q.y - cy) * k })); } o.S = S; }
+  const [a, ...r] = unrelax(R, step * 0.2), { subs, ...rest } = path; return { ...rest, ...a, ...(r.length ? { subs: r } : {}) };
+}
+const rng = (s) => () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+/** Pucker and bloat. amount -2…2: below 0 the points go out and the sides bend in (a square becomes a sparkle), above 0 the points go in and the sides bulge (petals) */
+export function pucker(path, amount) {
+  const c = structuredClone(rounded(path)), L = parts(c).flatMap((p) => p.pts); if (!amount || !L.length) return c; const mx = L.reduce((s, q) => s + q.x, 0) / L.length, my = L.reduce((s, q) => s + q.y, 0) / L.length, r = (v) => +v.toFixed(3);
+  for (const q of L) { const at = [q.x + (mx - q.x) * amount, q.y + (my - q.y) * amount], h = ([x, y]) => { const u = q.x + x, v = q.y + y; return [r(u - (mx - u) * amount - at[0]), r(v - (my - v) * amount - at[1])]; }; q.i = h(q.i); q.o = h(q.o); q.x = r(at[0]); q.y = r(at[1]); }
+  for (const p of parts(c)) if (!p.closed && p.pts.length) { p.pts[0].i = [0, 0]; p.pts.at(-1).o = [0, 0]; }
+  return c;
+}
+/** moves the points at random. o = { amount: at most this far, handles: 0…1 how much the curves change too, seed }, only = the points that may move (numbers over all outlines) or null */
+export function scramble(path, o, only = null) {
+  const c = structuredClone(rounded(path)), r = rng(o.seed * 7919), L = only ? structuredClone(path) : c; let i = 0;
+  for (const p of parts(L)) for (const q of p.pts) { const a = r() * 2 * Math.PI, d = Math.sqrt(r()) * o.amount, t = (r() - 0.5) * 2 * o.handles, k = 1 + (r() - 0.5) * 1.2 * o.handles, k2 = 1 + (r() - 0.5) * 1.2 * o.handles; if (only && !only.has(i++)) continue; q.x = +(q.x + Math.cos(a) * d).toFixed(3); q.y = +(q.y + Math.sin(a) * d).toFixed(3); const C = Math.cos(t), S = Math.sin(t), rot = ([x, y], m) => [+((x * C - y * S) * m).toFixed(3), +((x * S + y * C) * m).toFixed(3)]; q.i = rot(q.i, k); q.o = rot(q.o, k2); }
+  return L;
 }

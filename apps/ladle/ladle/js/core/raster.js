@@ -3,7 +3,8 @@
 // Painting: the pixels of the Raster workspace's layers. A layer's `ver` names a version of its pixels; every change stores only
 // the rectangle it touched (before and after), so undo works by snapshot like everywhere else and stays light on memory.
 import { newId } from './anim.js';
-export const BLENDS = { normal: 'source-over', multiply: 'multiply', screen: 'screen', overlay: 'overlay', darken: 'darken', lighten: 'lighten', add: 'lighter', 'soft-light': 'soft-light', 'color-dodge': 'color-dodge' };
+import { BLENDS } from './blend.js';
+export { BLENDS };
 export const makeCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; };
 const LIVE = new Map(), VER = new Map();   // layer id → { c, ver } · version → { layer, parent, x, y, before, after }
 export const newLayer = (cv, name) => { const l = { id: newId('l'), name, visible: true, locked: false, opacity: 1, blend: 'normal', lockAlpha: false, ver: newId('v') }; LIVE.set(l.id, { c: makeCanvas(cv.w, cv.h), ver: l.ver }); return l; };
@@ -62,6 +63,8 @@ const papers = new Map(); const sheet = (id) => { if (!PICS.has(id)) return grai
 /** repeatable random numbers, so a brush always has the same bristles and grain */
 const dice = (n) => () => { n = (n * 1664525 + 1013904223) >>> 0; return n / 4294967296; };
 /** the mark of a brush: round, square, bristle (many hairs) or spray (droplets) */
+/** the size that a mark's picture is made in: the next of 8 steps per doubling; it is drawn a little smaller */
+const stepOf = (size) => (size < 1.5 ? 1.5 : 2 ** (Math.ceil(Math.log2(size) * 8 - 1e-6) / 8));
 function tip(size, hard, color, kind = 'round', pic = '') { if (pic && PICS.has(pic)) return picture(size, color, pic); size = size < 20 ? Math.round(size * 10) / 10 : Math.round(size); const k = `${size}|${hard}|${color}|${kind}`; let c = tips.get(k); if (c) return c; const R = size / 2, s = Math.ceil(size) + 2; c = makeCanvas(s, s); const x = c.getContext('2d'), m = s / 2;
   if (kind === 'bristle' || kind === 'spray') { const r = dice(kind === 'spray' ? 7 : 3), n = kind === 'spray' ? 26 : 34; x.fillStyle = color; for (let i = 0; i < n; i++) { const a = r() * 6.283, d = Math.sqrt(r()) * R * 0.94, q = Math.max(0.35, R * (kind === 'spray' ? 0.03 + r() * 0.07 : 0.05 + r() * 0.11)); x.globalAlpha = 0.35 + 0.65 * r(); x.beginPath(); x.arc(m + Math.cos(a) * d, m + Math.sin(a) * d, q, 0, 7); x.fill(); } }
   else if (kind === 'square') { x.fillStyle = color; x.fillRect(m - R, m - R, size, size); }
@@ -74,20 +77,43 @@ function grainTile() { if (paper) return paper; const N = 256, r = dice(11), v =
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 export const clipTo = (x, sel) => { x.beginPath(); sel.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); x.clip(); };
 /** what a brush has when it does not say otherwise */
-export const BRUSH = { size: 8, hard: 1, opacity: 1, flow: 1, smooth: 0.3, tip: 'round', round: 1, angle: 0, follow: false, spacing: 0, grain: 0, grainSize: 1, scatter: 0, jitter: 0, taperIn: 0, taperOut: 0, pixel: false, perfect: false, dither: 0, pressSize: false, pressOpacity: false, pressFlow: false, least: 0.15, feel: 0, speed: false, pic: '', paper: '', turn: 0 };
+export const BRUSH = { size: 8, hard: 1, opacity: 1, flow: 1, smooth: 0.3, tip: 'round', round: 1, angle: 0, follow: false, spacing: 0, grain: 0, grainSize: 1, scatter: 0, jitter: 0, taperIn: 0, taperOut: 0, pixel: false, perfect: false, dither: 0, pressSize: false, pressOpacity: false, pressFlow: false, least: 0.15, feel: 0, speed: false, pic: '', paper: '', turn: 0, steady: 0, ends: 0 };
+/** two brushes with the same settings. A brush saved by an older version has fewer of them */
+export const sameBrush = (a, b) => Object.keys(BRUSH).every((k) => (a[k] ?? BRUSH[k]) === (b[k] ?? BRUSH[k]));
+/** one mark on a canvas */
+export function stampOn(X, c, x, y, W, a, turn, round) { X.globalAlpha = a; const H = W * c.height / c.width; if (round < 1 || turn) { X.save(); X.translate(x, y); X.rotate(turn); X.scale(1, Math.max(0.04, round)); X.drawImage(c, -W / 2, -H / 2, W, H); X.restore(); } else X.drawImage(c, x - W / 2, y - H / 2, W, H); }
+/** takes the paper's texture out of the paint in r */
+export function grainOn(x, b, r) { x.save(); x.beginPath(); x.rect(r.x, r.y, r.w, r.h); x.clip(); x.globalCompositeOperation = 'destination-out'; x.globalAlpha = b.grain; const q = Math.max(0.1, b.grainSize); x.scale(q, q); x.fillStyle = x.createPattern(sheet(b.paper), 'repeat'); x.fillRect(r.x / q, r.y / q, r.w / q, r.h / q); x.restore(); }
+export { tip };
+export function polyOn(X, Q, color, dx = 0, dy = 0) { X.globalAlpha = 1; X.fillStyle = color; X.beginPath(); Q.forEach(([x, y], i) => X[i ? 'lineTo' : 'moveTo'](x + dx, y + dy)); X.closePath(); X.fill(); }
 /**
  * One stroke on layer l. b = { ...BRUSH, color 'rgb(…)', mirror }: hard, opacity, flow, smooth, round, grain, scatter, jitter, dither, least go from 0 to 1; angle in degrees; spacing = part of the size (0 = by itself);
- * taperIn, taperOut = pixels; feel -1 (soft pen) … 1 (hard pen); speed = fast strokes get thinner, for a mouse; pic, paper = pictures (PICS) for the mark and the grain; turn = how much every mark turns by chance.
+ * taperIn, taperOut = pixels; ends = the size left at the tips of a taper (0…1); steady = the pen pulls the line on a string, longer with higher values; feel -1 (soft pen) … 1 (hard pen); speed = fast strokes get thinner, for a mouse; pic, paper = pictures (PICS) for the mark and the grain; turn = how much every mark turns by chance.
  * add(x, y, pressure) while drawing (show it with drawPainting's swap = this), end() keeps it.
  */
+/** the places of a mark in a tile: x and, near an edge, once more on the other side */
+const around = (x, r, w) => { x = ((x % w) + w) % w; const L = [x]; for (let k = 1; x - r + 0.01 < (1 - k) * w && k < 4; k++) L.push(x + k * w); for (let k = 1; x + r - 0.01 > w * k && k < 4; k++) L.push(x - k * w); return L; };
 export class Stroke {
-  constructor(l, b, { erase = false, sel = null, base = null, seed = 1 + Math.floor(Math.random() * 1e9) } = {}) {
-    const c = base || pixels(l); Object.assign(this, { l, b: { ...BRUSH, ...b }, erase, sel, id: l.id, base: c, w: c.width, h: c.height, box: null, at: null, rest: 0, far: 0, marks: [], cells: new Map(), px: [], seed, rnd: dice(seed), v: 0 }); this.c = makeCanvas(c.width, c.height); this.x = this.c.getContext('2d'); this.x.drawImage(c, 0, 0); this.s = makeCanvas(c.width, c.height); this.sx = this.s.getContext('2d');
+  constructor(l, b, { erase = false, sel = null, base = null, seed = 1 + Math.floor(Math.random() * 1e9), wrap = false } = {}) {
+    const c = base || pixels(l); Object.assign(this, { wrap, l, b: { ...BRUSH, ...b }, erase, sel, id: l.id, base: c, w: c.width, h: c.height, box: null, at: null, rest: 0, far: 0, marks: [], cells: new Map(), px: [], seed, rnd: dice(seed), v: 0 }); this.open(c);
   }
+  open(c) { this.c = makeCanvas(c.width, c.height); this.x = this.c.getContext('2d'); this.x.drawImage(c, 0, 0); this.s = makeCanvas(c.width, c.height); this.sx = this.s.getContext('2d'); }
   add(x, y, p = 1) {
     const b = this.b; if (b.feel) p = Math.pow(Math.max(0, p), Math.pow(3, b.feel)); if (b.speed && this.at) { const v = Math.min(1, Math.hypot(x - this.goalAt[0], y - this.goalAt[1]) / Math.max(12, b.size * 2.5)); this.v += (v - this.v) * 0.25; p *= 1 - 0.75 * this.v; } this.goalAt = [x, y];
-    let q = [x, y, p]; if (this.at) { const k = 1 - Math.min(0.95, b.smooth || 0); q = this.at.map((v, i) => v + (q[i] - v) * k); } else { this.at = q; this.stamp(...q, b.angle * Math.PI / 180); this.show(); return; } this.goal = [x, y, p]; this.line(q); this.show();
+    if (b.steady && this.at) { this.goal = [x, y, p]; const r = this.rope || this.at, dx = x - r[0], dy = y - r[1], d = Math.hypot(dx, dy), L = 150 * b.steady * b.steady; if (d <= L) return; const k = (d - L) / d; this.rope = [x = r[0] + dx * k, y = r[1] + dy * k]; }
+    let q = [x, y, p]; if (this.at) { const k = 1 - Math.min(0.95, b.smooth || 0); q = this.at.map((v, i) => v + (q[i] - v) * k); } else { this.at = q; this.stamp(...q, b.angle * Math.PI / 180); this.show(); return; } if (!b.steady) this.goal = [x, y, p]; this.line(q); this.show();
   }
+  /** as new, with nothing painted: a shape that follows the pointer is painted again and again */
+  restart() { this.empty(); if (this.box) this.dirty = { ...this.box }; this.lift(); Object.assign(this, { box: null, far: 0, marks: [], px: [], rnd: dice(this.seed), v: 0 }); this.cells.clear(); }
+  /** the next point starts a new line of the same stroke */
+  lift() { this.at = this.goal = this.rope = null; this.rest = 0; }
+  /** fills the area inside the points */
+  area(P) {
+    const b = this.b; for (const Q of b.mirror ? [P, P.map(([x, y]) => [this.w - x, y])] : [P]) { const X = Q.map((q) => q[0]), Y = Q.map((q) => q[1]), x0 = Math.floor(Math.min(...X)), y0 = Math.floor(Math.min(...Y)), x1 = Math.ceil(Math.max(...X)), y1 = Math.ceil(Math.max(...Y));
+      if (!b.pixel) this.poly(Q, x0, y0, x1, y1); else for (let y = this.wrap ? y0 : Math.max(0, y0); y < (this.wrap ? y1 : Math.min(this.h, y1)); y++) { const c = []; Q.forEach(([ax, ay], i) => { const [bx, by] = Q[(i + 1) % Q.length]; if (ay <= y + 0.5 !== by <= y + 0.5) c.push(ax + (y + 0.5 - ay) / (by - ay) * (bx - ax)); }); c.sort((u, v) => u - v); for (let i = 0; i + 1 < c.length; i += 2) { const u = Math.ceil(c[i] - 0.5), v = Math.ceil(c[i + 1] - 0.5); if (v <= u) continue; if (!b.dither) this.fill(u, y, v - u, 1); else for (let x = u; x < v; x++) if (BAYER[(y & 3) * 4 + (x & 3)] / 16 >= b.dither) this.fill(x, y, 1, 1); } }
+      this.grow(x0, y0, x1 - x0, y1 - y0); }
+  }
+  poly(Q, x0, y0, x1, y1) { const go = (dx, dy) => polyOn(this.sx, Q, this.b.color, dx, dy); if (!this.wrap) return go(0, 0); const w = (x1 - x0) / 2, h = (y1 - y0) / 2, cx = x0 + w, cy = y0 + h; for (const u of around(cx, w, this.w)) for (const v of around(cy, h, this.h)) go(u - cx, v - cy); }
   line(q) {
     const b = this.b, a = this.at, d = Math.hypot(q[0] - a[0], q[1] - a[1]), dir = d > 0.01 ? Math.atan2(q[1] - a[1], q[0] - a[0]) : this.dir || 0, step = this.step = b.pixel ? 0.5 : Math.max(0.5, b.size * (b.spacing || (b.scatter ? 0.25 : b.hard >= 1 && b.tip === 'round' && !b.pic ? 0.06 : 0.1)) * Math.min(1, b.round * 1.5)); this.dir = dir; let t = step - this.rest;
     for (; t <= d; t += step) { const k = t / d; this.stamp(a[0] + (q[0] - a[0]) * k, a[1] + (q[1] - a[1]) * k, a[2] + (q[2] - a[2]) * k, (b.follow ? dir : 0) + b.angle * Math.PI / 180, step); } this.rest = d - (t - step); this.at = q;
@@ -97,27 +123,32 @@ export class Stroke {
   }
   /** one mark; k = how much of it the taper leaves */
   draw(m, k) {
-    const b = this.b, { p, r } = m; if (b.taperIn) k *= Math.min(1, (m.d + 0.5) / b.taperIn); let size = b.size * (b.pressSize ? b.least + (1 - b.least) * p : 1) * k * (r ? 1 - b.jitter * r[2] : 1); if (size < 0.25) return; size = Math.max(0.6, size); let { x, y } = m; if (r && b.scatter) { const a = r[0] * 6.283, d = Math.sqrt(r[1]) * b.scatter * b.size; x += Math.cos(a) * d; y += Math.sin(a) * d; }
+    const b = this.b, { p, r } = m; if (b.taperIn) k *= Math.min(1, (m.d + 0.5) / b.taperIn); if (b.ends) k = b.ends + (1 - b.ends) * k; let size = b.size * (b.pressSize ? b.least + (1 - b.least) * p : 1) * k * (r ? 1 - b.jitter * r[2] : 1); if (size < 0.25) return; size = Math.max(0.6, size); let { x, y } = m; if (r && b.scatter) { const a = r[0] * 6.283, d = Math.sqrt(r[1]) * b.scatter * b.size; x += Math.cos(a) * d; y += Math.sin(a) * d; }
     let a = b.flow * (b.pressFlow ? p : 1); if (b.pressOpacity) a *= p >= 0.99 ? 1 : 1 - Math.pow(1 - p, Math.max(0.02, (this.step || size * 0.1) / size) * 1.6);   // marks lie on each other: together they reach the pressure's opacity
-    const c = tip(size, b.hard, b.color, b.tip, b.pic), X = this.sx, R = (b.round < 1 || b.tip === 'square' || b.pic ? 1.45 : 1) * c.width / 2 + 1; X.globalAlpha = a; for (const side of b.mirror ? [1, -1] : [1]) { const mx = side > 0 ? x : this.w - x; if (b.round < 1 || m.turn) { X.save(); X.translate(mx, y); X.rotate(m.turn * side); X.scale(1, Math.max(0.04, b.round)); X.drawImage(c, -c.width / 2, -c.height / 2); X.restore(); } else X.drawImage(c, mx - c.width / 2, y - c.height / 2); this.grow(mx - R, y - R, 2 * R, 2 * R); }
+    const even = b.pressSize || b.taperIn || b.taperOut || b.jitter || b.speed ? stepOf(size) : size, c = tip(even, b.hard, b.color, b.tip, b.pic), W = c.width * size / even, R = (b.round < 1 || b.tip === 'square' || b.pic ? 1.45 : 1) * W / 2 + 1; for (const side of b.mirror ? [1, -1] : [1]) { const mx = side > 0 ? x : this.w - x; this.put(c, mx, y, W, a, m.turn * side, R); this.grow(mx - R, y - R, 2 * R, 2 * R); }
   }
+  /** where the paint goes: the tablet has its own (tablet/live.js). W = how wide the mark's picture c is drawn, R = how far it reaches */
+  put(c, x, y, W, a, turn, R = W) { if (!this.wrap) return stampOn(this.sx, c, x, y, W, a, turn, this.b.round); /* the tile of a pattern: what leaves on one side comes back on the other */ for (const u of around(x, R, this.w)) for (const v of around(y, R, this.h)) stampOn(this.sx, c, u, v, W, a, turn, this.b.round); }
+  fill(x, y, w, h) { this.sx.globalAlpha = 1; this.sx.fillStyle = this.b.color; if (!this.wrap) return this.sx.fillRect(x, y, w, h); for (const u of around(x + w / 2, w / 2, this.w)) for (const v of around(y + h / 2, h / 2, this.h)) this.sx.fillRect(u - w / 2, v - h / 2, w, h); }
+  hole(x, y) { if (this.wrap) { x = ((x % this.w) + this.w) % this.w; y = ((y % this.h) + this.h) % this.h; } this.sx.clearRect(x, y, 1, 1); }
+  empty() { this.sx.clearRect(0, 0, this.w, this.h); }
   // ---- pixel art: whole pixels, no soft edges
   pixel(x, y, p) {
     const b = this.b, s = Math.max(1, Math.round(b.size * (b.pressSize ? b.least + (1 - b.least) * p : 1))), px = Math.floor(x - (s - 1) / 2 + (s % 2 ? 0 : 0.5)), py = Math.floor(y - (s - 1) / 2 + (s % 2 ? 0 : 0.5)), L = this.px, q = L.at(-1); if (q && q[0] === px && q[1] === py && q[2] === s) return;
     this.dot(px, py, s, 1); L.push([px, py, s]); if (b.perfect && s === 1 && L.length > 2) { const [u, v, w] = L.slice(-3); if ((u[0] === v[0] || u[1] === v[1]) && (w[0] === v[0] || w[1] === v[1]) && u[0] !== w[0] && u[1] !== w[1]) { this.dot(v[0], v[1], 1, -1); L.splice(-2, 1); } }   // no doubled corners in a one-pixel line
     }
   dot(px, py, s, add) {
-    const X = this.sx, r = s / 2, D = this.b.dither, on = (x, y) => !D || BAYER[(y & 3) * 4 + (x & 3)] / 16 >= D; X.globalAlpha = 1; X.fillStyle = this.b.color;
-    for (const x0 of this.b.mirror ? [px, this.w - px - s] : [px]) { if (s === 1) { const k = x0 + ',' + py, n = (this.cells.get(k) || 0) + add; this.cells.set(k, n); if (n <= 0) X.clearRect(x0, py, 1, 1); else if (on(x0, py)) X.fillRect(x0, py, 1, 1); } else for (let j = 0; j < s; j++) { const dy = j + 0.5 - r, half = s < 4 || this.b.tip === 'square' ? r : Math.sqrt(Math.max(0, r * r - dy * dy)), a = Math.round(r - half), w = s - 2 * a; if (w <= 0) continue; if (!D) X.fillRect(x0 + a, py + j, w, 1); else for (let i = 0; i < w; i++) if (on(x0 + a + i, py + j)) X.fillRect(x0 + a + i, py + j, 1, 1); } this.grow(x0, py, s, s); }
+    const r = s / 2, D = this.b.dither, on = (x, y) => !D || BAYER[(y & 3) * 4 + (x & 3)] / 16 >= D; 
+    for (const x0 of this.b.mirror ? [px, this.w - px - s] : [px]) { if (s === 1) { const k = x0 + ',' + py, n = (this.cells.get(k) || 0) + add; this.cells.set(k, n); if (n <= 0) this.hole(x0, py); else if (on(x0, py)) this.fill(x0, py, 1, 1); } else for (let j = 0; j < s; j++) { const dy = j + 0.5 - r, half = s < 4 || this.b.tip === 'square' ? r : Math.sqrt(Math.max(0, r * r - dy * dy)), a = Math.round(r - half), w = s - 2 * a; if (w <= 0) continue; if (!D) this.fill(x0 + a, py + j, w, 1); else for (let i = 0; i < w; i++) if (on(x0 + a + i, py + j)) this.fill(x0 + a + i, py + j, 1, 1); } this.grow(x0, py, s, s); }
   }
-  grow(x, y, w, h) { const f = (o) => (o ? { x: Math.min(o.x, x), y: Math.min(o.y, y), r: Math.max(o.r, x + w), b: Math.max(o.b, y + h) } : { x, y, r: x + w, b: y + h }); this.box = f(this.box); this.dirty = f(this.dirty); }
+  grow(x, y, w, h) { if (this.wrap && (x < 0 || y < 0 || x + w > this.w || y + h > this.h)) { x = y = 0; w = this.w; h = this.h; } const f = (o) => (o ? { x: Math.min(o.x, x), y: Math.min(o.y, y), r: Math.max(o.r, x + w), b: Math.max(o.b, y + h) } : { x, y, r: x + w, b: y + h }); this.box = f(this.box); this.dirty = f(this.dirty); }
   show() {
     const d = this.dirty; if (!d) return; this.dirty = null; const r = clip({ x: d.x, y: d.y, w: d.r - d.x, h: d.b - d.y }, this.c); if (r.w <= 0 || r.h <= 0) return; let s = this.s; const b = this.b;
-    if (b.grain && !b.pixel) { this.g ||= makeCanvas(this.w, this.h); const x = this.g.getContext('2d'); s = this.g; x.clearRect(r.x, r.y, r.w, r.h); x.drawImage(this.s, r.x, r.y, r.w, r.h, r.x, r.y, r.w, r.h); x.save(); x.beginPath(); x.rect(r.x, r.y, r.w, r.h); x.clip(); x.globalCompositeOperation = 'destination-out'; x.globalAlpha = b.grain; const q = Math.max(0.1, b.grainSize); x.scale(q, q); x.fillStyle = x.createPattern(sheet(b.paper), 'repeat'); x.fillRect(r.x / q, r.y / q, r.w / q, r.h / q); x.restore(); }
+    if (b.grain && !b.pixel) { this.g ||= makeCanvas(this.w, this.h); const x = this.g.getContext('2d'); s = this.g; x.clearRect(r.x, r.y, r.w, r.h); x.drawImage(this.s, r.x, r.y, r.w, r.h, r.x, r.y, r.w, r.h); grainOn(x, b, r); }
     mix(this.x, this.base, s, r, b.opacity, this.erase, this.l.lockAlpha, this.sel);
   }
   /** the end of the line is known only now: with a taper it is drawn again */
-  finish() { const b = this.b; if (this.goal && (b.smooth || 0) > 0) this.line(this.goal); if (b.taperOut && this.far > 1) { const D = this.far, k = Math.min(1, D / (b.taperIn + b.taperOut)), out = b.taperOut * k, tin = b.taperIn; if (k < 1) b.taperIn = tin * k; this.sx.clearRect(0, 0, this.w, this.h); this.dirty = { ...this.box }; for (const m of this.marks) this.draw(m, Math.min(1, (D - m.d) / out)); b.taperIn = tin; } this.show(); }
+  finish() { const b = this.b; if (this.goal && ((b.smooth || 0) > 0 || b.steady)) this.line(this.goal); if (b.taperOut && this.far > 1) { const D = this.far, k = Math.min(1, D / (b.taperIn + b.taperOut)), out = b.taperOut * k, tin = b.taperIn; if (k < 1) b.taperIn = tin * k; this.empty(); this.dirty = { ...this.box }; for (const m of this.marks) this.draw(m, Math.min(1, (D - m.d) / out)); b.taperIn = tin; } this.show(); }
   end() { this.finish(); const o = this.box; return !!o && commit(this.l, this.c, { x: o.x, y: o.y, w: o.r - o.x, h: o.b - o.y }); }
 }
 /** The smudge: every mark takes the paint from where it was a moment ago and lays it down here. b as for a stroke; opacity = how far it pulls */
@@ -143,7 +174,7 @@ export const PRESETS = {
 };
 /** a sample stroke of brush b on canvas c */
 export function sample(c, b, color) {
-  const w = c.width, h = c.height, k = b.pixel ? Math.max(1, Math.round(h / 22)) : 1, W = Math.floor(w / k), H = Math.floor(h / k), s = Math.min(1, H * (b.scatter > 1 ? 0.18 : 0.5) / b.size), o = new Stroke({ lockAlpha: false }, { ...b, color, opacity: Math.max(0.5, b.opacity), size: Math.max(1, b.pixel ? Math.min(b.size, H / 2) : b.size * s), taperIn: b.taperIn * s * 0.7, taperOut: b.taperOut * s * 0.7, smooth: 0, speed: false, grainSize: Math.max(0.4, b.grainSize * Math.sqrt(s)) }, { base: makeCanvas(W, H) }); o.rnd = dice(5);
+  const w = c.width, h = c.height, k = b.pixel ? Math.max(1, Math.round(h / 22)) : 1, W = Math.floor(w / k), H = Math.floor(h / k), s = Math.min(1, H * (b.scatter > 1 ? 0.18 : 0.5) / b.size), o = new Stroke({ lockAlpha: false }, { ...b, color, opacity: Math.max(0.5, b.opacity), size: Math.max(1, b.pixel ? Math.min(b.size, H / 2) : b.size * s), taperIn: b.taperIn * s * 0.7, taperOut: b.taperOut * s * 0.7, smooth: 0, steady: 0, speed: false, grainSize: Math.max(0.4, b.grainSize * Math.sqrt(s)) }, { base: makeCanvas(W, H) }); o.rnd = dice(5);
   for (let i = 0; i <= 40; i++) { const t = i / 40; o.add(W * (0.1 + 0.8 * t), H * (0.5 - 0.22 * Math.sin(t * 6.283)), 0.25 + 0.75 * Math.sin(Math.PI * Math.min(1, t * 1.1))); } o.finish(); const x = c.getContext('2d'); x.clearRect(0, 0, w, h); x.imageSmoothingEnabled = false; x.drawImage(o.c, 0, 0, W * k, H * k); return c;
 }
 /** work = base + paint, inside r (respecting the selection and Lock transparency) */

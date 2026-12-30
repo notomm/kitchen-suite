@@ -4,6 +4,7 @@
 // Same helpers and behaviour as Whisk and Pan (Kitchen suite guide, section 5).
 import { ic } from './icons.js';
 import { T } from './text.js';
+import { MODES } from './core/blend.js';
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -134,6 +135,12 @@ export function wireTips() {
 
 // ---- right-click: never the browser's menu. Text fields get Cut/Copy/Paste/Select all; other areas register their own.
 const ctxHandlers = [];
+/** the choices of a blending menu, in Photoshop's order */
+export const blendOptions = (now) => MODES.map((m) => (m ? `<option value="${m}" ${m === (now || 'normal') ? 'selected' : ''}>${esc(T('blend.' + m))}</option>` : '<hr>')).join('');
+/** a second click on the same row. The first one draws the list again, so the browser never sees a double click there */
+let lastRow = null, lastAt = 0; export const twice = (key) => { const now = performance.now(), hit = key === lastRow && now - lastAt < 450; lastRow = hit ? null : key; lastAt = now; return hit; };
+/** the name of a row becomes a box to type in: Enter or a click elsewhere keeps it, Esc does not */
+export function editName(row, value, keep) { const sp = row?.querySelector('.nm'); if (!sp || sp.querySelector('input')) return false; const was = row.draggable, i = document.createElement('input'); i.className = 'nmi'; i.value = value; i.spellcheck = false; row.draggable = false; sp.replaceChildren(i); let done = false; const end = (ok) => { if (done) return; done = true; const v = i.value.trim(); row.draggable = was; sp.textContent = ok && v ? v : value; if (ok && v && v !== value) keep(v); }; for (const n of ['onclick', 'ondblclick', 'onpointerdown', 'onmousedown']) i[n] = (e) => e.stopPropagation(); i.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); end(true); } else if (e.key === 'Escape') { e.preventDefault(); end(false); } }; i.onblur = () => end(true); i.focus(); i.select(); return true; }
 export const onContext = (selector, fn) => ctxHandlers.push([selector, fn]);
 export function wireContextMenus() {
   document.addEventListener('contextmenu', (e) => {

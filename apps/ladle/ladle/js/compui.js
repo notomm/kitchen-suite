@@ -9,6 +9,7 @@ import { compOf, comps, holds, makeComponent, detach, touched, resizeCopies } fr
 import { allButtons } from './core/act.js';
 import { outline, setShape, leaves, pathfind, toParent, space } from './core/outline.js';
 import * as A from './actui.js';
+import { divide } from './builderui.js';
 import * as C from './canvas.js';
 import { T } from './text.js';
 on('change open', () => { touched(); resizeCopies(); }); on('value', () => { if (piece()?.comp) touched(); });
@@ -42,7 +43,7 @@ const shapes = () => leaves(topSelected().filter((n) => !n.locked));
 export const canCombine = () => shapes().length > 1;
 export const combineItems = () => OPS.map(([k, i]) => [T('comb.' + k), () => combineSel(k), '', !canCombine(), false, i]);
 /** the Pathfinder. One result keeps its layer and animations; Divide makes a group with the pieces */
-export function combineSel(op) {
+export function combineSel(op) { if (op === 'divide') return divide();
   const L = shapes(); if (L.length < 2) return toast(T('comb.need_two'), 'warn'); A.endState(); const key = (i) => { const s = L[i].style; return s.grad ? 'g' + i : JSON.stringify(s.fill); }, R = pathfind(L.map((n) => { const p = outline(n, space(n)); for (const o of parts(p)) o.closed = true; return p; }), op, key); if (!R.length) return toast(T('comb.empty'), 'warn'); checkpoint();
   const tops = topSelected(); for (const n of L) for (const k of [...n.children]) reparent(k, find(n.id).parent, find(n.id).index + 1); const keep = new Set(), made = [];
   if (op === 'divide') { for (const n of L) { const mine = R.filter((r) => L[r.from] === n), at = find(n.id), m = local(n); const nm = n.name; n.name = ''; mine.forEach((r, i) => { const c = structuredClone(n); c.id = newNode('path').id; c.children = []; delete c.ui; c.name = uniqueName(nm, nodeNames()); at.list.splice(at.list.indexOf(n) + 1 + i, 0, c); setShape(c, toParent(n, r.path), m); made.push(c); }); } removeNodes(L); }

@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('ladle', {
   desktopShortcut: call('desktopShortcut'), registerFiles: call('registerFiles'), firstRunDone: call('firstRunDone'),
   mcpInfo: call('mcpInfo'), mcpTools: call('mcpTools'), mcpSet: call('mcpSet'), mcpNewToken: call('mcpNewToken'), mcpReply: call('mcpReply'), onMcpCall: on('mcp-call'), onMcpState: on('mcp-state'), exists: call('exists'), times: call('times'), gsFetch: call('gsFetch'),
   tabletStart: call('tabletStart'), tabletStop: call('tabletStop'), tabletSend: call('tabletSend'), onTabletMsg: on('tablet-msg'), onTabletState: on('tablet-state'),
+  cutoutStatus: call('cutoutStatus'), cutoutInstall: call('cutoutInstall'), cutoutCancel: call('cutoutCancel'), cutoutFile: call('cutoutFile'), cutoutRemove: call('cutoutRemove'), onCutout: on('cutout-progress'),
   closeNow: call('closeNow'), onCloseRequest: on('close-request'), onOpenPaths: on('open-paths'),
   pathForFile: (f) => { try { return webUtils.getPathForFile(f); } catch (e) { return ''; } },
 });
