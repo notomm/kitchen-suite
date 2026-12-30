@@ -40,13 +40,13 @@
 
 ### <sub><img src="../../docs/images/readme/icons/whisk.png" width="44" height="42" alt=""></sub> Whisk
 Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. 레벨 키트 전체를 모델링하고, 칠하고, 셰이딩하고, 내보냅니다.<br>
-<sub><code>.wsk</code> · <a href="../../apps/whisk/docs/Whisk%20Manual.pdf">설명서</a></sub>
+<sub><code>.wsk</code> · <a href="../VIDEOS.md#whisk">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Whisk">설명서</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/pan.png" width="44" height="42" alt=""></sub> Pan
 게임 **사운드**: 효과음, 목소리, 크리처 울음소리, MIDI 음악, 녹음, 완전한 믹서. 오프라인에서 작동합니다.<br>
-<sub><code>.pan</code> · <a href="../../apps/pan/docs/Pan%20Manual.pdf">설명서</a></sub>
+<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">설명서</a></sub>
 </td>
 </tr>
 <tr>
@@ -58,13 +58,13 @@ Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. �
 
 ### <sub><img src="../../docs/images/readme/icons/spatula.png" width="44" height="42" alt=""></sub> Spatula
 2D와 3D **리깅과 애니메이션**, 자동 리그, 리타깃, 스프라이트 시트, 동영상 모션 캡처.<br>
-<sub><code>.spat</code> · <a href="../../apps/spatula/docs/Spatula%20Manual.pdf">설명서</a></sub>
+<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">설명서</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/diffuser.png" width="44" height="42" alt=""></sub> Diffuser
 실시간 **VFX**: 파티클, 액체, 가스, 셰이더, 패스 트레이싱, Godot와 Unreal용 렌더.<br>
-<sub><code>.dfsr</code> · <a href="../../apps/diffuser/docs/Diffuser%20Manual.pdf">설명서</a></sub>
+<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">설명서</a></sub>
 </td>
 </tr>
 <tr>
@@ -76,13 +76,13 @@ Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. �
 
 ### <sub><img src="../../docs/images/readme/icons/colander.png" width="44" height="42" alt=""></sub> Colander
 컴파일된 게임과 앱 빌드를 AI 없이 **몽키 테스트**: 무작위 입력, 충돌과 멈춤 보고서, 동영상.<br>
-<sub><a href="../../apps/colander/docs/Colander%20Manual.pdf">설명서</a></sub>
+<sub><a href="../VIDEOS.md#colander">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Colander">설명서</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
 게임에서 그대로 작동하는 **인터페이스, HUD, 모션 디자인**: 그리고, 움직이고, 셰이더와 작동하는 버튼을 더해 Godot, Unreal, 동영상으로 내보냅니다.<br>
-<sub><code>.ladl</code> · <a href="../../apps/ladle/docs/Ladle%20Manual.pdf">설명서</a></sub>
+<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">설명서</a></sub>
 </td>
 </tr>
 <tr>
@@ -97,7 +97,7 @@ Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. �
 
 ### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
 허브: 모든 프로그램을 **설치, 업데이트, 실행**하고, 릴리스 채널을 바꾸고, 플러그인을 관리하고, 하나의 테마로 통일합니다.<br>
-<sub>선택 사항 · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">설명서</a></sub>
+<sub>선택 사항 · <a href="../VIDEOS.md#kitchen-suite-manager">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Kitchen-Suite-Manager">설명서</a></sub>
 </td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
 </tr>
@@ -106,7 +106,7 @@ Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. �
 
 ### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
 텍스트나 노드로 작성하는 게임용 **스크립트 언어**입니다. 한쪽을 바꾸면 다른 쪽도 따라 바뀝니다. 스크립트 하나로 VS Code, Godot, Unreal에서 GDScript, C#, Unreal C++를 만듭니다. 별도의 저장소가 있습니다.<br>
-<sub>미리 보기 · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+<sub>미리 보기 · <code>.recp</code> · <a href="../VIDEOS.md#recipe">▶ 동영상</a> · <a href="https://github.com/notomm/recipe/wiki">설명서</a> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
 </td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/recipe.webp" alt="Recipe"></td>
 </tr>

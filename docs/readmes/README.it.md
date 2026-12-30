@@ -40,13 +40,13 @@ Kit 3D, suono, animazione, effetti, interfacce e test: sei programmi mirati che 
 
 ### <sub><img src="../../docs/images/readme/icons/whisk.png" width="44" height="42" alt=""></sub> Whisk
 **Kit modulari** 3D low-poly in pixel art per Godot, Unreal e Blender. Modella, dipingi, applica shader ed esporta un intero kit di livelli.<br>
-<sub><code>.wsk</code> · <a href="../../apps/whisk/docs/Whisk%20Manual.pdf">manuale</a></sub>
+<sub><code>.wsk</code> · <a href="../VIDEOS.md#whisk">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Whisk">manuale</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/pan.png" width="44" height="42" alt=""></sub> Pan
 **Suono** per giochi: effetti, voci, versi di creature, musica MIDI, registrazione e un mixer completo. Funziona offline.<br>
-<sub><code>.pan</code> · <a href="../../apps/pan/docs/Pan%20Manual.pdf">manuale</a></sub>
+<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">manuale</a></sub>
 </td>
 </tr>
 <tr>
@@ -58,13 +58,13 @@ Kit 3D, suono, animazione, effetti, interfacce e test: sei programmi mirati che 
 
 ### <sub><img src="../../docs/images/readme/icons/spatula.png" width="44" height="42" alt=""></sub> Spatula
 **Rigging e animazione** 2D e 3D, rig automatico, retargeting, spritesheet e motion capture da video.<br>
-<sub><code>.spat</code> · <a href="../../apps/spatula/docs/Spatula%20Manual.pdf">manuale</a></sub>
+<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">manuale</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/diffuser.png" width="44" height="42" alt=""></sub> Diffuser
 **VFX** in tempo reale: particelle, liquidi, gas, shader, path tracing e render per Godot e Unreal.<br>
-<sub><code>.dfsr</code> · <a href="../../apps/diffuser/docs/Diffuser%20Manual.pdf">manuale</a></sub>
+<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">manuale</a></sub>
 </td>
 </tr>
 <tr>
@@ -76,13 +76,13 @@ Kit 3D, suono, animazione, effetti, interfacce e test: sei programmi mirati che 
 
 ### <sub><img src="../../docs/images/readme/icons/colander.png" width="44" height="42" alt=""></sub> Colander
 **Monkey testing** senza IA di build compilate di giochi e app: input casuali, rapporti su crash e blocchi, video.<br>
-<sub><a href="../../apps/colander/docs/Colander%20Manual.pdf">manuale</a></sub>
+<sub><a href="../VIDEOS.md#colander">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Colander">manuale</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
 **Interfacce, HUD e motion design** che funzionano nel gioco: disegna, anima, aggiungi shader e pulsanti funzionanti, esporta in Godot, Unreal e video.<br>
-<sub><code>.ladl</code> · <a href="../../apps/ladle/docs/Ladle%20Manual.pdf">manuale</a></sub>
+<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">manuale</a></sub>
 </td>
 </tr>
 <tr>
@@ -97,7 +97,7 @@ Kit 3D, suono, animazione, effetti, interfacce e test: sei programmi mirati che 
 
 ### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
 Il centro di controllo: **installa, aggiorna e avvia** ogni programma, cambia canale di rilascio, gestisci i plug-in, un tema per tutti.<br>
-<sub>facoltativo · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">manuale</a></sub>
+<sub>facoltativo · <a href="../VIDEOS.md#kitchen-suite-manager">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Kitchen-Suite-Manager">manuale</a></sub>
 </td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
 </tr>
@@ -106,7 +106,7 @@ Il centro di controllo: **installa, aggiorna e avvia** ogni programma, cambia ca
 
 ### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
 Un **linguaggio di scripting** per giochi, scritto come testo o come nodi: cambi uno e l'altro lo segue. Lo stesso script diventa GDScript, C# o C++ per Unreal, da VS Code, Godot o Unreal. Ha un repository tutto suo.<br>
-<sub>anteprima · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+<sub>anteprima · <code>.recp</code> · <a href="../VIDEOS.md#recipe">▶ video</a> · <a href="https://github.com/notomm/recipe/wiki">manuale</a> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
 </td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/recipe.webp" alt="Recipe"></td>
 </tr>

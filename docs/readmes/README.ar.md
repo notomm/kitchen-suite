@@ -41,13 +41,13 @@
 
 ### <sub><img src="../../docs/images/readme/icons/whisk.png" width="44" height="42" alt=""></sub> Whisk
 **أطقم وحدات** ثلاثية الأبعاد قليلة المضلعات بأسلوب فن البكسل لـ Godot وUnreal وBlender. نمذج وارسم وظلّل وصدّر طقم مستويات كاملًا.<br>
-<sub><code>.wsk</code> · <a href="../../apps/whisk/docs/Whisk%20Manual.pdf">الدليل</a></sub>
+<sub><code>.wsk</code> · <a href="../VIDEOS.md#whisk">▶ فيديو</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Whisk">الدليل</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/pan.png" width="44" height="42" alt=""></sub> Pan
 **صوت** للألعاب: مؤثرات، وأصوات بشرية، وصيحات مخلوقات، وموسيقى MIDI، وتسجيل، ومازج كامل. يعمل دون اتصال.<br>
-<sub><code>.pan</code> · <a href="../../apps/pan/docs/Pan%20Manual.pdf">الدليل</a></sub>
+<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ فيديو</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">الدليل</a></sub>
 </td>
 </tr>
 <tr>
@@ -59,13 +59,13 @@
 
 ### <sub><img src="../../docs/images/readme/icons/spatula.png" width="44" height="42" alt=""></sub> Spatula
 **هيكلة وتحريك** ثنائي وثلاثي الأبعاد، وهيكلة تلقائية، وإعادة توجيه، وأوراق رسوم متحركة، والتقاط الحركة من الفيديو.<br>
-<sub><code>.spat</code> · <a href="../../apps/spatula/docs/Spatula%20Manual.pdf">الدليل</a></sub>
+<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ فيديو</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">الدليل</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/diffuser.png" width="44" height="42" alt=""></sub> Diffuser
 **مؤثرات بصرية** فورية: جسيمات، وسوائل، وغاز، ومظلّلات، وتتبّع مسارات، وتصيير لـ Godot وUnreal.<br>
-<sub><code>.dfsr</code> · <a href="../../apps/diffuser/docs/Diffuser%20Manual.pdf">الدليل</a></sub>
+<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ فيديو</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">الدليل</a></sub>
 </td>
 </tr>
 <tr>
@@ -77,13 +77,13 @@
 
 ### <sub><img src="../../docs/images/readme/icons/colander.png" width="44" height="42" alt=""></sub> Colander
 **اختبار عشوائي** بلا ذكاء اصطناعي للنسخ المترجمة من الألعاب والتطبيقات: مدخلات عشوائية، وتقارير التعطّل والتجمّد، وفيديو.<br>
-<sub><a href="../../apps/colander/docs/Colander%20Manual.pdf">الدليل</a></sub>
+<sub><a href="../VIDEOS.md#colander">▶ فيديو</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Colander">الدليل</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
 **واجهات وHUD وتصميم متحرك** تعمل داخل اللعبة: ارسم وحرّك وأضف المظلّلات (shaders) وأزرارًا تعمل، ثم صدّر إلى Godot وUnreal والفيديو.<br>
-<sub><code>.ladl</code> · <a href="../../apps/ladle/docs/Ladle%20Manual.pdf">الدليل</a></sub>
+<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ فيديو</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">الدليل</a></sub>
 </td>
 </tr>
 <tr>
@@ -98,7 +98,7 @@
 
 ### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
 المركز: **ثبّت وحدّث وشغّل** كل برنامج، وبدّل قنوات الإصدار، وأدِر المكوّنات الإضافية، وسمة واحدة للجميع.<br>
-<sub>اختياري · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">الدليل</a></sub>
+<sub>اختياري · <a href="../VIDEOS.md#kitchen-suite-manager">▶ فيديو</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Kitchen-Suite-Manager">الدليل</a></sub>
 </td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
 </tr>
@@ -107,7 +107,7 @@
 
 ### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
 **لغة برمجة نصية** للألعاب تُكتب كنص أو كعُقد: غيّر أحدهما فيتبعه الآخر. يُنتج النص الواحد GDScript أو C#‎ أو C++‎ لمحرك Unreal، من داخل VS Code أو Godot أو Unreal. لها مستودع خاص بها.<br>
-<sub>معاينة مبكرة · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+<sub>معاينة مبكرة · <code>.recp</code> · <a href="../VIDEOS.md#recipe">▶ فيديو</a> · <a href="https://github.com/notomm/recipe/wiki">الدليل</a> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
 </td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/recipe.webp" alt="Recipe"></td>
 </tr>
