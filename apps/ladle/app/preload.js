@@ -1,0 +1,34 @@
+// SPDX-FileCopyrightText: 2026 Tommaso Monaco and the Kitchen Suite contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The bridge between Ladle's window and the desktop app (window.ladle). Only these calls exist.
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
+const call = (ch) => (...a) => ipcRenderer.invoke(ch, ...a);
+const on = (ch) => (cb) => ipcRenderer.on(ch, (e, ...a) => cb(...a));
+contextBridge.exposeInMainWorld('ladle', {
+  dialog: call('dialog'), readFile: call('readFile'), godotRoot: call('godotRoot'), unrealRoot: call('unrealRoot'), writeFile: call('writeFile'), saveText: call('saveText'),
+  setTitle: call('setTitle'), showItem: call('showItem'), openPath: call('openPath'), openExternal: call('openExternal'), openDataDir: call('openDataDir'), openManual: call('openManual'),
+  info: call('info'), startupFiles: call('startupFiles'), getSettings: call('getSettings'), setSettings: call('setSettings'),
+  recoveryWrite: call('recoveryWrite'), recoveryInfo: call('recoveryInfo'), recoveryRead: call('recoveryRead'), recoveryClear: call('recoveryClear'),
+  desktopShortcut: call('desktopShortcut'), registerFiles: call('registerFiles'), firstRunDone: call('firstRunDone'),
+  mcpInfo: call('mcpInfo'), mcpTools: call('mcpTools'), mcpSet: call('mcpSet'), mcpNewToken: call('mcpNewToken'), mcpReply: call('mcpReply'), onMcpCall: on('mcp-call'), onMcpState: on('mcp-state'), exists: call('exists'), times: call('times'), gsFetch: call('gsFetch'),
+  tabletStart: call('tabletStart'), tabletStop: call('tabletStop'), tabletSend: call('tabletSend'), onTabletMsg: on('tablet-msg'), onTabletState: on('tablet-state'),
+  closeNow: call('closeNow'), onCloseRequest: on('close-request'), onOpenPaths: on('open-paths'),
+  pathForFile: (f) => { try { return webUtils.getPathForFile(f); } catch (e) { return ''; } },
+});
+
+// window.kitchen: the suite-wide calls from packages/suite-core, the same in every program.
+// --- kitchen bridge: begin ---
+{ const { contextBridge: cb, ipcRenderer: ir } = require('electron'); const k = (ch) => (...a) => ir.invoke(ch, ...a);
+  cb.exposeInMainWorld('kitchen', { info: k('kitchen:info'), desktopShortcut: k('kitchen:desktopShortcut'), associateFiles: k('kitchen:associateFiles'),
+    findBlender: k('kitchen:findBlender'), packProject: k('kitchen:package:pack'), unpackProject: k('kitchen:package:unpack'), packageInfo: k('kitchen:package:info'),
+    openIssue: k('kitchen:openIssue'), openRepo: k('kitchen:openRepo'),
+    plugins: { install: k('kitchen:plugins:install'), remove: k('kitchen:plugins:remove'), openFolder: k('kitchen:plugins:openFolder'), list: k('kitchen:plugins:list'),
+      setEnabled: k('kitchen:plugins:setEnabled'), official: k('kitchen:plugins:official'), installOfficial: k('kitchen:plugins:installOfficial') },
+    updates: { check: k('kitchen:updates:check'), settings: k('kitchen:updates:settings'), skip: k('kitchen:updates:skip'), install: k('kitchen:updates:install'), open: k('kitchen:updates:open'),
+      onProgress: (fn) => { const h = (_e, p) => fn(p); ir.on('kitchen:updates:progress', h); return () => ir.removeListener('kitchen:updates:progress', h); } },
+    themes: { presets: k('kitchen:themes:presets'), suite: k('kitchen:themes:suite') }, hub: { recent: k('kitchen:hub:recent') },
+    job: { get: () => ir.invoke('kitchen:job:get').catch(() => null), write: k('kitchen:job:write'), read: k('kitchen:job:read'), progress: k('kitchen:job:progress'), done: k('kitchen:job:done'), fail: k('kitchen:job:fail') },
+    i18n: { strings: k('kitchen:i18n:strings'), manual: k('kitchen:i18n:manual'), state: k('kitchen:i18n:state'), available: k('kitchen:i18n:available'), install: k('kitchen:i18n:install'),
+      installFile: k('kitchen:i18n:installFile'), uninstall: k('kitchen:i18n:uninstall'), choose: k('kitchen:i18n:choose'), restart: k('kitchen:i18n:restart'),
+      onProgress: (fn) => { const h = (_e, p) => fn(p); ir.on('kitchen:i18n:progress', h); return () => ir.removeListener('kitchen:i18n:progress', h); } } }); }
+// --- kitchen bridge: end ---

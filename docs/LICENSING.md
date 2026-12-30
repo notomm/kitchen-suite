@@ -15,8 +15,8 @@ All bundled parts are compatible with GPL-3.0. "Separate program" means it is ru
 | Part | Where | License | GPL-3.0 | Notes |
 |---|---|---|---|---|
 | Electron 33 / Chromium / Node.js | all programs | MIT, BSD-3 and others | ✓ | `LICENSE.electron.txt`, `LICENSES.chromium.html` shipped |
-| three.js r170 + add-ons, fflate | Whisk, Spatula, Diffuser | MIT | ✓ | |
-| three-gpu-pathtracer, three-mesh-bvh, oidn-web, gifenc, mp4-muxer, webm-muxer | Diffuser, Spatula | MIT | ✓ | |
+| three.js r170 + add-ons, fflate | Whisk, Spatula, Diffuser, Ladle | MIT | ✓ | |
+| three-gpu-pathtracer, three-mesh-bvh, oidn-web, gifenc, mp4-muxer, webm-muxer | Diffuser, Spatula, Ladle (mp4-muxer) | MIT | ✓ | |
 | Manifold (`manifold-3d`) | Diffuser | Apache-2.0 | ✓ | booleans and text outlines |
 | opentype.js | Diffuser | MIT | ✓ | reads fonts for 3D text |
 | Intel Open Image Denoise weights | Diffuser | Apache-2.0 | ✓ | Apache-2.0 is compatible with GPL**v3** (not v2) |
@@ -27,11 +27,14 @@ All bundled parts are compatible with GPL-3.0. "Separate program" means it is ru
 | FFmpeg (BtbN LGPL build) | Diffuser | LGPL-3.0 | ✓ | separate program |
 | lamejs 1.2.1 | Pan | LGPL-3.0 | ✓ | separate unmodified script |
 | MediaPipe Tasks Vision (WASM) | Spatula | Apache-2.0 | ✓ | |
-| PDF.js 4.10 (+ Foxit fonts BSD-3, Liberation fonts OFL) | Spatula | Apache-2.0 | ✓ | |
+| PDF.js 4.10 (+ Foxit fonts BSD-3, Liberation fonts OFL) | Spatula, Ladle | Apache-2.0 | ✓ | |
+| Files that Ladle adds to a game (`ladle_ui.gd`, the LadleUI plug-in for Unreal) | Ladle exports | MIT | ✓ | own work, MIT so that games can include them |
 | Lucide | all | ISC | ✓ | |
 | Tabler Icons | Pan, Spatula | MIT | ✓ | |
 | IconPark (ByteDance) | Pan | Apache-2.0 | ✓ | |
 | Inter, Space Grotesk, JetBrains Mono, Silkscreen, Press Start 2P, VT323 | all | SIL OFL 1.1 | ✓ (aggregate) | Fonts stay OFL as separate files; never merge them into code |
+| QRCode for JavaScript (Kazuhiko Arase) | Ladle | MIT | ✓ | `apps/ladle/app/vendor/qrcode`, draws the code of the tablet link |
+| Open Sans (Latin, SemiBold) | Ladle | Apache-2.0 | ✓ (aggregate) | Godot's default font, so that texts without a font look as in the game |
 | Poly Haven HDRIs | Diffuser | CC0 | ✓ | |
 | Car models made with @adatechnology/game-vehicles and game-vehicles-fleet | Whisk (style kits) | MIT | ✓ | notice in `apps/whisk/app/assets/kits/CREDITS.txt` |
 | Trees grown with EZ-Tree (@dgreenheck/ez-tree), its leaf and bark pictures | Whisk (High-poly kit) | MIT | ✓ | notice in `apps/whisk/app/assets/kits/CREDITS.txt`; bark from Poly Haven and TextureCan |

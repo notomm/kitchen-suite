@@ -15,6 +15,7 @@ const APPS = {
   spatula:  { name: 'Spatula',  accent: '#bfa226' },
   diffuser: { name: 'Diffuser', accent: '#b257bc' },
   colander: { name: 'Colander', accent: '#bc6f57' },
+  ladle:    { name: 'Ladle',    accent: '#9474d6' },
   'kitchen-suite-manager': { name: 'Kitchen Suite Manager', accent: '#5665bf' },
 };
 const SUITE = { name: 'Kitchen Suite', author: 'The Kitchen Suite contributors', appIdPrefix: 'io.github.notomm.' };

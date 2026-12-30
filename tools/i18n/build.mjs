@@ -14,7 +14,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const DIR = path.join(ROOT, 'packages', 'suite-core', 'i18n');
 const zip = require(path.join(ROOT, 'packages', 'suite-core', 'src', 'savefile', 'zip.js'));
 const { locales, builtIn } = JSON.parse(fs.readFileSync(path.join(DIR, 'locales.json'), 'utf8'));
-const NS = ['common', 'whisk', 'pan', 'spatula', 'diffuser', 'colander', 'kitchen-suite-manager'];
+const NS = ['common', 'whisk', 'pan', 'spatula', 'diffuser', 'colander', 'ladle', 'kitchen-suite-manager'];
 const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')).version;
 const CHECK = process.argv.includes('--check'), PACK = process.argv.includes('--pack');
 const errors = [];
@@ -23,7 +23,7 @@ const vars = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort(
 const tags = (s) => [...String(s).matchAll(/<\/?([a-z]+)/gi)].map((m) => m[1].toLowerCase()).sort().join(',');
 // the English manual chapters a pack can translate, per program (ids of <h2 id> or <section id>)
 const MANUALS = { whisk: 'apps/whisk/app/docs/index.html', pan: 'apps/pan/static/docs.html', spatula: 'apps/spatula/spatula/docs.html',
-  diffuser: 'apps/diffuser/diffuser/docs/manual.html', colander: 'apps/colander/colander/docs/manual.html', 'kitchen-suite-manager': 'apps/kitchen-suite-manager/app/docs/index.html' };
+  diffuser: 'apps/diffuser/diffuser/docs/manual.html', colander: 'apps/colander/colander/docs/manual.html', ladle: 'apps/ladle/ladle/docs/manual.html', 'kitchen-suite-manager': 'apps/kitchen-suite-manager/app/docs/index.html' };
 const chapters = Object.fromEntries(Object.entries(MANUALS).map(([a, f]) => {
   const s = fs.readFileSync(path.join(ROOT, f), 'utf8');
   return [a, [...s.matchAll(/<(?:h2|section) id="([^"]+)"/g)].map((m) => m[1])];

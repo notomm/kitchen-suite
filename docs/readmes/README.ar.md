@@ -9,7 +9,7 @@
 # Kitchen Suite
 
 **أدوات حرة ومفتوحة لصنع الألعاب.**<br>
-أطقم ثلاثية الأبعاد، وصوت، وتحريك، ومؤثرات، واختبار: خمسة برامج متخصصة تعمل معًا، على Windows وmacOS وLinux.
+أطقم ثلاثية الأبعاد، وصوت، وتحريك، ومؤثرات، وواجهات، واختبار: ستة برامج متخصصة تعمل معًا، على Windows وmacOS وLinux.
 
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0--or--later-5665bf?style=flat-square)](../../LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/notomm/kitchen-suite?include_prereleases&sort=semver&style=flat-square&label=release&color=5665bf)](https://github.com/notomm/kitchen-suite/releases)
@@ -81,13 +81,25 @@
 </td>
 <td width="50%" valign="top">
 
-### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
-المركز: **ثبّت وحدّث وشغّل** كل برنامج، وبدّل قنوات الإصدار، وأدِر المكوّنات الإضافية، وسمة واحدة للجميع.<br>
-<sub>اختياري · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">الدليل</a></sub>
+### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
+**واجهات وHUD وتصميم متحرك** تعمل داخل اللعبة: ارسم وحرّك وأضف المظلّلات (shaders) وأزرارًا تعمل، ثم صدّر إلى Godot وUnreal والفيديو.<br>
+<sub><code>.ladl</code> · <a href="../../apps/ladle/docs/Ladle%20Manual.pdf">الدليل</a></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="../../docs/images/readme/colander.jpg" alt="Colander"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/ladle.jpg" alt="Ladle"></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
+المركز: **ثبّت وحدّث وشغّل** كل برنامج، وبدّل قنوات الإصدار، وأدِر المكوّنات الإضافية، وسمة واحدة للجميع.<br>
+<sub>اختياري · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">الدليل</a></sub>
+</td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/manager-apps.jpg" alt="Kitchen Suite Manager"></td>
 </tr>
 </table>
@@ -169,7 +181,7 @@ Actions. يتضمن كل إصدار، لكل برنامج: مثبّت Windows (�
 
   ```bash
   npm install
-  npm run start:pan        # or start:whisk, start:spatula, start:diffuser, start:colander, start:manager
+  npm run start:pan        # or start:whisk, start:spatula, start:diffuser, start:colander, start:ladle, start:manager
   npm test                 # suite-core and Manager tests + code checks for every program
   npm run package -- pan   # build installers for this computer's OS
   ```

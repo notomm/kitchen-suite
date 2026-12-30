@@ -6,7 +6,7 @@ body:
     id: app
     attributes:
       label: Program
-      options: [Whisk, Pan, Spatula, Diffuser, Colander, The whole suite / the future launcher]
+      options: [Whisk, Pan, Spatula, Diffuser, Colander, Ladle, The whole suite / the future launcher]
     validations: { required: true }
   - type: textarea
     id: problem

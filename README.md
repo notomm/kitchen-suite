@@ -7,7 +7,7 @@
 # Kitchen Suite
 
 **Free, open tools for making games.**<br>
-3D kits, sound, animation, effects and testing: five focused programs that work together, on Windows, macOS and Linux.
+3D kits, sound, animation, effects, interfaces and testing: six focused programs that work together, on Windows, macOS and Linux.
 
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0--or--later-5665bf?style=flat-square)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/notomm/kitchen-suite?include_prereleases&sort=semver&style=flat-square&label=release&color=5665bf)](https://github.com/notomm/kitchen-suite/releases)
@@ -80,13 +80,25 @@ Zero-AI **monkey testing** of compiled game and app builds: random input, crash 
 </td>
 <td width="50%" valign="top">
 
-### <sub><img src="docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
-The hub: **install, update and launch** every program, switch release channels, manage plug-ins, one theme for all.<br>
-<sub>optional · <a href="apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">manual</a></sub>
+### <sub><img src="docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
+**Interfaces, HUDs and motion design** that work in the game: draw, animate, add shaders and working buttons, export to Godot, Unreal and video.<br>
+<sub><code>.ladl</code> · <a href="apps/ladle/docs/Ladle%20Manual.pdf">manual</a></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="docs/images/readme/colander.jpg" alt="Colander"></td>
+<td width="50%" valign="top"><img src="docs/images/readme/ladle.jpg" alt="Ladle"></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### <sub><img src="docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
+The hub: **install, update and launch** every program, switch release channels, manage plug-ins, one theme for all.<br>
+<sub>optional · <a href="apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">manual</a></sub>
+</td>
 <td width="50%" valign="top"><img src="docs/images/readme/manager-apps.jpg" alt="Kitchen Suite Manager"></td>
 </tr>
 </table>
@@ -179,7 +191,7 @@ Kitchen Suite is built in the open, and help is welcome: bug reports, fixes, tra
 
   ```bash
   npm install
-  npm run start:pan        # or start:whisk, start:spatula, start:diffuser, start:colander, start:manager
+  npm run start:pan        # or start:whisk, start:spatula, start:diffuser, start:colander, start:ladle, start:manager
   npm test                 # suite-core and Manager tests + code checks for every program
   npm run package -- pan   # build installers for this computer's OS
   ```
@@ -230,7 +242,7 @@ without needing AI to fill the gaps.
 
 Kitchen Suite is **free software**: you can use, study, share and change it under the
 [GNU General Public License v3.0 or later](LICENSE). Plug-ins may use any license thanks to the
-[plug-in exception](PLUGIN-EXCEPTION.md). The names and logos (Kitchen Suite, Whisk, Pan, Spatula, Diffuser, Colander, the K) identify
+[plug-in exception](PLUGIN-EXCEPTION.md). The names and logos (Kitchen Suite, Whisk, Pan, Spatula, Diffuser, Colander, Ladle, the K) identify
 the official releases: modified versions need their own name and icons, see [TRADEMARKS.md](TRADEMARKS.md).
 Third-party parts keep their own licenses: [docs/LICENSING.md](docs/LICENSING.md).
 
