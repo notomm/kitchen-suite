@@ -127,6 +127,7 @@ Os arquivos de projeto abrem com clique duplo e têm ícones próprios no Explor
 <img src="../../packages/suite-core/branding/file-icons/pan-128.png" width="64" alt=".pan">
 <img src="../../packages/suite-core/branding/file-icons/spat-128.png" width="64" alt=".spat">
 <img src="../../packages/suite-core/branding/file-icons/dfsr-128.png" width="64" alt=".dfsr">
+<img src="../../packages/suite-core/branding/file-icons/ladl-128.png" width="64" alt=".ladl">
 <img src="../../packages/suite-core/branding/file-icons/uitheme-128.png" width="64" alt=".uitheme">
 </p>
 

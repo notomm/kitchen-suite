@@ -128,6 +128,7 @@ Actions. يتضمن كل إصدار، لكل برنامج: مثبّت Windows (�
 <img src="../../packages/suite-core/branding/file-icons/pan-128.png" width="64" alt=".pan">
 <img src="../../packages/suite-core/branding/file-icons/spat-128.png" width="64" alt=".spat">
 <img src="../../packages/suite-core/branding/file-icons/dfsr-128.png" width="64" alt=".dfsr">
+<img src="../../packages/suite-core/branding/file-icons/ladl-128.png" width="64" alt=".ladl">
 <img src="../../packages/suite-core/branding/file-icons/uitheme-128.png" width="64" alt=".uitheme">
 </p>
 
