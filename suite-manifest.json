@@ -5,14 +5,14 @@
   "suite": {
     "name": "Kitchen Suite",
     "repository": "notomm/kitchen-suite",
-    "version": "1.0.0-beta.7",
+    "version": "1.0.0-beta.8",
     "releases_api": "https://api.github.com/repos/notomm/kitchen-suite/releases",
     "manifest_url": "https://raw.githubusercontent.com/notomm/kitchen-suite/main/suite-manifest.json",
     "plugins_registry": "https://raw.githubusercontent.com/notomm/kitchen-suite/main/plugins-registry.json",
     "latest_stable_version": null,
     "latest_prerelease_version": "1.0.0-beta.7"
   },
-  "updated": "2026-12-30T10:47:22.392Z",
+  "updated": "2026-12-30T11:13:41.404Z",
   "apps": [
     {
       "id": "colander",
@@ -306,7 +306,7 @@
       "name": "Italian",
       "native": "Italiano",
       "dir": "ltr",
-      "version": "1.0.0-beta.7",
+      "version": "1.0.0-beta.8",
       "draft": true,
       "completion": {
         "overall": 97
@@ -318,7 +318,7 @@
       "name": "Spanish",
       "native": "Español",
       "dir": "ltr",
-      "version": "1.0.0-beta.7",
+      "version": "1.0.0-beta.8",
       "draft": true,
       "completion": {
         "overall": 16
@@ -330,7 +330,7 @@
       "name": "German",
       "native": "Deutsch",
       "dir": "ltr",
-      "version": "1.0.0-beta.7",
+      "version": "1.0.0-beta.8",
       "draft": true,
       "completion": {
         "overall": 16
@@ -342,7 +342,7 @@
       "name": "French",
       "native": "Français",
       "dir": "ltr",
-      "version": "1.0.0-beta.7",
+      "version": "1.0.0-beta.8",
       "draft": true,
       "completion": {
         "overall": 16
@@ -354,7 +354,7 @@
       "name": "Portuguese (Brazil)",
       "native": "Português (Brasil)",
       "dir": "ltr",
-      "version": "1.0.0-beta.7",
+      "version": "1.0.0-beta.8",
       "draft": true,
       "completion": {
         "overall": 16
@@ -366,7 +366,7 @@
       "name": "Chinese (Simplified)",
       "native": "简体中文",
       "dir": "ltr",
-      "version": "1.0.0-beta.7",
+      "version": "1.0.0-beta.8",
       "draft": true,
       "completion": {
         "overall": 16
@@ -378,7 +378,7 @@
       "name": "Japanese",
       "native": "日本語",
       "dir": "ltr",
-      "version": "1.0.0-beta.7",
+      "version": "1.0.0-beta.8",
       "draft": true,
       "completion": {
         "overall": 16
@@ -390,7 +390,7 @@
       "name": "Korean",
       "native": "한국어",
       "dir": "ltr",
-      "version": "1.0.0-beta.7",
+      "version": "1.0.0-beta.8",
       "draft": true,
       "completion": {
         "overall": 16
@@ -402,7 +402,7 @@
       "name": "Arabic",
       "native": "العربية",
       "dir": "rtl",
-      "version": "1.0.0-beta.7",
+      "version": "1.0.0-beta.8",
       "draft": true,
       "completion": {
         "overall": 16
@@ -414,7 +414,7 @@
       "name": "Turkish",
       "native": "Türkçe",
       "dir": "ltr",
-      "version": "1.0.0-beta.7",
+      "version": "1.0.0-beta.8",
       "draft": true,
       "completion": {
         "overall": 16
