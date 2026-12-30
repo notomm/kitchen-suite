@@ -7,7 +7,7 @@
 # Kitchen Suite
 
 **用于制作游戏的自由、开放工具。**<br>
-3D 套件、声音、动画、特效和测试：五个各有专长、协同工作的程序，支持 Windows、macOS 和 Linux。
+3D 套件、声音、动画、特效、界面和测试：六个各有专长、协同工作的程序，支持 Windows、macOS 和 Linux。
 
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0--or--later-5665bf?style=flat-square)](../../LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/notomm/kitchen-suite?include_prereleases&sort=semver&style=flat-square&label=release&color=5665bf)](https://github.com/notomm/kitchen-suite/releases)
@@ -78,18 +78,27 @@
 </td>
 <td width="50%" valign="top">
 
-### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
-中枢：**安装、更新和启动**每个程序，切换发布渠道，管理插件，一个主题通用全部。<br>
-<sub>可选 · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">手册</a></sub>
+### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
+能在游戏中直接使用的**界面、HUD 和动态设计**：绘制、制作动画、添加着色器和可用的按钮，导出到 Godot、Unreal 和视频。<br>
+<sub><code>.ladl</code> · <a href="../../apps/ladle/docs/Ladle%20Manual.pdf">手册</a></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="../../docs/images/readme/colander.webp" alt="Colander"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/ladle.jpg" alt="Ladle"></td>
 </tr>
 </table>
 
 <table>
+<tr>
+<td width="50%" valign="top">
+
+### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
+中枢：**安装、更新和启动**每个程序，切换发布渠道，管理插件，一个主题通用全部。<br>
+<sub>可选 · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">手册</a></sub>
+</td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
+</tr>
 <tr>
 <td width="50%" valign="top">
 
@@ -177,7 +186,7 @@ Kitchen Suite 是公开构建的，欢迎各种帮助：问题报告、修复、
 
   ```bash
   npm install
-  npm run start:pan        # or start:whisk, start:spatula, start:diffuser, start:colander, start:manager
+  npm run start:pan        # or start:whisk, start:spatula, start:diffuser, start:colander, start:ladle, start:manager
   npm test                 # suite-core and Manager tests + code checks for every program
   npm run package -- pan   # build installers for this computer's OS
   ```
@@ -207,7 +216,7 @@ Spatula 的角色同样是手工制作的：Spat 2D 和 Faber 用 Illustrator �
 ## 许可证
 
 Kitchen Suite 是**自由软件**：你可以依据 [GNU 通用公共许可证 v3.0 或更高版本](../../LICENSE) 使用、研究、分享和修改它。
-得益于[插件例外](../../PLUGIN-EXCEPTION.md)，插件可以使用任何许可证。名称和标志（Kitchen Suite、Whisk、Pan、Spatula、Diffuser、Colander、K）
+得益于[插件例外](../../PLUGIN-EXCEPTION.md)，插件可以使用任何许可证。名称和标志（Kitchen Suite、Whisk、Pan、Spatula、Diffuser、Colander、Ladle、K）
 用于标识官方发布版：修改后的版本需要使用自己的名称和图标，参见 [TRADEMARKS.md](../../TRADEMARKS.md)。
 第三方部分保留其各自的许可证：[docs/LICENSING.md](../../docs/LICENSING.md)。
 

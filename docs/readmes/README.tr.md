@@ -7,7 +7,7 @@
 # Kitchen Suite
 
 **Oyun yapmak için özgür ve açık araçlar.**<br>
-3D kitler, ses, animasyon, efektler ve test: birlikte çalışan beş odaklı program; Windows, macOS ve Linux'ta.
+3D kitler, ses, animasyon, efektler, arayüzler ve test: birlikte çalışan altı odaklı program; Windows, macOS ve Linux'ta.
 
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0--or--later-5665bf?style=flat-square)](../../LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/notomm/kitchen-suite?include_prereleases&sort=semver&style=flat-square&label=release&color=5665bf)](https://github.com/notomm/kitchen-suite/releases)
@@ -80,18 +80,27 @@ Derlenmiş oyun ve uygulama sürümleri için yapay zekâsız **maymun testi**: 
 </td>
 <td width="50%" valign="top">
 
-### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
-Merkez: her programı **kurun, güncelleyin ve başlatın**, sürüm kanalını değiştirin, eklentileri yönetin, herkes için tek tema.<br>
-<sub>isteğe bağlı · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">kılavuz</a></sub>
+### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
+Oyunda çalışan **arayüz, HUD ve hareketli grafik tasarımı**: çizin, canlandırın, shader ve çalışan düğmeler ekleyin; Godot'a, Unreal'a ve videoya aktarın.<br>
+<sub><code>.ladl</code> · <a href="../../apps/ladle/docs/Ladle%20Manual.pdf">kılavuz</a></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="../../docs/images/readme/colander.webp" alt="Colander"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/ladle.jpg" alt="Ladle"></td>
 </tr>
 </table>
 
 <table>
+<tr>
+<td width="50%" valign="top">
+
+### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
+Merkez: her programı **kurun, güncelleyin ve başlatın**, sürüm kanalını değiştirin, eklentileri yönetin, herkes için tek tema.<br>
+<sub>isteğe bağlı · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">kılavuz</a></sub>
+</td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
+</tr>
 <tr>
 <td width="50%" valign="top">
 
@@ -182,7 +191,7 @@ Kitchen Suite açıkça geliştirilir ve her yardım memnuniyetle karşılanır:
 
   ```bash
   npm install
-  npm run start:pan        # or start:whisk, start:spatula, start:diffuser, start:colander, start:manager
+  npm run start:pan        # or start:whisk, start:spatula, start:diffuser, start:colander, start:ladle, start:manager
   npm test                 # suite-core and Manager tests + code checks for every program
   npm run package -- pan   # build installers for this computer's OS
   ```
@@ -218,7 +227,7 @@ başlayanların, boşlukları doldurmak için yapay zekâya ihtiyaç duymadan ke
 
 Kitchen Suite **özgür yazılımdır**: onu [GNU Genel Kamu Lisansı v3.0 veya sonrası](../../LICENSE) altında kullanabilir, inceleyebilir,
 paylaşabilir ve değiştirebilirsiniz. [Eklenti istisnası](../../PLUGIN-EXCEPTION.md) sayesinde eklentiler herhangi bir lisansı kullanabilir.
-Adlar ve logolar (Kitchen Suite, Whisk, Pan, Spatula, Diffuser, Colander, K) resmî sürümleri tanımlar: değiştirilmiş sürümlerin kendi
+Adlar ve logolar (Kitchen Suite, Whisk, Pan, Spatula, Diffuser, Colander, Ladle, K) resmî sürümleri tanımlar: değiştirilmiş sürümlerin kendi
 adı ve simgeleri olmalıdır, bkz. [TRADEMARKS.md](../../TRADEMARKS.md). Üçüncü taraf parçalar kendi lisanslarını korur:
 [docs/LICENSING.md](../../docs/LICENSING.md).
 

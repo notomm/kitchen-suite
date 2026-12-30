@@ -12,7 +12,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "npm run test:core && npm run test:manager && npm run test:release && npm run check",
+    "test": "npm run test:core && npm run test:manager && npm run test:release && npm run test:ladle && npm run check",
     "test:core": "npm test --workspace @kitchen-suite/suite-core",
     "check": "node tools/ci/check.mjs",
     "check:app": "node tools/ci/check.mjs --app",
@@ -25,12 +25,14 @@
     "start:spatula": "electron apps/spatula/app",
     "start:diffuser": "electron apps/diffuser/app",
     "start:colander": "electron apps/colander/app",
+    "start:ladle": "electron apps/ladle/app",
     "bump": "node tools/release/bump.mjs",
     "version:check": "node tools/release/bump.mjs --check",
     "docs:pdf": "electron tools/docs/pdf",
     "docs:shots": "python3 tools/docs/run-shots.py",
     "start:manager": "electron apps/kitchen-suite-manager/app",
     "test:manager": "node --test apps/kitchen-suite-manager/test/manager.test.js",
+    "test:ladle": "node --test apps/ladle/test/core.test.mjs",
     "test:release": "node --test tools/release/release-bot.test.mjs"
   },
   "devDependencies": {

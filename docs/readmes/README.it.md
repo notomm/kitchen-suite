@@ -7,7 +7,7 @@
 # Kitchen Suite
 
 **Strumenti liberi e aperti per creare giochi.**<br>
-Kit 3D, suono, animazione, effetti e test: cinque programmi mirati che lavorano insieme, su Windows, macOS e Linux.
+Kit 3D, suono, animazione, effetti, interfacce e test: sei programmi mirati che lavorano insieme, su Windows, macOS e Linux.
 
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0--or--later-5665bf?style=flat-square)](../../LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/notomm/kitchen-suite?include_prereleases&sort=semver&style=flat-square&label=release&color=5665bf)](https://github.com/notomm/kitchen-suite/releases)
@@ -80,18 +80,27 @@ Kit 3D, suono, animazione, effetti e test: cinque programmi mirati che lavorano 
 </td>
 <td width="50%" valign="top">
 
-### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
-Il centro di controllo: **installa, aggiorna e avvia** ogni programma, cambia canale di rilascio, gestisci i plug-in, un tema per tutti.<br>
-<sub>facoltativo · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">manuale</a></sub>
+### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
+**Interfacce, HUD e motion design** che funzionano nel gioco: disegna, anima, aggiungi shader e pulsanti funzionanti, esporta in Godot, Unreal e video.<br>
+<sub><code>.ladl</code> · <a href="../../apps/ladle/docs/Ladle%20Manual.pdf">manuale</a></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="../../docs/images/readme/colander.webp" alt="Colander"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/ladle.jpg" alt="Ladle"></td>
 </tr>
 </table>
 
 <table>
+<tr>
+<td width="50%" valign="top">
+
+### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
+Il centro di controllo: **installa, aggiorna e avvia** ogni programma, cambia canale di rilascio, gestisci i plug-in, un tema per tutti.<br>
+<sub>facoltativo · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">manuale</a></sub>
+</td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
+</tr>
 <tr>
 <td width="50%" valign="top">
 
@@ -182,7 +191,7 @@ Kitchen Suite è costruita allo scoperto e ogni aiuto è benvenuto: segnalazioni
 
   ```bash
   npm install
-  npm run start:pan        # or start:whisk, start:spatula, start:diffuser, start:colander, start:manager
+  npm run start:pan        # or start:whisk, start:spatula, start:diffuser, start:colander, start:ladle, start:manager
   npm test                 # suite-core and Manager tests + code checks for every program
   npm run package -- pan   # build installers for this computer's OS
   ```
@@ -218,7 +227,7 @@ principianti, possano fare giochi con le proprie mani, senza bisogno dell'IA per
 
 Kitchen Suite è **software libero**: puoi usarlo, studiarlo, condividerlo e modificarlo secondo la
 [GNU General Public License v3.0 o successiva](../../LICENSE). I plug-in possono usare qualsiasi licenza grazie all'
-[eccezione per i plug-in](../../PLUGIN-EXCEPTION.md). I nomi e i loghi (Kitchen Suite, Whisk, Pan, Spatula, Diffuser, Colander, la K)
+[eccezione per i plug-in](../../PLUGIN-EXCEPTION.md). I nomi e i loghi (Kitchen Suite, Whisk, Pan, Spatula, Diffuser, Colander, Ladle, la K)
 identificano le release ufficiali: le versioni modificate devono avere un nome e icone propri, vedi [TRADEMARKS.md](../../TRADEMARKS.md).
 Le parti di terzi mantengono le proprie licenze: [docs/LICENSING.md](../../docs/LICENSING.md).
 

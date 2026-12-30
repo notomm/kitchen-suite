@@ -62,6 +62,8 @@ export function generate(o) {
   const bars = o.bars || 8, per = o.chordsPerBar === 2 ? 2 : 1, beats = bars * 4, sc = SCALES[scale] || SCALES.major;
   const chordAt = (beat) => chords[Math.floor(beat / (4 / per)) % chords.length];
   const parts = {}, want = o.parts || { drums: 1, bass: 1, chords: 1, arp: 1, pad: 1, lead: 1 }, swing = st.swing || 0;
+  // the note of the scale just below (-1) or above (1) a note: how the bass walks into the next chord
+  const stepTo = (p, dir) => { let q = p + dir; while (!sc.includes(((q - key) % 12 + 12) % 12)) q += dir; return q; };
   const sw = (t) => (Math.round(t * 4) % 2 === 1 ? t + swing : t);
   const push = (name, n) => (parts[name] ||= []).push(n);
   for (let bar = 0; bar < bars; bar++) {
@@ -78,11 +80,11 @@ export function generate(o) {
       const bassRoot = near(ch.root, 40);
       // bass
       if (want.bass && st.inst.bass) for (const [t, d, deg] of st.bass) {
-        if (t >= len) continue; const nt = { R: bassRoot, '8': bassRoot + 12, '5': bassRoot + 7, '3': bassRoot + ch.ints[1], A: near(next.root, bassRoot) + (R() < 0.5 ? -1 : 2) }[deg] ?? bassRoot;
+        if (t >= len) continue; const nt = { R: bassRoot, '8': bassRoot + 12, '5': bassRoot + (ch.ints[2] ?? 7), '3': bassRoot + ch.ints[1], A: stepTo(near(next.root, bassRoot), R() < 0.5 ? -1 : 1) }[deg] ?? bassRoot;
         push('bass', { p: nt, t: sw(cb + t), d: Math.min(d, len - t) * 0.95, v: 0.85 });
       }
-      // chord voicing near middle C, voice-led
-      const voicing = ch.ints.slice(0, 4).map(i => near((ch.root + i) % 12, 64)).sort((a, b) => a - b);
+      // chord voicing near middle C, voice-led (a major seventh leaves its root to the bass: the two are a semitone apart)
+      const voicing = (ch.ints.includes(11) ? ch.ints.slice(1, 4) : ch.ints.slice(0, 4)).map(i => near((ch.root + i) % 12, 64)).sort((a, b) => a - b);
       if (want.chords && st.inst.chords) {
         const hits = { offbeat: [0.5, 1.5, 2.5, 3.5].map(t => [t, 0.35]), stabs: [[0, 0.25], [0.75, 0.25], [1.5, 0.5], [3, 0.25]], half: [[0, 1.9], [2, 1.9]], whole: [[0, 3.95]], lazy: [[0, 1.4], [1.75, 0.5], [2.5, 1.4]] }[st.chords] || [[0, 3.9]];
         for (const [t, d] of hits) if (t < len) for (const p of voicing) push('chords', { p, t: sw(cb + t + R() * 0.01), d: Math.min(d, len - t), v: 0.6 });
@@ -94,23 +96,38 @@ export function generate(o) {
       }
     }
   }
-  // melody: motif of 2 bars, repeated with variation, resolving on the tonic
+  // melody. Everything moves in steps of the scale, never in semitones, so a motif can be carried over any chord and stays in the key.
+  // Form: 4-bar phrases A A' B A''. Strong notes belong to the chord, notes between them walk to the next strong one, every phrase ends on a held note.
   if (want.lead && st.inst.lead) {
-    const rhythms = { busy: [[0, 0.5], [0.5, 0.5], [1, 1], [2, 0.5], [2.5, 0.5], [3, 0.75]], heroic: [[0, 1.5], [1.5, 0.5], [2, 1], [3, 0.5], [3.5, 0.5]], calm: [[0, 1], [1, 1], [2, 2]], sparse: [[0, 2], [2.5, 1.5]] }[st.lead];
-    const scaleNotes = []; for (let p = 55; p <= 88; p++) if (sc.includes(((p - key) % 12 + 12) % 12)) scaleNotes.push(p);
-    let cur = near(key, 72), motif = [];
-    for (let bar = 0; bar < 2; bar++) for (const [t, d] of rhythms) {
-      const beat = bar * 4 + t, ch = chordAt(beat), strong = t % 2 === 0;
-      let p = strong ? ch.ints.map(i => near((ch.root + i) % 12, cur)).sort((a, b) => Math.abs(a - cur) - Math.abs(b - cur))[R() < 0.7 ? 0 : 1] : scaleNotes[Math.max(0, Math.min(scaleNotes.length - 1, scaleNotes.indexOf(scaleNotes.reduce((a, b) => Math.abs(b - cur) < Math.abs(a - cur) ? b : a)) + (R() < 0.5 ? 1 : -1) * (R() < 0.7 ? 1 : 2)))];
-      p = Math.max(62, Math.min(86, p)); motif.push([beat, d, p - near(ch.root, p)]); cur = p;
-    }
-    for (let rep = 0; rep < bars / 2; rep++) {
-      motif.forEach(([beat, d, rel], i) => {
-        const t = rep * 8 + beat; if (t >= beats) return; const ch = chordAt(t);
-        let p = near(ch.root, 74) + rel; if (rep % 2 === 1 && i >= motif.length - 2) p = near(key, 72) + (i === motif.length - 1 ? 0 : 2); // answer phrase ends home
-        if (rep % 2 === 1 && R() < 0.25) p += sc.includes(((p + 2 - key) % 12 + 12) % 12) ? 2 : 1;
-        push('lead', { p, t: sw(t), d: d * 0.92, v: 0.75 });
-      });
+    const cells = { busy: [[[0, 0.5], [0.5, 0.5], [1, 1], [2, 0.5], [2.5, 0.5], [3, 1]], [[0, 1], [1, 0.5], [1.5, 0.5], [2, 1.5], [3.5, 0.5]]],
+      heroic: [[[0, 1.5], [1.5, 0.5], [2, 2]], [[0, 1], [1, 1], [2, 1.5], [3.5, 0.5]]],
+      calm: [[[0, 1.5], [1.5, 0.5], [2, 2]], [[0, 2], [2, 1], [3, 1]]], sparse: [[[0, 3]], [[0, 2], [2, 2]]] }[st.lead];
+    // scale steps: 0 = the tonic, between D4 and C#5, 7 = an octave up. A chord with notes outside the scale (V in minor) bends the step to its own note.
+    const home = 62 + ((key - 62) % 12 + 12) % 12, n = sc.length, pitch = (s) => home + 12 * Math.floor(s / n) + sc[((s % n) + n) % n];
+    const tones = (ch) => new Set((ch.ints.includes(11) ? ch.ints.slice(1) : ch.ints.slice(0, 3)).map(i => (ch.root + i) % 12)), pcs = (ch) => new Set(ch.ints.map(i => (ch.root + i) % 12));
+    const fit = (s, ch) => { const p = pitch(s), t = pcs(ch); if (t.has(p % 12)) return p; for (const q of [p + 1, p - 1]) if (t.has(q % 12) && !sc.includes(((q - key) % 12 + 12) % 12)) return q; return p; };
+    const LO = -3, HI = 8, isTone = (s, ch) => tones(ch).has(fit(s, ch) % 12);
+    const toTone = (s, ch, dir = 0) => { for (let k = 0; k < 4; k++) for (const q of dir < 0 ? [s - k, s + k] : [s + k, s - k]) if (q >= LO && q <= HI && isTone(q, ch)) return q; return s; };
+    const pick = (a) => a[Math.floor(R() * a.length)];
+    const contour = { A: pick([[0, 2, 4, 1], [2, 1, 3, 0], [2, 4, 3, 1], [4, 2, 1, 1]]), B: pick([[4, 6, 3, 1], [5, 4, 6, 2], [4, 5, 6, 3]]) };   // how high the strong notes of the four bars lie
+    const lift = Math.floor(R() * 3), rhythm = [0, 1, 0].map(k => cells[R() < 0.25 ? 1 - k : k]);
+    for (let ph = 0; ph * 4 < bars; ph++) {
+      const kind = 'AABA'[ph % 4], last = ph % 2 === 1; let prev = null;
+      const line = [];
+      for (let bar = 0; bar < 4 && ph * 4 + bar < bars; bar++) {
+        const b0 = (ph * 4 + bar) * 4, end = bar === 3 && st.lead !== 'sparse' ? [[0, 3]] : rhythm[bar % 3];
+        for (const [t, d] of end) line.push({ t: b0 + t, d, bar, strong: t % 2 === 0 || d >= 1.5, ch: chordAt(b0 + t) });
+      }
+      const aims = contour[kind];
+      line.forEach((x, i) => { if (!x.strong) return;
+        let want = aims[x.bar] + lift - 1 + (x.t % 4 >= 2 ? 1 : 0); if (prev !== null) want = Math.max(prev - 4, Math.min(prev + 4, want));
+        x.s = toTone(want, x.ch, kind === 'A' ? 1 : -1);
+        if (i === line.length - 1) { const t = tones(x.ch), h = [0, 7].filter(s => Math.abs(s - prev) <= 5); x.s = last && t.has(home % 12) && h.length ? h[0] : toTone(prev ?? want, x.ch, -1); }
+        prev = x.s; });
+      // the notes between two strong ones: steps that lead to the next one
+      line.forEach((x, i) => { if (x.strong) return; const a = line[i - 1]?.s ?? 0; let k = i; while (k < line.length && !line[k].strong) k++; const b = line[k]?.s ?? a, left = k - i + 1, go = b - a;
+        x.s = go ? a + Math.sign(go) * Math.max(1, Math.round(Math.abs(go) / left)) : a + (i % 2 ? 1 : -1); if (x.s === b && Math.abs(go) > 1) x.s -= Math.sign(go); x.s = Math.max(LO, Math.min(HI, x.s)); if (x.d >= 1) x.s = toTone(x.s, x.ch, Math.sign(go) || 1); });
+      for (const x of line) push('lead', { p: fit(x.s, x.ch), t: sw(x.t), d: x.d * 0.94, v: x.strong ? 0.78 : 0.66 });
     }
   }
   const order = ['drums', 'bass', 'chords', 'pad', 'arp', 'lead'];

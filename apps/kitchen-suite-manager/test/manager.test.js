@@ -81,3 +81,8 @@ test('backup: settings and themes in, secrets and plug-ins out, restore puts the
   assert.equal(fs.readFileSync(path.join(pan, 'settings.json'), 'utf8'), '{"a":1}');
   assert.throws(() => backup.inspect(core.zip.write([{ name: 'x.txt', data: 'x' }]), core.zip), /not a Kitchen Suite backup/);
 });
+
+test('catalog: a program in development is marked, so the Manager can hide it until it is out', async () => {
+  const c = catalog.create({ cacheFile: path.join(tmp(), 'd.json'), updates: core.updates, fetchImpl: async (u) => ({ ok: true, json: async () => (u.includes('releases') ? [] : { apps: [{ id: 'ladle', name: 'Ladle', in_development: true }, { id: 'pan', name: 'Pan' }] }) }) });
+  const cat = await c.load({ force: true }), of = (id) => cat.apps.find((a) => a.id === id); assert.equal(of('ladle').inDevelopment, true); assert.equal(of('pan').inDevelopment, false);
+});

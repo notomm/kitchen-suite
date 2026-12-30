@@ -7,7 +7,7 @@
 # Kitchen Suite
 
 **ゲーム制作のための、自由でオープンなツール。**<br>
-3D キット、サウンド、アニメーション、エフェクト、テスト：連携して動く 5 つの専用プログラム。Windows、macOS、Linux 対応。
+3D キット、サウンド、アニメーション、エフェクト、インターフェース、テスト：連携して動く 6 つの専用プログラム。Windows、macOS、Linux 対応。
 
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0--or--later-5665bf?style=flat-square)](../../LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/notomm/kitchen-suite?include_prereleases&sort=semver&style=flat-square&label=release&color=5665bf)](https://github.com/notomm/kitchen-suite/releases)
@@ -80,18 +80,27 @@ Godot、Unreal、Blender 向けのローポリ・ピクセルアート 3D **モ�
 </td>
 <td width="50%" valign="top">
 
-### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
-ハブ：すべてのプログラムを**インストール、アップデート、起動**し、リリースチャンネルを切り替え、プラグインを管理し、テーマを統一します。<br>
-<sub>任意 · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">マニュアル</a></sub>
+### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
+ゲームの中でそのまま動く**インターフェース、HUD、モーションデザイン**：描いて、動かして、シェーダーや動作するボタンを加え、Godot、Unreal、動画に書き出せます。<br>
+<sub><code>.ladl</code> · <a href="../../apps/ladle/docs/Ladle%20Manual.pdf">マニュアル</a></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="../../docs/images/readme/colander.webp" alt="Colander"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/ladle.jpg" alt="Ladle"></td>
 </tr>
 </table>
 
 <table>
+<tr>
+<td width="50%" valign="top">
+
+### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
+ハブ：すべてのプログラムを**インストール、アップデート、起動**し、リリースチャンネルを切り替え、プラグインを管理し、テーマを統一します。<br>
+<sub>任意 · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">マニュアル</a></sub>
+</td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
+</tr>
 <tr>
 <td width="50%" valign="top">
 
@@ -182,7 +191,7 @@ Kitchen Suite はオープンに作られていて、どんな手助けも歓迎
 
   ```bash
   npm install
-  npm run start:pan        # or start:whisk, start:spatula, start:diffuser, start:colander, start:manager
+  npm run start:pan        # or start:whisk, start:spatula, start:diffuser, start:colander, start:ladle, start:manager
   npm test                 # suite-core and Manager tests + code checks for every program
   npm run package -- pan   # build installers for this computer's OS
   ```
@@ -218,7 +227,7 @@ Blender でモデリングとテクスチャリングをしました。
 
 Kitchen Suite は**自由ソフトウェア**です。[GNU General Public License v3.0 以降](../../LICENSE)のもとで、使用、研究、共有、改変ができます。
 [プラグイン例外](../../PLUGIN-EXCEPTION.md)により、プラグインはどんなライセンスでも使えます。名前とロゴ（Kitchen Suite、Whisk、Pan、Spatula、
-Diffuser、Colander、K）は公式リリースを示すもので、改変版には独自の名前とアイコンが必要です。[TRADEMARKS.md](../../TRADEMARKS.md) を参照してください。
+Diffuser、Colander、Ladle、K）は公式リリースを示すもので、改変版には独自の名前とアイコンが必要です。[TRADEMARKS.md](../../TRADEMARKS.md) を参照してください。
 サードパーティの部分はそれぞれのライセンスに従います：[docs/LICENSING.md](../../docs/LICENSING.md)。
 
 <p align="center"><sub>Kitchen Suite のコントリビューターが作りました。</sub></p>

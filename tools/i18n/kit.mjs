@@ -23,10 +23,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 const DIR = path.join(ROOT, 'packages', 'suite-core', 'i18n');
 const zip = require(path.join(ROOT, 'packages', 'suite-core', 'src', 'savefile', 'zip.js'));
 const { locales } = JSON.parse(fs.readFileSync(path.join(DIR, 'locales.json'), 'utf8'));
-const NS = ['common', 'whisk', 'pan', 'spatula', 'diffuser', 'colander', 'kitchen-suite-manager'];
+const NS = ['common', 'whisk', 'pan', 'spatula', 'diffuser', 'colander', 'ladle', 'kitchen-suite-manager'];
 const MANUALS = { whisk: 'apps/whisk/app/docs/index.html', pan: 'apps/pan/static/docs.html', spatula: 'apps/spatula/spatula/docs.html',
-  diffuser: 'apps/diffuser/diffuser/docs/manual.html', colander: 'apps/colander/colander/docs/manual.html', 'kitchen-suite-manager': 'apps/kitchen-suite-manager/app/docs/index.html' };
-const NAMES = { common: 'all programs', whisk: 'Whisk', pan: 'Pan', spatula: 'Spatula', diffuser: 'Diffuser', colander: 'Colander', 'kitchen-suite-manager': 'Kitchen Suite Manager' };
+  diffuser: 'apps/diffuser/diffuser/docs/manual.html', colander: 'apps/colander/colander/docs/manual.html', ladle: 'apps/ladle/ladle/docs/manual.html', 'kitchen-suite-manager': 'apps/kitchen-suite-manager/app/docs/index.html' };
+const NAMES = { common: 'all programs', whisk: 'Whisk', pan: 'Pan', spatula: 'Spatula', diffuser: 'Diffuser', colander: 'Colander', ladle: 'Ladle', 'kitchen-suite-manager': 'Kitchen Suite Manager' };
 const argv = process.argv.slice(2), opt = (n, d) => (argv.includes(n) ? argv[argv.indexOf(n) + 1] : d);
 const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 const vars = (s) => [...String(s).matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
@@ -126,7 +126,7 @@ The file is \`{ "key": "English text" }\`. Translate only the texts on the right
   You may move it inside the sentence. \`{v1}\` is often a number or a name: "Baked {v1} lights" → a sentence with {v1} in it.
 - Keep HTML tags (\`<b>\`, \`<br>\`, \`<code>\`, \`<kbd>\`…) around the matching words, and keep their number.
 - Keep keyboard shortcuts as they are: Ctrl+S, Shift+A, F1, Alt+wheel. Keep "▾", "…", "›", "·", "＋" and arrows.
-- Do not translate product and engine names or file formats: Kitchen Suite, Whisk, Pan, Spatula, Diffuser, Colander,
+- Do not translate product and engine names or file formats: Kitchen Suite, Whisk, Pan, Spatula, Diffuser, Colander, Ladle,
   Godot, Unreal, Blender, Houdini, Mixamo, MediaPipe, ElevenLabs, OpenRouter, Claude, Claude Code, .wsk, .glb, .gdshader…
   Keep Godot and Unreal class names as they are (GPUParticles3D, AnimationPlayer, Niagara, CameraAttributesPractical).
 - Use the words that the ${lang.split(' (')[0]} versions of Blender and Godot use for 3D, animation and audio terms, when they translate them.
