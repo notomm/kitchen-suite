@@ -151,10 +151,11 @@ async function exportMp4() {
 
 /** started by Kitchen Easy Import (docs/EXPORT_JOBS.md): what = pieces; options.piece = one artboard's name or id */
 async function exportJob(spec, io) {
-  const r = await readLadl(new Uint8Array(await io.read())); await adopt(r.doc, r.bytes, null, r.raster); const o = spec.options || {}, all = P.doc.pieces.filter((p) => !p.comp), L = o.piece ? all.filter((p) => p.id === o.piece || p.name === o.piece) : all, items = [], warnings = new Set(), done = new Set();
+  const r = await readLadl(new Uint8Array(await io.read())); await adopt(r.doc, r.bytes, null, r.raster); const o = spec.options || {}, all = P.doc.pieces.filter((p) => !p.comp), L = o.piece ? all.filter((p) => p.id === o.piece || p.name === o.piece) : all, items = [], warnings = new Set(), goes = new Set(), done = new Set();
   if (!L.length) throw new Error(`Ladle: choose an artboard (${all.map((p) => p.name).join(', ') || 'the project has none'}).`);
-  for (const p of L) { io.progress(p.name); const all_ = await godotFiles([p]), { notes } = all_, files = all_.files.filter(([f]) => !f.endsWith('.recp')); if (files.length < all_.files.length) warnings.add(T('note.recipe_easy')); const names = files.map(([f]) => 'pieces/' + f); for (const [f, b] of files) if (!done.has(f)) { await io.write('pieces/' + f, b); done.add(f); } notes.forEach((n) => warnings.add(noteText(n)));
+  for (const p of L) { io.progress(p.name); const all_ = await godotFiles([p]), { notes } = all_, files = all_.files.filter(([f]) => !f.endsWith('.recp')); if (files.length < all_.files.length) warnings.add(T('note.recipe_easy')); const names = files.map(([f]) => 'pieces/' + f); for (const [f, b] of files) if (!done.has(f)) { await io.write('pieces/' + f, b); done.add(f); } notes.forEach((n) => (n.key === 'note.go' ? goes : warnings).add(n.key === 'note.go' ? n : noteText(n)));
     items.push({ id: 'ladle:piece:' + p.id, kind: 'ladle-piece', name: p.name, main: names.find((f) => f.endsWith('.tscn')), folder: 'pieces', files: names, meta: { size: [p.w, p.h], animations: p.anims.filter((a) => a.tracks.length).map((a) => a.name) } }); }
+  for (const n of goes) if (!done.has(n.vars.name + '.tscn')) warnings.add(noteText(n)); // the screen a button opens may be in this same export
   return { items, warnings: [...warnings] };
 }
 
