@@ -6,7 +6,7 @@
 //   kitchen-lang-<locale>.zip
 //     manifest.json          { format: "kitchen-lang", locale, name, native, dir, version, draft, credits, completion, files }
 //     ui/common.json         strings every program shares (menus, Preferences, bug report, updates …)
-//     ui/<app>.json          one program's own strings (whisk, pan, spatula, diffuser, colander, kitchen-suite-manager)
+//     ui/<app>.json          one program's own strings (whisk, pan, spatula, diffuser, colander, ladle, kitchen-suite-manager)
 //     manuals/<app>.html     translated manual chapters, <section data-chapter="id">…</section>; missing ones stay English
 // Installed packs live in <appData>/Kitchen/languages/<locale>/, shared by every program and kept across updates.
 // The choice is in <appData>/Kitchen/settings.json: { language: "it" } for the suite, { apps: { <id>: { language } } } per program.
@@ -20,7 +20,7 @@ const REPO = 'notomm/kitchen-suite';
 const I18N_DIR = path.join(__dirname, '..', 'i18n');
 const LOCALES = JSON.parse(fs.readFileSync(path.join(I18N_DIR, 'locales.json'), 'utf8')).locales;
 const BUILT_IN = 'en';
-const NAMESPACES = ['common', 'whisk', 'pan', 'spatula', 'diffuser', 'colander', 'kitchen-suite-manager'];
+const NAMESPACES = ['common', 'whisk', 'pan', 'spatula', 'diffuser', 'colander', 'ladle', 'kitchen-suite-manager'];
 const RELEASES = `https://api.github.com/repos/${REPO}/releases?per_page=30`;
 const CACHE_MS = 6 * 3600 * 1000;
 const TIMEOUT_MS = 8000;

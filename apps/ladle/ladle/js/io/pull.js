@@ -1,0 +1,34 @@
+// SPDX-FileCopyrightText: 2026 Tommaso Monaco and the Kitchen Suite contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+// The other way: a scene that changed in the game comes into the artboard that is open. Only what is different from the last time both were the same is taken.
+// Where the layer was changed in Ladle too and is not saved yet, Ladle's version stays and is reported.
+import { walk, find, removeNodes, uniqueName, nodeNames } from '../core/doc.js';
+import { newId } from '../core/anim.js';
+import { snap, gdKey, gameSnap } from './tosource.js';
+const J = (v) => JSON.stringify(v ?? null), G = ['x', 'y', 'w', 'h', 'px', 'py', 'rot', 'sx', 'sy'];
+const names = (nodes) => { const K = new Map(); walk(nodes, (n) => { let k = gdKey(n); if (!k) return; while (K.has(k)) k += '+'; K.set(k, n); }); return K; };
+/** d = the scene as it is now (its parts are in the project already) → { changed, added, removed, kept: [layer names] } */
+export function mergeScene(p, d) {
+  const old = p.src.game, now = gameSnap(d.nodes, d.anims, d.bg), mine = names(p.nodes), theirs = names(d.nodes), B = p.src.base, r = { changed: 0, added: 0, removed: 0, kept: [] }, touched = new Set(), keep = (n) => { if (!r.kept.includes(n.name)) r.kept.push(n.name); }; if (!old || J(old) === J(now)) { p.src.game = now; return r; }
+  const base = (n) => B[n.id], same = (n, k, i) => { const b = base(n); if (!b) return true; const s = snap(n, null, 0); return i === undefined ? J(s[k]) === J(b[k]) : Math.abs(s[k][i] - b[k][i]) < 1e-6; };
+  for (const [k, q] of Object.entries(now.L)) { const w = old.L[k], n = mine.get(k), t = theirs.get(k); if (!w || !n || J(w) === J(q)) continue; let hit = false; const cover = p.src.cover?.[n.id];
+    q.g.forEach((v, i) => { if (Math.abs(v - w.g[i]) < 1e-3) return; if (!same(n, 'g', i)) return keep(n); const g = t; if (G[i] === 'px') n.pivot[0] = g.pivot[0]; else if (G[i] === 'py') n.pivot[1] = g.pivot[1]; else n[G[i]] = g[G[i]]; hit = true; });
+    if (J(q.m) !== J(w.m) && !cover) { if (same(n, 'm')) { n.mod = [...t.mod]; hit = true; } else keep(n); } if (q.v !== w.v) { if (same(n, 'v')) { n.visible = t.visible; hit = true; } else keep(n); } if (q.t !== w.t) { if (same(n, 't')) { n.text = t.text; hit = true; } else keep(n); }
+    if (J(q.s) !== J(w.s) && !cover) { const b = JSON.parse(base(n)?.s || 'null') || {}; for (const e of new Set([...Object.keys(q.s), ...Object.keys(w.s)])) if (J(q.s[e]) !== J(w.s[e])) { if (J(n.style[e]) === J(b[e])) { if (q.s[e] === undefined) delete n.style[e]; else n.style[e] = structuredClone(t.style[e]); hit = true; } else keep(n); } }
+    if (q.a !== w.a && !cover) { if (same(n, 'a')) { n.asset = t.asset; hit = true; } else keep(n); } if (J(q.f) !== J(w.f) && !cover) { if (same(n, 'f')) { if (t.fx) n.fx = structuredClone(t.fx); else delete n.fx; hit = true; } else keep(n); }
+    if (J(q.o) !== J(w.o) && !cover) { if (same(n, 'o')) { for (const e of new Set([...Object.keys(q.o), ...Object.keys(w.o)])) if (t[e] === undefined) delete n[e]; else n[e] = structuredClone(t[e]); hit = true; } else keep(n); }
+    n.gd = { ...t.gd }; if (hit) { r.changed++; touched.add(n.id); } }
+  // nodes that are gone from the scene
+  for (const k of Object.keys(old.L)) if (!now.L[k]) { const n = mine.get(k); if (!n || !find(n.id, p)) continue; const b = base(n); if (b && J({ ...snap(n, null, 0), u: 0, i: 0 }) !== J({ ...b, u: 0, i: 0 })) { delete n.gd; keep(n); continue; } const own = []; walk(n.children, (c) => { if (!c.gd && !c.gdx) own.push(c); }); for (const c of own) { const f = find(c.id, p); f.list.splice(f.index, 1); p.nodes.push(c); } const f = find(n.id, p); f.list.splice(f.index, 1); const ids = new Set(); walk([n], (c) => { ids.add(c.id); }); for (const a of p.anims) a.tracks = a.tracks.filter((t) => !ids.has(t.node)); r.removed++; mine.delete(k); }
+  // new ones, below the same parent, after the same neighbour
+  const idOf = new Map(); for (const [k, t] of theirs) { const n = mine.get(k); if (n) idOf.set(t.id, n.id); }
+  const bring = (list, into) => { let after = null; for (const t of list) { const k = [...theirs].find(([, v]) => v === t)?.[0], n = k ? mine.get(k) : null; if (n) { bring(t.children, n.children); after = n; continue; } if (!k) { const part = into.find((c) => c.gdx && c.name.replace(/ \d+$/, '') === t.name.replace(/ \d+$/, '')); if (part) { bring(t.children, part.children); after = part; continue; } } const c = structuredClone(t), taken = nodeNames(p); walk([c], (q) => { q.name = uniqueName(q.name, taken); taken.add(q.name); }); const at = after ? into.indexOf(after) + 1 : 0; into.splice(at < 1 && after ? into.length : at, 0, c); walk([c], (q) => { idOf.set(q.id, q.id); touched.add(q.id); }); after = c; r.added++; } }; bring(d.nodes, p.nodes);
+  if (J(now.bg) !== J(old.bg)) { if (J(p.bg) === J(p.src.bg0)) { p.bg = d.bg; r.changed++; } else r.kept.push(p.name); }
+  // animations
+  const anim = (k) => p.anims.find((a) => a.gd && a.gd.pl + '|' + a.gd.n === k), still = (a) => { const b = p.src.anims?.[a.id]; return !b || (J(Object.fromEntries(a.tracks.map((t) => [t.node + '|' + t.prop, J(t.keys)]))) === J(b.t) && a.length === b.l && a.loop === b.o); }, take = (t) => t.tracks.filter((q) => idOf.has(q.node)).map((q) => ({ ...structuredClone(q), id: newId('t'), node: idOf.get(q.node) }));
+  for (const t of d.anims) { if (!t.gd) continue; const k = t.gd.pl + '|' + t.gd.n, a = anim(k); if (a && J(old.A[k]) === J(now.A[k])) continue; if (!a) { if (old.A[k]) continue; p.anims.push({ ...structuredClone(t), id: newId('a'), tracks: take(t) }); r.added++; continue; } if (!still(a)) { r.kept.push(a.name); continue; } const own = a.tracks.filter((q) => { const n = find(q.node, p)?.node; return n && !n.gd; }); Object.assign(a, { length: t.length, loop: t.loop, tracks: [...take(t), ...own] }); r.changed++; }
+  for (const k of Object.keys(old.A)) if (!now.A[k]) { const a = anim(k); if (a && still(a) && p.anims.length > 1) { p.anims.splice(p.anims.indexOf(a), 1); r.removed++; } }
+  // the layers that are as the game has them count as saved
+  walk(p.nodes, (n, up, list) => { if (touched.has(n.id)) { const b = B[n.id], s = snap(n, up, list.indexOf(n)); if (!b) B[n.id] = s; else for (const f of Object.keys(s)) { const q = now.L[gdKey(n)], w = old.L[gdKey(n)]; if (f === 'g') s.g.forEach((v, i) => { if (q && w && Math.abs(q.g[i] - w.g[i]) >= 1e-3 && !r.kept.includes(n.name)) b.g[i] = v; }); else if (!r.kept.includes(n.name)) b[f] = s[f]; } } if (n.gd) (p.src.gd ||= {})[n.id] = n.gd; });
+  for (const id of Object.keys(B)) if (!find(id, p)) delete B[id]; if (J(p.bg) === J(d.bg)) p.src.bg0 = p.bg; for (const a of p.anims) if (a.gd && !r.kept.includes(a.name)) p.src.anims[a.id] = { n: a.name, l: a.length, o: a.loop, t: Object.fromEntries(a.tracks.map((t) => [t.node + '|' + t.prop, J(t.keys)])) }; p.src.game = now; return r;
+}

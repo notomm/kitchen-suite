@@ -13,7 +13,7 @@ body:
     id: app
     attributes:
       label: Program
-      options: [Whisk, Pan, Spatula, Diffuser, Colander, More than one / the whole suite]
+      options: [Whisk, Pan, Spatula, Diffuser, Colander, Ladle, More than one / the whole suite]
     validations: { required: true }
   - type: input
     id: version

@@ -14,6 +14,7 @@ const MANUALS = {   // program: [folder served, manual page inside it, PDF]
   spatula: ['apps/spatula/spatula', 'docs.html', 'apps/spatula/docs/Spatula Manual.pdf'],
   diffuser: ['apps/diffuser/diffuser', 'docs/manual.html', 'apps/diffuser/docs/Diffuser Manual.pdf'],
   colander: ['apps/colander/colander', 'docs/manual.html', 'apps/colander/docs/Colander Manual.pdf'],
+  ladle: ['apps/ladle/ladle', 'docs/manual.html', 'apps/ladle/docs/Ladle Manual.pdf'],
   'kitchen-suite-manager': ['apps/kitchen-suite-manager/app', 'docs/index.html', 'apps/kitchen-suite-manager/docs/Kitchen Suite Manager Manual.pdf'],
 };
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.json': 'application/json', '.gif': 'image/gif' };

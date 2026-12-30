@@ -57,7 +57,7 @@ jobs:
       fail-fast: false
       matrix:
         os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["windows-latest","macos-latest","ubuntu-latest"]' || '["windows-latest","ubuntu-latest"]') }}
-        app: [whisk, pan, spatula, diffuser, colander, kitchen-suite-manager]
+        app: [whisk, pan, spatula, diffuser, colander, ladle, kitchen-suite-manager]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7

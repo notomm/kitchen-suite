@@ -21,6 +21,7 @@ export const SUITE_APPS = [
   { id: 'spatula', name: 'Spatula', accent: '#bfa226' },
   { id: 'diffuser', name: 'Diffuser', accent: '#b257bc' },
   { id: 'colander', name: 'Colander', accent: '#bc6f57' },
+  { id: 'ladle', name: 'Ladle', accent: '#9474d6' },
   { id: 'kitchen-suite-manager', name: 'Kitchen Suite', accent: '#5665bf' },
 ];
 
@@ -95,14 +96,14 @@ export function resolvePreset(appId, name) {
 export function toUiTheme(p, appName = 'Kitchen Suite', { font = { family: 'Segoe UI', size: 13 }, radius = 4 } = {}) {
   const x = p.extra || {};
   return { format: FORMAT, version: FORMAT_VERSION, name: p.name, app: appName, colors: { ...p.colors },
-    extra: { whisk: { view: x.view }, spatula: { view: x.view }, diffuser: { view: x.view }, pan: { screen: x.screen, scope: x.scope }, colander: { console: x.console, danger: x.danger } },
+    extra: { whisk: { view: x.view }, spatula: { view: x.view }, diffuser: { view: x.view }, pan: { screen: x.screen, scope: x.scope }, colander: { console: x.console, danger: x.danger }, ladle: { view: x.view } },
     font, radius, wallpaper: null };
 }
 
 /** A preset as the flat object Whisk, Pan, Spatula and Colander keep internally ({ bg, panel, …, view / screen / console }). */
 export function toFlat(p, appId) {
   const x = p.extra || {}, f = { ...p.colors };
-  if (appId === 'whisk' || appId === 'spatula') f.view = x.view;
+  if (appId === 'whisk' || appId === 'spatula' || appId === 'ladle') f.view = x.view;
   if (appId === 'pan') { f.screen = x.screen; f.scope = x.scope; }
   if (appId === 'colander') { f.console = x.console; f.danger = x.danger; }
   return f;

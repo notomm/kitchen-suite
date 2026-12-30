@@ -18,7 +18,7 @@ const i = process.argv.indexOf('--app');
 const ids = i > 0 ? [process.argv[i + 1]] : appIds();
 const PY = process.platform === 'win32' ? 'python' : 'python3';
 // The manual checks each app already had (see each app's tools/ folder).
-const DOC_CHECKS = { pan: ['tools/docs_check.py'], diffuser: ['tools/check_docs.py'], spatula: ['tools/make_docs.py', '--check'] };
+const DOC_CHECKS = { pan: ['tools/docs_check.py'], diffuser: ['tools/check_docs.py'], spatula: ['tools/make_docs.py', '--check'], ladle: ['tools/docs_check.py'] };
 const SKIP_DIR = /(^|[\\/])(node_modules|vendor|__pycache__|dist|cache|\.git)([\\/]|$)/;
 
 let failed = 0;
@@ -76,7 +76,7 @@ for (const id of appIds()) {
   const e = (man.apps || []).find((a) => a.id === id);
   if (!e) { fail(`suite-manifest.json has no entry for ${id}`); continue; }
   const v = loadApp(id).version, ch = /-/.test(v) ? 'latest_prerelease_version' : 'latest_stable_version';
-  if (e[ch] !== v) console.warn(`  ! suite-manifest.json: ${id} ${ch} is ${e[ch]}, the code says ${v} (updated automatically at the next release)`);
+  if (e[ch] !== v && !loadApp(id).inDevelopment) console.warn(`  ! suite-manifest.json: ${id} ${ch} is ${e[ch]}, the code says ${v} (updated automatically at the next release)`);
 }
 
 // one version everywhere (version.json → apps, manuals, read-mes)

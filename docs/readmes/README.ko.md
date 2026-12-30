@@ -7,7 +7,7 @@
 # Kitchen Suite
 
 **게임 제작을 위한 자유롭고 열린 도구.**<br>
-3D 키트, 사운드, 애니메이션, 이펙트, 테스트: 함께 작동하는 다섯 가지 전문 프로그램. Windows, macOS, Linux 지원.
+3D 키트, 사운드, 애니메이션, 이펙트, 인터페이스, 테스트: 함께 작동하는 여섯 가지 전문 프로그램. Windows, macOS, Linux 지원.
 
 [![License: GPL v3](https://img.shields.io/badge/license-GPL--3.0--or--later-5665bf?style=flat-square)](../../LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/notomm/kitchen-suite?include_prereleases&sort=semver&style=flat-square&label=release&color=5665bf)](https://github.com/notomm/kitchen-suite/releases)
@@ -80,13 +80,25 @@ Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. �
 </td>
 <td width="50%" valign="top">
 
-### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
-허브: 모든 프로그램을 **설치, 업데이트, 실행**하고, 릴리스 채널을 바꾸고, 플러그인을 관리하고, 하나의 테마로 통일합니다.<br>
-<sub>선택 사항 · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">설명서</a></sub>
+### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
+게임에서 그대로 작동하는 **인터페이스, HUD, 모션 디자인**: 그리고, 움직이고, 셰이더와 작동하는 버튼을 더해 Godot, Unreal, 동영상으로 내보냅니다.<br>
+<sub><code>.ladl</code> · <a href="../../apps/ladle/docs/Ladle%20Manual.pdf">설명서</a></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="../../docs/images/readme/colander.jpg" alt="Colander"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/ladle.jpg" alt="Ladle"></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
+허브: 모든 프로그램을 **설치, 업데이트, 실행**하고, 릴리스 채널을 바꾸고, 플러그인을 관리하고, 하나의 테마로 통일합니다.<br>
+<sub>선택 사항 · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">설명서</a></sub>
+</td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/manager-apps.jpg" alt="Kitchen Suite Manager"></td>
 </tr>
 </table>
@@ -170,7 +182,7 @@ Kitchen Suite는 공개적으로 만들어지며, 어떤 도움이든 환영합�
 
   ```bash
   npm install
-  npm run start:pan        # or start:whisk, start:spatula, start:diffuser, start:colander, start:manager
+  npm run start:pan        # or start:whisk, start:spatula, start:diffuser, start:colander, start:ladle, start:manager
   npm test                 # suite-core and Manager tests + code checks for every program
   npm run package -- pan   # build installers for this computer's OS
   ```
@@ -206,7 +218,7 @@ Kitchen Suite는 사람이, 사람을 위해 디자인합니다. 각 프로그�
 
 Kitchen Suite는 **자유 소프트웨어**입니다. [GNU General Public License v3.0 이상](../../LICENSE)에 따라 사용, 연구, 공유, 수정할 수 있습니다.
 [플러그인 예외](../../PLUGIN-EXCEPTION.md) 덕분에 플러그인은 어떤 라이선스든 쓸 수 있습니다. 이름과 로고(Kitchen Suite, Whisk, Pan, Spatula,
-Diffuser, Colander, K)는 공식 릴리스를 나타내므로, 수정된 버전은 자체 이름과 아이콘을 써야 합니다. [TRADEMARKS.md](../../TRADEMARKS.md)를
+Diffuser, Colander, Ladle, K)는 공식 릴리스를 나타내므로, 수정된 버전은 자체 이름과 아이콘을 써야 합니다. [TRADEMARKS.md](../../TRADEMARKS.md)를
 참고하세요. 제3자 구성 요소는 각자의 라이선스를 따릅니다: [docs/LICENSING.md](../../docs/LICENSING.md).
 
 <p align="center"><sub>Kitchen Suite 기여자들이 만들었습니다.</sub></p>
