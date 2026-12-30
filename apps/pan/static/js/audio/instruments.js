@@ -103,7 +103,7 @@ function synthVoice(ctx, P, out, p, vel, t, lastFreq) {
     freq: f,
     kill() { const now = ctx.currentTime; amp.gain.cancelScheduledValues(now); amp.gain.setTargetAtTime(0, now, 0.005); nodes.forEach(n => { try { n.stop(now + 0.05); } catch { } }); },
     release(at) { at = Math.max(at, t + 0.002); amp.gain.cancelScheduledValues(at); amp.gain.setValueAtTime(amp.gain.value || pk * P.s, at); amp.gain.setTargetAtTime(0, at, P.r / 4);
-      filt.frequency.cancelScheduledValues(at); const end = at + P.r * 1.6 + 0.05; nodes.forEach(n => { try { n.stop(end); } catch { } }); setTimeout(() => { try { amp.disconnect(); } catch { } }, (end - ctx.currentTime + 0.5) * 1000 + 50); return end; },
+      filt.frequency.cancelScheduledValues(at); const end = at + P.r * 1.6 + 0.05; nodes.forEach(n => { try { n.stop(end); } catch { } }); if (!(ctx instanceof OfflineAudioContext)) setTimeout(() => { try { amp.disconnect(); } catch { } }, (end - ctx.currentTime + 0.5) * 1000 + 50); return end; },
   };
 }
 
