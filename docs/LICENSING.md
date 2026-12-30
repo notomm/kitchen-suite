@@ -1,7 +1,7 @@
 # Licensing of Kitchen Suite
 
 **Kitchen Suite is licensed under the GNU General Public License v3.0 or later** ([LICENSE](../LICENSE)), with a
-[plug-in exception](../PLUGIN-EXCEPTION.md). Names and logos: [TRADEMARKS.md](../TRADEMARKS.md).
+[plug-in exception](PLUGIN-EXCEPTION.md). Names and logos: [TRADEMARKS.md](TRADEMARKS.md).
 Every program carries `LICENSE.txt`, `PLUGIN-EXCEPTION.txt`, `TRADEMARKS.txt` and its own `THIRD-PARTY LICENSES.txt`
 next to it (added by `tools/packaging/package-app.mjs`). Source files start with an SPDX header.
 

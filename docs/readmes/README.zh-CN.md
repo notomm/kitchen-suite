@@ -160,7 +160,7 @@
 | **rc** | `v1.1.0-rc.1` | Pre-release | 所有想在发布前帮忙的人 |
 | **stable** | `v1.1.0` | **Latest release** | 所有人 |
 
-整个套件共享**一个版本号**（目前是 `1.0.0-beta.1`，见 [`version.json`](../../version.json)）。每个程序启动时都会检查其渠道上是否有更新的版本，
+整个套件共享**一个版本号**（目前是 `1.0.0-beta.1`，见 [`version.json`](../../tools/release/version.json)）。每个程序启动时都会检查其渠道上是否有更新的版本，
 并询问：*“有可用的版本 X 更新。要现在安装吗？”*（立即安装 · 稍后 · 跳过此版本）。离线时什么也不会发生，也不会有任何等待。
 
 ## 附加组件和官方插件
@@ -191,9 +191,9 @@ Kitchen Suite 是公开构建的，欢迎各种帮助：问题报告、修复、
   npm run package -- pan   # build installers for this computer's OS
   ```
 
-- 指南（英文）：[所有手册](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../../MAINTAINER_GUIDE.md) ·
+- 指南（英文）：[所有手册](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../MAINTAINER_GUIDE.md) ·
   [docs/KITCHEN_SUITE_GUIDE.md](../../docs/KITCHEN_SUITE_GUIDE.md) · [docs/PORTING.md](../../docs/PORTING.md) · [docs/FILE_TYPES.md](../../docs/FILE_TYPES.md) ·
-  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [行为准则](../../CODE_OF_CONDUCT.md)
+  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [行为准则](../../.github/CODE_OF_CONDUCT.md)
 
 ## Kitchen Suite 是如何制作的
 
@@ -216,8 +216,8 @@ Spatula 的角色同样是手工制作的：Spat 2D 和 Faber 用 Illustrator �
 ## 许可证
 
 Kitchen Suite 是**自由软件**：你可以依据 [GNU 通用公共许可证 v3.0 或更高版本](../../LICENSE) 使用、研究、分享和修改它。
-得益于[插件例外](../../PLUGIN-EXCEPTION.md)，插件可以使用任何许可证。名称和标志（Kitchen Suite、Whisk、Pan、Spatula、Diffuser、Colander、Ladle、K）
-用于标识官方发布版：修改后的版本需要使用自己的名称和图标，参见 [TRADEMARKS.md](../../TRADEMARKS.md)。
+得益于[插件例外](../PLUGIN-EXCEPTION.md)，插件可以使用任何许可证。名称和标志（Kitchen Suite、Whisk、Pan、Spatula、Diffuser、Colander、Ladle、K）
+用于标识官方发布版：修改后的版本需要使用自己的名称和图标，参见 [TRADEMARKS.md](../TRADEMARKS.md)。
 第三方部分保留其各自的许可证：[docs/LICENSING.md](../../docs/LICENSING.md)。
 
 <p align="center"><sub>由 Kitchen Suite 贡献者制作。</sub></p>

@@ -163,7 +163,7 @@ Actions. يتضمن كل إصدار، لكل برنامج: مثبّت Windows (�
 | **rc** | `v1.1.0-rc.1` | Pre-release | كل من يريد المساعدة قبل الإصدار |
 | **stable** | `v1.1.0` | **Latest release** | الجميع |
 
-تتشارك الحزمة كلها **إصدارًا واحدًا** (اليوم `1.0.0-beta.1`، في [`version.json`](../../version.json)). عند البدء يتحقق كل برنامج من وجود
+تتشارك الحزمة كلها **إصدارًا واحدًا** (اليوم `1.0.0-beta.1`، في [`version.json`](../../tools/release/version.json)). عند البدء يتحقق كل برنامج من وجود
 إصدار أحدث على قناته ويسأل: *"يتوفر تحديث إلى الإصدار X. هل تريد تثبيته الآن؟"* (التثبيت الآن · لاحقًا · تخطّي هذا الإصدار).
 دون اتصال لا يحدث شيء ولا ينتظر شيء.
 
@@ -195,9 +195,9 @@ Actions. يتضمن كل إصدار، لكل برنامج: مثبّت Windows (�
   npm run package -- pan   # build installers for this computer's OS
   ```
 
-- الأدلة (بالإنجليزية): [كل الأدلة](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../../MAINTAINER_GUIDE.md) ·
+- الأدلة (بالإنجليزية): [كل الأدلة](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../MAINTAINER_GUIDE.md) ·
   [docs/KITCHEN_SUITE_GUIDE.md](../../docs/KITCHEN_SUITE_GUIDE.md) · [docs/PORTING.md](../../docs/PORTING.md) · [docs/FILE_TYPES.md](../../docs/FILE_TYPES.md) ·
-  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [مدونة السلوك](../../CODE_OF_CONDUCT.md)
+  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [مدونة السلوك](../../.github/CODE_OF_CONDUCT.md)
 
 ## كيف صُنع Kitchen Suite
 
@@ -224,8 +224,8 @@ Actions. يتضمن كل إصدار، لكل برنامج: مثبّت Windows (�
 
 Kitchen Suite **برمجيات حرة**: يمكنك استخدامها ودراستها ومشاركتها وتعديلها بموجب
 [رخصة GNU العمومية العامة، الإصدار 3.0 أو أحدث](../../LICENSE). يمكن للمكوّنات الإضافية استخدام أي رخصة بفضل
-[استثناء المكوّنات الإضافية](../../PLUGIN-EXCEPTION.md). الأسماء والشعارات (Kitchen Suite وWhisk وPan وSpatula وDiffuser وColander وLadle وحرف K)
-تميّز الإصدارات الرسمية: تحتاج النسخ المعدّلة إلى اسم وأيقونات خاصة بها، انظر [TRADEMARKS.md](../../TRADEMARKS.md).
+[استثناء المكوّنات الإضافية](../PLUGIN-EXCEPTION.md). الأسماء والشعارات (Kitchen Suite وWhisk وPan وSpatula وDiffuser وColander وLadle وحرف K)
+تميّز الإصدارات الرسمية: تحتاج النسخ المعدّلة إلى اسم وأيقونات خاصة بها، انظر [TRADEMARKS.md](../TRADEMARKS.md).
 تحتفظ الأجزاء الخارجية برخصها الخاصة: [docs/LICENSING.md](../../docs/LICENSING.md).
 
 <p align="center"><sub>صنعه المساهمون في Kitchen Suite.</sub></p>

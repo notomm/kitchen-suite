@@ -164,7 +164,7 @@ El desarrollo ocurre a la vista en `main`. Las versiones siguen un ciclo sencill
 | **rc** | `v1.1.0-rc.1` | Pre-release | quien quiera ayudar antes de la versión final |
 | **stable** | `v1.1.0` | **Latest release** | todo el mundo |
 
-Toda la suite comparte **una sola versión** (hoy `1.0.0-beta.1`, en [`version.json`](../../version.json)). Al iniciarse, cada programa
+Toda la suite comparte **una sola versión** (hoy `1.0.0-beta.1`, en [`version.json`](../../tools/release/version.json)). Al iniciarse, cada programa
 comprueba si hay una versión más reciente en su canal y pregunta: *"Hay una actualización a la versión X. ¿Quieres instalarla
 ahora?"* (Instalar ahora · Más tarde · Omitir esta versión). Sin conexión no pasa nada y nada se queda esperando.
 
@@ -197,9 +197,9 @@ Kitchen Suite se construye a la vista y toda ayuda es bienvenida: informes de er
   npm run package -- pan   # build installers for this computer's OS
   ```
 
-- Guías (en inglés): [todos los manuales](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../../MAINTAINER_GUIDE.md) ·
+- Guías (en inglés): [todos los manuales](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../MAINTAINER_GUIDE.md) ·
   [docs/KITCHEN_SUITE_GUIDE.md](../../docs/KITCHEN_SUITE_GUIDE.md) · [docs/PORTING.md](../../docs/PORTING.md) · [docs/FILE_TYPES.md](../../docs/FILE_TYPES.md) ·
-  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [Código de conducta](../../CODE_OF_CONDUCT.md)
+  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [Código de conducta](../../.github/CODE_OF_CONDUCT.md)
 
 ## Cómo está hecha Kitchen Suite
 
@@ -228,8 +228,8 @@ principiantes, puedan hacer juegos con sus propias manos, sin necesitar la IA pa
 
 Kitchen Suite es **software libre**: puedes usarlo, estudiarlo, compartirlo y modificarlo según la
 [GNU General Public License v3.0 o posterior](../../LICENSE). Los plug-ins pueden usar cualquier licencia gracias a la
-[excepción para plug-ins](../../PLUGIN-EXCEPTION.md). Los nombres y logotipos (Kitchen Suite, Whisk, Pan, Spatula, Diffuser, Colander, Ladle, la K)
-identifican las versiones oficiales: las versiones modificadas necesitan su propio nombre e iconos, consulta [TRADEMARKS.md](../../TRADEMARKS.md).
+[excepción para plug-ins](../PLUGIN-EXCEPTION.md). Los nombres y logotipos (Kitchen Suite, Whisk, Pan, Spatula, Diffuser, Colander, Ladle, la K)
+identifican las versiones oficiales: las versiones modificadas necesitan su propio nombre e iconos, consulta [TRADEMARKS.md](../TRADEMARKS.md).
 Las partes de terceros mantienen sus propias licencias: [docs/LICENSING.md](../../docs/LICENSING.md).
 
 <p align="center"><sub>Hecho por los colaboradores de Kitchen Suite.</sub></p>

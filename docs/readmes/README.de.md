@@ -163,7 +163,7 @@ Entwickelt wird öffentlich auf `main`. Releases folgen einem einfachen Zyklus, 
 | **rc** | `v1.1.0-rc.1` | Pre-release | alle, die vor dem Release helfen wollen |
 | **stable** | `v1.1.0` | **Latest release** | alle |
 
-Die ganze Suite hat **eine gemeinsame Version** (heute `1.0.0-beta.1`, in [`version.json`](../../version.json)). Beim Start prüft jedes
+Die ganze Suite hat **eine gemeinsame Version** (heute `1.0.0-beta.1`, in [`version.json`](../../tools/release/version.json)). Beim Start prüft jedes
 Programm, ob es auf seinem Kanal eine neuere Version gibt, und fragt: *„Update auf Version X verfügbar. Möchtest du es jetzt
 installieren?“* (Jetzt installieren · Später · Diese Version überspringen). Offline passiert nichts, und nichts wartet.
 
@@ -196,9 +196,9 @@ Kitchen Suite entsteht öffentlich, und Hilfe ist willkommen: Fehlermeldungen, K
   npm run package -- pan   # build installers for this computer's OS
   ```
 
-- Anleitungen (auf Englisch): [alle Handbücher](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../../MAINTAINER_GUIDE.md) ·
+- Anleitungen (auf Englisch): [alle Handbücher](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../MAINTAINER_GUIDE.md) ·
   [docs/KITCHEN_SUITE_GUIDE.md](../../docs/KITCHEN_SUITE_GUIDE.md) · [docs/PORTING.md](../../docs/PORTING.md) · [docs/FILE_TYPES.md](../../docs/FILE_TYPES.md) ·
-  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [Verhaltenskodex](../../CODE_OF_CONDUCT.md)
+  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [Verhaltenskodex](../../.github/CODE_OF_CONDUCT.md)
 
 ## Wie Kitchen Suite gemacht ist
 
@@ -227,9 +227,9 @@ Künstler, und vor allem Anfänger, Spiele mit ihren eigenen Händen machen kön
 ## Lizenz
 
 Kitchen Suite ist **freie Software**: Du darfst sie nutzen, studieren, teilen und verändern unter der
-[GNU General Public License v3.0 oder neuer](../../LICENSE). Plug-ins dürfen dank der [Plug-in-Ausnahme](../../PLUGIN-EXCEPTION.md) jede
+[GNU General Public License v3.0 oder neuer](../../LICENSE). Plug-ins dürfen dank der [Plug-in-Ausnahme](../PLUGIN-EXCEPTION.md) jede
 Lizenz verwenden. Die Namen und Logos (Kitchen Suite, Whisk, Pan, Spatula, Diffuser, Colander, Ladle, das K) kennzeichnen die offiziellen
-Releases: Veränderte Versionen brauchen einen eigenen Namen und eigene Symbole, siehe [TRADEMARKS.md](../../TRADEMARKS.md).
+Releases: Veränderte Versionen brauchen einen eigenen Namen und eigene Symbole, siehe [TRADEMARKS.md](../TRADEMARKS.md).
 Teile von Dritten behalten ihre eigenen Lizenzen: [docs/LICENSING.md](../../docs/LICENSING.md).
 
 <p align="center"><sub>Gemacht von den Mitwirkenden an Kitchen Suite.</sub></p>

@@ -165,7 +165,7 @@ Le développement se fait à découvert sur `main`. Les versions suivent un cycl
 | **rc** | `v1.1.0-rc.1` | Pre-release | tous ceux qui veulent aider avant la sortie |
 | **stable** | `v1.1.0` | **Latest release** | tout le monde |
 
-Toute la suite partage **une seule version** (aujourd'hui `1.0.0-beta.1`, dans [`version.json`](../../version.json)). Au démarrage,
+Toute la suite partage **une seule version** (aujourd'hui `1.0.0-beta.1`, dans [`version.json`](../../tools/release/version.json)). Au démarrage,
 chaque programme vérifie s'il existe une version plus récente sur son canal et demande : *« Mise à jour vers la version X
 disponible. Voulez-vous l'installer maintenant ? »* (Installer maintenant · Plus tard · Ignorer cette version). Hors ligne, rien
 ne se passe et rien n'attend.
@@ -199,9 +199,9 @@ Kitchen Suite se construit à découvert, et toute aide est bienvenue : rapports
   npm run package -- pan   # build installers for this computer's OS
   ```
 
-- Guides (en anglais) : [tous les manuels](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../../MAINTAINER_GUIDE.md) ·
+- Guides (en anglais) : [tous les manuels](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../MAINTAINER_GUIDE.md) ·
   [docs/KITCHEN_SUITE_GUIDE.md](../../docs/KITCHEN_SUITE_GUIDE.md) · [docs/PORTING.md](../../docs/PORTING.md) · [docs/FILE_TYPES.md](../../docs/FILE_TYPES.md) ·
-  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [Code de conduite](../../CODE_OF_CONDUCT.md)
+  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [Code de conduite](../../.github/CODE_OF_CONDUCT.md)
 
 ## Comment Kitchen Suite est faite
 
@@ -232,8 +232,8 @@ débutants, puissent faire des jeux de leurs propres mains, sans avoir besoin de
 
 Kitchen Suite est un **logiciel libre** : vous pouvez l'utiliser, l'étudier, le partager et le modifier selon la
 [GNU General Public License v3.0 ou ultérieure](../../LICENSE). Les plug-ins peuvent utiliser n'importe quelle licence grâce à
-l'[exception pour les plug-ins](../../PLUGIN-EXCEPTION.md). Les noms et logos (Kitchen Suite, Whisk, Pan, Spatula, Diffuser, Colander, Ladle, le K)
+l'[exception pour les plug-ins](../PLUGIN-EXCEPTION.md). Les noms et logos (Kitchen Suite, Whisk, Pan, Spatula, Diffuser, Colander, Ladle, le K)
 identifient les versions officielles : les versions modifiées doivent avoir leur propre nom et leurs propres icônes, voir
-[TRADEMARKS.md](../../TRADEMARKS.md). Les éléments tiers gardent leurs propres licences : [docs/LICENSING.md](../../docs/LICENSING.md).
+[TRADEMARKS.md](../TRADEMARKS.md). Les éléments tiers gardent leurs propres licences : [docs/LICENSING.md](../../docs/LICENSING.md).
 
 <p align="center"><sub>Fait par les contributeurs de Kitchen Suite.</sub></p>

@@ -15,7 +15,7 @@ const DIR = path.join(ROOT, 'packages', 'suite-core', 'i18n');
 const zip = require(path.join(ROOT, 'packages', 'suite-core', 'src', 'savefile', 'zip.js'));
 const { locales, builtIn } = JSON.parse(fs.readFileSync(path.join(DIR, 'locales.json'), 'utf8'));
 const NS = ['common', 'whisk', 'pan', 'spatula', 'diffuser', 'colander', 'ladle', 'kitchen-suite-manager'];
-const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')).version;
+const VERSION = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'release', 'version.json'), 'utf8')).version;
 const CHECK = process.argv.includes('--check'), PACK = process.argv.includes('--pack');
 const errors = [];
 const readJson = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
