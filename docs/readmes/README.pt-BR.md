@@ -50,8 +50,8 @@ Kits 3D, som, animação, efeitos, interfaces e testes: seis programas focados q
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../../docs/images/readme/whisk.jpg" alt="Whisk"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/pan.jpg" alt="Pan"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/whisk.webp" alt="Whisk"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/pan.webp" alt="Pan"></td>
 </tr>
 <tr>
 <td width="50%" valign="top">
@@ -68,8 +68,8 @@ Kits 3D, som, animação, efeitos, interfaces e testes: seis programas focados q
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../../docs/images/readme/spatula.jpg" alt="Spatula"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/diffuser.jpg" alt="Diffuser"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/spatula.webp" alt="Spatula"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/diffuser.webp" alt="Diffuser"></td>
 </tr>
 <tr>
 <td width="50%" valign="top">
@@ -86,7 +86,7 @@ Kits 3D, som, animação, efeitos, interfaces e testes: seis programas focados q
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../../docs/images/readme/colander.jpg" alt="Colander"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/colander.webp" alt="Colander"></td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/ladle.jpg" alt="Ladle"></td>
 </tr>
 </table>
@@ -99,7 +99,16 @@ Kits 3D, som, animação, efeitos, interfaces e testes: seis programas focados q
 O centro de controle: **instale, atualize e abra** cada programa, troque o canal de lançamento, gerencie plug-ins, um tema para todos.<br>
 <sub>opcional · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">manual</a></sub>
 </td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/manager-apps.jpg" alt="Kitchen Suite Manager"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
+Uma **linguagem de script** para jogos, escrita como texto ou como nós: mude um e o outro acompanha. O mesmo script gera GDScript, C# ou C++ para Unreal, a partir do VS Code, Godot ou Unreal. Tem seu próprio repositório.<br>
+<sub>prévia · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+</td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/recipe.webp" alt="Recipe"></td>
 </tr>
 </table>
 

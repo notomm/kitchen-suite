@@ -70,7 +70,7 @@ async function state({ force = false } = {}) {
       latest: latest && { version: latest.version, channel: latest.channel, url: latest.url, size: latest.asset.size, notes: latest.notes },
       update: !!(i && latest && updates.cmp(latest.version, i.version) > 0) };
   });
-  return { version: VERSION, key: KEY, platform: process.platform, online: c.online !== false, why: c.why || null, checked: c.at, apps, settings: s, selfUpdate: selfUpdate(c),
+  return { version: VERSION, key: KEY, platform: process.platform, online: c.online !== false, why: c.why || null, checked: c.at, apps, recipe: c.recipe || null, settings: s, selfUpdate: selfUpdate(c),
     suite: { channel: (suite.updates && suite.updates.channel) || DEFAULT_CHANNEL, check: !(suite.updates && suite.updates.check === false), theme: suite.theme || null } };
 }
 

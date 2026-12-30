@@ -50,8 +50,8 @@ Oyunlar için **ses**: efektler, sesler, yaratık çığlıkları, MIDI müzik, 
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../../docs/images/readme/whisk.jpg" alt="Whisk"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/pan.jpg" alt="Pan"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/whisk.webp" alt="Whisk"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/pan.webp" alt="Pan"></td>
 </tr>
 <tr>
 <td width="50%" valign="top">
@@ -68,8 +68,8 @@ Gerçek zamanlı **VFX**: parçacıklar, sıvılar, gaz, gölgelendiriciler, ı�
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../../docs/images/readme/spatula.jpg" alt="Spatula"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/diffuser.jpg" alt="Diffuser"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/spatula.webp" alt="Spatula"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/diffuser.webp" alt="Diffuser"></td>
 </tr>
 <tr>
 <td width="50%" valign="top">
@@ -86,7 +86,7 @@ Oyunda çalışan **arayüz, HUD ve hareketli grafik tasarımı**: çizin, canla
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../../docs/images/readme/colander.jpg" alt="Colander"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/colander.webp" alt="Colander"></td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/ladle.jpg" alt="Ladle"></td>
 </tr>
 </table>
@@ -99,7 +99,16 @@ Oyunda çalışan **arayüz, HUD ve hareketli grafik tasarımı**: çizin, canla
 Merkez: her programı **kurun, güncelleyin ve başlatın**, sürüm kanalını değiştirin, eklentileri yönetin, herkes için tek tema.<br>
 <sub>isteğe bağlı · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">kılavuz</a></sub>
 </td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/manager-apps.jpg" alt="Kitchen Suite Manager"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
+Oyunlar için metin ya da düğüm olarak yazılan bir **betik dili**: birini değiştirin, diğeri de değişir. Aynı betik VS Code, Godot ya da Unreal içinden GDScript, C# veya Unreal C++ üretir. Kendi deposu vardır.<br>
+<sub>erken önizleme · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+</td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/recipe.webp" alt="Recipe"></td>
 </tr>
 </table>
 

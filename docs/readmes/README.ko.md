@@ -50,8 +50,8 @@ Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. �
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../../docs/images/readme/whisk.jpg" alt="Whisk"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/pan.jpg" alt="Pan"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/whisk.webp" alt="Whisk"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/pan.webp" alt="Pan"></td>
 </tr>
 <tr>
 <td width="50%" valign="top">
@@ -68,8 +68,8 @@ Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. �
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../../docs/images/readme/spatula.jpg" alt="Spatula"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/diffuser.jpg" alt="Diffuser"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/spatula.webp" alt="Spatula"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/diffuser.webp" alt="Diffuser"></td>
 </tr>
 <tr>
 <td width="50%" valign="top">
@@ -86,7 +86,7 @@ Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. �
 </td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="../../docs/images/readme/colander.jpg" alt="Colander"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/colander.webp" alt="Colander"></td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/ladle.jpg" alt="Ladle"></td>
 </tr>
 </table>
@@ -99,7 +99,16 @@ Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. �
 허브: 모든 프로그램을 **설치, 업데이트, 실행**하고, 릴리스 채널을 바꾸고, 플러그인을 관리하고, 하나의 테마로 통일합니다.<br>
 <sub>선택 사항 · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">설명서</a></sub>
 </td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/manager-apps.jpg" alt="Kitchen Suite Manager"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
+텍스트나 노드로 작성하는 게임용 **스크립트 언어**입니다. 한쪽을 바꾸면 다른 쪽도 따라 바뀝니다. 스크립트 하나로 VS Code, Godot, Unreal에서 GDScript, C#, Unreal C++를 만듭니다. 별도의 저장소가 있습니다.<br>
+<sub>미리 보기 · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+</td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/recipe.webp" alt="Recipe"></td>
 </tr>
 </table>
 
