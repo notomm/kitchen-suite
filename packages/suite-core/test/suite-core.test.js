@@ -236,3 +236,33 @@ test('file types: document icons, Linux icon theme + thumbnailer, Windows Defaul
   thumbnail(path.join(d, 'a.pan'), path.join(d, 'a.png'));
   assert.deepEqual(fs.readFileSync(path.join(d, 'a.png')), png);
 });
+
+test('file types: registered when nothing opens them or the program is gone, never taken from another program', () => {
+  const win = require('../src/fileassoc/windows'), fa = require('../src/fileassoc');
+  const o = fa._normalise({ id: 'diffuser', name: 'Diffuser', platform: 'win32', target: 'C:\\K\\Diffuser\\Diffuser.exe', fileTypes: fa.types.diffuser }), t = o.fileTypes[0], icon = win.iconFor(o, t);
+  const need = (now, there = true) => win.needsRepair(o, t, { progId: '', exe: '', icon: '', ...now }, () => there);
+  assert.equal(need({}), true);                                                                              // nothing registered
+  assert.equal(need({ progId: 'Diffuser.Project', exe: 'C:\\Old\\Diffuser.exe' }, false), true);               // the program moved
+  assert.equal(need({ progId: 'Diffuser.Project', exe: 'c:\\k\\diffuser\\diffuser.exe', icon }), false);       // all good
+  assert.equal(need({ progId: 'Diffuser.Project', exe: o.target, icon: 'old' }), true);                      // an older icon
+  assert.equal(need({ progId: 'Other.App', exe: 'C:\\Other\\other.exe', icon: 'x' }), false);                // someone else's
+});
+
+test('file types: the list the Manager uses is the one in each program', () => {
+  const { types } = require('../src/fileassoc'), root = path.join(__dirname, '..', '..', '..', 'apps');
+  for (const [id, L] of Object.entries(types)) { const src = fs.readFileSync(path.join(root, id, id === 'pan' ? 'desktop' : 'app', 'main.js'), 'utf8'); for (const t of L) assert.ok(src.includes(`{ ext: '${t.ext}', progId: '${t.progId}', description: '${t.description}' }`), `${id}: ${t.ext}`); }
+});
+
+test('file types: Windows registry, for real', { skip: process.platform !== 'win32' }, async () => {
+  const win = require('../src/fileassoc/windows'), fa = require('../src/fileassoc'), n = process.pid;
+  const o = { id: 'kstest', name: 'KS Test', platform: 'win32', target: process.execPath, fileIconsDir: path.join(__dirname, '..', 'branding', 'file-icons'), fileTypes: [{ ext: `.kst${n}`, progId: `KSTest.P${n}`, description: 'Test' }] };
+  const t = o.fileTypes[0];
+  try {
+    assert.deepEqual((await fa.ensure(o)).repaired, [t.ext]);
+    const now = await win.current(t); assert.equal(now.progId, t.progId); assert.equal(now.exe.toLowerCase(), process.execPath.toLowerCase());
+    assert.deepEqual((await fa.ensure(o)).repaired, []);                                                     // the second start changes nothing
+    assert.deepEqual((await fa.forget({ ...o, target: 'C:\\elsewhere\\x.exe' })).removed, []);               // another copy's registration stays
+    assert.deepEqual((await fa.ensure({ ...o, target: 'C:\\elsewhere\\x.exe' })).repaired, []);
+  } finally { assert.deepEqual((await fa.forget(o)).removed, [t.ext]); }
+  assert.equal((await win.current(t)).progId, '');
+});

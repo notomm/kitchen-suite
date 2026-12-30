@@ -30,6 +30,11 @@ its logo in its accent colour and the extension on an accent band (like `.psd` /
 
 Code: `tools/packaging/package-app.mjs` (installers) and `packages/suite-core/src/fileassoc/` (run time).
 
+**Repair.** The portable .zip has no installer, so two more places look after the types. Kitchen Suite Manager registers a program's project
+file when it installs the program, and removes it when it uninstalls it. Every packaged program checks its types a few seconds after it
+starts, and registers those that nothing opens or whose program is gone (`ensure`). It never takes a type from another program that is
+still there, and it stays off after **Remove** in Preferences (`<appData>/Kitchen/filetypes-off.json`). An AppImage does the same on Linux.
+
 ## Thumbnails of the preview inside a project
 
 - **Linux (done):** each program installs `~/.local/share/thumbnailers/kitchen-<app>.thumbnailer`, which runs

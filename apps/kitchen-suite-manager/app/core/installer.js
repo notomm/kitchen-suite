@@ -37,7 +37,7 @@ async function diskUsage(p) {
   return total;
 }
 
-function create({ hubDir, tempDir, download, shell, plat = process.platform }) {
+function create({ hubDir, tempDir, download, shell, fileTypes = null, plat = process.platform }) {
   const file = path.join(hubDir, 'installs.json');
   const read = () => { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return {}; } };
   const write = (j) => { fs.mkdirSync(hubDir, { recursive: true }); fs.writeFileSync(file + '.tmp', JSON.stringify(j, null, 2)); fs.renameSync(file + '.tmp', file); };
@@ -67,6 +67,7 @@ function create({ hubDir, tempDir, download, shell, plat = process.platform }) {
       if (plat === 'darwin') await run('xattr', ['-dr', 'com.apple.quarantine', L.remove]).catch(() => {});
     }
     fs.rmSync(dl, { force: true });
+    if (fileTypes) await Promise.resolve(fileTypes.ensure(app, L.exe)).catch(() => {});   // projects open with a double-click before the first start
     const j = read(); j[app.id] = { id: app.id, name: app.name, version: rel.version, exe: L.exe, folder, path: L.remove, by: 'manager', asset: rel.asset.name, installed: new Date().toISOString() }; write(j);
     onProgress(1, 'done'); return j[app.id];
   }
@@ -74,7 +75,7 @@ function create({ hubDir, tempDir, download, shell, plat = process.platform }) {
   /** Removes a program. What the Manager installed is deleted; otherwise its own uninstaller runs (Windows) or it goes to the Trash. */
   async function uninstall(app, entry) {
     const j = read(), mine = j[app.id];
-    if (mine && mine.by === 'manager') { await shell.trashItem(mine.path).catch(() => fs.rmSync(mine.path, { recursive: true, force: true })); delete j[app.id]; write(j); return { ok: true, how: 'removed' }; }
+    if (mine && mine.by === 'manager') { if (fileTypes) await Promise.resolve(fileTypes.forget(app, mine.exe)).catch(() => {}); await shell.trashItem(mine.path).catch(() => fs.rmSync(mine.path, { recursive: true, force: true })); delete j[app.id]; write(j); return { ok: true, how: 'removed' }; }
     if (!entry || !entry.exe) return { ok: false, why: 'The Manager does not know where this program is installed.' };
     if (plat === 'win32') {
       const un = path.join(path.dirname(entry.exe), `Uninstall ${app.name}.exe`);

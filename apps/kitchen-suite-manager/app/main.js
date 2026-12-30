@@ -41,7 +41,11 @@ function setSuite(patch) { const s = { ...suiteSettings(), ...patch }; writeJson
 let CAT = null;
 function cat() { if (!CAT) CAT = catalogMod.create({ cacheFile: path.join(DATA(), 'catalog.json'), fetchImpl: fetchNet, updates }); return CAT; }
 let installer = null;
-const inst = () => installer || (installer = installerMod.create({ hubDir: HUB(), tempDir: app.getPath('temp'), shell, download: (a, d, o) => updates.download(a, d, { fetchImpl: fetchNet, ...o }) }));
+// The portable .zip has no installer that registers .wsk, .dfsr… with Windows, so the Manager does it (packages/suite-core/src/fileassoc).
+const FT = core.fileAssociations, typesFor = (a, exe) => ({ id: a.id, name: a.name, target: exe, platform: process.platform, fileTypes: FT.types[a.id] || [], fileIconsDir: path.join(path.dirname(exe), 'resources', 'file-icons') });
+const fileTypes = process.platform !== 'win32' ? null : { forget: (a, exe) => FT.forget(typesFor(a, exe)),
+  ensure: async (a, exe) => (readJson(path.join(HUB(), 'filetypes-off.json'), {})[a.id] ? null : FT.ensure(typesFor(a, exe))) };
+const inst = () => installer || (installer = installerMod.create({ hubDir: HUB(), tempDir: app.getPath('temp'), shell, fileTypes, download: (a, d, o) => updates.download(a, d, { fetchImpl: fetchNet, ...o }) }));
 const KEY = updates.platformKey();
 
 /** Until a channel is chosen, the Manager follows its own: a beta Manager offers betas (there may be no stable release yet). */
