@@ -57,8 +57,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]      # macOS: build-mac below, after the release is out
-        # ladle joins both lists when it leaves development: also remove "inDevelopment" from apps/ladle/kitchen.app.json
-        app: [whisk, pan, spatula, diffuser, colander, kitchen-suite-manager]
+        app: [whisk, pan, spatula, diffuser, colander, ladle, kitchen-suite-manager]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -135,7 +134,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [whisk, pan, spatula, diffuser, colander, kitchen-suite-manager]
+        app: [whisk, pan, spatula, diffuser, colander, ladle, kitchen-suite-manager]
     runs-on: macos-latest
     env:
       GH_TOKEN: ${{ github.token }}

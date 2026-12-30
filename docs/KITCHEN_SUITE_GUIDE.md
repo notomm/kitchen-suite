@@ -24,7 +24,7 @@
 | **Diffuser** | Real-time VFX for games (Godot-first): particles, Quick FX game effects with pixel-art sprites, liquids (FLIP, in real units), gas/fire, path tracing and a built-in LuxCoreRender engine, renders for Godot and Unreal (cutscenes, flipbooks, 360° skies), light maps, HDRI lighting, a World workspace with global illumination and Godot screen shaders (godotshaders.com), screen effects (AO, SSR, fog, DOF), Whisk round trip, exports to Godot/Unreal/Blender/Houdini/FBX/Whisk, video renders | purple `#b257bc` | 1.0.0-beta.1 | `.dfsr` |
 | **Spatula** | 2D & 3D rigging and animation (Godot AnimationPlayer tracks), mocap from video | mustard `#bfa226` | 1.0.0-beta.1 | `.spat`, `.skit`, `.sanim` |
 | **Colander** | Zero-AI monkey testing of compiled game/app builds: seeded random input, crash/freeze capture, video, Run Bundles, check suite, optional AI critique | copper `#bc6f57` | 1.0.0-beta.1 | none (by design; see §6 and §11) |
-| **Ladle** (in development) | UI, HUD and motion design: artboards (each one a kit piece), vector tools, a keyframe timeline, exports to Godot scenes and MP4 | violet `#9474d6` | not released | `.ladl` |
+| **Ladle** | UI, HUD and motion design: artboards (each one a kit piece), vector tools, a keyframe timeline, exports to Godot scenes and MP4 | violet `#9474d6` | 1.0.0-beta.7 | `.ladl` |
 
 - **Audience:** game makers who are **not** audio or 3D experts. Plain English, no jargon without an explanation. Simple by default, with an Advanced view for experts.
 - **Reference programs (what users expect):**
@@ -819,7 +819,7 @@ The hub launches, installs, updates and manages every program, and shares themes
 ### Ladle
 
 - **Purpose:** interface, HUD and motion design for games; also usable on its own for motion graphics. Targets Godot first, then Unreal (UMG, 5.9).
-- **Version:** in development on the `ladle` branch, not in the release matrices. Accent `#9474d6` on `#190f33`; logo: a handwritten script L shaped like a ladle.
+- **Version:** the suite version, first released with 1.0.0-beta.7. Accent `#9474d6` on `#190f33`; logo: a handwritten script L shaped like a ladle.
 - **Tech:** Electron 33.4.11, all in the page (`app://ladle/`), plain ES modules; vendored mp4-muxer. `js/core/` (document, animation, geometry) and `io/godot.js` have no DOM and are tested with `npm run test:ladle`.
 - **Drawing:** `render.js` `drawPiece()` is the only renderer (editor and video use it). It follows Godot: outlines of rectangles and ellipses are inside the shape, `modulate` multiplies down the tree. Layers with a shader go through `gl.js` (WebGL 2, one hidden canvas) and come back as a picture.
 - **Workspaces:** Vector, Raster, Motion, Shaders, 3D (add-on), Customize Theme. In Motion, changing an animated property adds a key at the playhead; in Vector it moves the whole animation.
@@ -849,7 +849,7 @@ The hub launches, installs, updates and manages every program, and shares themes
 - **Draw on a tablet (add-on `SET.addons.tablet`, off by default):** `app/tablet.js` = HTTP and WebSocket server on the home network (port 47816 and up), only while the window with the QR code is open; random code in the address, one device, a fixed list of files. `js/tabletui.js` = desktop side, `ladle/tablet/` = the page (its own copy of the look, the same icons). The tablet runs `core/raster.js` itself, so strokes show at once; Ladle draws the same stroke (same seed) and its picture replaces the tablet's.
 - **Imported brushes:** `io/brushes.js` reads `.brush`, `.brushset`, `.abr` and pictures; pictures of marks and grain are in `PICS` (`core/raster.js`) and kept in IndexedDB `ladle-brushes`, never in `settings.json`.
 - **Data:** `%APPDATA%\Ladle\LadleData` (`settings.json`, `desktop.json`, `recovery.ladl`).
-- **MCP:** HTTP `127.0.0.1:47814/mcp` + bearer token, 33 tools (section 4). **Languages:** English and Italian. **Hub registry:** done. **Export job:** `pieces` (docs/EXPORT_JOBS.md), used by Kitchen Easy Import. **In development:** `"inDevelopment": true` in `kitchen.app.json` keeps it out of releases, and the Manager shows it only where it is already installed; to release it, remove the flag and add `ladle` to the two matrices of `release.yml`.
+- **MCP:** HTTP `127.0.0.1:47814/mcp` + bearer token, 33 tools (section 4). **Languages:** English and Italian. **Hub registry:** done. **Export job:** `pieces` (docs/EXPORT_JOBS.md), used by Kitchen Easy Import.
 - **Milestones:** (1) shell, vector tools, timeline, Godot and MP4 export: **done**; (2) suite integration and manual: **done**; (3) raster workspace, Send to Motion, `.psd` / `.svg` / `.spat` / `.tscn` import: **done**; (4) shader graph, shaders on groups, `.gdshader` export: **done**; (5) movements, working buttons, Try it, Recipe actions, Unreal UMG export: **done**, the Unreal side not yet run in a real editor; (6) `.ai` import, Unreal materials for shaders: **done**; (7) gradients, components, combined shapes, WebM with transparency, PNG frames, sprite sheets: **done**; (8) MCP, Italian, safe saving on Windows: **done**. Left before the release: first use on Windows and in a real Unreal editor. `.ogv` was dropped (Godot plays the exported scene or sprite sheet itself).
 
 ---
@@ -875,6 +875,7 @@ The hub launches, installs, updates and manages every program, and shares themes
 
 ## 13. Changelog of this guide
 
+- **2026-12-30 (Ladle):** out of development: in the release matrices and shown to everyone in the Manager. (A new program can still use `"inDevelopment": true` in `kitchen.app.json` to stay out of releases.)
 - **2026-12-25 (Ladle):** new program in development: §1 row, §3 accent, §4 MCP port 47814, §6 `.ladl`, §11 Ladle.
 - **2026-12-21 (later):** Spatula's icon backdrop is now wine red `#2a0e12` (was `#2b0d0d`), chosen over a dark gold one.
 - **2026-12-21 (later):** suite rule: every AI feature (Claude Code connection, ElevenLabs, AI critique, the motion-capture model) is off or not installed until the user turns it on. Whisk, Spatula and Diffuser now start with the Claude Code connection off.

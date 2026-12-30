@@ -3,7 +3,6 @@
   "id": "ladle",
   "name": "Ladle",
   "description": "UI, HUD and motion design for games",
-  "inDevelopment": true,
   "shell": "app",
   "resources": [
     {

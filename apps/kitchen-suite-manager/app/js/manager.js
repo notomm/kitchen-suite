@@ -14,7 +14,7 @@ const ago = (t) => { const d = (Date.now() - t) / 864e5; return d < 1 ? T('ago.t
 const CH = new Proxy({}, { get: (_o, k) => T(`channel.${k}`), ownKeys: () => ['stable', 'rc', 'beta'], getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }) });
 const APPS = ['whisk', 'pan', 'spatula', 'diffuser', 'colander', 'ladle'];
 /** a program in development shows only on computers that already have it */
-const shown = (id) => { const a = S.apps.find((x) => x.id === id); return a ? !a.inDevelopment || !!a.installed : id !== 'ladle'; };
+const shown = (id) => { const a = S.apps.find((x) => x.id === id); return a ? !a.inDevelopment || !!a.installed : true; };
 function toast(msg, kind = '') { const t = document.createElement('div'); t.className = kind; t.textContent = msg; $('#toasts').appendChild(t); setTimeout(() => t.remove(), kind === 'warn' ? 7000 : 4000); }
 
 let S = null, PAGE = 'apps', BUSY = {}, PLUG_APP = 'all', RECENT_APP = 'all';

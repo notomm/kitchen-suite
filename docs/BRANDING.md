@@ -7,7 +7,7 @@
 | Spatula | `#bfa226` | `#2a0e12` | `…/spatula/` |
 | Diffuser | `#b257bc` | `#280a2b` | `…/diffuser/` |
 | Colander | `#bc6f57` | `#2d1710` | `…/colander/` |
-| Ladle (in development) | `#9474d6` | `#190f33` | `…/ladle/` (`mark-editable-stroke.svg` = the line itself) |
+| Ladle | `#9474d6` | `#190f33` | `…/ladle/` (`mark-editable-stroke.svg` = the line itself) |
 | Kitchen Suite Manager | `#5665bf` | `#0d112b` | `…/kitchen-suite-manager/` (made from `kitchen-k-logo.svg`) |
 | Recipe (language, own repository) | `#bf5670` | `#300a15` | `…/recipe/` (masters in `notomm/recipe`, folder `branding/`) |
 

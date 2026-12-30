@@ -18,7 +18,7 @@ const BUILTIN = [
   { id: 'spatula', name: 'Spatula', description: '2D and 3D rigging and animation, motion capture from video', accent: '#bfa226', fileTypes: ['.spat'] },
   { id: 'diffuser', name: 'Diffuser', description: 'Real-time VFX: particles, liquids, gas, path tracing, renders', accent: '#b257bc', fileTypes: ['.dfsr'] },
   { id: 'colander', name: 'Colander', description: 'Zero-AI monkey testing of compiled game and app builds', accent: '#bc6f57', fileTypes: [] },
-  { id: 'ladle', name: 'Ladle', description: 'UI, HUD and motion design for games', accent: '#9474d6', fileTypes: ['.ladl'], inDevelopment: true },
+  { id: 'ladle', name: 'Ladle', description: 'UI, HUD and motion design for games', accent: '#9474d6', fileTypes: ['.ladl'] },
 ];
 
 function create({ cacheFile, fetchImpl, updates }) {
