@@ -61,4 +61,10 @@ async function associate(o) {
   return { ok: true };
 }
 
-module.exports = { associate, mimeXml, installIcons, thumbnailer, iconName };
+/** An AppImage has no installer that teaches the desktop its files: do it at the first start. The .deb does it by itself. */
+async function ensure(o) {
+  if (!process.env.APPIMAGE || fs.existsSync(path.join(share(), 'mime', 'packages', `kitchen-${o.id}.xml`))) return { ok: true, repaired: [] };
+  const r = await associate({ ...o, on: true }); return { ...r, repaired: o.fileTypes.map((t) => t.ext) };
+}
+
+module.exports = { associate, ensure, mimeXml, installIcons, thumbnailer, iconName };

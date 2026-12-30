@@ -65,6 +65,7 @@ function install(o) {
 
   // Strings the main process shows itself (file dialogs, the macOS menu): same files and fallback as the pages.
   const hubDir = () => paths.hubDir({ electronApp: app });
+  const offFile = () => path.join(hubDir(), 'filetypes-off.json'), readOff = () => { try { return JSON.parse(fs.readFileSync(offFile(), 'utf8')) || {}; } catch { return {}; } };
   let L = null;
   const tr = (key, vars = {}) => {
     if (!L) { try { L = i18n.strings({ hubDir: hubDir(), id }); } catch { L = { en: {}, tr: {} }; } }
@@ -92,6 +93,7 @@ function install(o) {
     /** Start Menu shortcut (Windows) / app-menu entry (Linux). Only for the packaged app, refreshed every start. */
     ensureLauncherEntry() {
       if (!app.isPackaged || process.platform === 'darwin') return { ok: true, skipped: true };
+      setTimeout(() => api.ensureFileTypes(), 3000);   // after the window is up: it only reads the registry unless something is missing
       try { return shortcuts.ensureLauncherEntry({ ...sc(), mimeTypes: (o.fileTypes || []).map(fileAssociations.mimeOf) }); }
       catch (e) { console.warn(`[${id}] launcher entry:`, e.message); return { ok: false, why: e.message }; }
     },
@@ -109,7 +111,15 @@ function install(o) {
     /** Register (on = true) or unregister the app's file types for the current user. */
     associateFiles(on = true, types = o.fileTypes) {
       if (!app.isPackaged && process.platform !== 'darwin') return Promise.resolve({ ok: false, why: `Only the installed ${name} can register its file types.` });
+      try { const s = readOff(); if (on) delete s[id]; else s[id] = true; fs.mkdirSync(hubDir(), { recursive: true }); fs.writeFileSync(offFile(), JSON.stringify(s)); } catch { /* only a preference */ }
       return fileAssociations.associate({ id, name, fileTypes: types || [], on, platform: process.platform, ...(process.platform === 'linux' ? sc() : {}) });
+    },
+
+    /** Every start: registers the file types when nothing opens them (the Manager and the portable .zip have no installer that
+     *  does it, and a moved program leaves a dead path). Respects "Remove" in Preferences and other programs' choices. */
+    ensureFileTypes() {
+      if (!app.isPackaged || exportJob || readOff()[id]) return Promise.resolve({ ok: true, skipped: true });
+      return fileAssociations.ensure({ id, name, fileTypes: o.fileTypes || [], platform: process.platform, ...(process.platform === 'linux' ? sc() : {}) });
     },
 
     /** Writes <appData>/Kitchen/apps/<id>.json for the hub. Pass what only the app knows (recent files, mcp, extras). */

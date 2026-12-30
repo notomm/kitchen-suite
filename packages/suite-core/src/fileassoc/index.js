@@ -32,4 +32,11 @@ async function associate(o) {
   try { return await (impl[o.platform] || impl.linux).associate(o); } catch (e) { return { ok: false, why: e.message }; }
 }
 
-module.exports = { associate, mimeOf, _normalise: normalise };
+/** 'ensure': register what is missing or broken, at every start. 'forget': before the program is removed. Nothing to do on macOS. */
+const step = (name) => async (o) => {
+  o = normalise(o); const f = impl[o.platform] && impl[o.platform][name];
+  if (!f || !o.fileTypes.length) return { ok: true };
+  try { return await f(o); } catch (e) { return { ok: false, why: e.message }; }
+};
+
+module.exports = { associate, ensure: step('ensure'), forget: step('forget'), types: require('./types'), mimeOf, _normalise: normalise };

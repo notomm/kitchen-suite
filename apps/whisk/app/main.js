@@ -175,20 +175,8 @@ function ensureStartMenuShortcut() { if (process.env.MATTONE_SMOKE) return; kitc
 // desktop shortcut: {make:false} only tells whether it exists; {make:true} creates it
 ipcMain.handle('desktopShortcut', (e, o = {}) => kitchen.desktopShortcut(!!(o && o.make)));
 // "Open .wsk files with Whisk": per-user file association under HKCU\Software\Classes (no administrator rights needed).
-// .uitheme (themes shared with Pan) gets Whisk in "Open with"; it becomes the default only if no app (Pan) opens .uitheme yet.
-const reg = (args) => new Promise((res) => execFile('reg', args, { windowsHide: true }, (err, out) => res({ ok: !err, out: String(out || ''), err })));
-ipcMain.handle('registerFileTypes', async () => {
-  // macOS / Linux: suite-core. Windows keeps Whisk's own keys below (.uitheme only joins "Open with" unless nothing claims it).
-  if (process.platform !== 'win32') return kitchen.associateFiles(true);
-  const exe = process.execPath, K = 'HKCU\\Software\\Classes\\';
-  const cmds = [[K + '.wsk', '/ve', '/d', 'Whisk.Kit'], [K + '.wsk\\OpenWithProgids', '/v', 'Whisk.Kit', '/t', 'REG_NONE', '/d', ''],
-    [K + 'Whisk.Kit', '/ve', '/d', 'Whisk kit'], [K + 'Whisk.Kit\\DefaultIcon', '/ve', '/d', `"${exe}",0`], [K + 'Whisk.Kit\\shell\\open\\command', '/ve', '/d', `"${exe}" "%1"`],
-    [K + 'Whisk.UITheme', '/ve', '/d', 'Whisk / Pan theme'], [K + 'Whisk.UITheme\\DefaultIcon', '/ve', '/d', `"${exe}",0`], [K + 'Whisk.UITheme\\shell\\open\\command', '/ve', '/d', `"${exe}" "%1"`],
-    [K + '.uitheme\\OpenWithProgids', '/v', 'Whisk.UITheme', '/t', 'REG_NONE', '/d', '']];
-  for (const c of cmds) { const r = await reg(['add', c[0], ...c.slice(1), '/f']); if (!r.ok) return { ok: false, why: r.err.message }; }
-  const q = await reg(['query', K + '.uitheme', '/ve']); if (!q.ok || !/REG_SZ\s+\S/.test(q.out)) await reg(['add', K + '.uitheme', '/ve', '/d', 'Whisk.UITheme', '/f']);
-  return { ok: true };
-});
+// .uitheme (themes shared by the suite) becomes Whisk's only when no program opens it yet.
+ipcMain.handle('registerFileTypes', async () => { const r = await kitchen.associateFiles(true, [{ ext: '.wsk', progId: 'Whisk.Kit', description: 'Whisk kit' }]); return r.ok ? kitchen.ensureFileTypes() : r; });
 // first start: the welcome dialog (desktop shortcut, .wsk files) is shown until WhiskData/desktop.json says {"asked": true}
 const FIRST = path.join(ROOT, 'desktop.json');
 function firstRun() { try { return !JSON.parse(fs.readFileSync(FIRST, 'utf8')).asked; } catch (e) { return true; } }
