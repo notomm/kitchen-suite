@@ -127,6 +127,7 @@ macOS の .dmg と .zip、Linux の AppImage、.deb、.tar.gz が含まれます
 <img src="../../packages/suite-core/branding/file-icons/pan-128.png" width="64" alt=".pan">
 <img src="../../packages/suite-core/branding/file-icons/spat-128.png" width="64" alt=".spat">
 <img src="../../packages/suite-core/branding/file-icons/dfsr-128.png" width="64" alt=".dfsr">
+<img src="../../packages/suite-core/branding/file-icons/ladl-128.png" width="64" alt=".ladl">
 <img src="../../packages/suite-core/branding/file-icons/uitheme-128.png" width="64" alt=".uitheme">
 </p>
 
@@ -163,7 +164,7 @@ macOS の .dmg と .zip、Linux の AppImage、.deb、.tar.gz が含まれます
 | **rc** | `v1.1.0-rc.1` | Pre-release | リリース前に手伝いたい人すべて |
 | **stable** | `v1.1.0` | **Latest release** | すべての人 |
 
-スイート全体で**1 つのバージョン**を共有します（現在は `1.0.0-beta.1`、[`version.json`](../../version.json) に記載）。各プログラムは起動時に
+スイート全体で**1 つのバージョン**を共有します（現在は `1.0.0-beta.1`、[`version.json`](../../tools/release/version.json) に記載）。各プログラムは起動時に
 チャンネル上の新しいバージョンを確認し、*「バージョン X へのアップデートがあります。今すぐインストールしますか？」*
 （今すぐインストール · あとで · このバージョンをスキップ）と尋ねます。オフラインでは何も起きず、何も待ちません。
 
@@ -196,9 +197,9 @@ Kitchen Suite はオープンに作られていて、どんな手助けも歓迎
   npm run package -- pan   # build installers for this computer's OS
   ```
 
-- ガイド（英語）：[すべてのマニュアル](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../../MAINTAINER_GUIDE.md) ·
+- ガイド（英語）：[すべてのマニュアル](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../MAINTAINER_GUIDE.md) ·
   [docs/KITCHEN_SUITE_GUIDE.md](../../docs/KITCHEN_SUITE_GUIDE.md) · [docs/PORTING.md](../../docs/PORTING.md) · [docs/FILE_TYPES.md](../../docs/FILE_TYPES.md) ·
-  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [行動規範](../../CODE_OF_CONDUCT.md)
+  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [行動規範](../../.github/CODE_OF_CONDUCT.md)
 
 ## Kitchen Suite の作り方
 
@@ -226,8 +227,8 @@ Blender でモデリングとテクスチャリングをしました。
 ## ライセンス
 
 Kitchen Suite は**自由ソフトウェア**です。[GNU General Public License v3.0 以降](../../LICENSE)のもとで、使用、研究、共有、改変ができます。
-[プラグイン例外](../../PLUGIN-EXCEPTION.md)により、プラグインはどんなライセンスでも使えます。名前とロゴ（Kitchen Suite、Whisk、Pan、Spatula、
-Diffuser、Colander、Ladle、K）は公式リリースを示すもので、改変版には独自の名前とアイコンが必要です。[TRADEMARKS.md](../../TRADEMARKS.md) を参照してください。
+[プラグイン例外](../PLUGIN-EXCEPTION.md)により、プラグインはどんなライセンスでも使えます。名前とロゴ（Kitchen Suite、Whisk、Pan、Spatula、
+Diffuser、Colander、Ladle、K）は公式リリースを示すもので、改変版には独自の名前とアイコンが必要です。[TRADEMARKS.md](../TRADEMARKS.md) を参照してください。
 サードパーティの部分はそれぞれのライセンスに従います：[docs/LICENSING.md](../../docs/LICENSING.md)。
 
 <p align="center"><sub>Kitchen Suite のコントリビューターが作りました。</sub></p>

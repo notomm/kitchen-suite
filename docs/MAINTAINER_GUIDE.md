@@ -151,7 +151,7 @@ chapter is the manual way, which still works and is what the bot does for you.
 3. Click **Push origin** (it pushes the tag; if the button says "Fetch origin", click *Repository ▸ Push*).
 4. On github.com ▸ **Actions**: the **Release** workflow runs (≈30–60 minutes). When it's green, **Releases** shows
    "Kitchen Suite 1.0.0-beta.1" marked **Pre-release**, with every program for every OS, release notes and `SHA256SUMS.txt`.
-5. A minute later the workflow also commits an updated [`docs/DOWNLOAD.md`](docs/DOWNLOAD.md) to `main`: the page the read-me's
+5. A minute later the workflow also commits an updated [`docs/DOWNLOAD.md`](DOWNLOAD.md) to `main`: the page the read-me's
    big **Download** buttons open, with a direct link to every program for every OS. Until the first tag it says the first beta
    is on its way. Pull before you work again.
 6. Tell your beta testers. From now on, merge **only bug fixes** into `main` until the stable release.
@@ -224,9 +224,9 @@ workflow run*); deleting them changes nothing else.
 | change a logo / the Manager icon / the document icons | `docs/BRANDING.md` (`make-manager-icon.py`, `make-file-icons.py`) |
 | change a theme preset (every program) | `packages/suite-core/ui/themes.mjs` |
 | change how programs check for updates | `packages/suite-core/src/updates.js`, `docs/UPDATE_CONTRACT.md` |
-| translate a language with Gemini or another chat AI | `node tools/i18n/kit.mjs export <locale>` ([docs/LOCALIZATION.md](docs/LOCALIZATION.md#translation-kits-translating-with-gemini-chatgpt-or-another-chat-ai)) |
-| list an official plug-in | `plugins-registry.json` ([docs/PLUGINS.md](docs/PLUGINS.md)) |
-| update a manual, its screenshots or PDF | [docs/manuals/README.md](docs/manuals/README.md) |
+| translate a language with Gemini or another chat AI | `node tools/i18n/kit.mjs export <locale>` ([docs/LOCALIZATION.md](LOCALIZATION.md#translation-kits-translating-with-gemini-chatgpt-or-another-chat-ai)) |
+| list an official plug-in | `plugins-registry.json` ([docs/PLUGINS.md](PLUGINS.md)) |
+| update a manual, its screenshots or PDF | [docs/manuals/README.md](manuals/README.md) |
 | answer a bug report | Issues ▸ label `bug`; someone who ticked "I'd like to fix it" gets it assigned (CONTRIBUTING › Claiming a bug) |
 | change a program's installer contents (extra files, file types) | `apps/<program>/kitchen.app.json` |
 | change how installers are made | `tools/packaging/package-app.mjs` |

@@ -1,4 +1,4 @@
-# Release: runs when you push a version tag (see MAINTAINER_GUIDE.md).
+# Release: runs when you push a version tag (see docs/MAINTAINER_GUIDE.md).
 #   v1.2.0-beta.1, v1.2.0-rc.1   → GitHub Pre-release (beta / release-candidate channel)
 #   v1.2.0                       → GitHub Latest Release (stable channel) + CHANGELOG.md is rolled over
 # Every app is built for Windows and Linux and attached to the release, then suite-manifest.json (what the Manager
@@ -36,7 +36,7 @@ jobs:
       - id: p
         shell: bash
         run: |
-          WANT="v$(node -p "require('./version.json').version")"
+          WANT="v$(node -p "require('./tools/release/version.json').version")"
           if [ "$TAG" != "$WANT" ]; then echo "::error::The tag is $TAG but version.json says ${WANT#v}. Run 'npm run bump -- ${TAG#v}', commit, and tag that commit."; exit 1; fi
           if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-(beta|rc)\.[0-9]+$ ]]; then echo "channel=prerelease" >> "$GITHUB_OUTPUT";
           elif [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "channel=stable" >> "$GITHUB_OUTPUT";

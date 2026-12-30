@@ -77,8 +77,8 @@ function stage(app) {
   fs.mkdirSync(beside, { recursive: true });
   // every program is GPL-3.0-or-later: the license text and the trademark note go next to it
   fs.copyFileSync(path.join(ROOT, 'LICENSE'), path.join(beside, 'LICENSE.txt'));
-  fs.copyFileSync(path.join(ROOT, 'TRADEMARKS.md'), path.join(beside, 'TRADEMARKS.txt'));
-  fs.copyFileSync(path.join(ROOT, 'PLUGIN-EXCEPTION.md'), path.join(beside, 'PLUGIN-EXCEPTION.txt'));
+  fs.copyFileSync(path.join(ROOT, 'docs', 'TRADEMARKS.md'), path.join(beside, 'TRADEMARKS.txt'));
+  fs.copyFileSync(path.join(ROOT, 'docs', 'PLUGIN-EXCEPTION.md'), path.join(beside, 'PLUGIN-EXCEPTION.txt'));
   for (const b of app.beside || []) if (fs.existsSync(path.join(app.dir, b.from))) fs.copyFileSync(path.join(app.dir, b.from), path.join(beside, b.to));
   if (app.manual && fs.existsSync(path.join(app.dir, app.manual))) fs.copyFileSync(path.join(app.dir, app.manual), path.join(beside, path.basename(app.manual)));
   return { base, st, shell, res, beside };

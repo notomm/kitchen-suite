@@ -137,7 +137,7 @@ More details: [docs/LOCALIZATION.md](docs/LOCALIZATION.md).
 ## License of contributions
 
 Kitchen Suite is free software under the **GNU General Public License v3.0 or later** ([LICENSE](LICENSE)). By sending a
-contribution you agree that it is published under that license (and under the [plug-in exception](PLUGIN-EXCEPTION.md)),
+contribution you agree that it is published under that license (and under the [plug-in exception](docs/PLUGIN-EXCEPTION.md)),
 and you confirm that you wrote it or have the right to submit it. Please add a `Signed-off-by: Your Name <email>` line
 to your commits (`git commit -s`), the [Developer Certificate of Origin](https://developercertificate.org/).
 
@@ -150,7 +150,7 @@ to your commits (`git commit -s`), the [Developer Certificate of Origin](https:/
 
 ## Plug-ins and the Kitchen Suite name
 
-- **Plug-ins** are separate works: thanks to the [plug-in exception](PLUGIN-EXCEPTION.md) you may license yours as you
+- **Plug-ins** are separate works: thanks to the [plug-in exception](docs/PLUGIN-EXCEPTION.md) you may license yours as you
   like, as long as it uses only the documented plug-in interface. Official plug-ins must be open source.
 - **Names and logos** are not covered by the GPL: a modified version must use another name and other icons. See
-  [TRADEMARKS.md](TRADEMARKS.md).
+  [TRADEMARKS.md](docs/TRADEMARKS.md).

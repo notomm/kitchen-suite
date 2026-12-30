@@ -127,6 +127,7 @@ Proje dosyaları çift tıklamayla açılır ve Gezgin'de, Finder'da ve Linux do
 <img src="../../packages/suite-core/branding/file-icons/pan-128.png" width="64" alt=".pan">
 <img src="../../packages/suite-core/branding/file-icons/spat-128.png" width="64" alt=".spat">
 <img src="../../packages/suite-core/branding/file-icons/dfsr-128.png" width="64" alt=".dfsr">
+<img src="../../packages/suite-core/branding/file-icons/ladl-128.png" width="64" alt=".ladl">
 <img src="../../packages/suite-core/branding/file-icons/uitheme-128.png" width="64" alt=".uitheme">
 </p>
 
@@ -163,7 +164,7 @@ Geliştirme `main` üzerinde açıkça yapılır. Sürümler, [Godot](https://go
 | **rc** | `v1.1.0-rc.1` | Pre-release | yayından önce yardım etmek isteyen herkes |
 | **stable** | `v1.1.0` | **Latest release** | herkes |
 
-Tüm paket **tek bir sürüm** paylaşır (bugün `1.0.0-beta.1`, [`version.json`](../../version.json) içinde). Her program açılırken kendi
+Tüm paket **tek bir sürüm** paylaşır (bugün `1.0.0-beta.1`, [`version.json`](../../tools/release/version.json) içinde). Her program açılırken kendi
 kanalında daha yeni bir sürüm olup olmadığına bakar ve sorar: *"X sürümüne güncelleme mevcut. Şimdi kurmak ister misiniz?"*
 (Şimdi kur · Daha sonra · Bu sürümü atla). Çevrimdışıyken hiçbir şey olmaz ve hiçbir şey beklemez.
 
@@ -196,9 +197,9 @@ Kitchen Suite açıkça geliştirilir ve her yardım memnuniyetle karşılanır:
   npm run package -- pan   # build installers for this computer's OS
   ```
 
-- Kılavuzlar (İngilizce): [tüm kılavuzlar](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../../MAINTAINER_GUIDE.md) ·
+- Kılavuzlar (İngilizce): [tüm kılavuzlar](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../MAINTAINER_GUIDE.md) ·
   [docs/KITCHEN_SUITE_GUIDE.md](../../docs/KITCHEN_SUITE_GUIDE.md) · [docs/PORTING.md](../../docs/PORTING.md) · [docs/FILE_TYPES.md](../../docs/FILE_TYPES.md) ·
-  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [Davranış Kuralları](../../CODE_OF_CONDUCT.md)
+  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [Davranış Kuralları](../../.github/CODE_OF_CONDUCT.md)
 
 ## Kitchen Suite nasıl yapıldı
 
@@ -226,9 +227,9 @@ başlayanların, boşlukları doldurmak için yapay zekâya ihtiyaç duymadan ke
 ## Lisans
 
 Kitchen Suite **özgür yazılımdır**: onu [GNU Genel Kamu Lisansı v3.0 veya sonrası](../../LICENSE) altında kullanabilir, inceleyebilir,
-paylaşabilir ve değiştirebilirsiniz. [Eklenti istisnası](../../PLUGIN-EXCEPTION.md) sayesinde eklentiler herhangi bir lisansı kullanabilir.
+paylaşabilir ve değiştirebilirsiniz. [Eklenti istisnası](../PLUGIN-EXCEPTION.md) sayesinde eklentiler herhangi bir lisansı kullanabilir.
 Adlar ve logolar (Kitchen Suite, Whisk, Pan, Spatula, Diffuser, Colander, Ladle, K) resmî sürümleri tanımlar: değiştirilmiş sürümlerin kendi
-adı ve simgeleri olmalıdır, bkz. [TRADEMARKS.md](../../TRADEMARKS.md). Üçüncü taraf parçalar kendi lisanslarını korur:
+adı ve simgeleri olmalıdır, bkz. [TRADEMARKS.md](../TRADEMARKS.md). Üçüncü taraf parçalar kendi lisanslarını korur:
 [docs/LICENSING.md](../../docs/LICENSING.md).
 
 <p align="center"><sub>Kitchen Suite'e katkıda bulunanlar tarafından yapıldı.</sub></p>
