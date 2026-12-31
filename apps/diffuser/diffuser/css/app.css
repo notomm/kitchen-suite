@@ -73,6 +73,9 @@ button.danger { background:color-mix(in srgb, var(--danger) 70%, var(--panel2));
 #main.no-left { grid-template-columns:0 0 1fr 4px var(--right-w,300px); }
 #main.no-right { grid-template-columns:var(--left-w,260px) 4px 1fr 0 0; }
 #main.no-left.no-right { grid-template-columns:0 0 1fr 0 0; }
+/* every piece keeps its own column: when a side is hidden, the others must not slide into its place */
+#dock-left { grid-column:1; } #main > .splitter[data-split=left] { grid-column:2; } #dock-centre { grid-column:3; } #main > .splitter[data-split=right] { grid-column:4; } #dock-right { grid-column:5; }
+#main > * { grid-row:1; }
 #dock-bottom { height:var(--bottom-h,240px); }
 #app.no-bottom #dock-bottom, #app.no-bottom .splitter.h { display:none; }
 .splitter { background:var(--line); z-index:2; }
