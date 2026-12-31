@@ -133,6 +133,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - Manuals: new Report a bug chapter, fresh screenshots, PDFs printed again.
 
 ### Fixed
+- **Pan: tooltips no longer cover the controls under them.** Moving from one knob to the next could press the tooltip instead.
 - **Pan: menus longer than the window** can be scrolled, and have a search box. With the Studio packs installed, most instruments could not be reached.
 - **Diffuser:** hiding every panel on the left side no longer makes the middle of the window disappear.
 - **Ladle on a tablet:** zooming no longer makes the drawing jagged, jump or flash, and large changes no longer stay slightly blurred.
