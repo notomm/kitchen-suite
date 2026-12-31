@@ -120,7 +120,7 @@ ${t.inits.join('\n')}
 ${t.hasVertex ? `gd.g_vertex(S, ${t.more});\n` : ''}S.COLOR = gd.gd_tex(Tex, TexSampler, S.gd_kind, S, S.UV);
 ${t.hasFragment ? `gd.g_fragment(S, ${t.more});\n` : ''}float4 o = clamp(S.COLOR, 0.0, 1.0); o.a *= 1.0 - S.gd_gone; o.rgb *= Tint.rgb;
 float3 light = gd.toLight(o.rgb) * Vertex.rgb; float alpha = o.a * Vertex.a;
-return ${add ? 'float4(gd.toLight(gd.toScreen(light) * alpha), 0.0)' : 'float4(light, alpha)'};
+return ${add === 'mul' ? 'float4(gd.toLight(lerp((float3)(1.0), gd.toScreen(light), alpha)), 1.0)' : add ? 'float4(gd.toLight(gd.toScreen(light) * alpha), 0.0)' : 'float4(light, alpha)'};
 ` };
 }
 const memo = new WeakMap();

@@ -8,7 +8,7 @@ import { $, $$, esc, NATIVE, SET, setSetting, menu, menuAt, ask, choose, toast, 
 import { ic } from './icons.js';
 
 const ALL = null;
-export const EDITORS = { vector: 'Drawing', raster: 'Painting', motion: 'Animation', shaders: 'Shaders' };
+export const EDITORS = { vector: 'Drawing', raster: 'Painting', motion: 'Animation', shaders: 'Shaders', patterns: 'Patterns' };
 const BOARD = ['vector', 'motion', 'shaders'], PAINT = ['raster'];
 // every panel: title, icon, the editors it works in (null = all), its manual section
 export const PANELS = {
@@ -16,12 +16,15 @@ export const PANELS = {
   layers: { title: 'Layers', icon: 'layers', editors: BOARD, doc: 'layers' },
   inspector: { title: 'Inspector', icon: 'sliders-horizontal', editors: BOARD, doc: 'inspector' },
   pathfinder: { title: 'Pathfinder', icon: 'squares-unite', editors: BOARD, doc: 'combine' },
+  align: { title: 'Align', icon: 'align-center-vertical', editors: BOARD, doc: 'align' },
   movements: { title: 'Movements', icon: 'sparkles', editors: BOARD, doc: 'movements' },
   timeline: { title: 'Timeline', icon: 'film', editors: ['motion'], doc: 'timeline' },
   graph: { title: 'Shader graph', icon: 'workflow', editors: ['shaders'], doc: 'shader-graph' },
   paintings: { title: 'Paintings', icon: 'image', editors: PAINT, doc: 'raster' },
   rlayers: { title: 'Painting layers', icon: 'layers', editors: PAINT, doc: 'raster' },
   swatches: { title: 'Swatches', icon: 'palette', editors: ALL, doc: 'swatches' },
+  patterns: { title: 'Patterns', icon: 'wallpaper', editors: ALL, doc: 'patterns' },
+  patset: { title: 'Pattern', icon: 'sliders-horizontal', editors: ['patterns', 'vector', 'raster'], doc: 'pattern-sliders' },
   brush: { title: 'Brush', icon: 'brush', editors: ALL, doc: 'brushes' },
 };
 const G = (...tabs) => ({ tabs, act: tabs[0], size: 1 }), big = (size, ...tabs) => ({ ...G(...tabs), size });
@@ -32,13 +35,18 @@ export const BUILTIN = [
   { id: 'raster', name: 'Raster', editor: 'raster', doc: 'raster', desc: 'Paint with brushes on layers' },
   { id: 'motion', name: 'Motion', editor: 'motion', doc: 'animate', desc: 'Animate with ready-made movements, keys and a timeline' },
   { id: 'shaders', name: 'Shaders', editor: 'shaders', doc: 'shader-graph', desc: 'Effects for layers, made by connecting nodes' },
+  { id: 'patterns', name: 'Patterns', editor: 'patterns', doc: 'patterns', desc: 'Backgrounds and fills that repeat, with sliders' },
+  { id: 'patterns-draw', name: 'Patterns', editor: 'vector', doc: 'pattern-tiles', of: 'patterns' }, { id: 'patterns-paint', name: 'Patterns', editor: 'raster', doc: 'pattern-tiles', of: 'patterns' },   // one tile, drawn or painted: they share the tab of Patterns
 ];
 const left = () => [G('artboards'), big(2.4, 'layers')];
 const DEFAULTS = {
-  vector: () => L(left(), [big(2.6, 'inspector', 'movements'), G('pathfinder', 'swatches')]),
+  vector: () => L(left(), [big(2.6, 'inspector', 'movements'), G('pathfinder', 'align', 'swatches', 'patterns')]),
   raster: () => L([G('paintings'), big(2.4, 'rlayers')], [G('brush', 'swatches')]),
-  motion: () => L(left(), [big(1.5, 'inspector', 'pathfinder'), G('movements')], [G('timeline')], 270),
+  motion: () => L(left(), [big(1.5, 'inspector', 'pathfinder', 'align'), G('movements')], [G('timeline')], 270),
   shaders: () => L(left(), [G('inspector')], [G('graph')], 330),
+  patterns: () => { const l = L([G('patterns')], [G('patset')]); l.L.w = 300; return l; },
+  'patterns-draw': () => L([big(1.2, 'patset', 'patterns'), big(1.4, 'layers')], [big(2.6, 'inspector'), G('pathfinder', 'align', 'swatches')]),
+  'patterns-paint': () => L([big(1.2, 'patset', 'patterns'), G('rlayers')], [G('brush', 'swatches')]),
 };
 /** extension hook: another module adds a built-in workspace (its tab comes after the others) with its default layout */
 export function registerWorkspace(def, layout) { if (BUILTIN.some(w => w.id === def.id)) return; BUILTIN.push(def); DEFAULTS[def.id] = layout; }
@@ -50,11 +58,14 @@ export const setLayoutHooks = (h) => Object.assign(hooks, h);
 
 // ---------------------------------------------------------------- workspaces
 export const customs = () => SET.workspaces || [];
-export const allWorkspaces = () => [...BUILTIN.filter(w => (w.id !== 'three' || SET.addons?.hud3d) && !(SET.hidden_ws || []).includes(w.id)), ...customs()];
+export const allWorkspaces = () => [...BUILTIN.filter(w => !w.of && (w.id !== 'three' || SET.addons?.hud3d) && !(SET.hidden_ws || []).includes(w.id)), ...customs()];
 export const wsDef = (id) => BUILTIN.find(w => w.id === id) || customs().find(w => w.id === id);
 export const currentWs = () => wsId;
 export function defaultLayout(id) { const d = wsDef(id); const f = DEFAULTS[id] || DEFAULTS[d?.editor] || DEFAULTS.vector; return f(); }
-function layoutOf(id) { const l = SET.layouts?.[id]; return l ? fix(clone(l), wsDef(id)?.editor) : defaultLayout(id); }
+// panels that came later: an arrangement saved before them gets them once, next to the panel they belong with
+const LATER = { align: 'pathfinder', patterns: 'swatches' };
+function later(l) { const had = l.known || []; l.known = [...new Set([...had, ...Object.keys(LATER)])]; for (const [id, by] of Object.entries(LATER)) { if (had.includes(id)) continue; const G_ = ['L', 'R', 'B'].flatMap((k) => l[k]?.groups || []); if (G_.some((g) => g.tabs.includes(id)) || (l.F || []).some((f) => f.id === id)) continue; const g = G_.find((q) => q.tabs.includes(by)); if (g) g.tabs.splice(g.tabs.indexOf(by) + 1, 0, id); } return l; }
+function layoutOf(id) { const l = SET.layouts?.[id]; return later(l ? fix(clone(l), wsDef(id)?.editor) : defaultLayout(id)); }
 // tidy a stored layout: unknown or misplaced panels out, every panel once, empty groups dropped
 function fix(l, ed) {
   const seen = new Set(), ok = (id) => PANELS[id] && !seen.has(id) && (seen.add(id), true);
@@ -299,7 +310,7 @@ async function builtinChooser() {
 }
 /** the tab bar: every workspace, ＋, then Customize Theme (always last) */
 export function renderTabs(active, themeOn) {
-  const nav = $('#wsTabs'), list = allWorkspaces();
+  active = wsDef(active)?.of || active; const nav = $('#wsTabs'), list = allWorkspaces();
   nav.innerHTML = list.map((w, i) => { const mine = customs().includes(w);
     return `<button data-wsid="${w.id}" data-ws="${w.editor}" data-doc="${mine ? 'workspaces' : w.doc || 'workspaces'}" class="${w.id === active && !themeOn ? 'on' : ''} ${mine ? 'mine' : ''}" title="${esc(w.desc || (mine ? `Your workspace (${EDITORS[w.editor]}). Right-click to rename, duplicate or delete.` : EDITORS[w.editor]))}${i < 9 ? ` (Ctrl+${i + 1})` : ''}">${esc(w.name)}</button>`; }).join('')
     + `<button class="wsadd" data-doc="workspaces" title="New workspace: your own layout of panels">${ic('plus', 13)}</button><button data-ws="theme" data-doc="theme" class="${themeOn ? 'on' : ''}" title="Colours, fonts and roundness of the whole interface">Customize Theme</button>`;

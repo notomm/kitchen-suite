@@ -8,7 +8,7 @@ import { P, find, walk, piece, newNode, newPiece, uniqueName } from './doc.js';
 import { newId } from './anim.js';
 import { remapUi, allButtons, codeName } from './act.js';
 export const isComp = (p) => !!p?.comp, compOf = (n, doc = P.doc) => (n.type === 'use' && doc.pieces.find((p) => p.id === n.ref)) || null;
-export const comps = (doc = P.doc) => doc.pieces.filter(isComp);
+export const comps = (doc = P.doc) => doc.pieces.filter((p) => isComp(p) && !p.pat);
 let fit = () => { }; /** the canvas side measures texts */ export const setFit = (f) => { fit = f; };
 /** would placing component c inside piece p put it inside itself? */
 export function holds(c, p, doc = P.doc, seen = new Set()) { if (c.id === p.id) return true; if (seen.has(c.id)) return false; seen.add(c.id); let r = false; walk(c.nodes, (n) => { const q = compOf(n, doc); if (q && holds(q, p, doc, seen)) r = true; }); return r; }

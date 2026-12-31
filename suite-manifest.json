@@ -311,7 +311,7 @@
       "completion": {
         "overall": 97
       },
-      "size": 1300487
+      "size": 1321109
     },
     {
       "locale": "es",
@@ -321,7 +321,7 @@
       "version": "1.0.0-beta.8",
       "draft": true,
       "completion": {
-        "overall": 16
+        "overall": 15
       },
       "size": 123781
     },
@@ -333,7 +333,7 @@
       "version": "1.0.0-beta.8",
       "draft": true,
       "completion": {
-        "overall": 16
+        "overall": 15
       },
       "size": 123808
     },
@@ -345,7 +345,7 @@
       "version": "1.0.0-beta.8",
       "draft": true,
       "completion": {
-        "overall": 16
+        "overall": 15
       },
       "size": 128136
     },
@@ -357,7 +357,7 @@
       "version": "1.0.0-beta.8",
       "draft": true,
       "completion": {
-        "overall": 16
+        "overall": 15
       },
       "size": 121695
     },
@@ -369,7 +369,7 @@
       "version": "1.0.0-beta.8",
       "draft": true,
       "completion": {
-        "overall": 16
+        "overall": 15
       },
       "size": 114518
     },
@@ -381,7 +381,7 @@
       "version": "1.0.0-beta.8",
       "draft": true,
       "completion": {
-        "overall": 16
+        "overall": 15
       },
       "size": 145730
     },
@@ -393,7 +393,7 @@
       "version": "1.0.0-beta.8",
       "draft": true,
       "completion": {
-        "overall": 16
+        "overall": 15
       },
       "size": 127311
     },
@@ -405,7 +405,7 @@
       "version": "1.0.0-beta.8",
       "draft": true,
       "completion": {
-        "overall": 16
+        "overall": 15
       },
       "size": 150843
     },
@@ -417,7 +417,7 @@
       "version": "1.0.0-beta.8",
       "draft": true,
       "completion": {
-        "overall": 16
+        "overall": 15
       },
       "size": 124456
     }

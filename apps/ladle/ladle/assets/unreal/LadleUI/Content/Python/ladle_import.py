@@ -170,7 +170,7 @@ def material(name, shader, folder, textures):
             attempt("In front of everything", lambda: mat.set_editor_property("disable_depth_test", True))
     else:
         mat.set_editor_property("material_domain", unreal.MaterialDomain.MD_UI)
-        mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_ALPHA_COMPOSITE if shader["add"] else unreal.BlendMode.BLEND_TRANSLUCENT)
+        mat.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MODULATE if shader["add"] == "mul" else unreal.BlendMode.BLEND_ALPHA_COMPOSITE if shader["add"] else unreal.BlendMode.BLEND_TRANSLUCENT)
     code = lib.create_material_expression(mat, unreal.MaterialExpressionCustom, -400, 0)
     pins = []
 

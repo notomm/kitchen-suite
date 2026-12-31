@@ -5,7 +5,8 @@
 // obj = { id, name, on, p, r, s, kind: 'mesh' | 'light', src, mat, clip }
 //   src = { asset, parts: [names] | null = all, up } a .glb of the project · { shape: 'box'…, } · { path, depth, bevel, unit } a drawn shape with depth · { ref: 'res://…', size } a model that stays in the Godot project
 //   light = { type: 'sun' | 'omni' | 'spot', c, e, range, angle }
-// Values that can have keys: '3d:cam.p', '3d:cam.r', '3d:cam.fov', '3d:<id>.p' '.r' '.s', '3d:<id>.e' (a light's strength), '3d:<id>.v.<field>' (a look's field)
+//   bones = { bone: [x, y, z] } a turn on top of the model's own pose (or of its animation) · mat.pic = a picture of the project on the object
+// Values that can have keys: '3d:<id>.b.<bone>', '3d:cam.p', '3d:cam.r', '3d:cam.fov', '3d:<id>.p' '.r' '.s', '3d:<id>.e' (a light's strength), '3d:<id>.v.<field>' (a look's field)
 import { newId } from './anim.js';
 import { lookValue, lookFields } from './looks3.js';
 export const SHAPES3 = { box: 'box', sphere: 'circle', cylinder: 'cylinder', cone: 'cone', torus: 'torus', plane: 'square', capsule: 'pill', prism: 'triangle', gem: 'gem' };
@@ -16,9 +17,9 @@ export const objOf = (n, id) => n.scene?.objs.find((o) => o.id === id) || null;
 export const parse3 = (prop) => { const s = prop.slice(3), i = s.indexOf('.'); return [s.slice(0, i), s.slice(i + 1)]; };
 export const arity = (n, prop) => { const [id, k] = parse3(prop); return k === 'fov' || k === 'e' || k === 'ortho' ? 1 : k.startsWith('v.') ? lookValue(objOf(n, id)?.mat, k.slice(2)).length : 3; };
 /** the value of a 3D property at rest */
-export function get3(n, prop) { const [id, k] = parse3(prop), o = id === 'cam' ? n.scene?.cam : objOf(n, id); if (!o) return [0, 0, 0]; if (k === 'fov' || k === 'ortho') return [o[k]]; if (k === 'e') return [o.light?.e ?? 0]; if (k.startsWith('v.')) return lookValue(o.mat, k.slice(2)); return o[k]; }
-export function set3(n, prop, v) { const [id, k] = parse3(prop), o = id === 'cam' ? n.scene?.cam : objOf(n, id); if (!o) return; if (k === 'fov' || k === 'ortho') o[k] = v[0]; else if (k === 'e') o.light.e = v[0]; else if (k.startsWith('v.')) (o.mat.v ||= {})[k.slice(2)] = v.length > 1 ? [...v] : v[0]; else o[k] = [...v]; }
-export const label3 = (n, prop, T) => { const [id, k] = parse3(prop), who = id === 'cam' ? T('v3.camera') : objOf(n, id)?.name || '?', f = k.startsWith('v.') ? lookFields(objOf(n, id)?.mat).find((x) => x.pk === k.slice(2))?.label || k.slice(2) : T('v3.k.' + k); return `${who} · ${f}`; };
+export function get3(n, prop) { const [id, k] = parse3(prop), o = id === 'cam' ? n.scene?.cam : objOf(n, id); if (!o) return [0, 0, 0]; if (k === 'fov' || k === 'ortho') return [o[k]]; if (k === 'e') return [o.light?.e ?? 0]; if (k.startsWith('v.')) return lookValue(o.mat, k.slice(2)); if (k.startsWith('b.')) return o.bones?.[k.slice(2)] || [0, 0, 0]; return o[k]; }
+export function set3(n, prop, v) { const [id, k] = parse3(prop), o = id === 'cam' ? n.scene?.cam : objOf(n, id); if (!o) return; if (k === 'fov' || k === 'ortho') o[k] = v[0]; else if (k === 'e') o.light.e = v[0]; else if (k.startsWith('v.')) (o.mat.v ||= {})[k.slice(2)] = v.length > 1 ? [...v] : v[0]; else if (k.startsWith('b.')) { const b = k.slice(2); if (v.some((q) => Math.abs(q) > 1e-5)) (o.bones ||= {})[b] = [...v]; else if (o.bones) { delete o.bones[b]; if (!Object.keys(o.bones).length) delete o.bones; } } else o[k] = [...v]; }
+export const label3 = (n, prop, T) => { const [id, k] = parse3(prop), who = id === 'cam' ? T('v3.camera') : objOf(n, id)?.name || '?', f = k.startsWith('v.') ? lookFields(objOf(n, id)?.mat).find((x) => x.pk === k.slice(2))?.label || k.slice(2) : k.startsWith('b.') ? k.slice(2) : T('v3.k.' + k); return `${who} · ${f}`; };
 /** the tracks of a view in an animation */
 export const tracks3 = (n, a) => a.tracks.filter((t) => t.node === n.id && t.prop.startsWith('3d:') && t.keys.length);
 export const alive3 = (n, p) => p.anims.some((a) => tracks3(n, a).length) || (n.scene?.objs || []).some((o) => o.on && (o.clip || (o.mat && o.kind === 'mesh' && /\bTIME\b/.test(o.mat.look === 'code' ? o.mat.code : o.mat.look === 'hologram' ? 'TIME' : ''))));

@@ -14,6 +14,7 @@ export const SHAPES = {
   triangle: { icon: 'triangle', make: () => poly([[0.5, 0], [1, 1], [0, 1]]) },
   polygon: { icon: 'hexagon', d: { sides: 6 }, f: { sides: [3, 40, 1] }, make: (w, h, o) => poly(full(around(o.sides, 1))) },
   star: { icon: 'star', d: { points: 5, inner: 45 }, f: { points: [3, 40, 1], inner: [5, 100, 1] }, make: (w, h, o) => poly(full(around(o.points * 2, [1, o.inner / 100]))) },
+  sparkle: { icon: 'sparkle', d: { points: 4, depth: 65 }, f: { points: [3, 24, 1], depth: [0, 100, 1] }, make: (w, h, o) => { const L = full(around(o.points, 1)), y0 = L.reduce((s, p) => s + p[1], 0) / L.length, x0 = L.reduce((s, p) => s + p[0], 0) / L.length, k = o.depth / 100; return { closed: true, pts: L.map(([x, y]) => { const a = [(x0 - x) * k, (y0 - y) * k]; return P(x, y, a, [...a]); }) }; } },
   diamond: { icon: 'diamond', make: () => poly([[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]]) },
   slanted: { icon: 'shapes', d: { slant: 30 }, f: { slant: [-200, 200, 1] }, make: (w, h, o) => { const s = Math.min(1, Math.abs(o.slant) / w); return poly(o.slant >= 0 ? [[s, 0], [1, 0], [1 - s, 1], [0, 1]] : [[0, 0], [1 - s, 0], [1, 1], [s, 1]]); } },
   cut: { icon: 'squircle', d: { cut: 20 }, f: { cut: [0, 500, 1] }, make: (w, h, o) => { const x = Math.min(0.5, o.cut / w), y = Math.min(0.5, o.cut / h); return poly([[x, 0], [1 - x, 0], [1, y], [1, 1 - y], [1 - x, 1], [x, 1], [0, 1 - y], [0, y]]); } },

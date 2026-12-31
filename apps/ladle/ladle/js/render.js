@@ -9,9 +9,11 @@ import { partOf, isSheet, cell, frameSize } from './core/sheet.js';
 import { run, runMesh } from './gl.js';
 import { LOOK, hasPins, meshOf, bend, poseOf } from './core/puppet.js';
 import { maskOf, hasLook, placeLetters, nine } from './core/extras.js';
-import { pixels } from './core/raster.js';
+import { pixels, drawPainting } from './core/raster.js';
 import { geometry, sorted } from './core/gradient.js';
-import { pathD, roundRectD, ellipseD, boundsOf, mul } from './core/geom.js';
+import { pathD, roundRectD, ellipseD, boundsOf, mul, inv } from './core/geom.js';
+import { BLENDS, modeOf, asOne, bake } from './core/blend.js';
+import * as PT from './core/pattern.js';
 
 const css = (c, m = [1, 1, 1, 1]) => `rgba(${c.slice(0, 3).map((v, i) => Math.round(Math.max(0, Math.min(1, v * m[i])) * 255)).join(',')},${Math.max(0, Math.min(1, (c[3] ?? 1) * m[3]))})`;
 export const FONTS = ['Inter', 'Open Sans', 'Space Grotesk', 'JetBrains Mono', 'Silkscreen', 'Press Start 2P', 'VT323'];
@@ -44,9 +46,37 @@ function drawImage(ctx, n, m, an, t) {
 }
 /** fills a shape of layer n with its colour or its gradient */
 function fill(ctx, p, rule, n, m) {
-  const g = n.style.grad; if (!g) { ctx.fillStyle = css(n.style.fill, m); return ctx.fill(p, rule); } const G = geometry(n, g), linear = g.kind === 'linear', o = linear ? ctx.createLinearGradient(...G.a, ...G.b) : ctx.createRadialGradient(0, 0, 0, 0, 0, 1); for (const s of sorted(g)) o.addColorStop(Math.max(0, Math.min(1, s.t)), css(s.c, m));
+  if (n.style.pat) { const q = PT.patOf(n, P.doc); if (q && fillPattern(ctx, p, rule, n.w, n.h, q, n.style.pat, m)) return; } const g = n.style.grad; if (!g) { ctx.fillStyle = css(n.style.fill, m); return ctx.fill(p, rule); } const G = geometry(n, g), linear = g.kind === 'linear', o = linear ? ctx.createLinearGradient(...G.a, ...G.b) : ctx.createRadialGradient(0, 0, 0, 0, 0, 1); for (const s of sorted(g)) o.addColorStop(Math.max(0, Math.min(1, s.t)), css(s.c, m));
   if (linear) { ctx.fillStyle = o; return ctx.fill(p, rule); } ctx.save(); ctx.clip(p, rule); ctx.transform(...G.m); ctx.fillStyle = o; ctx.fillRect(-1e4, -1e4, 2e4, 2e4); ctx.restore();   // it can be stretched and turned, so it is painted in its own space
 }
+// ---- patterns: a tile that repeats, or (fades, rays, rings) the whole area at once
+const TILES = new Map(), AREAS = new Map(), BUSY = new Set(); let patVer = 0; const keepFew = (M, n) => { while (M.size > n) M.delete(M.keys().next().value); }, used = (M, k) => { const v = M.get(k); if (v) { M.delete(k); M.set(k, v); } return v; };
+/** a drawn or painted tile was changed */
+export const patternsChanged = () => { patVer++; };
+/** the size of one tile of a pattern that is an artboard, a painting or a picture → [w, h] of its source, or null when that is gone */
+export function sourceOf(q) { if (q.kind === 'art') { const p = P.doc.pieces.find((x) => x.id === q.piece); return p && [p.w, p.h]; } if (q.kind === 'paint') { const c = P.doc.canvases.find((x) => x.id === q.canvas); return c && [c.w, c.h]; } const i = ASSETS.get(q.asset)?.img; return i && [i.naturalWidth || 256, i.naturalHeight || 256]; }
+function tileSize(q) { if (!PT.TILED.test(q.kind)) return PT.tileOf(q); const s = sourceOf(q); if (!s) return null; const L = PT.LAYS[q.repeat] || PT.LAYS.grid; return [q.size * L.n[0], q.size * s[1] / s[0] * L.n[1]]; }
+function drawTile(x, q, w, h, m) {
+  if (!PT.TILED.test(q.kind)) { if (q.a) { x.fillStyle = css(q.a, m); x.fillRect(-1, -1, w + 2, h + 2); } for (const o of PT.draw(q, { x: 0, y: 0, w, h })) inkPattern(x, q, new Path2D(o.d), o.c, m); return; }
+  const [sw, sh] = sourceOf(q), L = PT.LAYS[q.repeat] || PT.LAYS.grid, k = q.size / sw, one = (y) => { if (q.kind === 'art') { const p = P.doc.pieces.find((z) => z.id === q.piece), up = PLACE; drawPiece(y, p, null, 0, { bg: false }); PLACE = up; } else if (q.kind === 'paint') drawPainting(y, P.doc.canvases.find((z) => z.id === q.canvas)); else y.drawImage(ASSETS.get(q.asset).img, 0, 0, sw, sh); }, out = q.kind === 'art' ? 1 : 0;
+  if (q.kind === 'art') { const p = P.doc.pieces.find((z) => z.id === q.piece); if (p.bg) { x.fillStyle = css(p.bg); x.fillRect(-1, -1, w + 2, h + 2); } } x.scale(k, k); if (q.crisp) x.imageSmoothingEnabled = false; for (let j = -1 - out; j <= 1; j++) for (let i = -1 - out; i <= 1; i++) for (const [ax, ay, mx, my] of L.at) { x.save(); x.translate((ax + i * L.n[0]) * sw, (ay + j * L.n[1]) * sh); if (mx || my) { x.translate(mx ? sw : 0, my ? sh : 0); x.scale(mx ? -1 : 1, my ? -1 : 1); } one(x); x.restore(); }
+  if (m[0] !== 1 || m[1] !== 1 || m[2] !== 1) { x.setTransform(1, 0, 0, 1, 0, 0); const c = tinted(x.canvas, m); x.globalCompositeOperation = 'copy'; x.drawImage(c, 0, 0, x.canvas.width, x.canvas.height); }
+}
+function inkPattern(x, q, path, c, m) { const col = c === 'a' ? q.a : c === 'm' ? PT.middle(q) : q.b; if (!col) { x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#000'; } else x.fillStyle = css(col, m); x.fill(path); x.globalCompositeOperation = 'source-over'; }
+/** fills a path (in the space of a box w × h) with pattern q as st says. false: the pattern has nothing to show */
+export function fillPattern(ctx, path, rule, w, h, q, st = {}, m = [1, 1, 1, 1]) {
+  if (BUSY.has(q.id)) return false; const M = PT.matrixOf(q, st, w, h), T = ctx.getTransform(), k0 = Math.max(Math.hypot(T.a, T.b), Math.hypot(T.c, T.d)) * (st.s || 1), t3 = [m[0], m[1], m[2], 1];
+  if (!PT.TILED.test(q.kind) && PT.field(q)) {
+    /* drawn once into a picture: thousands of dots are slow to fill again at every move of the mouse */ const kf = Math.min(4096 / Math.max(w, h), Math.pow(2, Math.ceil(Math.log2(Math.max(0.05, k0 / (st.s || 1))) * 2) / 2)), cw = Math.max(1, Math.round(w * kf)), ch = Math.max(1, Math.round(h * kf)), key = JSON.stringify([q, st, w, h, cw, ch, t3]); let c = used(AREAS, key);
+    if (!c) { c = document.createElement('canvas'); c.width = cw; c.height = ch; const x = c.getContext('2d'); x.scale(cw / w, ch / h); if (q.a) { x.fillStyle = css(q.a, t3); x.fillRect(0, 0, w, h); } x.transform(...M); for (const o of PT.draw(q, PT.areaOf(M, w, h), M, { w, h })) inkPattern(x, q, new Path2D(o.d), o.c, t3); AREAS.set(key, c); keepFew(AREAS, 16); }
+    ctx.save(); ctx.clip(path, rule); ctx.globalAlpha *= m[3]; ctx.drawImage(c, 0, 0, cw, ch, 0, 0, w, h); ctx.restore(); return true;
+  }
+  const S = tileSize(q); if (!S || !(S[0] > 0.5 && S[1] > 0.5)) return false; const near = Math.pow(2, Math.ceil(Math.log2(Math.max(0.05, k0)) * 2) / 2), k = Math.min(near, 3072 / Math.max(...S)), crisp = q.crisp && PT.TILED.test(q.kind), src = PT.TILED.test(q.kind) && sourceOf(q), kk = crisp ? Math.max(1, Math.round(k0 * q.size / src[0])) * src[0] / q.size : k, W = Math.max(1, Math.round(S[0] * kk)), H = Math.max(1, Math.round(S[1] * kk)), key = JSON.stringify([q, W, H, t3, PT.TILED.test(q.kind) ? patVer : 0]); let c = used(TILES, key);
+  if (!c) { c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.scale(W / S[0], H / S[1]); BUSY.add(q.id); const root = ROOT, lv = level; level += 4; try { drawTile(x, q, S[0], S[1], t3); } finally { BUSY.delete(q.id); ROOT = root; level = lv; } TILES.set(key, c); keepFew(TILES, 60); }
+  const f = ctx.createPattern(c, 'repeat'); f.setTransform(new DOMMatrix(M).scale(S[0] / W, S[1] / H)); ctx.save(); ctx.globalAlpha *= m[3]; if (crisp) ctx.imageSmoothingEnabled = false; ctx.fillStyle = f; ctx.fill(path, rule); ctx.restore(); return true;
+}
+/** a small picture of a pattern */
+export function patternPicture(q, w, h, scale = 1) { const d = Math.min(2, globalThis.devicePixelRatio || 1), c = document.createElement('canvas'); c.width = w * d; c.height = h * d; const x = c.getContext('2d'); x.scale(d * scale, d * scale); const p = new Path2D(); p.rect(0, 0, w / scale, h / scale); fillPattern(x, p, 'nonzero', w / scale, h / scale, q); return c; }
 function drawShape(ctx, n, m) {
   const s = n.style, p = shapePath(n), sw = s.stroke ? s.strokeW : 0;
   if (n.type === 'path') { if (s.fill) fill(ctx, p, n.path.rule || 'nonzero', n, m); if (sw) { ctx.lineWidth = sw; ctx.lineJoin = ctx.lineCap = 'round'; ctx.strokeStyle = css(s.stroke, m); ctx.stroke(p); } return; }
@@ -99,12 +129,15 @@ const drawBody = (ctx, n, an, t, m) => { if (!active(n) || !drawFx(ctx, n, an, t
 function drawLook(ctx, n, an, t, m, body = true) {
   const b0 = drawnBox(n, an, t, 'fx'); if (!b0) return; const b = wholePx(b0), { c, w, h } = buffer(ctx, b, (x) => drawBody(x, n, an, t, m)); level++; try {
     const T = ctx.getTransform(), k = Math.sqrt(Math.abs(T.a * T.d - T.b * T.c)), throw_ = (e, dx, dy, times) => { const s = buffer(ctx, b, () => { }), x = s.x; x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(c, 0, 0, w, h, 0, 0, s.w, s.h); x.globalCompositeOperation = 'source-in'; x.fillStyle = css(e.c, [m[0], m[1], m[2], 1]); x.fillRect(0, 0, s.w, s.h); ctx.save(); ctx.globalCompositeOperation = 'source-over'; if (e.blur > 0) ctx.filter = `blur(${(e.blur * k / 2).toFixed(2)}px)`; for (let i = times; i > 0; i--) { ctx.globalAlpha = Math.min(1, i); ctx.drawImage(s.c, 0, 0, s.w, s.h, b.x + dx, b.y + dy, b.w, b.h); } ctx.restore(); };
-    if (n.shadow) throw_(n.shadow, n.shadow.x, n.shadow.y, 1); if (n.glow) throw_(n.glow, 0, 0, Math.max(0, Math.min(6, n.glow.strength))); } finally { level--; } if (body) ctx.drawImage(c, 0, 0, w, h, b.x, b.y, b.w, b.h);
+    const both = () => { if (n.shadow) throw_(n.shadow, n.shadow.x, n.shadow.y, 1); if (n.glow) throw_(n.glow, 0, 0, Math.max(0, Math.min(6, n.glow.strength))); }; if (!body || !modeOf(n) || n.blend === 'add') both(); else { /* as in Photoshop and Godot: the layer mixes with what is behind its shadow, not with the shadow */ const to = ctx, op = ctx.globalCompositeOperation, B = wholePx(drawnBox(n, an, t)), s = buffer(ctx, B, (x) => { ctx = x; try { both(); } finally { ctx = to; } x.globalCompositeOperation = 'destination-out'; x.drawImage(c, 0, 0, w, h, b.x, b.y, b.w, b.h); }); ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(s.c, 0, 0, s.w, s.h, B.x, B.y, B.w, B.h); ctx.globalCompositeOperation = op; } } finally { level--; } if (body) ctx.drawImage(c, 0, 0, w, h, b.x, b.y, b.w, b.h);
 }
+/** a blending mode: the layer is drawn alone, with everything inside it, then mixed with what is behind */
+function drawMixed(ctx, n, an, t, m) { const b0 = drawnBox(n, an, t, 'fx'); if (!b0) return; const b = wholePx(b0), { c, w, h } = buffer(ctx, b, (x) => drawContent(x, n, an, t, m)); ctx.drawImage(c, 0, 0, w, h, b.x, b.y, b.w, b.h); }
+let STOP = null, UNDER = false;
 export function drawNode(ctx, n, an, t, mod) {
-  if (!isShown(n)) return; const o = value(n, 'opacity', an, t), c = value(n, 'tint', an, t), m = [mod[0] * c[0], mod[1] * c[1], mod[2] * c[2], mod[3] * o[0]]; if (m[3] <= 0) return;
-  const L = local(n, an, t), up = PLACE; PLACE = mul(up, L); ctx.save(); ctx.transform(...L); if (n.blend === 'add') ctx.globalCompositeOperation = 'lighter';
-  if (hasLook(n)) drawLook(ctx, n, an, t, m); else drawBody(ctx, n, an, t, m); ctx.restore(); PLACE = up;
+  if (UNDER && !STOP) return; if (!isShown(n) && n !== STOP) return; const o = value(n, 'opacity', an, t), c = value(n, 'tint', an, t), m = [mod[0] * c[0], mod[1] * c[1], mod[2] * c[2], mod[3] * o[0]]; if (m[3] <= 0 && n !== STOP) return;
+  const L = local(n, an, t), up = PLACE; PLACE = mul(up, L); ctx.save(); ctx.transform(...L); const mode = modeOf(n); if (mode) ctx.globalCompositeOperation = BLENDS[mode];
+  if (n === STOP) STOP = null; else if (hasLook(n)) drawLook(ctx, n, an, t, m); else if (mode && !active(n) && (mode !== 'add' || asOne(n))) drawMixed(ctx, n, an, t, m); else drawBody(ctx, n, an, t, m); ctx.restore(); PLACE = up;
 }
 /** the piece at time t of animation `an`, at the context's current origin and scale */
 export function drawPiece(ctx, p, an, t, { bg = true } = {}) {
@@ -118,5 +151,7 @@ export function sheetPicture(n) { const s = n.sheet, a = P.doc.assets[n.asset], 
 const sheet = (box, k) => { k = Math.min(k, 4096 / Math.max(box.w, box.h)); const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(box.w * k)); c.height = Math.max(1, Math.round(box.h * k)); const x = c.getContext('2d'); x.scale(c.width / box.w, c.height / box.h); x.translate(-box.x, -box.y); return x; };
 /** one layer alone, as it is inside its own box: for engines that show it as a picture. whole = with its children and its shader */
 export function layerPicture(n, box, m, whole, k = 2) { const x = sheet(box, k), t = [...m, 1]; if (whole) drawBody(x, n, null, 0, t); else drawContent(x, { ...n, children: [] }, null, 0, t); return x.canvas; }
+/** a layer already mixed with what is behind it on its artboard, for engines that cannot mix: with Normal it looks the same. at = where its own corner is on the artboard, as a matrix */
+export function mixedPicture(p, n, at, box, m) { const S = layerPicture(n, box, m, true), x = sheet(box, 2), s = S.getContext('2d'), w = S.width, h = S.height; x.transform(...inv(at)); STOP = n; UNDER = true; try { drawPiece(x, p, null, 0); } finally { STOP = null; UNDER = false; } const a = s.getImageData(0, 0, w, h); bake(modeOf(n), a.data, x.getImageData(0, 0, w, h).data); s.putImageData(a, 0, 0); return S; }
 /** only the shadow and the glow of a layer */
 export function lookPicture(n, box, m = [1, 1, 1], k = 1) { const x = sheet(box, k); drawLook(x, n, null, 0, [...m, 1], false); return x.canvas; }
