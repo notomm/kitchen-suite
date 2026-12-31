@@ -522,7 +522,7 @@ async function openClaude() {
   m.classList.add('open');
   const close = () => { m.classList.remove('open'); m.innerHTML = ''; };
   $('[data-x]', m).onclick = close; m.onkeydown = (e) => { if (e.key === 'Escape') close(); };
-  $('#cAi', m).onclick = () => { close(); openPrefs('ai'); };
+  K.claudeChat($('.mini', m), $('.row.end', m)); $('#cAi', m).onclick = () => { close(); openPrefs('ai'); };
   $('#cCopy', m) && ($('#cCopy', m).onclick = () => navigator.clipboard.writeText(mc.command).then(() => toast('Command copied: paste it in a terminal')));
   $('#cMcp', m).onchange = async (e) => { await NATIVE.mcpEnable(e.target.checked); if (e.target.checked && !SET.ai?.provider && !S.ai.hasKey) setSetting('ai', { ...(SET.ai || {}), provider: 'claude' }); S.ai = await NATIVE.aiStatus(); renderAll(); openClaude(); };
 }

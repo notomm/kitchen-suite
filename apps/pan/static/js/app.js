@@ -506,7 +506,6 @@ function wireAddonCards() {
 async function openMcpDialog() {
   const m = $('#bigModal'); let info;
   try { info = await jget('/api/mcp/info'); } catch (e) { return toast(e.message, 'warn'); }
-  const cfg = JSON.stringify(info.desktop_config, null, 2);
   m.innerHTML = `<div class="mini wide" data-doc="claude-code"><b>Claude Code (MCP)</b>
    <div class="muted">With this, Claude can design sounds in Pan for you: blend presets, tweak parameters, check the result, fill kits and export them. It runs only on this computer and only with the secret key below.</div>
    <label class="chk"><input type="checkbox" id="mcpOn" ${info.enabled ? 'checked' : ''}> Allow Claude to control Pan (local only, port ${info.port}) — <span class="chip ${info.enabled ? 'live' : ''}">${info.enabled ? 'listening' : 'off'}</span></label>
@@ -514,9 +513,9 @@ async function openMcpDialog() {
    <div class="row"><button id="mcpCopy">Copy command</button><button id="mcpNew" title="Makes the old command stop working. You will need to run the new one.">New secret key</button><span class="muted">Pan keeps port ${info.port} when it can; if Pan starts on another port, copy the command again.</span></div>
    <div class="lbl">2. Keep Pan open, start <code>claude</code> and ask things like</div>
    <div class="muted">“In Pan, make a kit called Forest with a Small and a Big folder. Put 4 different frog and bird cries in Small, 2 growly ones in Big, check that none clip, then export the kit to C:\\Godot\\mygame\\audio.”</div>
-   <details><summary class="muted" style="cursor:pointer">Using Claude Desktop instead?</summary><div class="muted" style="margin:6px 0">Claude Desktop talks to programs through a small bridge. Add this to <code>claude_desktop_config.json</code> (needs Python; the file <code>pan_mcp.py</code> sits next to Pan):</div><textarea readonly rows="7">${esc(cfg)}</textarea></details>
    <div class="row end"><button data-x class="primary">Close</button></div></div>`;
   m.classList.add('open'); const close = () => { m.classList.remove('open'); m.innerHTML = ''; }; $('[data-x]', m).onclick = close; m.onmousedown = (e) => { if (e.target === m) close(); };
+  K.claudeChat($('.mini', m), $('.row.end', m));
   $('#mcpCopy').onclick = () => navigator.clipboard.writeText(info.command).then(() => toast('Command copied'), () => { $('#mcpCmd').select(); toast('Press Ctrl+C to copy'); });
   $('#mcpOn').onchange = async (e) => { await jpost('/api/mcp/set', { enabled: e.target.checked }); openMcpDialog(); };
   $('#mcpNew').onclick = async () => { if (await confirmBox('Make a new secret key? Claude Code will need the new command.', 'New key')) { await jpost('/api/mcp/set', { enabled: info.enabled, new_token: true }); openMcpDialog(); } };

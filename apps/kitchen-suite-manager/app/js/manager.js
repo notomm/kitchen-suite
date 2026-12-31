@@ -275,6 +275,7 @@ async function pageSettings() {
     ${f('about', `<div class="row wrap"><span>Kitchen Suite Manager ${esc(S.version)} · ${esc(S.key)}</span>
       <button class="ghost" id="sRepo">${ic('external-link', 14)}GitHub</button><button class="ghost" id="sLic">${esc(T('settings.license'))}</button><button class="ghost" id="sUpd">${ic('refresh-cw', 14)}${esc(T('settings.update_manager'))}</button></div>`)}
   </div>`;
+  K.claudeChat($('#page .form'));
   languageSelect($('#sLang'));
   $('#sFolder').onclick = async () => { const f = await M.chooseFolder(); if (f) { await M.settings({ installFolder: f }); refresh(); } };
   $('#sCh').onchange = async (e) => { await M.setChannel(null, e.target.value); refresh(); };

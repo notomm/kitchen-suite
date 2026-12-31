@@ -1276,6 +1276,7 @@ async function openMcpDialog() {
    <div class="muted">“In Whisk, make a 3-floor sci-fi building piece with neon window bands and a dish on the roof, show me a screenshot, then export the collection to C:\\Godot\\mygame\\whisk”</div>
    <div class="row end"><button data-x class="primary">Close</button></div></div>`;
   m.classList.add('open'); $('[data-x]', m).onclick = () => m.classList.remove('open');
+  K.claudeChat($('.mini', m), $('.row.end', m));
   $('#mcpCopy').onclick = () => { navigator.clipboard.writeText(cmdExe).then(() => toast('Command copied')); };
   $('#mcpOn').onchange = async (e) => { await W.mcpSet(e.target.checked); openMcpDialog(); };
 }

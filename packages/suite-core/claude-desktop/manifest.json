@@ -1,0 +1,24 @@
+{
+  "manifest_version": "0.3",
+  "name": "kitchen-suite",
+  "display_name": "Kitchen Suite",
+  "version": "1.0.0",
+  "description": "Use Whisk, Pan, Spatula, Diffuser, Ladle and Colander from a chat with Claude.",
+  "long_description": "Connects Claude to the Kitchen Suite programs that are open on this computer: Claude can build kits in Whisk, sounds and music in Pan, animations in Spatula, effects in Diffuser and interfaces in Ladle, and read Colander's playtest reports.\n\nEach program answers only after you switch its Claude connection on (the robot button, top right). Everything stays on this computer: the extension talks to the programs at 127.0.0.1 and sends nothing else anywhere.",
+  "author": { "name": "The Kitchen Suite contributors", "url": "https://github.com/notomm/kitchen-suite" },
+  "repository": { "type": "git", "url": "https://github.com/notomm/kitchen-suite" },
+  "documentation": "https://github.com/notomm/kitchen-suite/blob/main/docs/CLAUDE_DESKTOP.md",
+  "support": "https://github.com/notomm/kitchen-suite/issues",
+  "icon": "icon.png",
+  "server": { "type": "node", "entry_point": "server/index.js", "mcp_config": { "command": "node", "args": ["${__dirname}/server/index.js"], "env": {} } },
+  "tools": [
+    { "name": "kitchen_programs", "description": "Which Kitchen Suite programs are installed, open and connected." },
+    { "name": "kitchen_open", "description": "Opens a Kitchen Suite program." },
+    { "name": "kitchen_tools", "description": "What can be done in one open program." },
+    { "name": "kitchen_call", "description": "Uses one of the program's tools." }
+  ],
+  "tools_generated": true,
+  "keywords": ["games", "godot", "audio", "animation", "3d", "vfx", "ui"],
+  "license": "GPL-3.0-or-later",
+  "compatibility": { "platforms": ["win32", "darwin", "linux"], "runtimes": { "node": ">=18.0.0" } }
+}

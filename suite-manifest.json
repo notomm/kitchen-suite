@@ -311,7 +311,7 @@
       "completion": {
         "overall": 97
       },
-      "size": 1321686
+      "size": 1324193
     },
     {
       "locale": "es",
@@ -321,9 +321,9 @@
       "version": "1.0.0-beta.9",
       "draft": true,
       "completion": {
-        "overall": 15
+        "overall": 16
       },
-      "size": 124321
+      "size": 124931
     },
     {
       "locale": "de",
@@ -333,9 +333,9 @@
       "version": "1.0.0-beta.9",
       "draft": true,
       "completion": {
-        "overall": 15
+        "overall": 16
       },
-      "size": 124377
+      "size": 125051
     },
     {
       "locale": "fr",
@@ -345,9 +345,9 @@
       "version": "1.0.0-beta.9",
       "draft": true,
       "completion": {
-        "overall": 15
+        "overall": 16
       },
-      "size": 128726
+      "size": 129374
     },
     {
       "locale": "pt-BR",
@@ -357,9 +357,9 @@
       "version": "1.0.0-beta.9",
       "draft": true,
       "completion": {
-        "overall": 15
+        "overall": 16
       },
-      "size": 122244
+      "size": 122847
     },
     {
       "locale": "zh-CN",
@@ -369,9 +369,9 @@
       "version": "1.0.0-beta.9",
       "draft": true,
       "completion": {
-        "overall": 15
+        "overall": 16
       },
-      "size": 115029
+      "size": 115616
     },
     {
       "locale": "ja",
@@ -381,9 +381,9 @@
       "version": "1.0.0-beta.9",
       "draft": true,
       "completion": {
-        "overall": 15
+        "overall": 16
       },
-      "size": 146344
+      "size": 147110
     },
     {
       "locale": "ko",
@@ -393,9 +393,9 @@
       "version": "1.0.0-beta.9",
       "draft": true,
       "completion": {
-        "overall": 15
+        "overall": 16
       },
-      "size": 127858
+      "size": 128565
     },
     {
       "locale": "ar",
@@ -405,9 +405,9 @@
       "version": "1.0.0-beta.9",
       "draft": true,
       "completion": {
-        "overall": 15
+        "overall": 16
       },
-      "size": 151503
+      "size": 152215
     },
     {
       "locale": "tr",
@@ -417,9 +417,9 @@
       "version": "1.0.0-beta.9",
       "draft": true,
       "completion": {
-        "overall": 15
+        "overall": 16
       },
-      "size": 125035
+      "size": 125658
     }
   ]
 }

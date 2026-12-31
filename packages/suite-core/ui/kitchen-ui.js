@@ -127,6 +127,18 @@ export function setClaudeState(state, tip = '') {
   d.title = tip || (state === 'on' ? t('claude.connected') : t('claude.waiting'));
 }
 
+/**
+ * "Claude Desktop": the part of every program's Claude window that adds the Kitchen Suite to the Claude chat app.
+ * One extension serves every program. `before` is the element it goes above; without it, it goes at the end of `into`.
+ */
+export function claudeChat(into, before = null) {
+  if (!into || !K() || !K().claudeDesktop) return null;
+  const box = el(`<div class="k-chat"><div class="k-sect">${esc(t('claude.chat'))}</div><div class="k-small k-muted">${esc(t('claude.chat_text'))}</div>
+    <div class="k-row k-wrap"><button data-chat>${icon('bot', 14)} ${esc(t('claude.chat_add'))}</button><span class="k-small k-muted">${esc(t('claude.chat_once'))}</span></div></div>`);
+  box.querySelector('[data-chat]').onclick = async () => { const r = await K().claudeDesktop(); toast(r.ok ? t('claude.chat_opened') : t('claude.chat_missing'), r.ok ? '' : 'warn'); };
+  into.insertBefore(box, before); return box;
+}
+
 // ---------------------------------------------------------------- generic overlay dialog (used by the bug report)
 function overlay(inner, { wide = false, onClose } = {}) {
   const ov = el(`<div class="k-overlay"><div class="k-dlg ${wide ? 'wide' : ''}" role="dialog" aria-modal="true"></div></div>`);

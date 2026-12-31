@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 ## [Unreleased]
 
 ### Added
+- **The Kitchen Suite in a chat with Claude:** *Add to Claude Desktop…*, behind the robot button of every program, installs one extension for the whole suite in the Claude app for Windows and Mac. Claude Code works as before. [How it works](CLAUDE_DESKTOP.md)
 - **Plug-ins with optional parts:** Pan now lists three official plug-ins (Pan Studio, Score, DJ / Live). *Choose what to add…* opens a window to tick the sound packs you want, or Score's AI feature, at any time.
 - **Official plug-ins for Pan:** Pan Studio (effects, amps and 14 packs of sampled instruments), Score (tab and piano score, Guitar Pro, PDF, recordings into notes) with the optional Score Chords (AI), and DJ / Live (clips and scenes, two decks, a sampler).
 - **Pan: plug-ins can save their own data** in a project (`project().plugins[id]`, with the sounds it uses in `assets`). It follows undo, asks to be saved on closing, and stays in the `.pan` when the plug-in is off or missing.
