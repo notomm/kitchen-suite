@@ -16,6 +16,8 @@
 <a href="../../docs/DOWNLOAD.md"><img src="https://img.shields.io/badge/Download-Kitchen%20Suite%20Manager-5665bf?style=for-the-badge" alt="Kitchen Suite Manager herunterladen"></a>
 &nbsp;
 <a href="../../docs/DOWNLOAD.md#all-programs"><img src="https://img.shields.io/badge/Or%20pick%20one-program-333?style=for-the-badge" alt="Alle Releases"></a>
+&nbsp;
+<a href="#official-plug-ins"><img src="https://img.shields.io/badge/Plug--ins-6-333?style=for-the-badge" alt="Offizielle Plug-ins"></a>
 
 </div>
 
@@ -46,7 +48,7 @@ Low-Poly-Pixel-Art-3D-**Baukästen** für Godot, Unreal und Blender. Modelliere,
 
 ### <sub><img src="../../docs/images/readme/icons/pan.png" width="44" height="42" alt=""></sub> Pan
 **Sound** für Spiele: Effekte, Stimmen, Kreaturenrufe, MIDI-Musik, Aufnahme und ein vollständiger Mixer. Funktioniert offline.<br>
-<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ Video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">Handbuch</a></sub>
+<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ Video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">Handbuch</a> · <a href="#official-plug-ins">plug-ins</a></sub>
 </td>
 </tr>
 <tr>
@@ -58,13 +60,13 @@ Low-Poly-Pixel-Art-3D-**Baukästen** für Godot, Unreal und Blender. Modelliere,
 
 ### <sub><img src="../../docs/images/readme/icons/spatula.png" width="44" height="42" alt=""></sub> Spatula
 2D- und 3D-**Rigging und Animation**, Auto-Rig, Retargeting, Spritesheets und Motion Capture aus Video.<br>
-<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ Video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">Handbuch</a></sub>
+<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ Video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">Handbuch</a> · <a href="#official-plug-ins">plug-ins</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/diffuser.png" width="44" height="42" alt=""></sub> Diffuser
 Echtzeit-**VFX**: Partikel, Flüssigkeiten, Gas, Shader, Pathtracing und Renderings für Godot und Unreal.<br>
-<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ Video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">Handbuch</a></sub>
+<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ Video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">Handbuch</a> · <a href="#official-plug-ins">plug-ins</a></sub>
 </td>
 </tr>
 <tr>
@@ -113,6 +115,61 @@ Eine **Skriptsprache** für Spiele, als Text oder als Nodes: Änderst du das ein
 </table>
 
 <br>
+
+<a id="official-plug-ins"></a>
+
+## Offizielle Plug-ins
+
+Kostenlose Extras vom selben Team. Installation im Programm: *Einstellungen ▸ Plug-ins ▸ Offizielle Plug-ins*, oder über den Kitchen Suite Manager.
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/character-creator"><img src="https://raw.githubusercontent.com/notomm/character-creator/main/docs/img/preview.webp" alt="Character Creator"></a>
+
+<sub><img src="../images/readme/icons/spatula.png" width="22" height="21" alt=""></sub> [**Character Creator**](https://github.com/notomm/character-creator) <sub>für Spatula</sub><br>
+Figuren in sechs Stilen, von Anime bis Pixel-Sprite, fertig geriggt zum Animieren.
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/spatula-montage"><img src="https://raw.githubusercontent.com/notomm/spatula-montage/main/docs/img/preview.webp" alt="Montage"></a>
+
+<sub><img src="../images/readme/icons/spatula.png" width="22" height="21" alt=""></sub> [**Montage**](https://github.com/notomm/spatula-montage) <sub>für Spatula</sub><br>
+Video, Titel und Ton neben deinen geriggten Figuren schneiden.
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/diffuser-vjing"><img src="https://raw.githubusercontent.com/notomm/diffuser-vjing/main/docs/img/preview.webp" alt="VJing"></a>
+
+<sub><img src="../images/readme/icons/diffuser.png" width="22" height="21" alt=""></sub> [**VJing**](https://github.com/notomm/diffuser-vjing) <sub>für Diffuser</sub><br>
+Clips, Nodes und Projection Mapping für Live-Visuals, im Takt.
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/pan-studio"><img src="https://raw.githubusercontent.com/notomm/pan-studio/main/docs/img/amp.jpg" alt="Pan Studio"></a>
+
+<sub><img src="../images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**Pan Studio**](https://github.com/notomm/pan-studio) <sub>für Pan</sub><br>
+12 Effekte, 6 Gitarrenverstärker und 14 optionale Pakete mit aufgenommenen Instrumenten.
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/pan-score"><img src="https://raw.githubusercontent.com/notomm/pan-score/main/docs/img/tab.jpg" alt="Score"></a>
+
+<sub><img src="../images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**Score**](https://github.com/notomm/pan-score) <sub>für Pan</sub><br>
+Gitarren- und Basstabulatur, Klaviernoten, Guitar-Pro-Dateien, PDF und Aufnahmen zu Noten.
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/pan-live"><img src="https://raw.githubusercontent.com/notomm/pan-live/main/docs/img/dj.jpg" alt="DJ / Live"></a>
+
+<sub><img src="../images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**DJ / Live**](https://github.com/notomm/pan-live) <sub>für Pan</sub><br>
+Clips und Szenen für Konzerte, zwei DJ-Decks und ein schneller Sampler.
+</td>
+</tr>
+</table>
 
 ## Plattformübergreifend
 

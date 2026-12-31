@@ -16,6 +16,8 @@
 <a href="../../docs/DOWNLOAD.md"><img src="https://img.shields.io/badge/Download-Kitchen%20Suite%20Manager-5665bf?style=for-the-badge" alt="下载 Kitchen Suite Manager"></a>
 &nbsp;
 <a href="../../docs/DOWNLOAD.md#all-programs"><img src="https://img.shields.io/badge/Or%20pick%20one-program-333?style=for-the-badge" alt="所有发布版"></a>
+&nbsp;
+<a href="#official-plug-ins"><img src="https://img.shields.io/badge/%E6%8F%92%E4%BB%B6-6-333?style=for-the-badge" alt="官方插件"></a>
 
 </div>
 
@@ -44,7 +46,7 @@
 
 ### <sub><img src="../../docs/images/readme/icons/pan.png" width="44" height="42" alt=""></sub> Pan
 游戏**声音**：音效、语音、生物叫声、MIDI 音乐、录音和完整的混音器。可离线使用。<br>
-<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ 视频</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">手册</a></sub>
+<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ 视频</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">手册</a> · <a href="#official-plug-ins">插件</a></sub>
 </td>
 </tr>
 <tr>
@@ -56,13 +58,13 @@
 
 ### <sub><img src="../../docs/images/readme/icons/spatula.png" width="44" height="42" alt=""></sub> Spatula
 2D 和 3D **绑定与动画**、自动绑定、重定向、精灵表，以及从视频进行动作捕捉。<br>
-<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ 视频</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">手册</a></sub>
+<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ 视频</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">手册</a> · <a href="#official-plug-ins">插件</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/diffuser.png" width="44" height="42" alt=""></sub> Diffuser
 实时**特效**：粒子、液体、气体、着色器、路径追踪，以及面向 Godot 和 Unreal 的渲染。<br>
-<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ 视频</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">手册</a></sub>
+<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ 视频</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">手册</a> · <a href="#official-plug-ins">插件</a></sub>
 </td>
 </tr>
 <tr>
@@ -111,6 +113,61 @@
 </table>
 
 <br>
+
+<a id="official-plug-ins"></a>
+
+## 官方插件
+
+由同一团队制作的免费扩展。在程序中安装：*首选项 ▸ 插件 ▸ 官方插件*，或通过 Kitchen Suite Manager 安装。
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/character-creator"><img src="https://raw.githubusercontent.com/notomm/character-creator/main/docs/img/preview.webp" alt="Character Creator"></a>
+
+<sub><img src="../images/readme/icons/spatula.png" width="22" height="21" alt=""></sub> [**Character Creator**](https://github.com/notomm/character-creator) <sub>适用于 Spatula</sub><br>
+六种风格的角色设计，从动漫到像素精灵，已绑定骨骼，可直接制作动画。
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/spatula-montage"><img src="https://raw.githubusercontent.com/notomm/spatula-montage/main/docs/img/preview.webp" alt="Montage"></a>
+
+<sub><img src="../images/readme/icons/spatula.png" width="22" height="21" alt=""></sub> [**Montage**](https://github.com/notomm/spatula-montage) <sub>适用于 Spatula</sub><br>
+在绑定好的角色旁边剪辑视频、标题和声音。
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/diffuser-vjing"><img src="https://raw.githubusercontent.com/notomm/diffuser-vjing/main/docs/img/preview.webp" alt="VJing"></a>
+
+<sub><img src="../images/readme/icons/diffuser.png" width="22" height="21" alt=""></sub> [**VJing**](https://github.com/notomm/diffuser-vjing) <sub>适用于 Diffuser</sub><br>
+片段、节点和投影映射，跟随节拍的现场视觉。
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/pan-studio"><img src="https://raw.githubusercontent.com/notomm/pan-studio/main/docs/img/amp.jpg" alt="Pan Studio"></a>
+
+<sub><img src="../images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**Pan Studio**](https://github.com/notomm/pan-studio) <sub>适用于 Pan</sub><br>
+12 种效果、6 款吉他音箱和 14 个可选的录制乐器包。
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/pan-score"><img src="https://raw.githubusercontent.com/notomm/pan-score/main/docs/img/tab.jpg" alt="Score"></a>
+
+<sub><img src="../images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**Score**](https://github.com/notomm/pan-score) <sub>适用于 Pan</sub><br>
+吉他谱、贝斯谱和钢琴谱，支持 Guitar Pro 文件、PDF，并可将录音转为音符。
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/pan-live"><img src="https://raw.githubusercontent.com/notomm/pan-live/main/docs/img/dj.jpg" alt="DJ / Live"></a>
+
+<sub><img src="../images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**DJ / Live**](https://github.com/notomm/pan-live) <sub>适用于 Pan</sub><br>
+用于演出的片段与场景、两个 DJ 唱盘和快速采样器。
+</td>
+</tr>
+</table>
 
 ## 跨平台
 

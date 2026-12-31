@@ -16,6 +16,8 @@
 <a href="../../docs/DOWNLOAD.md"><img src="https://img.shields.io/badge/Download-Kitchen%20Suite%20Manager-5665bf?style=for-the-badge" alt="Kitchen Suite Manager'ı indir"></a>
 &nbsp;
 <a href="../../docs/DOWNLOAD.md#all-programs"><img src="https://img.shields.io/badge/Or%20pick%20one-program-333?style=for-the-badge" alt="Tüm sürümler"></a>
+&nbsp;
+<a href="#official-plug-ins"><img src="https://img.shields.io/badge/Eklentiler-6-333?style=for-the-badge" alt="Resmî eklentiler"></a>
 
 </div>
 
@@ -46,7 +48,7 @@ Godot, Unreal ve Blender için düşük poligonlu piksel sanatı 3D **modüler k
 
 ### <sub><img src="../../docs/images/readme/icons/pan.png" width="44" height="42" alt=""></sub> Pan
 Oyunlar için **ses**: efektler, sesler, yaratık çığlıkları, MIDI müzik, kayıt ve eksiksiz bir mikser. Çevrimdışı çalışır.<br>
-<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">kılavuz</a></sub>
+<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">kılavuz</a> · <a href="#official-plug-ins">eklentiler</a></sub>
 </td>
 </tr>
 <tr>
@@ -58,13 +60,13 @@ Oyunlar için **ses**: efektler, sesler, yaratık çığlıkları, MIDI müzik, 
 
 ### <sub><img src="../../docs/images/readme/icons/spatula.png" width="44" height="42" alt=""></sub> Spatula
 2D ve 3D **rigging ve animasyon**, otomatik rig, yeniden hedefleme, sprite sayfaları ve videodan hareket yakalama.<br>
-<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">kılavuz</a></sub>
+<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">kılavuz</a> · <a href="#official-plug-ins">eklentiler</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/diffuser.png" width="44" height="42" alt=""></sub> Diffuser
 Gerçek zamanlı **VFX**: parçacıklar, sıvılar, gaz, gölgelendiriciler, ışın izleme ve Godot ile Unreal için işlemeler.<br>
-<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">kılavuz</a></sub>
+<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">kılavuz</a> · <a href="#official-plug-ins">eklentiler</a></sub>
 </td>
 </tr>
 <tr>
@@ -113,6 +115,61 @@ Oyunlar için metin ya da düğüm olarak yazılan bir **betik dili**: birini de
 </table>
 
 <br>
+
+<a id="official-plug-ins"></a>
+
+## Resmî eklentiler
+
+Aynı ekipten ücretsiz ekler. Programın içinden kurun: *Tercihler ▸ Eklentiler ▸ Resmî eklentiler* ya da Kitchen Suite Manager.
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/character-creator"><img src="https://raw.githubusercontent.com/notomm/character-creator/main/docs/img/preview.webp" alt="Character Creator"></a>
+
+<sub><img src="../images/readme/icons/spatula.png" width="22" height="21" alt=""></sub> [**Character Creator**](https://github.com/notomm/character-creator) <sub>program: Spatula</sub><br>
+Animeden piksel sprite’a altı stilde, rig’i hazır karakterler tasarlayın.
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/spatula-montage"><img src="https://raw.githubusercontent.com/notomm/spatula-montage/main/docs/img/preview.webp" alt="Montage"></a>
+
+<sub><img src="../images/readme/icons/spatula.png" width="22" height="21" alt=""></sub> [**Montage**](https://github.com/notomm/spatula-montage) <sub>program: Spatula</sub><br>
+Videoyu, başlıkları ve sesi karakterlerinizin yanında kurgulayın.
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/diffuser-vjing"><img src="https://raw.githubusercontent.com/notomm/diffuser-vjing/main/docs/img/preview.webp" alt="VJing"></a>
+
+<sub><img src="../images/readme/icons/diffuser.png" width="22" height="21" alt=""></sub> [**VJing**](https://github.com/notomm/diffuser-vjing) <sub>program: Diffuser</sub><br>
+Klipler, düğümler ve projeksiyon haritalama ile ritme uyan canlı görseller.
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/pan-studio"><img src="https://raw.githubusercontent.com/notomm/pan-studio/main/docs/img/amp.jpg" alt="Pan Studio"></a>
+
+<sub><img src="../images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**Pan Studio**](https://github.com/notomm/pan-studio) <sub>program: Pan</sub><br>
+12 efekt, 6 gitar amfisi ve isteğe bağlı 14 kayıtlı enstrüman paketi.
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/pan-score"><img src="https://raw.githubusercontent.com/notomm/pan-score/main/docs/img/tab.jpg" alt="Score"></a>
+
+<sub><img src="../images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**Score**](https://github.com/notomm/pan-score) <sub>program: Pan</sub><br>
+Gitar ve bas tabı, piyano notası, Guitar Pro dosyaları, PDF ve kayıtlardan nota.
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/pan-live"><img src="https://raw.githubusercontent.com/notomm/pan-live/main/docs/img/dj.jpg" alt="DJ / Live"></a>
+
+<sub><img src="../images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**DJ / Live**](https://github.com/notomm/pan-live) <sub>program: Pan</sub><br>
+Konserler için klipler ve sahneler, iki DJ deck’i ve hızlı bir örnekleyici.
+</td>
+</tr>
+</table>
 
 ## Çapraz platform
 
