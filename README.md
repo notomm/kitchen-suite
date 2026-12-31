@@ -184,7 +184,7 @@ projects into your game in a few clicks: Whisk MeshLibraries and GridMap levels,
 animations and cutscenes, Ladle interfaces, Pan audio kits, and rendered videos and pictures. It asks the installed program to do the
 export, so what you get is the same as *File ▸ Export ▸ Godot* ([docs/EXPORT_JOBS.md](docs/EXPORT_JOBS.md)).
 
-**Get it** from Godot's Asset Library (search *Kitchen Easy Import*) or its [Releases](https://github.com/notomm/godot-kitchen-easy-import/releases).
+**Get it** from its [Releases](https://github.com/notomm/godot-kitchen-easy-import/releases): download `kitchen-easy-import.zip` and unzip it into your project.
 
 <sub>[Godot logo](https://godotengine.org/press) © 2017 Andrea Calabró, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Kitchen Suite is not affiliated with the Godot project.</sub>
 
