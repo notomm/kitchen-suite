@@ -19,6 +19,8 @@
 <a href="docs/DOWNLOAD.md#all-programs"><img src="https://img.shields.io/badge/Or%20pick%20one-program-333?style=for-the-badge" alt="All releases"></a>
 &nbsp;
 <a href="#official-plug-ins"><img src="https://img.shields.io/badge/Plug--ins-6-333?style=for-the-badge" alt="Official plug-ins"></a>
+&nbsp;
+<a href="#kitchen-easy-import"><img src="https://img.shields.io/badge/For%20Godot-Easy%20Import-478cbf?style=for-the-badge&logo=godotengine&logoColor=white" alt="For Godot: Kitchen Easy Import"></a>
 
 https://github.com/user-attachments/assets/9fc2bfb4-9c2d-4b09-b3ba-3ddd3a0f5106
 
@@ -171,6 +173,21 @@ Clips and scenes for concerts, two DJ decks and a quick sampler.
 </tr>
 </table>
 
+<a id="kitchen-easy-import"></a>
+
+## For Godot: Kitchen Easy Import
+
+<a href="https://github.com/notomm/godot-kitchen-easy-import"><img src="docs/images/readme/easy-import.webp" alt="Kitchen Easy Import brings .wsk, .dfsr, .spat, .ladl and .pan projects into Godot 4"></a>
+
+[**Kitchen Easy Import**](https://github.com/notomm/godot-kitchen-easy-import) is a free Godot 4 plug-in (MIT) that brings Kitchen
+projects into your game in a few clicks: Whisk MeshLibraries and GridMap levels, Diffuser effects and worlds, Spatula characters,
+animations and cutscenes, Ladle interfaces, Pan audio kits, and rendered videos and pictures. It asks the installed program to do the
+export, so what you get is the same as *File ▸ Export ▸ Godot* ([docs/EXPORT_JOBS.md](docs/EXPORT_JOBS.md)).
+
+**Get it** from Godot's Asset Library (search *Kitchen Easy Import*) or its [Releases](https://github.com/notomm/godot-kitchen-easy-import/releases).
+
+<sub>[Godot logo](https://godotengine.org/press) © 2017 Andrea Calabró, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Kitchen Suite is not affiliated with the Godot project.</sub>
+
 ## Cross-platform
 
 Every program runs on **Windows 10/11 (x64)**, **macOS (Apple Silicon)** and **Linux (x64)**, built from the same code by GitHub
@@ -235,14 +252,6 @@ version on its channel when it starts, and asks: *"Update to version X available
 
 The [official plug-ins](#official-plug-ins) live in their own repositories and are listed in [`plugins-registry.json`](plugins-registry.json); every program
 and the Manager can install them. How to make and publish one: [docs/PLUGINS.md](docs/PLUGINS.md).
-
-### For Godot: Kitchen Easy Import
-
-[**Kitchen Easy Import**](https://github.com/notomm/godot-kitchen-easy-import) is a Godot 4 editor plug-in (MIT) that brings Kitchen
-projects into your game in a few clicks: Whisk MeshLibraries and GridMap levels, Diffuser effects and worlds, Spatula characters,
-animations and cutscenes, Pan audio kits, and rendered videos and pictures. It asks the installed program to do the export, so what
-you get is the same as *File ▸ Export ▸ Godot* ([docs/EXPORT_JOBS.md](docs/EXPORT_JOBS.md)). Get it from Godot's Asset Library or
-its [Releases](https://github.com/notomm/godot-kitchen-easy-import/releases).
 
 ## Contribute
 
