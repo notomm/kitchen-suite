@@ -20,6 +20,7 @@ import { adjustOn } from '../screenfx.js';
 import { unrealShaders, unrealNiagara, niagaraBlocker, niagaraBuildSheet, NIAGARA_SPAWN_HLSL, NIAGARA_UPDATE_HLSL, SPRITE_MATERIAL_HLSL, SHADERS_PY, NIAGARA_PY, REAPPLY_NIAGARA_PY, NIAGARA_TEMPLATE } from './unrealfx.js';
 import { cloudSettings } from '../clouds.js';
 import { furNodes } from '../fur.js';
+import { SCATTER_UNREAL_PY, hasScatter } from './scatterexport.js';
 import { FUR_PY, furHLSL, unrealFur } from './furexport.js';
 
 export const EXPORTS = {
@@ -60,6 +61,7 @@ export function planExport(target) {
     if (forces.length) add('native', `${forces.length} attractor/collider node(s)`, '1:1.');
     if (has('Wind3D').length) add('convert', `${has('Wind3D').length} wind node(s)`, 'Area3D with wind: live SoftBody3D cloth feels it (steady, no gusts); liquids, and cloth and hair set to Baked, already carry it.');
     if (furNodes().length) add('native', `${furNodes().length} fur coat(s)`, 'Live, with the same shader: wind, swing and lighting.');
+    if (hasScatter()) add('native', `${has('Scatter3D').length} scatter(s)`, 'MultiMeshes with the same wind: thousands of copies for a few draw calls.');
     if (parts.some((n) => n.props.process?.collision_mode && n.props.process.collision_mode !== 'disabled') && colliderNodes().length) add('convert', 'Collider meshes (particles)', 'A GPUParticlesCollisionSDF3D around them: press "Bake SDF" on it once in Godot.');
     if (shaders.length) add('native', `${shaders.length} shader(s)`, '.gdshader files, 1:1.');
     if (anims) add('native', `${anims} animation(s)`, 'AnimationPlayer, 1:1.');
@@ -81,6 +83,7 @@ export function planExport(target) {
     if (parts.length > live.length) add('bake', `${parts.length - live.length} particle effect(s)`, target === 'unreal' ? (UO.particles === 'niagara' ? 'Collisions, attractors, mesh particles, liquid drops and effects with timeline keys stay baked: ' : '') + 'Mesh caches written as Alembic (Geometry Cache) by Blender, or as glTF morph targets without it.' : target === 'houdini' ? 'Mesh caches in the Alembic file.' : 'Mesh caches (shape keys): positions and sizes per frame.');
     if (forces.length) add('skip', `${forces.length} attractor/collider node(s)`, 'Their effect is already in the particle caches.');
     if (has('Wind3D').length) add('skip', `${has('Wind3D').length} wind node(s)`, 'Their effect is already in the baked liquids, cloth and hair.');
+    if (hasScatter()) add(['unreal', 'blender'].includes(target) ? 'native' : 'convert', `${has('Scatter3D').length} scatter(s)`, target === 'unreal' ? 'Hierarchical Instanced Static Meshes, placed in the open level by the script. Still: no wind.' : target === 'blender' ? 'Instances: one model of each kind in memory. Still: no wind.' : 'One object per copy, sharing their meshes. Still: no wind.');
     if (furNodes().length) add('convert', `${furNodes().length} fur coat(s)`, target === 'unreal' ? 'Live: a layered mesh with a material that moves in the wind (its parameters stay editable).' : target === 'blender' ? "Blender's own hair particles, still." : 'Ribbons, still (engines without a fur shader).');
     if (parts.some((n) => (n.props.material?.pixel_snap || 0) > 0)) add('convert', 'Pixel snap', 'A Godot shader: the caches keep the exact motion and the pixel sprites come as PNGs in sprites/ (set their filter to Nearest in the target), but positions are not snapped to the pixel grid.');
     if (shaders.length) add('convert', `${shaders.length} Godot shader(s)`, target === 'unreal' && unrealOptions().shaders === 'translate' ? 'Translated to Unreal materials (HLSL Custom nodes, parameters, textures, World Position Offset); a shader that can\'t be translated keeps its base colour or texture (the report says why).' : 'Become their base colour or texture: shader code has no equivalent here.');
@@ -469,6 +472,11 @@ try:
     diffuser_fur()
 except Exception as e:
     unreal.log_warning('Diffuser: fur: %s' % e)
+${SCATTER_UNREAL_PY}
+try:
+    diffuser_scatter()
+except Exception as e:
+    unreal.log_warning('Diffuser: scatter: %s' % e)
 ${SHADERS_PY}
 try:
     diffuser_shaders()
@@ -490,7 +498,7 @@ async function exportUnreal(folder, { onProgress, report }) {
   if (furNodes().length) { manifest.unreal_fur = unrealFur(); const H = furHLSL(); out.add('fur/pixel.hlsl', H.pixel); out.add('fur/offset.hlsl', H.offset); }
   if (manifest.particles.length || manifest.liquids.length || manifest.softbodies?.length) {
     onProgress?.('Blender is writing the Alembic caches…');
-    const only = { ...files }; const m2 = { ...manifest, abc: true, blend: false, file: 'particles' };
+    const only = { ...files }; const m2 = { ...manifest, scatter: [], abc: true, blend: false, file: 'particles' };
     only['manifest.json'] = new TextEncoder().encode(JSON.stringify(m2));
     const r = await runBlender(only);
     if (r.ok && r.files['particles.abc']) { out.add('particles.abc', r.files['particles.abc']); manifest.alembic.push('particles.abc'); }

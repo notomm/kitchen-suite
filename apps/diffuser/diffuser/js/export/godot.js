@@ -31,6 +31,7 @@ import { glb, exportable } from './gltf.js';
 import { lightmapFloats } from '../lightmap.js';
 import { cloudSettings, godotSkyShader } from '../clouds.js';
 import { godotFur } from './furexport.js';
+import { godotScatter } from './scatterexport.js';
 import { godotSoftExtras, godotClothProps, godotSoftScene, godotBakedSoft } from './godotsoft.js';
 import { clothOn, cloth } from '../softbody.js';
 
@@ -464,6 +465,7 @@ export async function exportGodot(folder, { onProgress, report = [] } = {}) {
         report.push(['convert', n.name, 'Godot has no area light: written as a SpotLight3D (89°, soft shadows from Light Size); the rectangle size is kept as metadata.']); return;
       case 'SpotLight3D': nodesOut.push(nodeLine(n, 'SpotLight3D'), ...common(n), `light_color = ${C(p.color)}`, `light_energy = ${num(p.energy)}`, `spot_range = ${num(p.range)}`, `spot_angle = ${num(p.angle)}`, ''); return;
       case 'GPUParticles3D': { await writeParticles(n); return; }
+      case 'Scatter3D': nodesOut.push(nodeLine(n, 'Node3D'), ...common(n), '', ...await godotScatter(n, { E1, out, names, str, nodePath, num, V3, report })); return;
       case 'GasVolume3D': { await writeGas(n); return; }
       case 'FluidDomain3D': { await writeLiquid(n); return; }
       case 'FluidInflow3D': case 'FluidOutflow3D': nodesOut.push(nodeLine(n, 'Node3D'), ...common(n), ''); return;

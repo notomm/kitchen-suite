@@ -9,6 +9,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 ## [Unreleased]
 
 ### Added
+- **Diffuser: scatter grass, trees and rocks** on any surface (Add ▸ Scatter). 48 plants, trees and rocks, low-poly and high-poly, 15 ready-made mixes, or your own models; everywhere or painted with a brush, with wind. Godot gets MultiMeshes, Unreal and Blender instances.
+- **Diffuser: a new camera shows what you see**: it starts where the viewport looks from, straight on the axis from an X, Y or Z view.
 - **The Kitchen Suite in a chat with Claude:** *Add to Claude Desktop…*, behind the robot button of every program, installs one extension for the whole suite in the Claude app for Windows and Mac. Claude Code works as before. [How it works](CLAUDE_DESKTOP.md)
 - **Plug-ins with optional parts:** Pan now lists three official plug-ins (Pan Studio, Score, DJ / Live). *Choose what to add…* opens a window to tick the sound packs you want, or Score's AI feature, at any time.
 - **Official plug-ins for Pan:** Pan Studio (effects, amps and 14 packs of sampled instruments), Score (tab and piano score, Guitar Pro, PDF, recordings into notes) with the optional Score Chords (AI), and DJ / Live (clips and scenes, two decks, a sampler).

@@ -8,6 +8,7 @@ import { bus, S, APP } from './state.js';
 import { defaultGasProps } from './gas.js';
 import { defaultLiquidProps, INFLOW_DEFAULTS, OUTFLOW_DEFAULTS } from './liquid.js';
 import { defaultParticleProps } from './particles.js';
+import { defaultScatterProps } from './scatterprops.js';
 
 export const FORMAT = 'diffuser-project', FORMAT_VERSION = 1;
 
@@ -31,6 +32,7 @@ export const NODE_TYPES = {
   GPUParticlesCollisionSphere3D: { label: 'GPUParticlesCollisionSphere3D', icon: 'shield', cls: 'ic-force', tip: 'Particles bounce off (or vanish on) a sphere.' },
   GPUParticlesCollisionBox3D: { label: 'GPUParticlesCollisionBox3D', icon: 'shield', cls: 'ic-force', tip: 'Particles bounce off (or vanish on) a box.' },
   GPUParticlesCollisionHeightField3D: { label: 'GPUParticlesCollisionHeightField3D', icon: 'shield', cls: 'ic-force', tip: 'A floor for particles: they bounce off its top (flat in this version).' },
+  Scatter3D: { label: 'Scatter3D', icon: 'trees', cls: 'ic-scatter', tip: 'Grass, plants, trees, rocks or your own models spread over surfaces: everywhere, or where you paint them. Godot: MultiMeshInstance3D.' },
   Wind3D: { label: 'Wind3D', icon: 'wind', cls: 'ic-force', tip: 'Wind for liquids, cloth, hair and fur, blowing along its arrow (-Z), everywhere or inside a box. Godot: an Area3D with wind (soft bodies feel it); its effect on liquids, and on everything in Blender, Unreal, Houdini and glTF, is baked into the motion.' },
 };
 // the engine a project is built for (chosen on the start window and in the Inspector's Project section)
@@ -73,6 +75,7 @@ export function defaultProps(type, opts = {}) {
     case 'GPUParticlesCollisionSphere3D': return { radius: 1 };
     case 'GPUParticlesCollisionBox3D': return { size: [2, 2, 2] };
     case 'GPUParticlesCollisionHeightField3D': return { size: [10, 2, 10] };
+    case 'Scatter3D': return defaultScatterProps(opts.scatter);
     case 'Wind3D': return { strength: 5, turbulence: 0.5, shape: 'everywhere', size: [6, 6, 6] };
     default: return {};
   }
@@ -172,6 +175,7 @@ export function duplicateNodes(ids) {
   };
   for (const id of ids) if (id !== P.doc.scene.root && !ids.some((o) => o !== id && isAncestor(o, id))) out.push(copy(id, node(id).parent));
   for (const id of map.values()) for (const b of node(id).props?.booleans || []) if (map.has(b.id)) b.id = map.get(b.id);   // a carving copied with its surface cuts the copy
+  for (const id of map.values()) { const p = node(id); if (p.type === 'Scatter3D') { p.props.surfaces = p.props.surfaces.map((s) => map.get(s) || s); for (const it of p.props.items) if (it.src.startsWith('node:') && map.has(it.src.slice(5))) it.src = 'node:' + map.get(it.src.slice(5)); } }
   return out;
 }
 // Godot-style path relative to the scene root: "Building/Window"

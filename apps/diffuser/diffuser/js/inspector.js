@@ -11,6 +11,7 @@ import { bus, S, SET } from './state.js';
 import { P, node, NODE_TYPES, MESHES, TARGETS, checkpoint, markDirty, currentAnim, assetUsers, defaultParticleGraph, setRendered } from './doc.js';
 import { MODULES, MODULE_ORDER, activeModules, moduleName, exportNote } from './graph.js';
 import { fieldRow } from './fields.js';
+import { scatterSections } from './scatterui.js';
 import { FUR_DEFAULTS, FUR_FIELDS, FUR_LOOKS } from './fur.js';
 import { GAS_SECTIONS, GAS_PRESET_LIST, defaultGasProps } from './gas.js';
 import { gasStatus, bakeGas, clearBake, liquidStatus, bakeLiquid, stopLiquidBake } from './bake.js';
@@ -127,7 +128,7 @@ function render() {
 
   const tr = h('<div></div>');
   tr.append(vecRow(ids, 'position', { step: 0.05 }), vecRow(ids, 'rotation', { step: 1, decimals: 2 }), vecRow(ids, 'scale', { step: 0.02 }));
-  host.appendChild(section('Transform', tr, { doc: 'inspector-transform' }));
+  if (n.type !== 'Scatter3D') host.appendChild(section('Transform', tr, { doc: 'inspector-transform' }));   // what it grows stands on its surfaces, wherever the node is
   const vis = h('<div></div>'); vis.appendChild(boolRow(ids, 'visible'));
   if (n.id !== P.doc.scene.root) {
     const rr = h(`<div class="prop"><label data-tip="${esc(T('render.insp_tip'))}" data-doc="render-hidden">${esc(T('render.insp'))}</label><label><input type="checkbox" ${n.render !== false ? 'checked' : ''}>${esc(T('render.on'))}</label><span></span></div>`);
@@ -179,6 +180,7 @@ function render() {
     b.appendChild(h(`<div class="muted" style="font-size:.9em;margin-top:4px">${att ? 'Pulls particles whose Attractors module is on. Negative strength pushes.' : 'Particles whose Collision module is on bounce off this or vanish on it.'}</div>`));
     host.appendChild(section(att ? 'Attractor' : 'Collision', b, { doc: 'forces' }));
   }
+  if (n.type === 'Scatter3D') scatterSections(ids, n, host, { fieldRow });
   if (n.type === 'Wind3D') {
     const b = h('<div></div>');
     for (const f of [

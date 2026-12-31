@@ -7,6 +7,7 @@
 // Without Blender, the same files come with build_in_blender.py to run by hand.
 import { furNodes } from '../fur.js';
 import { blenderFur, FUR_BLENDER_PY } from './furexport.js';
+import { SCATTER_BLENDER_PY } from './scatterexport.js';
 import * as THREE from 'three';
 import { P, node, nodes } from '../doc.js';
 import { bridge } from '../bridge.js';
@@ -178,7 +179,7 @@ try:
             pass
         for poly in ob.data.polygons:
             poly.use_smooth = True
-${FUR_BLENDER_PY}
+${FUR_BLENDER_PY}${SCATTER_BLENDER_PY}
     # particle caches: vertex colours, glow, soft alpha
     for Pt in M['particles']:
         ob = bpy.data.objects.get(Pt['name'])
@@ -520,7 +521,7 @@ export async function blenderInputs({ abc = false, blend = true, fbx = false, us
   const files = {}; const enc = (s) => new TextEncoder().encode(s);
   onProgress?.('Building the scene');
   const hairFur = blend || !!renderJob;   // Blender grows its own hair; what it only converts gets ribbons, Unreal its layers
-  const r = await sceneGLB({ report, onProgress, liquidsAsFrames: false, furAs: hairFur ? 'none' : furAs });
+  const r = await sceneGLB({ report, onProgress, liquidsAsFrames: false, furAs: hairFur ? 'none' : furAs, scatterAs: fbx ? 'nodes' : 'list' });
   if (hairFur && furNodes().length) { r.manifest.fur = blenderFur(r.names); report.push(['convert', 'Fur', "Blender's own hair particles with the same length, comb, clumps and colours (still: Diffuser's wind is not carried over)."]); }
   files['scene.glb'] = r.data;
   for (const g of r.manifest.gas) {
