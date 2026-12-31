@@ -133,6 +133,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - Manuals: new Report a bug chapter, fresh screenshots, PDFs printed again.
 
 ### Fixed
+- **Pan: menus longer than the window** can be scrolled, and have a search box. With the Studio packs installed, most instruments could not be reached.
 - **Diffuser:** hiding every panel on the left side no longer makes the middle of the window disappear.
 - **Ladle on a tablet:** zooming no longer makes the drawing jagged, jump or flash, and large changes no longer stay slightly blurred.
 - **Ladle: Low poly, Smooth and Smooth all** on a shape made of several parts no longer join one part to the next, and small parts keep their corners.

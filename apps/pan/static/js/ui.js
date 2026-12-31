@@ -76,6 +76,11 @@ export function menu(e, items) {
   document.body.appendChild(m); m.style.left = e.clientX + 'px'; m.style.top = e.clientY + 'px';
   const r = m.getBoundingClientRect();
   if (r.bottom > innerHeight) m.style.top = Math.max(4, innerHeight - r.height - 4) + 'px';
+  if (m.scrollHeight > m.clientHeight + 2) {       // hundreds of entries (sampled instruments): scroll, and type to find one
+    const q = document.createElement('input'); q.type = 'search'; q.className = 'menu-q'; q.placeholder = 'Search'; q.setAttribute('aria-label', 'Search'); m.prepend(q); q.onclick = (ev) => ev.stopPropagation(); q.focus({ preventScroll: true });
+    q.oninput = () => { const w = q.value.trim().toLowerCase(); m.scrollTop = 0; for (const d of m.children) if (d !== q) d.hidden = !!w && (d.tagName === 'HR' || !d.textContent.toLowerCase().includes(w)); };
+    q.onkeydown = (ev) => { ev.stopPropagation(); if (ev.key === 'Escape') m.remove(); if (ev.key === 'Enter') [...m.querySelectorAll('[data-i]')].find(d => !d.hidden)?.click(); };
+  }
   if (r.right > innerWidth) m.style.left = (innerWidth - r.width - 4) + 'px';
   m.onclick = (ev) => { const d = ev.target.closest('[data-i]'); if (!d) return; const it = items[+d.dataset.i]; if (it[3]) return; m.remove(); it && it[1](ev); };
   setTimeout(() => document.addEventListener('click', () => m.remove(), { once: true }), 0);
