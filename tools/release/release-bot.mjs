@@ -173,7 +173,7 @@ function sinceTag(changes, tag) {
 }
 
 async function plan(outDir) {
-  const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')).version;
+  const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'release', 'version.json'), 'utf8')).version;
   const tag = `v${version}`;
   let tagExists = true, tagDate = null;
   try { tagDate = git('log', '-1', '--format=%cI', tag); } catch { tagExists = false; }

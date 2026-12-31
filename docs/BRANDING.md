@@ -18,4 +18,4 @@ and about 570–650 px wide and 580–690 px tall. Each folder has `icon.svg`, `
 - **Kitchen Suite Manager:** `python3 packages/suite-core/branding/make-manager-icon.py [A|B|C|D|E]` rebuilds the icon from the
   K logo; the variant in use is `VARIANT` at the top of the script (**B · Spectrum ring**: the classic icon with a thin border in the five program colours).
 - **Document icons** of the file types: `python3 packages/suite-core/branding/make-file-icons.py` (see [FILE_TYPES.md](FILE_TYPES.md)).
-- The names and logos are covered by [TRADEMARKS.md](../TRADEMARKS.md).
+- The names and logos are covered by [TRADEMARKS.md](TRADEMARKS.md).

@@ -40,13 +40,13 @@
 
 ### <sub><img src="../../docs/images/readme/icons/whisk.png" width="44" height="42" alt=""></sub> Whisk
 Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. 레벨 키트 전체를 모델링하고, 칠하고, 셰이딩하고, 내보냅니다.<br>
-<sub><code>.wsk</code> · <a href="../../apps/whisk/docs/Whisk%20Manual.pdf">설명서</a></sub>
+<sub><code>.wsk</code> · <a href="../VIDEOS.md#whisk">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Whisk">설명서</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/pan.png" width="44" height="42" alt=""></sub> Pan
 게임 **사운드**: 효과음, 목소리, 크리처 울음소리, MIDI 음악, 녹음, 완전한 믹서. 오프라인에서 작동합니다.<br>
-<sub><code>.pan</code> · <a href="../../apps/pan/docs/Pan%20Manual.pdf">설명서</a></sub>
+<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">설명서</a></sub>
 </td>
 </tr>
 <tr>
@@ -58,13 +58,13 @@ Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. �
 
 ### <sub><img src="../../docs/images/readme/icons/spatula.png" width="44" height="42" alt=""></sub> Spatula
 2D와 3D **리깅과 애니메이션**, 자동 리그, 리타깃, 스프라이트 시트, 동영상 모션 캡처.<br>
-<sub><code>.spat</code> · <a href="../../apps/spatula/docs/Spatula%20Manual.pdf">설명서</a></sub>
+<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">설명서</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/diffuser.png" width="44" height="42" alt=""></sub> Diffuser
 실시간 **VFX**: 파티클, 액체, 가스, 셰이더, 패스 트레이싱, Godot와 Unreal용 렌더.<br>
-<sub><code>.dfsr</code> · <a href="../../apps/diffuser/docs/Diffuser%20Manual.pdf">설명서</a></sub>
+<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">설명서</a></sub>
 </td>
 </tr>
 <tr>
@@ -76,18 +76,18 @@ Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. �
 
 ### <sub><img src="../../docs/images/readme/icons/colander.png" width="44" height="42" alt=""></sub> Colander
 컴파일된 게임과 앱 빌드를 AI 없이 **몽키 테스트**: 무작위 입력, 충돌과 멈춤 보고서, 동영상.<br>
-<sub><a href="../../apps/colander/docs/Colander%20Manual.pdf">설명서</a></sub>
+<sub><a href="../VIDEOS.md#colander">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Colander">설명서</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
 게임에서 그대로 작동하는 **인터페이스, HUD, 모션 디자인**: 그리고, 움직이고, 셰이더와 작동하는 버튼을 더해 Godot, Unreal, 동영상으로 내보냅니다.<br>
-<sub><code>.ladl</code> · <a href="../../apps/ladle/docs/Ladle%20Manual.pdf">설명서</a></sub>
+<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">설명서</a></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="../../docs/images/readme/colander.webp" alt="Colander"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/ladle.jpg" alt="Ladle"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/ladle.webp" alt="Ladle"></td>
 </tr>
 </table>
 
@@ -97,7 +97,7 @@ Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. �
 
 ### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
 허브: 모든 프로그램을 **설치, 업데이트, 실행**하고, 릴리스 채널을 바꾸고, 플러그인을 관리하고, 하나의 테마로 통일합니다.<br>
-<sub>선택 사항 · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">설명서</a></sub>
+<sub>선택 사항 · <a href="../VIDEOS.md#kitchen-suite-manager">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Kitchen-Suite-Manager">설명서</a></sub>
 </td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
 </tr>
@@ -106,7 +106,7 @@ Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. �
 
 ### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
 텍스트나 노드로 작성하는 게임용 **스크립트 언어**입니다. 한쪽을 바꾸면 다른 쪽도 따라 바뀝니다. 스크립트 하나로 VS Code, Godot, Unreal에서 GDScript, C#, Unreal C++를 만듭니다. 별도의 저장소가 있습니다.<br>
-<sub>미리 보기 · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+<sub>미리 보기 · <code>.recp</code> · <a href="../VIDEOS.md#recipe">▶ 동영상</a> · <a href="https://github.com/notomm/recipe/wiki">설명서</a> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
 </td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/recipe.webp" alt="Recipe"></td>
 </tr>
@@ -127,6 +127,7 @@ Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. �
 <img src="../../packages/suite-core/branding/file-icons/pan-128.png" width="64" alt=".pan">
 <img src="../../packages/suite-core/branding/file-icons/spat-128.png" width="64" alt=".spat">
 <img src="../../packages/suite-core/branding/file-icons/dfsr-128.png" width="64" alt=".dfsr">
+<img src="../../packages/suite-core/branding/file-icons/ladl-128.png" width="64" alt=".ladl">
 <img src="../../packages/suite-core/branding/file-icons/uitheme-128.png" width="64" alt=".uitheme">
 </p>
 
@@ -163,7 +164,7 @@ Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. �
 | **rc** | `v1.1.0-rc.1` | Pre-release | 출시 전에 돕고 싶은 모든 사람 |
 | **stable** | `v1.1.0` | **Latest release** | 모두 |
 
-스위트 전체가 **하나의 버전**을 공유합니다(현재 `1.0.0-beta.1`, [`version.json`](../../version.json)에 기록). 각 프로그램은 시작할 때 자기 채널에
+스위트 전체가 **하나의 버전**을 공유합니다(현재 `1.0.0-beta.1`, [`version.json`](../../tools/release/version.json)에 기록). 각 프로그램은 시작할 때 자기 채널에
 새 버전이 있는지 확인하고 *"버전 X 업데이트가 있습니다. 지금 설치할까요?"*(지금 설치 · 나중에 · 이 버전 건너뛰기)라고 묻습니다.
 오프라인이면 아무 일도 일어나지 않고 아무것도 기다리지 않습니다.
 
@@ -196,9 +197,9 @@ Kitchen Suite는 공개적으로 만들어지며, 어떤 도움이든 환영합�
   npm run package -- pan   # build installers for this computer's OS
   ```
 
-- 안내서(영어): [모든 설명서](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../../MAINTAINER_GUIDE.md) ·
+- 안내서(영어): [모든 설명서](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../MAINTAINER_GUIDE.md) ·
   [docs/KITCHEN_SUITE_GUIDE.md](../../docs/KITCHEN_SUITE_GUIDE.md) · [docs/PORTING.md](../../docs/PORTING.md) · [docs/FILE_TYPES.md](../../docs/FILE_TYPES.md) ·
-  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [행동 강령](../../CODE_OF_CONDUCT.md)
+  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [행동 강령](../../.github/CODE_OF_CONDUCT.md)
 
 ## Kitchen Suite는 이렇게 만들어졌습니다
 
@@ -226,8 +227,8 @@ Kitchen Suite는 사람이, 사람을 위해 디자인합니다. 각 프로그�
 ## 라이선스
 
 Kitchen Suite는 **자유 소프트웨어**입니다. [GNU General Public License v3.0 이상](../../LICENSE)에 따라 사용, 연구, 공유, 수정할 수 있습니다.
-[플러그인 예외](../../PLUGIN-EXCEPTION.md) 덕분에 플러그인은 어떤 라이선스든 쓸 수 있습니다. 이름과 로고(Kitchen Suite, Whisk, Pan, Spatula,
-Diffuser, Colander, Ladle, K)는 공식 릴리스를 나타내므로, 수정된 버전은 자체 이름과 아이콘을 써야 합니다. [TRADEMARKS.md](../../TRADEMARKS.md)를
+[플러그인 예외](../PLUGIN-EXCEPTION.md) 덕분에 플러그인은 어떤 라이선스든 쓸 수 있습니다. 이름과 로고(Kitchen Suite, Whisk, Pan, Spatula,
+Diffuser, Colander, Ladle, K)는 공식 릴리스를 나타내므로, 수정된 버전은 자체 이름과 아이콘을 써야 합니다. [TRADEMARKS.md](../TRADEMARKS.md)를
 참고하세요. 제3자 구성 요소는 각자의 라이선스를 따릅니다: [docs/LICENSING.md](../../docs/LICENSING.md).
 
 <p align="center"><sub>Kitchen Suite 기여자들이 만들었습니다.</sub></p>

@@ -18,6 +18,6 @@ As an additional permission, under section 7 of that license:
 
 Why: plug-ins run inside the program, so without this note it would be unclear whether a plug-in must itself be GPL.
 With it, anyone can publish a plug-in under MIT, GPL, a commercial license or any other terms. Plug-ins listed as
-**official** in `plugins-registry.json` must be open source (any OSI-approved license), see [docs/PLUGINS.md](docs/PLUGINS.md).
+**official** in `plugins-registry.json` must be open source (any OSI-approved license), see [docs/PLUGINS.md](PLUGINS.md).
 
 The names and logos are covered separately by [TRADEMARKS.md](TRADEMARKS.md).

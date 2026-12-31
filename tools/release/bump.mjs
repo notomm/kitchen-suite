@@ -92,7 +92,7 @@ function apply(version, check) {
 
 const args = process.argv.slice(2);
 const check = args.includes('--check');
-const vfile = path.join(ROOT, 'version.json');
+const vfile = path.join(ROOT, 'tools', 'release', 'version.json');
 const vj = JSON.parse(fs.readFileSync(vfile, 'utf8'));
 const next = args.find((a) => !a.startsWith('-'));
 if (next) {

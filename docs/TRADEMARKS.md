@@ -1,7 +1,7 @@
 # Kitchen Suite names and logos
 
 The **code** of Kitchen Suite is free software under the GNU General Public License, version 3 or later
-([LICENSE](LICENSE)). You may study, change and share it, and sell copies, as that license allows.
+([LICENSE](../LICENSE)). You may study, change and share it, and sell copies, as that license allows.
 
 The **names and logos** are a different matter. "Kitchen Suite", "Whisk", "Pan", "Spatula", "Diffuser", "Colander", "Ladle",
 "Kitchen Suite Manager", "Recipe" (the scripting language), the program icons and the "K" logo identify the official releases published at github.com/notomm/kitchen-suite
@@ -22,7 +22,7 @@ Recipe's **code** has a licence of its own, MIT, and what it generates belongs t
 rules above. Its repository has the same rules in its own `TRADEMARKS.md`.
 
 Plug-ins may use the program's name in a descriptive way ("Wave Tools for Pan"), but not the logo as their own icon,
-and they must not call themselves *official* unless they are listed in [`plugins-registry.json`](plugins-registry.json).
+and they must not call themselves *official* unless they are listed in [`plugins-registry.json`](../plugins-registry.json).
 
 The icons in `packages/suite-core/branding/` are covered by this policy; the rest of that folder (scripts, file-type
 definitions) is GPL like everything else.

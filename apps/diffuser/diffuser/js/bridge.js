@@ -16,7 +16,7 @@ function pickFiles(accept, multiple = true) {
 
 export const bridge = {
   native,
-  version: N ? N.version : '1.0.0-beta.7',
+  version: N ? N.version : '1.0.0-beta.8',
   platform: N ? N.platform : 'web',
   // dialogs: filters = [{name, extensions:[...]}]
   async openFiles({ title = 'Open', filters = [], multiple = true } = {}) {

@@ -40,13 +40,13 @@ Kit 3D, suono, animazione, effetti, interfacce e test: sei programmi mirati che 
 
 ### <sub><img src="../../docs/images/readme/icons/whisk.png" width="44" height="42" alt=""></sub> Whisk
 **Kit modulari** 3D low-poly in pixel art per Godot, Unreal e Blender. Modella, dipingi, applica shader ed esporta un intero kit di livelli.<br>
-<sub><code>.wsk</code> · <a href="../../apps/whisk/docs/Whisk%20Manual.pdf">manuale</a></sub>
+<sub><code>.wsk</code> · <a href="../VIDEOS.md#whisk">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Whisk">manuale</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/pan.png" width="44" height="42" alt=""></sub> Pan
 **Suono** per giochi: effetti, voci, versi di creature, musica MIDI, registrazione e un mixer completo. Funziona offline.<br>
-<sub><code>.pan</code> · <a href="../../apps/pan/docs/Pan%20Manual.pdf">manuale</a></sub>
+<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">manuale</a></sub>
 </td>
 </tr>
 <tr>
@@ -58,13 +58,13 @@ Kit 3D, suono, animazione, effetti, interfacce e test: sei programmi mirati che 
 
 ### <sub><img src="../../docs/images/readme/icons/spatula.png" width="44" height="42" alt=""></sub> Spatula
 **Rigging e animazione** 2D e 3D, rig automatico, retargeting, spritesheet e motion capture da video.<br>
-<sub><code>.spat</code> · <a href="../../apps/spatula/docs/Spatula%20Manual.pdf">manuale</a></sub>
+<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">manuale</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/diffuser.png" width="44" height="42" alt=""></sub> Diffuser
 **VFX** in tempo reale: particelle, liquidi, gas, shader, path tracing e render per Godot e Unreal.<br>
-<sub><code>.dfsr</code> · <a href="../../apps/diffuser/docs/Diffuser%20Manual.pdf">manuale</a></sub>
+<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">manuale</a></sub>
 </td>
 </tr>
 <tr>
@@ -76,18 +76,18 @@ Kit 3D, suono, animazione, effetti, interfacce e test: sei programmi mirati che 
 
 ### <sub><img src="../../docs/images/readme/icons/colander.png" width="44" height="42" alt=""></sub> Colander
 **Monkey testing** senza IA di build compilate di giochi e app: input casuali, rapporti su crash e blocchi, video.<br>
-<sub><a href="../../apps/colander/docs/Colander%20Manual.pdf">manuale</a></sub>
+<sub><a href="../VIDEOS.md#colander">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Colander">manuale</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
 **Interfacce, HUD e motion design** che funzionano nel gioco: disegna, anima, aggiungi shader e pulsanti funzionanti, esporta in Godot, Unreal e video.<br>
-<sub><code>.ladl</code> · <a href="../../apps/ladle/docs/Ladle%20Manual.pdf">manuale</a></sub>
+<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">manuale</a></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="../../docs/images/readme/colander.webp" alt="Colander"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/ladle.jpg" alt="Ladle"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/ladle.webp" alt="Ladle"></td>
 </tr>
 </table>
 
@@ -97,7 +97,7 @@ Kit 3D, suono, animazione, effetti, interfacce e test: sei programmi mirati che 
 
 ### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
 Il centro di controllo: **installa, aggiorna e avvia** ogni programma, cambia canale di rilascio, gestisci i plug-in, un tema per tutti.<br>
-<sub>facoltativo · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">manuale</a></sub>
+<sub>facoltativo · <a href="../VIDEOS.md#kitchen-suite-manager">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Kitchen-Suite-Manager">manuale</a></sub>
 </td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
 </tr>
@@ -106,7 +106,7 @@ Il centro di controllo: **installa, aggiorna e avvia** ogni programma, cambia ca
 
 ### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
 Un **linguaggio di scripting** per giochi, scritto come testo o come nodi: cambi uno e l'altro lo segue. Lo stesso script diventa GDScript, C# o C++ per Unreal, da VS Code, Godot o Unreal. Ha un repository tutto suo.<br>
-<sub>anteprima · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+<sub>anteprima · <code>.recp</code> · <a href="../VIDEOS.md#recipe">▶ video</a> · <a href="https://github.com/notomm/recipe/wiki">manuale</a> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
 </td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/recipe.webp" alt="Recipe"></td>
 </tr>
@@ -127,6 +127,7 @@ I file di progetto si aprono con un doppio clic e hanno le loro icone in Esplora
 <img src="../../packages/suite-core/branding/file-icons/pan-128.png" width="64" alt=".pan">
 <img src="../../packages/suite-core/branding/file-icons/spat-128.png" width="64" alt=".spat">
 <img src="../../packages/suite-core/branding/file-icons/dfsr-128.png" width="64" alt=".dfsr">
+<img src="../../packages/suite-core/branding/file-icons/ladl-128.png" width="64" alt=".ladl">
 <img src="../../packages/suite-core/branding/file-icons/uitheme-128.png" width="64" alt=".uitheme">
 </p>
 
@@ -163,7 +164,7 @@ Lo sviluppo avviene allo scoperto su `main`. Le release seguono un ciclo semplic
 | **rc** | `v1.1.0-rc.1` | Pre-release | chiunque voglia aiutare prima dell'uscita |
 | **stable** | `v1.1.0` | **Latest release** | tutti |
 
-Tutta la suite condivide **una sola versione** (oggi `1.0.0-beta.1`, in [`version.json`](../../version.json)). All'avvio ogni programma
+Tutta la suite condivide **una sola versione** (oggi `1.0.0-beta.1`, in [`version.json`](../../tools/release/version.json)). All'avvio ogni programma
 controlla se c'è una versione più recente sul suo canale e chiede: *"È disponibile l'aggiornamento alla versione X. Vuoi
 installarlo subito?"* (Installa ora · Più tardi · Salta questa versione). Offline non succede nulla e nulla resta in attesa.
 
@@ -196,9 +197,9 @@ Kitchen Suite è costruita allo scoperto e ogni aiuto è benvenuto: segnalazioni
   npm run package -- pan   # build installers for this computer's OS
   ```
 
-- Guide (in inglese): [tutti i manuali](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../../MAINTAINER_GUIDE.md) ·
+- Guide (in inglese): [tutti i manuali](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../MAINTAINER_GUIDE.md) ·
   [docs/KITCHEN_SUITE_GUIDE.md](../../docs/KITCHEN_SUITE_GUIDE.md) · [docs/PORTING.md](../../docs/PORTING.md) · [docs/FILE_TYPES.md](../../docs/FILE_TYPES.md) ·
-  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [Codice di condotta](../../CODE_OF_CONDUCT.md)
+  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [Codice di condotta](../../.github/CODE_OF_CONDUCT.md)
 
 ## Come è fatta Kitchen Suite
 
@@ -227,8 +228,8 @@ principianti, possano fare giochi con le proprie mani, senza bisogno dell'IA per
 
 Kitchen Suite è **software libero**: puoi usarlo, studiarlo, condividerlo e modificarlo secondo la
 [GNU General Public License v3.0 o successiva](../../LICENSE). I plug-in possono usare qualsiasi licenza grazie all'
-[eccezione per i plug-in](../../PLUGIN-EXCEPTION.md). I nomi e i loghi (Kitchen Suite, Whisk, Pan, Spatula, Diffuser, Colander, Ladle, la K)
-identificano le release ufficiali: le versioni modificate devono avere un nome e icone propri, vedi [TRADEMARKS.md](../../TRADEMARKS.md).
+[eccezione per i plug-in](../PLUGIN-EXCEPTION.md). I nomi e i loghi (Kitchen Suite, Whisk, Pan, Spatula, Diffuser, Colander, Ladle, la K)
+identificano le release ufficiali: le versioni modificate devono avere un nome e icone propri, vedi [TRADEMARKS.md](../TRADEMARKS.md).
 Le parti di terzi mantengono le proprie licenze: [docs/LICENSING.md](../../docs/LICENSING.md).
 
 <p align="center"><sub>Fatto dai contributori di Kitchen Suite.</sub></p>

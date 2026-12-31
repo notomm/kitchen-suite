@@ -40,13 +40,13 @@
 
 ### <sub><img src="../../docs/images/readme/icons/whisk.png" width="44" height="42" alt=""></sub> Whisk
 Godot, Unreal ve Blender için düşük poligonlu piksel sanatı 3D **modüler kitler**. Bütün bir seviye kitini modelleyin, boyayın, gölgelendirin ve dışa aktarın.<br>
-<sub><code>.wsk</code> · <a href="../../apps/whisk/docs/Whisk%20Manual.pdf">kılavuz</a></sub>
+<sub><code>.wsk</code> · <a href="../VIDEOS.md#whisk">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Whisk">kılavuz</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/pan.png" width="44" height="42" alt=""></sub> Pan
 Oyunlar için **ses**: efektler, sesler, yaratık çığlıkları, MIDI müzik, kayıt ve eksiksiz bir mikser. Çevrimdışı çalışır.<br>
-<sub><code>.pan</code> · <a href="../../apps/pan/docs/Pan%20Manual.pdf">kılavuz</a></sub>
+<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">kılavuz</a></sub>
 </td>
 </tr>
 <tr>
@@ -58,13 +58,13 @@ Oyunlar için **ses**: efektler, sesler, yaratık çığlıkları, MIDI müzik, 
 
 ### <sub><img src="../../docs/images/readme/icons/spatula.png" width="44" height="42" alt=""></sub> Spatula
 2D ve 3D **rigging ve animasyon**, otomatik rig, yeniden hedefleme, sprite sayfaları ve videodan hareket yakalama.<br>
-<sub><code>.spat</code> · <a href="../../apps/spatula/docs/Spatula%20Manual.pdf">kılavuz</a></sub>
+<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">kılavuz</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/diffuser.png" width="44" height="42" alt=""></sub> Diffuser
 Gerçek zamanlı **VFX**: parçacıklar, sıvılar, gaz, gölgelendiriciler, ışın izleme ve Godot ile Unreal için işlemeler.<br>
-<sub><code>.dfsr</code> · <a href="../../apps/diffuser/docs/Diffuser%20Manual.pdf">kılavuz</a></sub>
+<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">kılavuz</a></sub>
 </td>
 </tr>
 <tr>
@@ -76,18 +76,18 @@ Gerçek zamanlı **VFX**: parçacıklar, sıvılar, gaz, gölgelendiriciler, ı�
 
 ### <sub><img src="../../docs/images/readme/icons/colander.png" width="44" height="42" alt=""></sub> Colander
 Derlenmiş oyun ve uygulama sürümleri için yapay zekâsız **maymun testi**: rastgele girdi, çökme ve donma raporları, video.<br>
-<sub><a href="../../apps/colander/docs/Colander%20Manual.pdf">kılavuz</a></sub>
+<sub><a href="../VIDEOS.md#colander">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Colander">kılavuz</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
 Oyunda çalışan **arayüz, HUD ve hareketli grafik tasarımı**: çizin, canlandırın, shader ve çalışan düğmeler ekleyin; Godot'a, Unreal'a ve videoya aktarın.<br>
-<sub><code>.ladl</code> · <a href="../../apps/ladle/docs/Ladle%20Manual.pdf">kılavuz</a></sub>
+<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">kılavuz</a></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="../../docs/images/readme/colander.webp" alt="Colander"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/ladle.jpg" alt="Ladle"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/ladle.webp" alt="Ladle"></td>
 </tr>
 </table>
 
@@ -97,7 +97,7 @@ Oyunda çalışan **arayüz, HUD ve hareketli grafik tasarımı**: çizin, canla
 
 ### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
 Merkez: her programı **kurun, güncelleyin ve başlatın**, sürüm kanalını değiştirin, eklentileri yönetin, herkes için tek tema.<br>
-<sub>isteğe bağlı · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">kılavuz</a></sub>
+<sub>isteğe bağlı · <a href="../VIDEOS.md#kitchen-suite-manager">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Kitchen-Suite-Manager">kılavuz</a></sub>
 </td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
 </tr>
@@ -106,7 +106,7 @@ Merkez: her programı **kurun, güncelleyin ve başlatın**, sürüm kanalını 
 
 ### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
 Oyunlar için metin ya da düğüm olarak yazılan bir **betik dili**: birini değiştirin, diğeri de değişir. Aynı betik VS Code, Godot ya da Unreal içinden GDScript, C# veya Unreal C++ üretir. Kendi deposu vardır.<br>
-<sub>erken önizleme · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+<sub>erken önizleme · <code>.recp</code> · <a href="../VIDEOS.md#recipe">▶ video</a> · <a href="https://github.com/notomm/recipe/wiki">kılavuz</a> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
 </td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/recipe.webp" alt="Recipe"></td>
 </tr>
@@ -127,6 +127,7 @@ Proje dosyaları çift tıklamayla açılır ve Gezgin'de, Finder'da ve Linux do
 <img src="../../packages/suite-core/branding/file-icons/pan-128.png" width="64" alt=".pan">
 <img src="../../packages/suite-core/branding/file-icons/spat-128.png" width="64" alt=".spat">
 <img src="../../packages/suite-core/branding/file-icons/dfsr-128.png" width="64" alt=".dfsr">
+<img src="../../packages/suite-core/branding/file-icons/ladl-128.png" width="64" alt=".ladl">
 <img src="../../packages/suite-core/branding/file-icons/uitheme-128.png" width="64" alt=".uitheme">
 </p>
 
@@ -163,7 +164,7 @@ Geliştirme `main` üzerinde açıkça yapılır. Sürümler, [Godot](https://go
 | **rc** | `v1.1.0-rc.1` | Pre-release | yayından önce yardım etmek isteyen herkes |
 | **stable** | `v1.1.0` | **Latest release** | herkes |
 
-Tüm paket **tek bir sürüm** paylaşır (bugün `1.0.0-beta.1`, [`version.json`](../../version.json) içinde). Her program açılırken kendi
+Tüm paket **tek bir sürüm** paylaşır (bugün `1.0.0-beta.1`, [`version.json`](../../tools/release/version.json) içinde). Her program açılırken kendi
 kanalında daha yeni bir sürüm olup olmadığına bakar ve sorar: *"X sürümüne güncelleme mevcut. Şimdi kurmak ister misiniz?"*
 (Şimdi kur · Daha sonra · Bu sürümü atla). Çevrimdışıyken hiçbir şey olmaz ve hiçbir şey beklemez.
 
@@ -196,9 +197,9 @@ Kitchen Suite açıkça geliştirilir ve her yardım memnuniyetle karşılanır:
   npm run package -- pan   # build installers for this computer's OS
   ```
 
-- Kılavuzlar (İngilizce): [tüm kılavuzlar](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../../MAINTAINER_GUIDE.md) ·
+- Kılavuzlar (İngilizce): [tüm kılavuzlar](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../MAINTAINER_GUIDE.md) ·
   [docs/KITCHEN_SUITE_GUIDE.md](../../docs/KITCHEN_SUITE_GUIDE.md) · [docs/PORTING.md](../../docs/PORTING.md) · [docs/FILE_TYPES.md](../../docs/FILE_TYPES.md) ·
-  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [Davranış Kuralları](../../CODE_OF_CONDUCT.md)
+  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [Davranış Kuralları](../../.github/CODE_OF_CONDUCT.md)
 
 ## Kitchen Suite nasıl yapıldı
 
@@ -226,9 +227,9 @@ başlayanların, boşlukları doldurmak için yapay zekâya ihtiyaç duymadan ke
 ## Lisans
 
 Kitchen Suite **özgür yazılımdır**: onu [GNU Genel Kamu Lisansı v3.0 veya sonrası](../../LICENSE) altında kullanabilir, inceleyebilir,
-paylaşabilir ve değiştirebilirsiniz. [Eklenti istisnası](../../PLUGIN-EXCEPTION.md) sayesinde eklentiler herhangi bir lisansı kullanabilir.
+paylaşabilir ve değiştirebilirsiniz. [Eklenti istisnası](../PLUGIN-EXCEPTION.md) sayesinde eklentiler herhangi bir lisansı kullanabilir.
 Adlar ve logolar (Kitchen Suite, Whisk, Pan, Spatula, Diffuser, Colander, Ladle, K) resmî sürümleri tanımlar: değiştirilmiş sürümlerin kendi
-adı ve simgeleri olmalıdır, bkz. [TRADEMARKS.md](../../TRADEMARKS.md). Üçüncü taraf parçalar kendi lisanslarını korur:
+adı ve simgeleri olmalıdır, bkz. [TRADEMARKS.md](../TRADEMARKS.md). Üçüncü taraf parçalar kendi lisanslarını korur:
 [docs/LICENSING.md](../../docs/LICENSING.md).
 
 <p align="center"><sub>Kitchen Suite'e katkıda bulunanlar tarafından yapıldı.</sub></p>

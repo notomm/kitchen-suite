@@ -40,13 +40,13 @@
 
 ### <sub><img src="../../docs/images/readme/icons/whisk.png" width="44" height="42" alt=""></sub> Whisk
 Godot、Unreal、Blender 向けのローポリ・ピクセルアート 3D **モジュラーキット**。レベルキット全体をモデリング、ペイント、シェーディングして書き出せます。<br>
-<sub><code>.wsk</code> · <a href="../../apps/whisk/docs/Whisk%20Manual.pdf">マニュアル</a></sub>
+<sub><code>.wsk</code> · <a href="../VIDEOS.md#whisk">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Whisk">マニュアル</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/pan.png" width="44" height="42" alt=""></sub> Pan
 ゲームの**サウンド**：効果音、ボイス、クリーチャーの鳴き声、MIDI 音楽、録音、本格的なミキサー。オフラインで動作します。<br>
-<sub><code>.pan</code> · <a href="../../apps/pan/docs/Pan%20Manual.pdf">マニュアル</a></sub>
+<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">マニュアル</a></sub>
 </td>
 </tr>
 <tr>
@@ -58,13 +58,13 @@ Godot、Unreal、Blender 向けのローポリ・ピクセルアート 3D **モ�
 
 ### <sub><img src="../../docs/images/readme/icons/spatula.png" width="44" height="42" alt=""></sub> Spatula
 2D と 3D の**リギングとアニメーション**、自動リグ、リターゲット、スプライトシート、動画からのモーションキャプチャ。<br>
-<sub><code>.spat</code> · <a href="../../apps/spatula/docs/Spatula%20Manual.pdf">マニュアル</a></sub>
+<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">マニュアル</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/diffuser.png" width="44" height="42" alt=""></sub> Diffuser
 リアルタイム **VFX**：パーティクル、液体、ガス、シェーダー、パストレーシング、Godot と Unreal 向けのレンダー。<br>
-<sub><code>.dfsr</code> · <a href="../../apps/diffuser/docs/Diffuser%20Manual.pdf">マニュアル</a></sub>
+<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">マニュアル</a></sub>
 </td>
 </tr>
 <tr>
@@ -76,18 +76,18 @@ Godot、Unreal、Blender 向けのローポリ・ピクセルアート 3D **モ�
 
 ### <sub><img src="../../docs/images/readme/icons/colander.png" width="44" height="42" alt=""></sub> Colander
 ビルド済みのゲームやアプリを AI なしで**モンキーテスト**：ランダム入力、クラッシュとフリーズのレポート、動画。<br>
-<sub><a href="../../apps/colander/docs/Colander%20Manual.pdf">マニュアル</a></sub>
+<sub><a href="../VIDEOS.md#colander">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Colander">マニュアル</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
 ゲームの中でそのまま動く**インターフェース、HUD、モーションデザイン**：描いて、動かして、シェーダーや動作するボタンを加え、Godot、Unreal、動画に書き出せます。<br>
-<sub><code>.ladl</code> · <a href="../../apps/ladle/docs/Ladle%20Manual.pdf">マニュアル</a></sub>
+<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">マニュアル</a></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top"><img src="../../docs/images/readme/colander.webp" alt="Colander"></td>
-<td width="50%" valign="top"><img src="../../docs/images/readme/ladle.jpg" alt="Ladle"></td>
+<td width="50%" valign="top"><img src="../../docs/images/readme/ladle.webp" alt="Ladle"></td>
 </tr>
 </table>
 
@@ -97,7 +97,7 @@ Godot、Unreal、Blender 向けのローポリ・ピクセルアート 3D **モ�
 
 ### <sub><img src="../../docs/images/readme/icons/kitchen-suite-manager.png" width="44" height="42" alt=""></sub> Kitchen Suite Manager
 ハブ：すべてのプログラムを**インストール、アップデート、起動**し、リリースチャンネルを切り替え、プラグインを管理し、テーマを統一します。<br>
-<sub>任意 · <a href="../../apps/kitchen-suite-manager/docs/Kitchen%20Suite%20Manager%20Manual.pdf">マニュアル</a></sub>
+<sub>任意 · <a href="../VIDEOS.md#kitchen-suite-manager">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Kitchen-Suite-Manager">マニュアル</a></sub>
 </td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/manager.webp" alt="Kitchen Suite Manager"></td>
 </tr>
@@ -106,7 +106,7 @@ Godot、Unreal、Blender 向けのローポリ・ピクセルアート 3D **モ�
 
 ### <sub><img src="../../docs/images/readme/icons/recipe.png" width="44" height="42" alt=""></sub> Recipe
 テキストでもノードでも書けるゲーム用**スクリプト言語**。片方を変えると、もう片方も変わります。1 つのスクリプトから GDScript、C#、Unreal C++ を生成でき、VS Code、Godot、Unreal で使えます。専用のリポジトリがあります。<br>
-<sub>早期プレビュー · <code>.recp</code> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
+<sub>早期プレビュー · <code>.recp</code> · <a href="../VIDEOS.md#recipe">▶ 動画</a> · <a href="https://github.com/notomm/recipe/wiki">マニュアル</a> · <a href="https://github.com/notomm/recipe">GitHub</a></sub>
 </td>
 <td width="50%" valign="top"><img src="../../docs/images/readme/recipe.webp" alt="Recipe"></td>
 </tr>
@@ -127,6 +127,7 @@ macOS の .dmg と .zip、Linux の AppImage、.deb、.tar.gz が含まれます
 <img src="../../packages/suite-core/branding/file-icons/pan-128.png" width="64" alt=".pan">
 <img src="../../packages/suite-core/branding/file-icons/spat-128.png" width="64" alt=".spat">
 <img src="../../packages/suite-core/branding/file-icons/dfsr-128.png" width="64" alt=".dfsr">
+<img src="../../packages/suite-core/branding/file-icons/ladl-128.png" width="64" alt=".ladl">
 <img src="../../packages/suite-core/branding/file-icons/uitheme-128.png" width="64" alt=".uitheme">
 </p>
 
@@ -163,7 +164,7 @@ macOS の .dmg と .zip、Linux の AppImage、.deb、.tar.gz が含まれます
 | **rc** | `v1.1.0-rc.1` | Pre-release | リリース前に手伝いたい人すべて |
 | **stable** | `v1.1.0` | **Latest release** | すべての人 |
 
-スイート全体で**1 つのバージョン**を共有します（現在は `1.0.0-beta.1`、[`version.json`](../../version.json) に記載）。各プログラムは起動時に
+スイート全体で**1 つのバージョン**を共有します（現在は `1.0.0-beta.1`、[`version.json`](../../tools/release/version.json) に記載）。各プログラムは起動時に
 チャンネル上の新しいバージョンを確認し、*「バージョン X へのアップデートがあります。今すぐインストールしますか？」*
 （今すぐインストール · あとで · このバージョンをスキップ）と尋ねます。オフラインでは何も起きず、何も待ちません。
 
@@ -196,9 +197,9 @@ Kitchen Suite はオープンに作られていて、どんな手助けも歓迎
   npm run package -- pan   # build installers for this computer's OS
   ```
 
-- ガイド（英語）：[すべてのマニュアル](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../../MAINTAINER_GUIDE.md) ·
+- ガイド（英語）：[すべてのマニュアル](../../docs/manuals/README.md) · [MAINTAINER_GUIDE.md](../MAINTAINER_GUIDE.md) ·
   [docs/KITCHEN_SUITE_GUIDE.md](../../docs/KITCHEN_SUITE_GUIDE.md) · [docs/PORTING.md](../../docs/PORTING.md) · [docs/FILE_TYPES.md](../../docs/FILE_TYPES.md) ·
-  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [行動規範](../../CODE_OF_CONDUCT.md)
+  [docs/UPDATE_CONTRACT.md](../../docs/UPDATE_CONTRACT.md) · [docs/LOCALIZATION.md](../../docs/LOCALIZATION.md) · [行動規範](../../.github/CODE_OF_CONDUCT.md)
 
 ## Kitchen Suite の作り方
 
@@ -226,8 +227,8 @@ Blender でモデリングとテクスチャリングをしました。
 ## ライセンス
 
 Kitchen Suite は**自由ソフトウェア**です。[GNU General Public License v3.0 以降](../../LICENSE)のもとで、使用、研究、共有、改変ができます。
-[プラグイン例外](../../PLUGIN-EXCEPTION.md)により、プラグインはどんなライセンスでも使えます。名前とロゴ（Kitchen Suite、Whisk、Pan、Spatula、
-Diffuser、Colander、Ladle、K）は公式リリースを示すもので、改変版には独自の名前とアイコンが必要です。[TRADEMARKS.md](../../TRADEMARKS.md) を参照してください。
+[プラグイン例外](../PLUGIN-EXCEPTION.md)により、プラグインはどんなライセンスでも使えます。名前とロゴ（Kitchen Suite、Whisk、Pan、Spatula、
+Diffuser、Colander、Ladle、K）は公式リリースを示すもので、改変版には独自の名前とアイコンが必要です。[TRADEMARKS.md](../TRADEMARKS.md) を参照してください。
 サードパーティの部分はそれぞれのライセンスに従います：[docs/LICENSING.md](../../docs/LICENSING.md)。
 
 <p align="center"><sub>Kitchen Suite のコントリビューターが作りました。</sub></p>

@@ -28,11 +28,11 @@ const now = new Date().toISOString();
 man.$schema = './docs/schemas/suite-manifest.schema.json';
 man.format = 'kitchen-suite-manifest';
 man.version = 1;
-man.suite = { name: 'Kitchen Suite', repository: REPO, version: JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')).version, releases_api: `https://api.github.com/repos/${REPO}/releases`,
+man.suite = { name: 'Kitchen Suite', repository: REPO, version: JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'release', 'version.json'), 'utf8')).version, releases_api: `https://api.github.com/repos/${REPO}/releases`,
   manifest_url: `https://raw.githubusercontent.com/${REPO}/main/suite-manifest.json`,
   plugins_registry: `https://raw.githubusercontent.com/${REPO}/main/plugins-registry.json`,
   latest_stable_version: null, latest_prerelease_version: null, ...(man.suite || {}) };
-man.suite.version = JSON.parse(fs.readFileSync(path.join(ROOT, 'version.json'), 'utf8')).version;
+man.suite.version = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'release', 'version.json'), 'utf8')).version;
 man.suite.plugins_registry = `https://raw.githubusercontent.com/${REPO}/main/plugins-registry.json`;
 if (channel === 'stable') man.suite.latest_stable_version = tag.slice(1);
 if (channel === 'prerelease') man.suite.latest_prerelease_version = tag.slice(1);
