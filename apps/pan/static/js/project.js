@@ -48,6 +48,7 @@ export function usedAssets(doc = P.doc) {
   const inst = (i) => { if (i?.source?.asset) u.add(i.source.asset); };
   for (const t of doc.mixer.tracks) { inst(t.instrument); if (t.vstRender?.asset) u.add(t.vstRender.asset); for (const c of t.clips) if (c.edit?.src?.asset) u.add(c.edit.src.asset); }
   for (const m of Object.values(doc.midis || {})) inst(m.instrument);
+  for (const x of Object.values(doc.plugins || {})) for (const id of x?.assets || []) u.add(id);      // a plug-in lists the audio it needs, so it is saved even while the plug-in is off
   return u;
 }
 
@@ -60,7 +61,7 @@ export function updateTitle() {
   const st = $('#saveState'); if (st) { st.textContent = P.dirty ? (P.path ? '● unsaved changes' : '● not saved yet') : (P.path ? 'saved' : ''); st.classList.toggle('dirty', P.dirty); }
 }
 const UNDO = [], REDO = [];
-const snap = () => JSON.stringify({ mixer: P.doc.mixer, qfx: P.doc.qfx, midis: P.doc.midis });
+const snap = () => JSON.stringify({ mixer: P.doc.mixer, qfx: P.doc.qfx, midis: P.doc.midis, plugins: P.doc.plugins || {} });
 /** Call BEFORE changing the project. */
 export function checkpoint() { UNDO.push(snap()); if (UNDO.length > 80) UNDO.shift(); REDO.length = 0; markDirty(); }
 export function undo() { if (!UNDO.length) return toast('Nothing to undo'); REDO.push(snap()); Object.assign(P.doc, JSON.parse(UNDO.pop())); markDirty(); app?.docChanged('undo'); }
@@ -91,6 +92,7 @@ export async function fromZip(bytes, path = null) {
   for (const t of P.doc.mixer.tracks) { t.type ||= 'audio'; t.inCh ??= 0; }
   P.path = path; P.dirty = false; UNDO.length = 0; REDO.length = 0; updateTitle(); app?.docChanged('load');
   if (missing.length) toast('Some audio could not be read: ' + missing.join(', '), 'warn');
+  import('./plugins.js').then(m => m.warnMissing()).catch(() => { });
 }
 
 // ---------------------------------------------------------------- save / open
@@ -121,7 +123,7 @@ export async function confirmLeave(verb = 'opening another project') {
   try { await writeRecoveryNow?.(); } catch { } P.dirty = false; return true;
 }
 let writeRecoveryNow = null;
-export const hasContent = () => P.doc.mixer.tracks.some(t => t.clips.length) || P.doc.qfx.asset || Object.keys(P.doc.midis || {}).length || (P.doc.kits || []).length || P.touchedSynth;
+export const hasContent = () => P.doc.mixer.tracks.some(t => t.clips.length) || P.doc.qfx.asset || Object.keys(P.doc.midis || {}).length || (P.doc.kits || []).length || P.touchedSynth || Object.values(P.doc.plugins || {}).some(x => x?.assets?.length);
 export function linkKit(id) { if (id && P.doc && !P.doc.kits.includes(id)) { P.doc.kits.push(id); markDirty(); } }
 export async function openPath(path) {
   try { const r = await api('/api/project/read', { path }); await fromZip(new Uint8Array(await r.arrayBuffer()), path); toast('Opened ' + P.doc.name); return true; }

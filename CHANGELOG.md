@@ -9,6 +9,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 ## [Unreleased]
 
 ### Added
+- **Pan: plug-ins can save their own data** in a project (`project().plugins[id]`, with the sounds it uses in `assets`). It follows undo, asks to be saved on closing, and stays in the `.pan` when the plug-in is off or missing.
+- **Pan says when a plug-in is missing**: opening a project that uses a plug-in that isn’t installed, is switched off or didn’t load now names it and the sounds that need it.
 - **Ladle: Brush settings** window (`F5` in Raster, and on the tablet): stabilization, taper, pressure, tip and texture, with a live sample and a place to try the brush. New settings: Stabilization, Size at the tips.
 - **Ladle: shapes and straight lines painted with a brush** (`U` in Raster, and on the tablet): line, arrow, rectangle, circle, triangle, polygon, star, sparkle; outlined or filled.
 - **Ladle on a tablet: photos** from the tablet's library, camera or files, placed with the fingers, as a new layer or a new painting.
@@ -130,6 +132,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - Manuals: new Report a bug chapter, fresh screenshots, PDFs printed again.
 
 ### Fixed
+- **Diffuser:** hiding every panel on the left side no longer makes the middle of the window disappear.
 - **Ladle on a tablet:** zooming no longer makes the drawing jagged, jump or flash, and large changes no longer stay slightly blurred.
 - **Ladle: Low poly, Smooth and Smooth all** on a shape made of several parts no longer join one part to the next, and small parts keep their corners.
 - **Manager:** the help link on the Plug-ins page is readable in every theme.
