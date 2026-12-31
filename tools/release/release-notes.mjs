@@ -20,7 +20,7 @@ const blurb = {
 
 // The CHANGELOG section for this version, or "Unreleased" for pre-releases.
 function section(name) {
-  const md = fs.existsSync(path.join(ROOT, 'CHANGELOG.md')) ? fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8') : '';
+  const md = fs.existsSync(path.join(ROOT, 'docs/CHANGELOG.md')) ? fs.readFileSync(path.join(ROOT, 'docs/CHANGELOG.md'), 'utf8') : '';
   const re = new RegExp(`^## \\[${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\][^\\n]*\\n([\\s\\S]*?)(?=^## \\[|(?![\\s\\S]))`, 'm');
   const m = re.exec(md); return m ? m[1].trim() : '';
 }

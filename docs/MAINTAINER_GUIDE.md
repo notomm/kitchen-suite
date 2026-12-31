@@ -51,7 +51,7 @@ publish a **beta**, an **rc** and a **stable** release. For *why* things work th
    Run a program from source to try it: *Repository ▸ Open in Command Prompt*, then `npm run start:pan` (first time: `npm install`).
 4. **Commit**: GitHub Desktop lists the changed files on the left. Untick anything you don't want. Write a short summary
    ("Pan: fix crash when exporting an empty kit") and click **Commit to main**.
-5. Add a line under **Unreleased** in `CHANGELOG.md` for anything users will notice (you can do it in the same commit).
+5. Add a line under **Unreleased** in `docs/CHANGELOG.md` for anything users will notice (you can do it in the same commit).
 6. **Push**: click **Push origin**.
 7. Look at **Actions** on github.com: a green tick on your commit means every app built and passed the checks on
    Windows, macOS and Linux. A red cross: click it to see which step failed (or ask Claude to read the log).
@@ -113,7 +113,7 @@ follows the rules of "Dev, beta, RC or stable?":
 It never proposes anything while the checks on `main` are red, or while the last version hasn't been published.
 
 **When a version is due,** it opens a pull request called **"Release X"**, assigned to you. It holds the version bump
-and a short summary of the new features and bug fixes, written by AI from `CHANGELOG.md` and the commits. The AI is
+and a short summary of the new features and bug fixes, written by AI from `docs/CHANGELOG.md` and the commits. The AI is
 GitHub Models, free inside GitHub Actions, so no API key is needed; if it's unavailable, the summary is the changelog's own
 lines. The full lists are underneath.
 
@@ -141,7 +141,7 @@ chapter is the manual way, which still works and is what the bot does for you.
 1. You're on the right branch (`main` for beta/rc/new stable; `release/X.x` for a patch), and you've **pulled**.
 2. The last commit has a **green** CI tick.
 3. `npm run bump -- <new version>` was run and committed (`npm run version:check` says "Every app says …").
-4. `CHANGELOG.md` → **Unreleased** lists what's new.
+4. `docs/CHANGELOG.md` → **Unreleased** lists what's new.
 5. If the interface changed: screenshots retaken and PDFs printed again (`docs/manuals/README.md`, `npm run docs:pdf`).
 
 ### 2.2 Cut a beta (start the feature freeze)
@@ -172,7 +172,7 @@ When the betas look good: same steps, tag `v1.0.0-rc.1` (after `npm run bump -- 
 1. On the commit you are happy with (normally the last rc's commit, or one after it with only rc fixes):
    *History ▸ right-click ▸ Create Tag…* ▸ `v1.0.0` ▸ **Push origin** (after `npm run bump -- 1.0.0`).
 2. The workflow publishes "Kitchen Suite 1.0.0" as the **Latest release** and then commits to `main`:
-   - `CHANGELOG.md`: "Unreleased" becomes "1.0.0 – date" and a new empty "Unreleased" appears;
+   - `docs/CHANGELOG.md`: "Unreleased" becomes "1.0.0 – date" and a new empty "Unreleased" appears;
    - `suite-manifest.json`: the new versions, for the future launcher.
 3. In GitHub Desktop, **Pull** to get those two updated files.
 4. Create the maintenance branch: *Branch ▸ New branch…* ▸ `release/1.x` ▸ based on **the tag's commit**
