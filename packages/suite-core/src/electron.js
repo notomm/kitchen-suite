@@ -192,7 +192,7 @@ function install(o) {
     // Claude Desktop: the extension file is opened with it. Without Claude Desktop, the file is shown in its folder.
     H('kitchen:claude:desktop', async () => {
       try {
-        const file = claudeDesktop.pack(path.join(paths.hubDir({ electronApp: app }), 'claude')), why = await shell.openPath(file);
+        const file = claudeDesktop.pack(path.join(paths.hubDir({ electronApp: app }), 'claude')), why = process.platform === 'linux' ? 'no Claude Desktop on Linux' : await shell.openPath(file);
         if (why) { shell.showItemInFolder(file); return { ok: false, file, why }; } return { ok: true, file };
       } catch (e) { return { ok: false, why: e.message }; }
     });
