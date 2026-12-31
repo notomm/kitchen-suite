@@ -128,44 +128,44 @@ Free extras made by the same team. Install them in the program: *Preferences ▸
 
 <a href="https://github.com/notomm/character-creator"><img src="https://raw.githubusercontent.com/notomm/character-creator/main/docs/img/preview.webp" alt="Character Creator"></a>
 
-<sub><img src="docs/images/readme/icons/spatula.png" width="22" height="21" alt=""></sub> [**Character Creator**](https://github.com/notomm/character-creator) <sub>for Spatula</sub><br>
+<sub><img src="docs/images/readme/icons/spatula.png" width="22" height="21" alt=""></sub> [**Character Creator**](https://github.com/notomm/character-creator) <sub>for Spatula · <a href="docs/VIDEOS.md#character-creator">▶ video</a></sub><br>
 Design characters in six styles, from anime to pixel sprites, rigged and ready to animate.
 </td>
 <td width="33%" valign="top">
 
 <a href="https://github.com/notomm/spatula-montage"><img src="https://raw.githubusercontent.com/notomm/spatula-montage/main/docs/img/preview.webp" alt="Montage"></a>
 
-<sub><img src="docs/images/readme/icons/spatula.png" width="22" height="21" alt=""></sub> [**Montage**](https://github.com/notomm/spatula-montage) <sub>for Spatula</sub><br>
+<sub><img src="docs/images/readme/icons/spatula.png" width="22" height="21" alt=""></sub> [**Montage**](https://github.com/notomm/spatula-montage) <sub>for Spatula · <a href="docs/VIDEOS.md#montage">▶ video</a></sub><br>
 Edit video, titles and sound next to your rigged characters.
 </td>
 <td width="33%" valign="top">
 
 <a href="https://github.com/notomm/diffuser-vjing"><img src="https://raw.githubusercontent.com/notomm/diffuser-vjing/main/docs/img/preview.webp" alt="VJing"></a>
 
-<sub><img src="docs/images/readme/icons/diffuser.png" width="22" height="21" alt=""></sub> [**VJing**](https://github.com/notomm/diffuser-vjing) <sub>for Diffuser</sub><br>
+<sub><img src="docs/images/readme/icons/diffuser.png" width="22" height="21" alt=""></sub> [**VJing**](https://github.com/notomm/diffuser-vjing) <sub>for Diffuser · <a href="docs/VIDEOS.md#vjing">▶ video</a></sub><br>
 Clips, nodes and projection mapping for live visuals, on the beat.
 </td>
 </tr>
 <tr>
 <td width="33%" valign="top">
 
-<a href="https://github.com/notomm/pan-studio"><img src="https://raw.githubusercontent.com/notomm/pan-studio/main/docs/img/amp.jpg" alt="Pan Studio"></a>
+<a href="https://github.com/notomm/pan-studio"><img src="https://raw.githubusercontent.com/notomm/pan-studio/main/docs/img/preview.webp" alt="Pan Studio"></a>
 
-<sub><img src="docs/images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**Pan Studio**](https://github.com/notomm/pan-studio) <sub>for Pan</sub><br>
+<sub><img src="docs/images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**Pan Studio**](https://github.com/notomm/pan-studio) <sub>for Pan · <a href="docs/VIDEOS.md#pan-studio">▶ video</a></sub><br>
 12 effects, 6 guitar amps and 14 optional packs of recorded instruments.
 </td>
 <td width="33%" valign="top">
 
-<a href="https://github.com/notomm/pan-score"><img src="https://raw.githubusercontent.com/notomm/pan-score/main/docs/img/tab.jpg" alt="Score"></a>
+<a href="https://github.com/notomm/pan-score"><img src="https://raw.githubusercontent.com/notomm/pan-score/main/docs/img/preview.webp" alt="Score"></a>
 
-<sub><img src="docs/images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**Score**](https://github.com/notomm/pan-score) <sub>for Pan</sub><br>
+<sub><img src="docs/images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**Score**](https://github.com/notomm/pan-score) <sub>for Pan · <a href="docs/VIDEOS.md#score">▶ video</a></sub><br>
 Guitar tab, bass tab and piano score, Guitar Pro files, PDF, and recordings into notes.
 </td>
 <td width="33%" valign="top">
 
-<a href="https://github.com/notomm/pan-live"><img src="https://raw.githubusercontent.com/notomm/pan-live/main/docs/img/dj.jpg" alt="DJ / Live"></a>
+<a href="https://github.com/notomm/pan-live"><img src="https://raw.githubusercontent.com/notomm/pan-live/main/docs/img/preview.webp" alt="DJ / Live"></a>
 
-<sub><img src="docs/images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**DJ / Live**](https://github.com/notomm/pan-live) <sub>for Pan</sub><br>
+<sub><img src="docs/images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**DJ / Live**](https://github.com/notomm/pan-live) <sub>for Pan · <a href="docs/VIDEOS.md#dj--live">▶ video</a></sub><br>
 Clips and scenes for concerts, two DJ decks and a quick sampler.
 </td>
 </tr>
