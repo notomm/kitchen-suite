@@ -25,6 +25,7 @@ const blender = require('./blender');
 const savefile = require('./savefile');
 const branding = require('./branding');
 const plugins = require('./plugins');
+const claudeDesktop = require('./claude-desktop');
 const updates = require('./updates');
 const themes = require('./themes');
 const i18n = require('./i18n');
@@ -188,6 +189,13 @@ function install(o) {
       return shell.openExternal(String(url)).then(() => ({ ok: true }), (e) => ({ ok: false, why: e.message }));
     });
     H('kitchen:openRepo', (sub = '') => shell.openExternal(`https://github.com/${REPO}/${String(sub).replace(/^\/+/, '')}`));
+    // Claude Desktop: the extension file is opened with it. Without Claude Desktop, the file is shown in its folder.
+    H('kitchen:claude:desktop', async () => {
+      try {
+        const file = claudeDesktop.pack(path.join(paths.hubDir({ electronApp: app }), 'claude')), why = process.platform === 'linux' ? 'no Claude Desktop on Linux' : await shell.openPath(file);
+        if (why) { shell.showItemInFolder(file); return { ok: false, file, why }; } return { ok: true, file };
+      } catch (e) { return { ok: false, why: e.message }; }
+    });
     // Plug-ins (external, not bundled): install / remove / official list. Each app keeps its own on/off state.
     const win = () => (BrowserWindow && BrowserWindow.getFocusedWindow()) || undefined;
     H('kitchen:plugins:install', async (mode = 'file') => {

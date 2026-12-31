@@ -10,7 +10,7 @@
   "credits": "Translated with AI help (Claude, DeepSeek). It still needs review by a native speaker: corrections are very welcome.",
   "reviewers": [],
   "completion": {
-    "overall": 15,
+    "overall": 16,
     "ui": {
       "common": 100,
       "whisk": 17,
@@ -46,5 +46,5 @@
     "manuals/colander.html",
     "manuals/kitchen-suite-manager.html"
   ],
-  "size": 115029
+  "size": 115616
 }

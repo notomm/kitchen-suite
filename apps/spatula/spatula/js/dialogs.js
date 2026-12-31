@@ -237,6 +237,7 @@ async function claudeBody(el) {
     <div class="step"><b>2</b><span>Keep Spatula open and talk to <code>claude</code>. Changes appear live and can be undone with Ctrl+Z.</span></div>
     <div class="row"><button data-tok>${ic('key-round', 13)} New token</button><span class="muted">A new token disconnects the old command: copy it again.</span></div>
     <details><summary>${tools.length} tools Claude can use</summary><div class="muted small">${tools.map(t => `<b>${esc(t.name)}</b>: ${esc(t.description)}`).join('<br>')}</div></details>`;
+  K.claudeChat(el);
   $('[data-copy]', el).onclick = () => navigator.clipboard.writeText(mc.command).then(() => toast('Command copied'));
   $('#mcOn', el).onchange = async (e) => { await NATIVE.mcpSet(e.target.checked); claudeBody(el); };
   $('[data-tok]', el).onclick = async () => { await NATIVE.mcpNewToken(); claudeBody(el); toast('New token made: copy the command again'); };

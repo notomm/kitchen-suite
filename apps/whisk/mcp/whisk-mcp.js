@@ -57,10 +57,12 @@ const TOOLS = [
   ['import_collection', 'Import a Whisk file (.wsk or collection .json, absolute path). merge:true adds its pieces to the open collection, otherwise it becomes a new collection.', S({ path: { type: 'string' }, merge: { type: 'boolean' } }, ['path'])],
 ].map(([name, description, inputSchema]) => ({ name, description, inputSchema }));
 
+const INSTRUCTIONS = 'Whisk is a low-poly pixel-art modular kit editor (2.5D pixel-art style) for Godot GridMaps. Units are metres, Y up, piece front = +Z, grid cell 2x2 m, levels 1 m, building floors 4x4x3 m. Use whisk_status first, screenshot often to check your work.';
+
 function send(msg) { process.stdout.write(JSON.stringify(msg) + '\n'); }
 async function handle(m) {
   if (m.method === 'initialize') return send({ jsonrpc: '2.0', id: m.id, result: { protocolVersion: (m.params && m.params.protocolVersion) || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'whisk', version: '1.0.0-beta.9' },
-    instructions: 'Whisk is a low-poly pixel-art modular kit editor (2.5D pixel-art style) for Godot GridMaps. Units are metres, Y up, piece front = +Z, grid cell 2x2 m, levels 1 m, building floors 4x4x3 m. Use whisk_status first, screenshot often to check your work.' } });
+    instructions: INSTRUCTIONS } });
   if (m.method === 'ping') return send({ jsonrpc: '2.0', id: m.id, result: {} });
   if (m.method === 'tools/list') return send({ jsonrpc: '2.0', id: m.id, result: { tools: TOOLS } });
   if (m.method === 'tools/call') {
@@ -73,6 +75,8 @@ async function handle(m) {
   }
   if (m.id !== undefined && m.id !== null) send({ jsonrpc: '2.0', id: m.id, error: { code: -32601, message: 'Method not found: ' + m.method } });
 }
+// also loaded by Whisk itself, whose /mcp address answers Claude Desktop with the same list
+if (require.main !== module) { module.exports = { TOOLS, INSTRUCTIONS }; return; }
 let buf = '', inflight = 0, ended = false;
 const maybeExit = () => { if (ended && inflight === 0) process.exit(0); };
 process.stdin.setEncoding('utf8');

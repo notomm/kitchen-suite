@@ -206,3 +206,7 @@
 .k-parts label.k-plug { cursor: pointer; align-items: flex-start; } .k-parts label.k-plug input { margin: 3px 0 0; flex: none; accent-color: var(--acc); }
 .k-parts .k-size { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .k-tag { font-size: .75em; border: 1px solid var(--line2, var(--line)); border-radius: 4px; padding: 0 5px; vertical-align: 1px; color: var(--muted); }
+
+/* Claude Desktop, in every program's Claude window */
+.k-chat { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; padding-top: 10px; border-top: 1px solid var(--line); }
+.k-chat .k-sect { margin: 0; }

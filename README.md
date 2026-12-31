@@ -299,8 +299,8 @@ without needing AI to fill the gaps.
   motion-capture tracker, which follows a body in your video (it doesn't create anything). It's installed only when you press
   *Install*, and it runs on your computer.
 - **The AI extras are optional and off until you turn them on**: Pan's ElevenLabs add-on (voices and sound effects, with your own
-  ElevenLabs account and key), Colander's AI critique of a test run (with your own key or Claude), and the Claude Code connection
-  behind the robot button (lets the Claude Code you installed yourself use the program; it stays on your computer and installs
+  ElevenLabs account and key), Colander's AI critique of a test run (with your own key or Claude), and the Claude connection
+  behind the robot button (lets the Claude Code or [Claude Desktop](docs/CLAUDE_DESKTOP.md) you installed yourself use the program; it stays on your computer and installs
   nothing). You can use every program fully without ever touching them.
 - **Free and open for good.** The GPL license means no one can take Kitchen Suite closed. We want it shaped more and more by real
   people: artists, developers, translators, testers. See [Contribute](#contribute).

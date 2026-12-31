@@ -40,7 +40,7 @@ function stage(app) {
   // 2. suite-core → resources/app/kitchen-suite-core (only this app's branding). Not node_modules: electron-builder
   //    only keeps node_modules entries listed as dependencies, and the shells have none on purpose.
   const core = path.join(shell, 'kitchen-suite-core');
-  for (const f of ['package.json', 'index.js', 'src', 'ui', 'README.md']) copy(path.join(CORE_DIR, f), path.join(core, f));   // ui = the shared interface kit
+  for (const f of ['package.json', 'index.js', 'src', 'ui', 'claude-desktop', 'README.md']) copy(path.join(CORE_DIR, f), path.join(core, f));   // ui = the shared interface kit
   copy(path.join(CORE_DIR, 'branding', app.id), path.join(core, 'branding', app.id));
   // the language list and the built-in English strings (src/i18n.js reads them at start; other languages are downloaded packs)
   copy(path.join(CORE_DIR, 'i18n', 'locales.json'), path.join(core, 'i18n', 'locales.json'));

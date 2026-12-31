@@ -114,17 +114,31 @@ ipcMain.handle('blenderImport', async (e, src) => { if (!OPEN_EXT.test(src)) thr
 const MCP_FILE = path.join(ROOT, 'mcp.json'); const pending = new Map(); let bridge = null;
 function mcpConfig() { let c = {}; try { c = JSON.parse(fs.readFileSync(MCP_FILE, 'utf8')); } catch (e) { }
   if (!c.token) c.token = crypto.randomBytes(18).toString('hex'); if (!c.port) c.port = 47811; if (c.enabled === undefined) c.enabled = false; fs.writeFileSync(MCP_FILE, JSON.stringify(c, null, 1)); return c; }
+const mcpScript = () => (app.isPackaged ? path.join(process.resourcesPath, 'whisk-mcp.js') : path.join(__dirname, '..', 'mcp', 'whisk-mcp.js'));
+/** MCP over HTTP at /mcp, like the other programs (the Claude Desktop extension uses it). Null = a tool call for the window. */
+function mcpRpc(m) {
+  const ok = (result) => ({ jsonrpc: '2.0', id: m.id, result }), { TOOLS, INSTRUCTIONS } = require(mcpScript());
+  if (m.method === 'initialize') return ok({ protocolVersion: (m.params && m.params.protocolVersion) || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'whisk', version: app.getVersion() }, instructions: INSTRUCTIONS });
+  if (m.method === 'ping' || String(m.method).startsWith('notifications/')) return ok({}); if (m.method === 'tools/list') return ok({ tools: TOOLS });
+  return m.method === 'tools/call' ? null : { jsonrpc: '2.0', id: m.id, error: { code: -32601, message: 'Method not found: ' + m.method } };
+}
+function mcpResult(id, r) {
+  if (!r.ok) return { jsonrpc: '2.0', id, result: { content: [{ type: 'text', text: 'Error: ' + (r.error || 'tool failed') }], isError: true } };
+  const { image, ...rest } = r.result && typeof r.result === 'object' && !Array.isArray(r.result) ? r.result : { value: r.result };
+  return { jsonrpc: '2.0', id, result: { content: [...(image ? [{ type: 'image', data: image, mimeType: 'image/png' }] : []), { type: 'text', text: typeof r.result === 'string' ? r.result : JSON.stringify(image ? rest : r.result, null, 1) }] } };
+}
 function startBridge() {
   const c = mcpConfig(); if (bridge) { bridge.close(); bridge = null; } if (!c.enabled) return c;
   bridge = http.createServer((req, res) => {
     const send = (code, obj) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
     if (req.headers.authorization !== 'Bearer ' + c.token) return send(401, { error: 'bad token - restart Whisk and Claude Code' });
-    if (req.method !== 'POST' || req.url !== '/tool') return send(404, { error: 'not found' });
+    if (req.method !== 'POST' || !['/tool', '/mcp'].includes(req.url)) return send(404, { error: 'not found' });
     let body = ''; req.on('data', d => { body += d; if (body.length > 64e6) req.destroy(); });
     req.on('end', () => { let msg; try { msg = JSON.parse(body); } catch { return send(400, { error: 'bad json' }); }
+      const rpc = req.url === '/mcp' ? msg : null; if (rpc) { const r = mcpRpc(rpc); if (r) return send(200, r); msg = { name: rpc.params && rpc.params.name, args: rpc.params && rpc.params.arguments }; }
       if (!mainWin || mainWin.isDestroyed()) return send(503, { error: 'Whisk window is closed' });
       const id = crypto.randomBytes(6).toString('hex'); const t = setTimeout(() => { pending.delete(id); send(504, { error: 'timeout' }); }, 300000);
-      pending.set(id, (r) => { clearTimeout(t); send(200, r); }); mainWin.webContents.send('mcp-call', { id, name: msg.name, args: msg.args || {} }); });
+      pending.set(id, (r) => { clearTimeout(t); send(200, rpc ? mcpResult(rpc.id, r) : r); }); mainWin.webContents.send('mcp-call', { id, name: msg.name, args: msg.args || {} }); });
   });
   bridge.on('error', (e) => console.error('bridge', e.message)); bridge.listen(c.port, '127.0.0.1'); return c;
 }

@@ -3,6 +3,7 @@
 // Claude connection (MCP). The Electron main process serves MCP over HTTP on
 // 127.0.0.1 with a bearer token (guide §4); every tool call is answered here,
 // through the same functions the interface uses.
+import * as K from '/kitchen-ui/kitchen-ui.js';
 import { $, h, esc, icon, openDialog, toast } from './ui.js';
 import { S, SET, bus, APP } from './state.js';
 import { bridge } from './bridge.js';
@@ -358,6 +359,7 @@ export async function claudeBody() {
     <pre class="codebox">${esc(cmd)}</pre>
     <div class="row" style="margin:8px 0"><button data-a="copy">${icon('copy')}Copy command</button><span class="grow"></span><label><input type="checkbox" data-a="on" ${info.enabled ? 'checked' : ''}>Connection on</label></div>
     <p class="muted">Diffuser only listens on this computer (127.0.0.1, port ${info.port}) and needs the secret token above. ${info.running ? '<span class="acc">● Listening.</span>' : '<span class="warn-t">● Not listening.</span>'} ${TOOLS.length} tools: ${TOOLS.map((t) => t.name).join(', ')}.</p>`;
+  K.claudeChat(box);
   $('[data-a=copy]', box).onclick = async () => { try { await navigator.clipboard.writeText(cmd); toast('Command copied.'); } catch { toast('Select the command and press Ctrl+C.', 'warn'); } };
   $('[data-a=on]', box).onchange = async (e) => { await bridge.mcpEnable(e.target.checked); toast(e.target.checked ? 'Claude connection on.' : 'Claude connection off.'); };
   return box;
