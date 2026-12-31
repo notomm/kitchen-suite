@@ -23,6 +23,7 @@ const kitchen = core.install({ electron: require('electron'), id: ID, name: NAME
 const { paths, hub, plugins, updates, themes, zip, savefile, branding } = core;
 const catalogMod = require('./core/catalog');
 const installerMod = require('./core/installer');
+const installedMod = require('./core/installed');
 const backupMod = require('./core/backup');
 
 const fetchNet = (u, x) => net.fetch(u, x);
@@ -53,18 +54,8 @@ const DEFAULT_CHANNEL = core.updates.channelOfVersion(VERSION) || 'stable';
 /** The channel for one program: its own choice, else the suite's, else the Manager's own channel. */
 function channelOf(id) { const s = suiteSettings(); return (s.apps && s.apps[id] && s.apps[id].channel) || (s.updates && s.updates.channel) || DEFAULT_CHANNEL; }
 
-/** Where a program is: what the Manager installed, else what the program wrote in the hub registry when it last ran. */
-function installedEntries() {
-  const reg = Object.fromEntries(hub.readAll({ electronApp: app }).map((e) => [e.id, e])), mine = inst().read(), out = {};
-  for (const id of new Set([...Object.keys(reg), ...Object.keys(mine)])) {
-    if (id === ID) continue;
-    const r = reg[id], m = mine[id];
-    const exe = (m && fs.existsSync(m.exe) && m.exe) || (r && r.exe && fs.existsSync(r.exe) && r.exe) || null;
-    if (!exe) continue;   // removed by hand: no longer installed
-    out[id] = { id, version: (r && m ? (updates.cmp(r.version, m.version) >= 0 ? r.version : m.version) : (r || m).version), exe, by: m && m.exe === exe ? 'manager' : 'self', path: m && m.exe === exe ? m.path : (r && r.folder), dataDir: r && r.dataDir, recent: (r && r.recent) || [], registry: r || null };
-  }
-  return out;
-}
+/** Every program on this computer, except the Manager itself. */
+function installedEntries() { return installedMod.find(hub.readAll({ electronApp: app }).filter((e) => e.id !== ID), inst().read()); }
 
 async function state({ force = false } = {}) {
   const c = await cat().load({ force }), installed = installedEntries(), s = mySettings(), suite = suiteSettings();
@@ -244,7 +235,7 @@ H('mgr:recent', async () => {
 H('mgr:showFile', (p) => shell.showItemInFolder(String(p)));
 
 // ---- backup / restore ----
-const dataDirs = () => { const out = {}; for (const a of catalogMod.BUILTIN) { const e = installedEntries()[a.id]; out[a.id] = (e && e.dataDir) || paths.dataDir(a.name, { electronApp: app }); } out[ID] = DATA(); return out; };
+const dataDirs = () => { const out = {}, told = Object.fromEntries(hub.readAll({ electronApp: app }).map((e) => [e.id, e])); for (const a of catalogMod.BUILTIN) { const e = told[a.id]; out[a.id] = (e && e.dataDir) || paths.dataDir(a.name, { electronApp: app }); } out[ID] = DATA(); return out; };
 H('mgr:backup', async () => {
   const r = await dialog.showSaveDialog(win, { title: 'Back up preferences', defaultPath: `Kitchen Suite preferences ${new Date().toISOString().slice(0, 10)}.kitchen-backup`, filters: [{ name: 'Kitchen Suite backup', extensions: ['kitchen-backup'] }] });
   if (r.canceled || !r.filePath) return null;
