@@ -133,6 +133,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - Manuals: new Report a bug chapter, fresh screenshots, PDFs printed again.
 
 ### Fixed
+- **Kitchen Suite Manager: an old copy of a program no longer hides its updates.** With a Spatula 1.35 from before the suite on the computer, the Manager showed 1.35 and never offered the new version.
 - **Pan: tooltips no longer cover the controls under them.** Moving from one knob to the next could press the tooltip instead.
 - **Pan: menus longer than the window** can be scrolled, and have a search box. With the Studio packs installed, most instruments could not be reached.
 - **Diffuser:** hiding every panel on the left side no longer makes the middle of the window disappear.

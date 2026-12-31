@@ -86,3 +86,20 @@ test('catalog: a program in development is marked, so the Manager can hide it un
   const c = catalog.create({ cacheFile: path.join(tmp(), 'd.json'), updates: core.updates, fetchImpl: async (u) => ({ ok: true, json: async () => (u.includes('releases') ? [] : { apps: [{ id: 'ladle', name: 'Ladle', in_development: true }, { id: 'pan', name: 'Pan' }] }) }) });
   const cat = await c.load({ force: true }), of = (id) => cat.apps.find((a) => a.id === id); assert.equal(of('ladle').inDevelopment, true); assert.equal(of('pan').inDevelopment, false);
 });
+
+test('installed: another copy that ran last does not decide the version', () => {
+  const { find } = require('../app/core/installed'), W = 'C:\\Kitchen Suite\\Spatula\\Spatula.exe', OLD = 'C:\\Desktop\\Spatula 1.35 beta\\Spatula.exe';
+  const m = { spatula: { id: 'spatula', version: '1.0.0-beta.8', exe: W, path: 'C:\\Kitchen Suite\\Spatula', installed: '2026-12-30T13:00:00Z' } };
+  const old = { id: 'spatula', version: '1.35.0-beta', exe: OLD, updated: '2026-12-31T00:00:00Z' }, o = { plat: 'win32', exists: () => true, versionOf: () => null };
+  assert.equal(find([old], m, o).spatula.version, '1.0.0-beta.8');
+  assert.equal(find([old], m, o).spatula.exe, W);
+  assert.equal(find([{ ...old, channel: 'beta' }], m, o).spatula.version, '1.0.0-beta.8');
+  assert.deepEqual(find([old], {}, o), {}, 'a copy from before the suite is not followed, so Install is offered');
+  // the installed program updated itself: it spoke last, in the same place
+  const self = { id: 'spatula', version: '1.0.0-beta.9', channel: 'beta', exe: W.toLowerCase(), updated: '2026-12-31T00:00:00Z' };
+  assert.equal(find([self], m, o).spatula.version, '1.0.0-beta.9');
+  assert.equal(find([{ ...self, version: '1.0.0-beta.7', updated: '2026-12-29T00:00:00Z' }], m, o).spatula.version, '1.0.0-beta.8');
+  // the program's own files have the last word
+  assert.equal(find([old], m, { ...o, versionOf: () => '1.0.0-beta.9' }).spatula.version, '1.0.0-beta.9');
+  const by = find([{ ...self, folder: 'x' }], {}, o).spatula; assert.equal(by.by, 'self'); assert.equal(by.version, '1.0.0-beta.9');
+});
