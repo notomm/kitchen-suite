@@ -113,17 +113,25 @@ function remove({ dir, layout = 'folder' }, id) {
   return true;
 }
 
-/** Generic list + on/off state (<Data>/plugins.json, {id: true|false}) for programs without their own (Colander). */
-function list({ dir, layout = 'folder', stateFile }) {
-  let state = {}; try { state = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch { /* none yet */ }
+const readJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) || {}; } catch { return {}; } };
+/** The first bytes only: a flat plug-in can hold 20 MB of sounds. */
+function headOf(file) { let fd; try { fd = fs.openSync(file, 'r'); const b = Buffer.alloc(8192); return b.toString('utf8', 0, fs.readSync(fd, b, 0, b.length, 0)); } catch { return ''; } finally { if (fd !== undefined) fs.closeSync(fd); } }
+
+/**
+ * Generic list + on/off state (<Data>/plugins.json, {id: true|false}) for programs without their own (Colander).
+ * enabledList {file, key}: the program keeps a list of the plug-ins that are on instead (Pan: plugins_enabled in its settings.json).
+ */
+function list({ dir, layout = 'folder', stateFile, enabledList, app }) {
+  const state = enabledList ? {} : readJson(stateFile), on = enabledList && (readJson(enabledList.file)[enabledList.key] || []);
   let entries = []; try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return []; }
   return entries.filter((e) => (layout === 'flat' ? e.isFile() && /\.js$/.test(e.name) : e.isDirectory() && !e.name.endsWith('.installing'))).map((e) => {
     const id = e.name.replace(/\.js$/, '');
-    let meta = {}; try { meta = JSON.parse(fs.readFileSync(path.join(dir, e.name, 'plugin.json'), 'utf8')); } catch { meta = { error: 'plugin.json is missing or broken' }; }
-    return { id, name: meta.name || id, version: meta.version || '', description: meta.description || '', author: meta.author || '', main: meta.main || 'main.js', error: meta.error || null, enabled: state[id] !== false };
+    let meta = {}; if (layout === 'flat') meta = headerMeta(headOf(path.join(dir, e.name)), app); else try { meta = JSON.parse(fs.readFileSync(path.join(dir, e.name, 'plugin.json'), 'utf8')); } catch { meta = { error: 'plugin.json is missing or broken' }; }
+    return { id, name: meta.name || id, version: meta.version || '', description: meta.description || '', author: meta.author || '', main: meta.main || 'main.js', error: meta.error || null, enabled: on ? on.includes(id) : state[id] !== false };
   });
 }
-function setEnabled({ stateFile }, id, on) {
+function setEnabled({ stateFile, enabledList }, id, on) {
+  if (enabledList) { const s = readJson(enabledList.file), l = new Set(s[enabledList.key] || []); on ? l.add(cleanId(id)) : l.delete(cleanId(id)); fs.mkdirSync(path.dirname(enabledList.file), { recursive: true }); fs.writeFileSync(enabledList.file, JSON.stringify({ ...s, [enabledList.key]: [...l] }, null, 1)); return true; }
   let state = {}; try { state = JSON.parse(fs.readFileSync(stateFile, 'utf8')); } catch { /* new */ }
   state[cleanId(id)] = !!on; fs.writeFileSync(stateFile, JSON.stringify(state, null, 1)); return true;
 }

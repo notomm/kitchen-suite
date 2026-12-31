@@ -266,3 +266,18 @@ test('file types: Windows registry, for real', { skip: process.platform !== 'win
   } finally { assert.deepEqual((await fa.forget(o)).removed, [t.ext]); }
   assert.equal((await win.current(t)).progId, '');
 });
+
+test('plugins: a flat plug-in folder with the on/off list in the program\'s settings (Pan)', () => {
+  const plugins = require('../src/plugins'), d = tmp(), dir = path.join(d, 'plugins'), file = path.join(d, 'settings.json'); fs.mkdirSync(dir);
+  fs.writeFileSync(path.join(dir, 'pan-studio.js'), '// @pan-plugin {"name":"Pan Studio","version":"1.3.0"}\n' + 'x'.repeat(20000)); fs.writeFileSync(path.join(dir, 'other.js'), '1'); fs.writeFileSync(file, '{"theme":"dark","plugins_enabled":["other"]}');
+  const o = { dir, layout: 'flat', app: 'pan', enabledList: { file, key: 'plugins_enabled' } }, find = (id) => plugins.list(o).find((p) => p.id === id);
+  assert.equal(find('pan-studio').name, 'Pan Studio'); assert.equal(find('pan-studio').version, '1.3.0'); assert.equal(find('pan-studio').enabled, false); assert.equal(find('other').enabled, true);
+  plugins.setEnabled(o, 'pan-studio', true); plugins.setEnabled(o, 'other', false);
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, 'utf8')), { theme: 'dark', plugins_enabled: ['pan-studio'] });
+});
+
+test('the registry: every optional part names a listed plug-in and starts with its id', () => {
+  const reg = JSON.parse(fs.readFileSync(path.join(__dirname, '../../../plugins-registry.json'), 'utf8')).plugins;
+  for (const p of reg.filter((q) => q.part_of)) { const q = reg.find((x) => x.id === p.part_of); assert.ok(q && q.app === p.app && !q.part_of, p.id); assert.ok(p.id.startsWith(q.id + '-') && p.size > 0, p.id); }
+  assert.deepEqual(reg.filter((p) => p.app === 'pan' && !p.part_of).map((p) => p.id).sort(), ['pan-live', 'pan-score', 'pan-studio']);
+});

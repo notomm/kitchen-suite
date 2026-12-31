@@ -311,7 +311,7 @@
       "completion": {
         "overall": 97
       },
-      "size": 1321133
+      "size": 1321686
     },
     {
       "locale": "es",
@@ -323,7 +323,7 @@
       "completion": {
         "overall": 15
       },
-      "size": 123781
+      "size": 124321
     },
     {
       "locale": "de",
@@ -335,7 +335,7 @@
       "completion": {
         "overall": 15
       },
-      "size": 123808
+      "size": 124377
     },
     {
       "locale": "fr",
@@ -347,7 +347,7 @@
       "completion": {
         "overall": 15
       },
-      "size": 128136
+      "size": 128726
     },
     {
       "locale": "pt-BR",
@@ -359,7 +359,7 @@
       "completion": {
         "overall": 15
       },
-      "size": 121695
+      "size": 122244
     },
     {
       "locale": "zh-CN",
@@ -371,7 +371,7 @@
       "completion": {
         "overall": 15
       },
-      "size": 114518
+      "size": 115029
     },
     {
       "locale": "ja",
@@ -383,7 +383,7 @@
       "completion": {
         "overall": 15
       },
-      "size": 145730
+      "size": 146344
     },
     {
       "locale": "ko",
@@ -395,7 +395,7 @@
       "completion": {
         "overall": 15
       },
-      "size": 127311
+      "size": 127858
     },
     {
       "locale": "ar",
@@ -407,7 +407,7 @@
       "completion": {
         "overall": 15
       },
-      "size": 150843
+      "size": 151503
     },
     {
       "locale": "tr",
@@ -419,7 +419,7 @@
       "completion": {
         "overall": 15
       },
-      "size": 124456
+      "size": 125035
     }
   ]
 }
