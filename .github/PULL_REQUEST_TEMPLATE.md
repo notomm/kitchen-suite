@@ -21,7 +21,7 @@ Fixes #
 - [ ] I ran the program and clicked through the change.
 - [ ] Behaviour shared by several programs is in `packages/suite-core`, not copied.
 - [ ] The manual is updated if users will notice (and every new tooltip's `data-doc` has a section).
-- [ ] I added a line under **Unreleased** in `CHANGELOG.md`.
+- [ ] I added a line under **Unreleased** in `docs/CHANGELOG.md`.
 - [ ] I understand this ships in the next beta / rc / stable tag of the release cycle, not straight away (CONTRIBUTING.md).
 - [ ] Tested on: <!-- Windows / macOS / Linux -->
 

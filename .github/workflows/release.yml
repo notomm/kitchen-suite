@@ -1,6 +1,6 @@
 # Release: runs when you push a version tag (see docs/MAINTAINER_GUIDE.md).
 #   v1.2.0-beta.1, v1.2.0-rc.1   → GitHub Pre-release (beta / release-candidate channel)
-#   v1.2.0                       → GitHub Latest Release (stable channel) + CHANGELOG.md is rolled over
+#   v1.2.0                       → GitHub Latest Release (stable channel) + docs/CHANGELOG.md is rolled over
 # Every app is built for Windows and Linux and attached to the release, then suite-manifest.json (what the Manager
 # reads) is updated on main. The macOS files are built last and added to the same release when ready (build-mac).
 name: Release (build and publish)
@@ -184,7 +184,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add suite-manifest.json CHANGELOG.md docs/DOWNLOAD.md
+          git add suite-manifest.json docs/CHANGELOG.md docs/DOWNLOAD.md
           git diff --cached --quiet && echo "Nothing to update." && exit 0
           git commit -m "Release $TAG: update suite-manifest.json, docs/DOWNLOAD.md${{ needs.plan.outputs.channel == 'stable' && ' and CHANGELOG.md' || '' }} [skip ci]"
           git push origin HEAD:main

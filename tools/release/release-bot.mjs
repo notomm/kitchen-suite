@@ -167,7 +167,7 @@ const gh = (...a) => { try { return execFileSync('gh', a, { cwd: ROOT, encoding:
 function sinceTag(changes, tag) {
   if (!tag) return changes;
   let diff = '';
-  try { diff = git('diff', '--unified=0', `${tag}..HEAD`, '--', 'CHANGELOG.md'); } catch { return changes; }
+  try { diff = git('diff', '-M', '--unified=0', `${tag}..HEAD`, '--', 'docs/CHANGELOG.md', 'CHANGELOG.md'); } catch { return changes; }
   const lines = diff.split('\n').filter((l) => /^\+\s*[-*]\s+/.test(l)).map((l) => l.slice(1));
   return filterChanges(changes, lines);
 }
@@ -191,7 +191,7 @@ async function plan(outDir) {
   let ciGreen = false;
   try { const [r] = JSON.parse(run || '[]'); ciGreen = !!r && r.conclusion === 'success'; } catch {}
   // only what was written into the changelog since the last published version (before 1.0.0 "Unreleased" keeps growing)
-  const changes = sinceTag(unreleased(fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8')), tagExists ? tag : null);
+  const changes = sinceTag(unreleased(fs.readFileSync(path.join(ROOT, 'docs/CHANGELOG.md'), 'utf8')), tagExists ? tag : null);
   const decision = decide({ version, tagExists, tagDate, commits: commitLines.length, problems, ciGreen, changes });
   console.log(`version ${version} · published ${tagExists ? tagDate : 'no'} · ${commitLines.length} commit(s) · ${problems} critical/regression issue(s) · CI ${ciGreen ? 'green' : 'not green'}`);
   console.log(decision.next ? `→ propose ${decision.next}: ${decision.why}` : `→ nothing to propose: ${decision.why}`);

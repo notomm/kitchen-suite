@@ -38,7 +38,7 @@ You can see where we are from the newest tag on the [Releases page](../../releas
      Interface pieces shared by every program (top-right buttons, Bug Report, Preferences frame, Add-ons and Plug-ins
      panes, theme panel and manual window looks) are in **`packages/suite-core/ui`**.
    - Update the app's manual if users will notice the change (every tooltip's `data-doc` needs a manual section).
-   - Add a line under **Unreleased** in [CHANGELOG.md](CHANGELOG.md).
+   - Add a line under **Unreleased** in [docs/CHANGELOG.md](docs/CHANGELOG.md).
 4. **Check it** on your computer:
    ```bash
    npm install

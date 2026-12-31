@@ -10,7 +10,7 @@ import { ROOT } from '../packaging/apps.mjs';
 
 const v = process.argv[process.argv.indexOf('--release') + 1];
 if (!/^\d+\.\d+\.\d+$/.test(v || '')) { console.error('Usage: changelog.mjs --release X.Y.Z'); process.exit(2); }
-const file = path.join(ROOT, 'CHANGELOG.md');
+const file = path.join(ROOT, 'docs/CHANGELOG.md');
 let md = fs.readFileSync(file, 'utf8');
 if (md.includes(`## [${v}]`)) { console.log(`CHANGELOG.md already has ${v}.`); process.exit(0); }
 const today = new Date().toISOString().slice(0, 10);

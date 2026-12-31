@@ -907,6 +907,7 @@
   "ui.saved_pan_kb": "Saved {v1}.pan ({v2} KB)",
   "ui.scan_every_plug_in_again_not": "Scan every plug-in again (not only new or updated ones)",
   "ui.seamless_loop": "Seamless loop",
+  "ui.search": "Search",
   "ui.search_the_library_enter": "Search the library (Enter)",
   "ui.search_thunder_footsteps_laser": "search: thunder, footsteps, laser…",
   "ui.select_a_track_to_paste_into": "Select a track to paste into",
