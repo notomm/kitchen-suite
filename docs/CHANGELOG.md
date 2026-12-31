@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 ## [Unreleased]
 
 ### Added
+- **Plug-ins with optional parts:** Pan now lists three official plug-ins (Pan Studio, Score, DJ / Live). *Choose what to add…* opens a window to tick the sound packs you want, or Score's AI feature, at any time.
 - **Official plug-ins for Pan:** Pan Studio (effects, amps and 14 packs of sampled instruments), Score (tab and piano score, Guitar Pro, PDF, recordings into notes) with the optional Score Chords (AI), and DJ / Live (clips and scenes, two decks, a sampler).
 - **Pan: plug-ins can save their own data** in a project (`project().plugins[id]`, with the sounds it uses in `assets`). It follows undo, asks to be saved on closing, and stays in the `.pan` when the plug-in is off or missing.
 - **Pan says when a plug-in is missing**: opening a project that uses a plug-in that isn’t installed, is switched off or didn’t load now names it and the sounds that need it.
@@ -133,6 +134,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - Manuals: new Report a bug chapter, fresh screenshots, PDFs printed again.
 
 ### Fixed
+- **Kitchen Suite Manager: Pan's plug-ins** show their names and versions, and switching them on or off there reaches Pan.
 - **Kitchen Suite Manager: an old copy of a program no longer hides its updates.** With a Spatula 1.35 from before the suite on the computer, the Manager showed 1.35 and never offered the new version.
 - **Pan: tooltips no longer cover the controls under them.** Moving from one knob to the next could press the tooltip instead.
 - **Pan: menus longer than the window** can be scrolled, and have a search box. With the Studio packs installed, most instruments could not be reached.

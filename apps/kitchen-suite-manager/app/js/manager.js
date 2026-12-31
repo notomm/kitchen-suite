@@ -136,21 +136,32 @@ async function pagePlugins() {
   $('#pInst').onclick = async () => { const r = await M.plugins.installFile(PLUG_APP); if (r && r.ok) { toast(T('plugins.installed_toast', { name: r.name })); pagePlugins(); } else if (r && !r.canceled) toast(r.why, 'warn'); };
   const rows = [];
   for (const id of ids) for (const p of await M.plugins.list(id)) rows.push({ ...p, app: id });
-  $('#pList').innerHTML = rows.length ? rows.map((p) => `<div class="item"><img class="app" src="assets/${p.app}.png" alt="" title="${esc(p.app)}">
-    <div class="tx"><b>${esc(p.name)} <span class="muted small">${esc(p.version || '')}</span></b><span>${esc(p.description || '')}${p.author ? ` · ${esc(p.author)}` : ''}</span></div>
+  const subs = (p) => rows.filter((q) => q.app === p.app && K.parentPlugin(q.id, rows.filter((x) => x.app === p.app).map((x) => x.id)) === p.id), tops = rows.filter((p) => !K.parentPlugin(p.id, rows.filter((x) => x.app === p.app).map((x) => x.id)));
+  /** The optional parts of a plug-in (sound packs, AI): a window to tick them. */
+  const choose = async (a, id, name) => {
+    const r = await M.plugins.official(), parts = (r.plugins || []).filter((p) => p.app === a && p.part_of === id); if (!parts.length) return r.ok ? false : (toast(r.why, 'warn'), false);
+    const now = await M.plugins.list(a);
+    if (await K.partsWindow({ name, parts, have: new Set(now.map((p) => p.id)), install: (x) => M.plugins.installOfficial(x), remove: (x) => M.plugins.remove(a, x) })) toast(T('plugins.saved'));
+    pagePlugins(); return true;
+  };
+  const HAS = new Set(['pan-studio', 'pan-score']);
+  $('#pList').innerHTML = rows.length ? tops.map((p) => { const n = subs(p).length; return `<div class="item"><img class="app" src="assets/${p.app}.png" alt="" title="${esc(p.app)}">
+    <div class="tx"><b>${esc(p.name)} <span class="muted small">${esc(p.version || '')}</span></b><span>${esc(p.description || '')}${p.author ? ` · ${esc(p.author)}` : ''}${n ? ` · ${esc(K.t('plugins.parts_n', { n }))}` : ''}</span></div>
+    ${n || HAS.has(p.id) ? `<button data-pp="${p.app}|${esc(p.id)}">${ic('puzzle', 14)}${esc(K.t('plugins.parts_choose'))}</button>` : ''}
     <label class="switch" title="${esc(T('plugins.on_off'))}"><input type="checkbox" data-pe="${p.app}|${esc(p.id)}" ${p.enabled ? 'checked' : ''}><i></i></label>
-    <button class="ghost danger" data-px="${p.app}|${esc(p.id)}" title="${esc(T('plugins.remove'))}">${ic('x', 15)}</button></div>`).join('')
+    <button class="ghost danger" data-px="${p.app}|${esc(p.id)}" title="${esc(T('plugins.remove'))}">${ic('x', 15)}</button></div>`; }).join('')
     : `<div class="empty">${esc(PLUG_APP === 'all' ? T('plugins.none') : T('plugins.none_app'))}</div>`;
-  $$('[data-pe]').forEach((i) => i.onchange = async () => { const [a, id] = i.dataset.pe.split('|'); await M.plugins.setEnabled(a, id, i.checked); toast(T('plugins.saved')); });
-  $$('[data-px]').forEach((b) => b.onclick = async () => { const [a, id] = b.dataset.px.split('|'); if (!await K.confirmBox(T('plugins.remove_q'), T('plugins.remove_text'), T('plugins.remove'))) return; await M.plugins.remove(a, id); pagePlugins(); });
+  $$('[data-pe]').forEach((i) => i.onchange = async () => { const [a, id] = i.dataset.pe.split('|'); for (const p of rows.filter((x) => x.app === a && (x.id === id || subs({ app: a, id }).includes(x)))) await M.plugins.setEnabled(a, p.id, i.checked); toast(T('plugins.saved')); });
+  $$('[data-pp]').forEach((b) => b.onclick = () => { const [a, id] = b.dataset.pp.split('|'); choose(a, id, (rows.find((p) => p.app === a && p.id === id) || {}).name || id); });
+  $$('[data-px]').forEach((b) => b.onclick = async () => { const [a, id] = b.dataset.px.split('|'); if (!await K.confirmBox(T('plugins.remove_q'), T('plugins.remove_text'), T('plugins.remove'))) return; for (const p of subs({ app: a, id })) await M.plugins.remove(a, p.id); await M.plugins.remove(a, id); pagePlugins(); });
   $('#pRef').onclick = async () => {
     $('#pOff').innerHTML = `<div class="empty">${esc(T('plugins.reading'))}</div>`;
-    const r = await M.plugins.official(); const list = (r.plugins || []).filter((p) => PLUG_APP === 'all' || p.app === PLUG_APP);
+    const r = await M.plugins.official(); const all = r.plugins || [], ids = new Set(all.map((p) => p.id)), list = all.filter((p) => (PLUG_APP === 'all' || p.app === PLUG_APP) && !ids.has(p.part_of));
     $('#pOff').innerHTML = !r.ok ? `<div class="empty">${esc(r.why)}</div>` : !list.length ? `<div class="empty">${esc(T('plugins.none_official'))}</div>`
-      : list.map((p) => { const have = rows.find((x) => x.id === p.id && x.app === p.app); return `<div class="item"><img class="app" src="assets/${p.app}.png" alt="">
-        <div class="tx"><b>${esc(p.name)} <span class="muted small">${esc(p.version || '')}</span></b><span>${esc(p.description || '')}${p.author ? ` · ${esc(p.author)}` : ''}</span></div>
+      : list.map((p) => { const have = rows.find((x) => x.id === p.id && x.app === p.app), n = all.filter((q) => q.part_of === p.id).length; return `<div class="item"><img class="app" src="assets/${p.app}.png" alt="">
+        <div class="tx"><b>${esc(p.name)} <span class="muted small">${esc(p.version || '')}</span></b><span>${esc(p.description || '')}${p.author ? ` · ${esc(p.author)}` : ''}${n ? ` · ${esc(K.t('plugins.parts_offer', { n }))}` : ''}</span></div>
         <button ${have && have.version === p.version ? 'disabled' : ''} data-pi="${esc(p.id)}">${esc(have ? (have.version === p.version ? T('plugins.is_installed') : T('card.update')) : T('card.install'))}</button></div>`; }).join('');
-    $$('[data-pi]').forEach((b) => b.onclick = async () => { b.disabled = true; b.textContent = T('progress.installing'); const x = await M.plugins.installOfficial(b.dataset.pi); toast(x.ok ? T('plugins.installed_short', { name: x.name }) : x.why, x.ok ? '' : 'warn'); pagePlugins(); });
+    $$('[data-pi]').forEach((b) => b.onclick = async () => { b.disabled = true; b.textContent = T('progress.installing'); const x = await M.plugins.installOfficial(b.dataset.pi); toast(x.ok ? T('plugins.installed_short', { name: x.name }) : x.why, x.ok ? '' : 'warn'); const p = all.find((q) => q.id === b.dataset.pi); if (x.ok && all.some((q) => q.part_of === p.id) && await choose(p.app, p.id, p.name)) return; pagePlugins(); });
   };
 }
 

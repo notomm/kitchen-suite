@@ -113,6 +113,11 @@ plug-ins ▸ Refresh) and installs straight from GitHub.
 }
 ```
 
+**Optional parts** (sound packs, an AI feature): make each one a plug-in of its own, with an id that starts with the
+main plug-in's id and a dash (`my-plugin-strings`), and add `"part_of": "my-plugin"` and `"size"` (the zip's bytes) to its
+entry; `"ai": true` marks an AI feature. The list then shows only `my-plugin`, and *Choose what to add…* opens a window
+to tick the parts.
+
 Downloads are accepted from GitHub only, and a wrong checksum means nothing is installed. The list is read from the
 `main` branch, so a merged entry appears in every program without a new release.
 

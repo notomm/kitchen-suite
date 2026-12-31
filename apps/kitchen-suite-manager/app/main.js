@@ -186,22 +186,22 @@ H('mgr:openRelease', (url) => { if (/^https:\/\/github\.com\/notomm\/kitchen-sui
 const pluginOpts = (id) => {
   const e = installedEntries()[id], a = catalogMod.BUILTIN.find((x) => x.id === id);
   const dir = path.join((e && e.dataDir) || paths.dataDir(a ? a.name : id, { electronApp: app }), 'plugins');
-  return { dir, layout: id === 'pan' ? 'flat' : 'folder', app: id, stateFile: path.join(path.dirname(dir), 'plugins.json') };
+  return { dir, layout: id === 'pan' ? 'flat' : 'folder', app: id, stateFile: path.join(path.dirname(dir), 'plugins.json'), enabledList: id === 'pan' ? { file: path.join(path.dirname(dir), 'settings.json'), key: 'plugins_enabled' } : null };
 };
 H('mgr:plugins:list', (id) => { try { return plugins.list(pluginOpts(id)); } catch { return []; } });
 H('mgr:plugins:setEnabled', (id, pid, on) => plugins.setEnabled(pluginOpts(id), pid, on));
-H('mgr:plugins:remove', (id, pid) => plugins.remove(pluginOpts(id), pid));
+H('mgr:plugins:remove', (id, pid) => { const o = pluginOpts(id); if (o.enabledList) plugins.setEnabled(o, pid, false); return plugins.remove(o, pid); });
 H('mgr:plugins:openFolder', (id) => { const d = pluginOpts(id).dir; fs.mkdirSync(d, { recursive: true }); return shell.openPath(d); });
 H('mgr:plugins:installFile', async (id) => {
   const r = await dialog.showOpenDialog(win, { title: 'Install a plug-in', properties: ['openFile'], filters: [{ name: 'Plug-in (.zip, .js)', extensions: ['zip', 'js', 'mjs'] }] });
   if (r.canceled || !r.filePaths[0]) return { ok: false, canceled: true };
-  try { const m = plugins.installSource(pluginOpts(id), plugins.readSource(r.filePaths[0], id)); return { ok: true, id: m.id, name: m.name }; } catch (e) { return { ok: false, why: e.message }; }
+  try { const o = pluginOpts(id), m = plugins.installSource(o, plugins.readSource(r.filePaths[0], id)); if (o.enabledList) plugins.setEnabled(o, m.id, true); return { ok: true, id: m.id, name: m.name }; } catch (e) { return { ok: false, why: e.message }; }
 });
 let REG = null;
 H('mgr:plugins:official', async () => { REG = await plugins.official({ app: null, fetchImpl: fetchNet }); return REG; });
 H('mgr:plugins:installOfficial', async (pid) => {
   const entry = (REG && REG.plugins || []).find((p) => p.id === pid); if (!entry) return { ok: false, why: 'Refresh the list first.' };
-  try { const m = await plugins.installOfficial(pluginOpts(entry.app), entry, fetchNet); return { ok: true, id: m.id, name: m.name }; } catch (e) { return { ok: false, why: e.message }; }
+  try { const o = pluginOpts(entry.app), m = await plugins.installOfficial(o, entry, fetchNet); if (o.enabledList) plugins.setEnabled(o, m.id, true); return { ok: true, id: m.id, name: m.name }; } catch (e) { return { ok: false, why: e.message }; }
 });
 
 // ---- themes ----

@@ -73,7 +73,10 @@
       "repository": "notomm/pan-score",
       "download": "https://github.com/notomm/pan-score/releases/download/v0.9.0/pan-score-transcribe.zip",
       "sha256": "de3dde505a106e7d05cfc8329437c2986d1c70a7be5ffeffcf053868cc430bcf",
-      "min_app_version": "1.0.0-beta.5"
+      "min_app_version": "1.0.0-beta.5",
+      "part_of": "pan-score",
+      "ai": true,
+      "size": 646050
     },
     {
       "id": "pan-studio",
@@ -97,7 +100,9 @@
       "repository": "notomm/pan-studio",
       "download": "https://github.com/notomm/pan-studio/releases/download/v1.3.0/pan-studio-keys.zip",
       "sha256": "68fd507dd98a8d9742251cfda509d5e3397b7021e462f49ce4e70b7b2d28f83f",
-      "min_app_version": "1.0.0-beta.2"
+      "min_app_version": "1.0.0-beta.2",
+      "part_of": "pan-studio",
+      "size": 17853643
     },
     {
       "id": "pan-studio-guitars",
@@ -109,7 +114,9 @@
       "repository": "notomm/pan-studio",
       "download": "https://github.com/notomm/pan-studio/releases/download/v1.3.0/pan-studio-guitars.zip",
       "sha256": "02962336a050fb99ea808a613f43763025d28b9b4b64c2414bae60bc1806ac6f",
-      "min_app_version": "1.0.0-beta.2"
+      "min_app_version": "1.0.0-beta.2",
+      "part_of": "pan-studio",
+      "size": 17632866
     },
     {
       "id": "pan-studio-drums",
@@ -121,7 +128,9 @@
       "repository": "notomm/pan-studio",
       "download": "https://github.com/notomm/pan-studio/releases/download/v1.3.0/pan-studio-drums.zip",
       "sha256": "3b052a197d71c1dcf43330df81162959e0f4f5e5d7d5f25c55997d216fc64f20",
-      "min_app_version": "1.0.0-beta.2"
+      "min_app_version": "1.0.0-beta.2",
+      "part_of": "pan-studio",
+      "size": 11805821
     },
     {
       "id": "pan-studio-orchestra",
@@ -133,7 +142,9 @@
       "repository": "notomm/pan-studio",
       "download": "https://github.com/notomm/pan-studio/releases/download/v1.3.0/pan-studio-orchestra.zip",
       "sha256": "7349496defc771edd1ed242c2b018bbfbcaf189ccdf5189d6e40cacca998d38b",
-      "min_app_version": "1.0.0-beta.2"
+      "min_app_version": "1.0.0-beta.2",
+      "part_of": "pan-studio",
+      "size": 18235579
     },
     {
       "id": "pan-studio-pianos",
@@ -145,7 +156,9 @@
       "repository": "notomm/pan-studio",
       "download": "https://github.com/notomm/pan-studio/releases/download/v1.3.0/pan-studio-pianos.zip",
       "sha256": "5f486c4629c65de1c131265b08291098251f11b957dffa8194533159e5084574",
-      "min_app_version": "1.0.0-beta.2"
+      "min_app_version": "1.0.0-beta.2",
+      "part_of": "pan-studio",
+      "size": 15616067
     },
     {
       "id": "pan-studio-winds",
@@ -157,7 +170,9 @@
       "repository": "notomm/pan-studio",
       "download": "https://github.com/notomm/pan-studio/releases/download/v1.3.0/pan-studio-winds.zip",
       "sha256": "48951030eaafacaa9ab49d176815b28756eca9b2f2f04b6e18cdecb2baa19420",
-      "min_app_version": "1.0.0-beta.2"
+      "min_app_version": "1.0.0-beta.2",
+      "part_of": "pan-studio",
+      "size": 14886284
     },
     {
       "id": "pan-studio-synths",
@@ -169,7 +184,9 @@
       "repository": "notomm/pan-studio",
       "download": "https://github.com/notomm/pan-studio/releases/download/v1.3.0/pan-studio-synths.zip",
       "sha256": "ca794d3cd8fe81aacface3c14a506060cc3d5e0f0f129ee013f616448bbf4373",
-      "min_app_version": "1.0.0-beta.2"
+      "min_app_version": "1.0.0-beta.2",
+      "part_of": "pan-studio",
+      "size": 7229611
     },
     {
       "id": "pan-studio-world",
@@ -181,7 +198,9 @@
       "repository": "notomm/pan-studio",
       "download": "https://github.com/notomm/pan-studio/releases/download/v1.3.0/pan-studio-world.zip",
       "sha256": "ec76c00b0a760cced7580d2fe51a5c626a5b1a8756a6b374cd46dbd7cd4ab42a",
-      "min_app_version": "1.0.0-beta.2"
+      "min_app_version": "1.0.0-beta.2",
+      "part_of": "pan-studio",
+      "size": 16304965
     },
     {
       "id": "pan-studio-sounds",
@@ -193,7 +212,9 @@
       "repository": "notomm/pan-studio",
       "download": "https://github.com/notomm/pan-studio/releases/download/v1.3.0/pan-studio-sounds.zip",
       "sha256": "3a45e64a46505a7411c2e0d08f9eb7eb9c279dc4b6a2896a65fd93a58d27ce07",
-      "min_app_version": "1.0.0-beta.2"
+      "min_app_version": "1.0.0-beta.2",
+      "part_of": "pan-studio",
+      "size": 4096633
     },
     {
       "id": "pan-studio-keys2",
@@ -205,7 +226,9 @@
       "repository": "notomm/pan-studio",
       "download": "https://github.com/notomm/pan-studio/releases/download/v1.3.0/pan-studio-keys2.zip",
       "sha256": "347cd04ea796da6e23d5472488f9a7d69fb68d5bd06a6187a1ce0e4fe86e223e",
-      "min_app_version": "1.0.0-beta.2"
+      "min_app_version": "1.0.0-beta.2",
+      "part_of": "pan-studio",
+      "size": 14742575
     },
     {
       "id": "pan-studio-guitars2",
@@ -217,7 +240,9 @@
       "repository": "notomm/pan-studio",
       "download": "https://github.com/notomm/pan-studio/releases/download/v1.3.0/pan-studio-guitars2.zip",
       "sha256": "afa7f368f7a3f66583e999ea7a9dfb66363c54ec9c6982f5ed18c5dc11d685f7",
-      "min_app_version": "1.0.0-beta.2"
+      "min_app_version": "1.0.0-beta.2",
+      "part_of": "pan-studio",
+      "size": 9018595
     },
     {
       "id": "pan-studio-drums2",
@@ -229,7 +254,9 @@
       "repository": "notomm/pan-studio",
       "download": "https://github.com/notomm/pan-studio/releases/download/v1.3.0/pan-studio-drums2.zip",
       "sha256": "6d7c9857e12f75a970eea7d68d712611e90c1034092320ae49bf4d01f2a95c34",
-      "min_app_version": "1.0.0-beta.2"
+      "min_app_version": "1.0.0-beta.2",
+      "part_of": "pan-studio",
+      "size": 12014647
     },
     {
       "id": "pan-studio-orchestra2",
@@ -241,7 +268,9 @@
       "repository": "notomm/pan-studio",
       "download": "https://github.com/notomm/pan-studio/releases/download/v1.3.0/pan-studio-orchestra2.zip",
       "sha256": "2136965febfbaf8d1726aa41eaa0565fc5e1bb54a6bd3456cfe22e7445baf530",
-      "min_app_version": "1.0.0-beta.2"
+      "min_app_version": "1.0.0-beta.2",
+      "part_of": "pan-studio",
+      "size": 12618219
     },
     {
       "id": "pan-studio-gm",
@@ -253,7 +282,9 @@
       "repository": "notomm/pan-studio",
       "download": "https://github.com/notomm/pan-studio/releases/download/v1.3.0/pan-studio-gm.zip",
       "sha256": "b13b16ea6ceb0424317ce16444c1a0d93d6c4bf577c5868d6de233a6cf8e9053",
-      "min_app_version": "1.0.0-beta.2"
+      "min_app_version": "1.0.0-beta.2",
+      "part_of": "pan-studio",
+      "size": 15437189
     }
   ]
 }

@@ -262,10 +262,42 @@ export function addonsPane(o) {
 }
 
 // ---------------------------------------------------------------- Plug-ins (external, installed by the user)
+/** The installed plug-in that `id` belongs to, or null: pan-studio-keys is a part of pan-studio (docs/PLUGINS.md). */
+export const parentPlugin = (id, ids) => ids.filter((x) => x !== id && id.startsWith(x + '-')).sort((a, b) => a.length - b.length)[0] || null;
+const mb = (n) => (n >= 1e6 ? `${Math.round(n / 1e6)} MB` : `${Math.max(1, Math.round(n / 1e3))} KB`);
+
+/**
+ * "What do you want in Pan Studio?": the optional parts of a plug-in, to tick. Installs and removes what changed.
+ * @param {{name:string, parts:any[], have:Set<string>, install:(id:string)=>Promise<{ok:boolean,why?:string}>, remove:(id:string)=>any}} o  Resolves true when something changed.
+ */
+export function partsWindow({ name, parts, have, install, remove }) {
+  return new Promise((res) => {
+    let busy = false, changed = false;
+    const { box, ov, close } = overlay(`<div class="k-parts"><div class="k-dlg-head"><b>${esc(t('plugins.parts_title', { name }))}</b></div><p class="k-muted">${esc(t('plugins.parts_text'))}</p>
+      <div class="k-plist">${parts.map((p) => `<label class="k-plug"><input type="checkbox" value="${esc(p.id)}" ${have.has(p.id) ? 'checked' : ''}><div class="k-grow"><b>${esc(p.name)}</b>${p.ai ? ' <span class="k-tag">AI</span>' : ''}<div class="k-small k-muted">${esc(p.description || '')}</div></div><span class="k-small k-muted k-size">${p.size ? mb(p.size) : ''}</span></label>`).join('')}</div>
+      <div class="k-row k-end">${parts.length > 2 ? `<button data-all>${esc(t('plugins.parts_all'))}</button>` : ''}<span class="k-grow k-small k-muted" data-sum></span><button data-n>${esc(t('dlg.cancel'))}</button><button class="primary k-primary" data-y>${esc(t('plugins.parts_apply'))}</button></div></div>`, { onClose: () => { window.removeEventListener('mousedown', hold, true); window.removeEventListener('keydown', hold, true); res(changed); } });
+    const ticks = [...box.querySelectorAll('input')], sum = box.querySelector('[data-sum]'), yes = box.querySelector('[data-y]'), all = box.querySelector('[data-all]');
+    const add = () => ticks.filter((i) => i.checked && !have.has(i.value)), drop = () => ticks.filter((i) => !i.checked && have.has(i.value)), of = (i) => parts.find((p) => p.id === i.value);
+    const show = () => { const n = add().reduce((s, i) => s + (of(i).size || 0), 0); sum.textContent = n ? t('plugins.parts_download', { size: mb(n) }) : ''; yes.disabled = !add().length && !drop().length; };
+    ticks.forEach((i) => i.onchange = show); show();
+    if (all) all.onclick = () => { const on = ticks.some((i) => !i.checked); ticks.forEach((i) => i.checked = on); show(); };
+    box.querySelector('[data-n]').onclick = () => { if (!busy) close(); };
+    const hold = (e) => { if (busy && (e.type !== 'keydown' || e.key === 'Escape')) { e.stopImmediatePropagation(); e.preventDefault(); } };   // stays open until the downloads end
+    window.addEventListener('mousedown', hold, true); window.addEventListener('keydown', hold, true);
+    yes.onclick = async () => {
+      const get = add(), off = drop(), bad = []; busy = true; box.querySelectorAll('input, button').forEach((b) => b.disabled = true);
+      for (const i of off) { await remove(i.value); have.delete(i.value); changed = true; }
+      for (const [k, i] of get.entries()) { sum.textContent = t('plugins.parts_busy', { name: of(i).name, n: k + 1, total: get.length }); const r = await Promise.resolve(install(i.value)).catch((e) => ({ ok: false, why: e.message })); if (r && r.ok) { have.add(i.value); changed = true; } else bad.push(`${of(i).name}: ${(r && r.why) || t('plugins.install_failed')}`); }
+      busy = false; if (bad.length) toast(bad.join('\n'), 'warn'); close();
+    };
+  });
+}
+
 /**
  * @param {{list:()=>Promise<any[]>, setEnabled:(id:string,on:boolean)=>any, remove?:(id:string)=>any, rerender:()=>void,
  *          reloadNote?:string, onReload?:()=>void, before?:string|HTMLElement, folderNote?:string, canInstall?:boolean}} o
  */
+const HAS_PARTS = new Set(['pan-studio', 'pan-score']);   // known before the official list is read; that list adds others
 export function pluginsPane(o) {
   const app = STATE.app.name, native = !!K() && o.canInstall !== false;
   const root = el(`<div class="k-pane">
@@ -287,23 +319,36 @@ export function pluginsPane(o) {
   const draw = async () => {
     let items = []; try { items = await o.list(); } catch (e) { plist.innerHTML = `<div class="k-muted">${esc(e.message || e)}</div>`; return; }
     plist.innerHTML = items.length ? '' : `<div class="k-empty">${icon('plug', 18)}<span>${esc(t('plugins.none'))}</span></div>`;
+    const ids = items.map((p) => p.id), sub = (id) => items.filter((q) => parentPlugin(q.id, ids) === id);
     for (const p of items) {
+      if (parentPlugin(p.id, ids)) continue;   // shown inside the plug-in it belongs to
+      const mine = sub(p.id), grow = native && (mine.length || HAS_PARTS.has(p.id));
       const row = el(`<div class="k-plug ${p.error ? 'bad' : ''}"><label class="k-switch"><input type="checkbox" ${p.enabled ? 'checked' : ''} ${p.error ? 'disabled' : ''}><i></i></label>
-        <div class="k-grow"><b>${esc(p.name || p.id)}</b> <span class="k-muted">${esc(p.version || '')}${p.author ? ' · ' + esc(p.author) : ''}</span><div class="k-small k-muted">${esc(p.error || p.description || '')}</div></div>
+        <div class="k-grow"><b>${esc(p.name || p.id)}</b> <span class="k-muted">${esc(p.version || '')}${p.author ? ' · ' + esc(p.author) : ''}</span><div class="k-small k-muted">${esc(p.error || p.description || '')}</div>${mine.length ? `<div class="k-small">${esc(t('plugins.parts_n', { n: mine.length }))}</div>` : ''}</div>
+        ${grow ? `<button data-parts>${icon('puzzle', 14)} ${esc(t('plugins.parts_choose'))}</button>` : ''}
         <button class="k-ghost" data-rm title="${esc(t('plugins.uninstall'))}">${icon('trash-2', 14)}</button></div>`);
-      row.querySelector('input').onchange = async (e) => { await o.setEnabled(p.id, e.target.checked); toast(t('plugins.reload', { app })); };
+      row.querySelector('input').onchange = async (e) => { for (const q of [p, ...mine]) await o.setEnabled(q.id, e.target.checked); toast(t('plugins.reload', { app })); };
+      if (grow) row.querySelector('[data-parts]').onclick = () => choose(p.id, p.name || p.id);
       row.querySelector('[data-rm]').onclick = async () => {
         if (!(await confirmBox(t('plugins.uninstall_q', { name: p.name || p.id }), t('plugins.uninstall_text'), t('plugins.uninstall')))) return;
-        await (o.remove ? o.remove(p.id) : K().plugins.remove(p.id)); o.rerender();
+        for (const q of [...mine, p]) await drop(q.id); o.rerender();
       };
       plist.appendChild(row);
     }
+  };
+  const drop = async (id) => { try { await o.setEnabled(id, false); } catch { /* it goes anyway */ } return o.remove ? o.remove(id) : K().plugins.remove(id); };
+  /** The window with a plug-in's optional parts. After it, everything is listed again. */
+  const choose = async (id, name) => {
+    const r = await K().plugins.official(), parts = (r.plugins || []).filter((q) => q.part_of === id); if (!parts.length) { if (!r.ok) toast(r.why, 'warn'); return false; }
+    const now = await o.list(), on = (now.find((q) => q.id === id) || {}).enabled !== false;
+    const changed = await partsWindow({ name, parts, have: new Set(now.map((q) => q.id)), remove: drop, install: async (pid) => { const x = await K().plugins.installOfficial(pid); if (x.ok && on) await o.setEnabled(x.id, true); return x; } });
+    if (changed) toast(t('plugins.reload', { app })); o.rerender(); return true;
   };
   const installed = async (r) => {
     if (!r || r.canceled) return;
     if (!r.ok) return toast(r.why || t('plugins.install_failed'), 'warn');
     try { await o.setEnabled(r.id, true); } catch { /* the app may switch new plug-ins on by itself */ }
-    toast(t('plugins.installed_toast', { name: r.name, app })); o.rerender();
+    toast(t('plugins.installed_toast', { name: r.name, app })); if (HAS_PARTS.has(r.id) && await choose(r.id, r.name)) return; o.rerender();
   };
   root.querySelector('[data-inst]').onclick = async () => installed(await K().plugins.install('file'));
   root.querySelector('[data-instdir]').onclick = async () => installed(await K().plugins.install('folder'));
@@ -316,10 +361,11 @@ export function pluginsPane(o) {
     off.innerHTML = `<div class="k-muted">${esc(t('plugins.loading_official'))}</div>`;
     const r = await K().plugins.official();
     if (!r.plugins.length) { off.innerHTML = `<div class="k-empty">${icon('package', 18)}<span>${esc(r.ok ? t('plugins.none_official', { app }) : r.why)}</span></div>`; return; }
-    off.innerHTML = '';
-    for (const p of r.plugins) {
+    off.innerHTML = ''; const top = new Set(r.plugins.map((p) => p.id)); for (const p of r.plugins) if (p.part_of) HAS_PARTS.add(p.part_of);
+    for (const p of r.plugins.filter((q) => !top.has(q.part_of))) {
+      const n = r.plugins.filter((q) => q.part_of === p.id).length;
       const row = el(`<div class="k-plug"><div class="k-grow"><b>${esc(p.name)}</b> <span class="k-muted">${esc(p.version || '')}${p.author ? ' · ' + esc(p.author) : ''}</span>
-        <div class="k-small k-muted">${esc(p.description || '')}</div>${p.repository ? `<button class="k-link k-small" data-repo>github.com/${esc(p.repository)}</button>` : ''}</div>
+        <div class="k-small k-muted">${esc(p.description || '')}</div>${n ? `<div class="k-small">${esc(t('plugins.parts_offer', { n }))}</div>` : ''}${p.repository ? `<button class="k-link k-small" data-repo>github.com/${esc(p.repository)}</button>` : ''}</div>
         <button class="primary k-primary" data-get>${icon('download', 14)} ${esc(t('plugins.install_one'))}</button></div>`);
       row.querySelector('[data-get]').onclick = async (e) => { e.target.disabled = true; installed(await K().plugins.installOfficial(p.id)); };
       const rp = row.querySelector('[data-repo]'); if (rp) rp.onclick = () => window.open(`https://github.com/${p.repository}`, '_blank');
