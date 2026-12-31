@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 ## [Unreleased]
 
 ### Added
+- **Official plug-ins for Pan:** Pan Studio (effects, amps and 14 packs of sampled instruments), Score (tab and piano score, Guitar Pro, PDF, recordings into notes) with the optional Score Chords (AI), and DJ / Live (clips and scenes, two decks, a sampler).
 - **Pan: plug-ins can save their own data** in a project (`project().plugins[id]`, with the sounds it uses in `assets`). It follows undo, asks to be saved on closing, and stays in the `.pan` when the plug-in is off or missing.
 - **Pan says when a plug-in is missing**: opening a project that uses a plug-in that isn’t installed, is switched off or didn’t load now names it and the sounds that need it.
 - **Ladle: Brush settings** window (`F5` in Raster, and on the tablet): stabilization, taper, pressure, tip and texture, with a live sample and a place to try the brush. New settings: Stabilization, Size at the tips.
