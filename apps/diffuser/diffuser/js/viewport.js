@@ -41,6 +41,7 @@ import { updateCloudDome, orthoSky } from './clouds.js';
 import { windsAt, updateSoft, dropStaleSoft, softNodes, softViewList, softFrames, touchSoft, clothOn, clothMotion, clothShape } from './softbody.js';
 import { customShape, textGeometry, isText, isCutter, hiddenCutters, updateBooleans, shapesVersion, shapesReady, readyListeners, textLayout } from './text3d.js';
 import { deflateForBooleans, updateInflate, inflateOn, inflateReady, inflateListeners, inflateBoxed, inflateBox, setInflateBox } from './inflate.js';
+import { updateScatter, swayScatter, scatterNodes, scatterReady } from './scatter.js';
 import { fur, furOn, updateFur, furNodes, furViewList, setFurSmooth } from './fur.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
 let rectLib = false;   // the LTC tables area lights need in raster shading, loaded with the first one
@@ -444,7 +445,7 @@ function buildContent(n, w) {
         if (clips.length) { w.userData.mixer = new THREE.AnimationMixer(o); w.userData.clips = clips; resolveAutoClip(n, clips); }
         else if (n.props.clip === '__auto') n.props.clip = null;
         applyProps(n, w, PL.ev.get(n.id));
-        applyShadingTo(c); needs = true; bus.emit('vp-loaded', n.id);
+        applyShadingTo(c); needs = true; scatDirty = true; bus.emit('vp-loaded', n.id);
         const rep = takeReport(asset.id);
         if (rep && (rep.missingTex.length || rep.shaderFail || rep.paint)) toast(`Whisk kit "${esc(asset.name)}": ${[rep.missingTex.length ? `${rep.missingTex.length} texture(s) not found (shown with Whisk's default stone)` : '', rep.shaderFail ? `${rep.shaderFail} Whisk shader(s) could not be translated and show the plain texture` : '', rep.paint ? `${rep.paint} part(s) have Texture Paint, which is not shown yet` : ''].filter(Boolean).join(' · ')}.`, 'warn');
       }).catch((e) => { ph.material.color.set(cssVar('danger')); toast(`Couldn't show "${esc(n.name)}": ${esc(e.message)}`, 'warn'); });
@@ -477,6 +478,7 @@ function buildContent(n, w) {
       const box = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(sz[0], n.type.includes('Height') ? 0.001 : sz[1], sz[2])), helperMat(col)); c.add(box);
       if (n.type.includes('Attractor')) c.add(arrowGlyph(col)); c.add(pickBox(0.4)); break;
     }
+    case 'Scatter3D': c.add(pickBox(0.3)); break;   // its plants come from scatter.js (updateScatter)
     case 'Wind3D': {   // three arrows along -Z, and the box it blows in
       const col = 0xe5c07b; const pts = [];
       for (const [x, y] of [[0, 0.25], [-0.22, -0.12], [0.22, -0.12]]) pts.push(x, y, 0.5, x, y, -0.5, x, y, -0.5, x - 0.08, y, -0.38, x, y, -0.5, x + 0.08, y, -0.38);
@@ -919,6 +921,10 @@ function updateFx() {
   if (!any) return false;
   return true;
 }
+// what scatter.js needs to know about the scene
+let scatDirty = false;
+export const scatterCtx = { tris: (n) => colliderTris(n), wrapper: (id) => wrappers.get(id), contentOf: (id) => contentOf(id), shown: (n) => shownChain(n), request: () => { needs = true; tracer?.markScene(); giDirty = true; bus.emit('scatter'); } };
+export const touchScatter = () => { scatDirty = true; needs = true; };
 let syncing = false;
 export function sync() {
   if (!scene || syncing) return; syncing = true;
@@ -940,7 +946,7 @@ export function sync() {
     updateLightsMode();
     updateSelection();
     updateOverlay();
-    updateColliderOverlay(); liqDirty = true;
+    updateColliderOverlay(); liqDirty = true; scatDirty = true;
   } finally { syncing = false; }
   needs = true;
 }
@@ -992,7 +998,7 @@ function updateSelection() {
     const b = new THREE.Box3Helper(box, i === S.sel.length - 1 ? acc : acc.clone().multiplyScalar(0.6)); b.userData.helper = true; scene.add(b); selHelpers.push(b);
   });
   const active = wrappers.get(S.sel[S.sel.length - 1]);
-  if (active && VP.gizmo !== 'select' && S.sel[S.sel.length - 1] !== P.doc.scene.root && !modal) {
+  if (active && !brush && node(S.sel[S.sel.length - 1])?.type !== 'Scatter3D' && VP.gizmo !== 'select' && S.sel[S.sel.length - 1] !== P.doc.scene.root && !modal) {
     tc.attach(active); tc.setMode(VP.gizmo === 'move' ? 'translate' : VP.gizmo === 'rotate' ? 'rotate' : 'scale'); tc.setSpace(VP.space === 'local' ? 'local' : 'world');
   } else tc.detach();
   needs = true;
@@ -1030,12 +1036,14 @@ let down = null, gizmoUsed = false, skipMenu = false;
 function bindPointer() {
   canvas.addEventListener('pointerdown', (e) => {
     canvas.focus(); gizmoUsed = skipMenu = false;
+    if (brush && e.button === 0 && !e.altKey) { e.preventDefault(); e.stopImmediatePropagation(); down = null; canvas.setPointerCapture(e.pointerId); brush.down(e); return; }
     // the click that ends a G / R / S only does that: it doesn't pick (which lost the selection), orbit or open the menu
     if (modal && e.button !== 1) { e.preventDefault(); e.stopImmediatePropagation(); down = null; skipMenu = e.button === 2; modalEnd(e.button === 0); return; }
     down = { x: e.clientX, y: e.clientY, b: e.button };
   }, true);
   bindDomainHandles();
   canvas.addEventListener('pointerup', (e) => {
+    if (brush && e.button === 0) { brush.up(e); return; }
     if (!down) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4; const b = down.b; down = null;
     if (gizmoUsed) { gizmoUsed = false; return; }   // a gizmo was used, however little it moved: what it moved stays selected
     if (moved || tc.dragging || b !== 0 || tc.axis) return;
@@ -1051,7 +1059,7 @@ function bindPointer() {
     if (id && !S.sel.includes(id)) select([id]);
     bus.emit('vp-context', { ev: e, id });
   });
-  canvas.addEventListener('pointermove', (e) => { if (modal) modalMove(e); lastMouse = { x: e.clientX, y: e.clientY }; });
+  canvas.addEventListener('pointermove', (e) => { if (brush) brush.move(e); if (modal) modalMove(e); lastMouse = { x: e.clientX, y: e.clientY }; });
   canvas.addEventListener('dblclick', (e) => { const id = pick(e); if (id && isText(node(id)) && typeTool) { typeTool.type(id); return; } if (id) { select([id]); frameSelected(); } });
   // navigation gizmo
   let navDrag = null;
@@ -1203,7 +1211,7 @@ export function pickMesh(e) {
 function pickOwnMesh() {
   const objs = []; for (const w of wrappers.values()) { const c = ownContent(w); if (c) objs.push(c); }
   for (const hh of ray.intersectObjects(objs, true)) {
-    const o = hh.object; if (!o.isMesh || o.userData.glyph || o.userData.pick || o.userData.helper) continue;
+    const o = hh.object; if (!o.isMesh || o.userData.glyph || o.userData.pick || o.userData.helper || o.userData.scatter) continue;
     let vis = true; for (let x = o; x; x = x.parent) if (x.visible === false) vis = false; if (!vis) continue;
     let id = null, content = null; for (let x = o; x; x = x.parent) { if (x.name === '__content') { content = x; break; } }
     for (const [nid, w] of wrappers) if (w === content?.parent) { id = nid; break; }
@@ -1246,14 +1254,27 @@ export function cancelFocusPick() { if (focusPick) { focusPick(undefined); focus
 function pickPoint(e) {
   ray.setFromCamera(ndc(e), cam);
   const objs = []; for (const w of wrappers.values()) { const c = ownContent(w); if (c) objs.push(c); }
-  for (const hh of ray.intersectObjects(objs, true)) { if (!hh.object.isMesh || hh.object.userData.glyph || hh.object.userData.pick) continue; let vis = true; for (let x = hh.object; x; x = x.parent) if (x.visible === false) vis = false; if (vis) return hh.point.clone(); }
+  for (const hh of ray.intersectObjects(objs, true)) { if (!hh.object.isMesh || hh.object.userData.glyph || hh.object.userData.pick || hh.object.userData.scatter) continue; let vis = true; for (let x = hh.object; x; x = x.parent) if (x.visible === false) vis = false; if (vis) return hh.point.clone(); }
   return null;
 }
 
+// ---------- a brush over surfaces (scatterui.js): it gets the left button; the other buttons still move the view ----------
+let brush = null;
+export function setBrush(b) { if (brush?.ring) scene.remove(brush.ring); brush = b; if (b?.ring) scene.add(b.ring); canvas.style.cursor = b ? 'crosshair' : ''; if (b) tc.detach(); else updateSelection(); needs = true; }
+export const brushOn = () => !!brush;
+bus.on('vp-request', () => { needs = true; }); bus.on('scatter-brush', () => { needs = true; });
+export function shownBounds(id) { const c = contentOf(id); if (!c) return null; const b = new THREE.Box3().setFromObject(c); return b.isEmpty() ? null : b; }
+/** the point of the given nodes under the cursor: { point, normal } in world space, or null */
+export function surfaceAt(e, ids) {
+  ray.setFromCamera(ndc(e), cam); const objs = ids.map((id) => contentOf(id)).filter(Boolean);
+  for (const x of ray.intersectObjects(objs, true)) { const o = x.object; if (!o.isMesh || o.userData.glyph || o.userData.pick || o.userData.helper || !x.face) continue; const nm = x.face.normal.clone().transformDirection(o.matrixWorld); if (nm.dot(ray.ray.direction) > 0) nm.negate(); return { point: x.point.clone(), normal: nm }; }
+  return null;
+}
 // ---------- G / R / S like Blender ----------
 let modal = null;
 export function modalStart(kind) {
   const ids = S.sel.filter((id) => id !== P.doc.scene.root && wrappers.get(id)); if (!ids.length) { toast('Select something first.'); return; }
+  if (ids.every((id) => node(id).type === 'Scatter3D')) { toast('What a Scatter3D grows follows its surfaces: move those, or paint where it grows.'); return; }
   tc.detach();
   const items = ids.map((id) => { const w = wrappers.get(id); return { id, w, pos: w.position.clone(), quat: w.quaternion.clone(), scl: w.scale.clone(), world: w.getWorldPosition(new THREE.Vector3()) }; });
   const centre = items.reduce((a, it) => a.add(it.world), new THREE.Vector3()).multiplyScalar(1 / items.length);
@@ -1422,7 +1443,7 @@ export function leaveCamera() {
   if (v) { controls.target.copy(v.target); cam.position.copy(v.pos); if (v.ortho) { swapCamera(true); setOrthoHeight(v.height); } controls.update(); }
   VP.viewName = v && !v.name.startsWith('Camera') ? v.name : 'User Perspective'; needs = true; drawNav(); updateOverlay(); bus.emit('vp-state');
 }
-export const toggleCameraView = () => (viewingCam() ? leaveCamera() : viewCamera());
+export const toggleCameraView = () => (viewingCam() ? leaveCamera() : viewCamera(S.sel.find((id) => node(id)?.type === 'Camera3D') || null));   // the selected camera, or the current one
 // ---------- Pilot the camera (Blender: Lock Camera to View): orbit, pan and zoom move the Camera3D itself ----------
 const camLocked = () => VP.pilot && !VP.ortho && !!viewingCam() && !frozen;
 let camDrag = false;
@@ -1457,6 +1478,14 @@ export function frameSelected() {
   controls.update(); if (pil) { camLockMove(); camLockEnd(); } needs = true; updateOverlay(); bus.emit('vp-state');
 }
 export function getViewState() { return { pos: cam.position.toArray().map(r4), target: controls.target.toArray().map(r4), ortho: VP.ortho, height: r4(viewHeight()), shading: VP.shading }; }
+/** where a new camera goes to show what the viewport shows now: { pos, rot (degrees), fov }, inside `parent` when given. From an
+ *  orthographic view it stands straight on that axis, as far away as its lens needs to frame the same height */
+export function cameraFromView(parent = null) {
+  const at = new THREE.Vector3(), q = cam.quaternion.clone(), fov = camP.fov; at.copy(cam.position);
+  if (VP.ortho) at.copy(controls.target).addScaledVector(new THREE.Vector3(0, 0, 1).applyQuaternion(q), viewHeight() / 2 / Math.tan(fov * D2R / 2));
+  const w = parent && parent !== P.doc.scene.root && wrappers.get(parent); if (w) { w.updateWorldMatrix(true, false); at.applyMatrix4(new THREE.Matrix4().copy(w.matrixWorld).invert()); q.premultiply(w.getWorldQuaternion(new THREE.Quaternion()).invert()); }
+  const e = new THREE.Euler().setFromQuaternion(q, 'YXZ'); return { pos: at.toArray().map(r4), rot: [e.x, e.y, e.z].map((x) => { const a = Math.round(x / D2R * 1000) / 1000, s = Math.round(a / 90) * 90; return (Math.abs(a - s) < 0.02 ? s : a) + 0; }), fov: Math.round(fov * 100) / 100 };
+}
 export function setViewState(v) {
   if (!v || !cam) return;
   VP.pilot = false; swapCamera(!!v.ortho); setLens(LENS); cam.position.fromArray(v.pos); controls.target.fromArray(v.target); if (v.ortho) setOrthoHeight(v.height || 2 * cam.position.distanceTo(controls.target) * Math.tan(LENS * D2R / 2)); controls.update();
@@ -1539,6 +1568,9 @@ function loop() {
   loop.soft = softOn;
   // fur (fur.js): bends on the GPU; in the timeline's time while it plays, in the Live clock's otherwise
   if (furNodes().length || loop.fur) { loop.fur = furNodes().length > 0; if (updateFur(contentOf, followTimeline ? S.time : liveClock, Math.min(0.1, (now - (loop.furAt || now)) / 1000), { live: !S.playing, show: VP.shading === 'material' || VP.shading === 'rendered', clock: !paused && (!followTimeline || !!S.playing) })) needs = true; loop.furAt = now; }
+  // scattered plants (scatter.js): placed again when something they stand on changed; they sway on the GPU
+  if (scatDirty && !modal) { scatDirty = false; if (updateScatter(scatterCtx)) needs = true; }
+  if (scatterNodes().length && VP.shading !== 'wire' && swayScatter(followTimeline ? S.time : liveClock) && VP.shading !== 'rendered' && !paused && (!followTimeline || S.playing)) needs = true;
   // screen shaders that use TIME keep the viewport moving
   const liveScreen = VP.shading !== 'solid' && VP.shading !== 'wireframe' && (P.doc.world.screen_fx || []).some((e) => e.enabled !== false && /\bTIME\b/.test(e.code));
   if (liveScreen && !liveShaders) WFX.time.value = followTimeline ? S.time : now / 1000 % 3600;
@@ -1724,7 +1756,7 @@ function endRender() {
 /** every text and boolean built and up to date (renders, exports) */
 export async function settleShapes() {
   const blown = Object.values(nodes()).some(inflateOn); if (!(await shapesReady()) && !blown) return;
-  sync(); refreshShapes(true); if (blown) { await inflateReady(); refreshShapes(true); }
+  sync(); refreshShapes(true); scatDirty = true; if (blown) { await inflateReady(); refreshShapes(true); }
 }
 inflateListeners.add(() => { needs = true; });
 readyListeners.add(() => { sync(); needs = true; bus.emit('shapes'); });
@@ -1748,6 +1780,7 @@ async function prepareFrame(t, camera, { gasTimeout = 120000, signal = null } = 
   updateGas();
   { const { softFrames } = await import('./softbody.js'); for (const n of softNodes()) await softFrames(n.id); updateSoft(t); }
   updateFur(contentOf, t, 0, { live: false });
+  if (scatterNodes().length) { await scatterReady(scatterCtx); swayScatter(t); }
   liqDirty = true; updateLiquid();
   for (const [id, g] of liquidSystems) {
     if (!node(id)) continue; const want = Math.max(0, Math.floor(t * fps + 1e-4));

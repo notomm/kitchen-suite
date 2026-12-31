@@ -65,7 +65,7 @@ Low-poly pixel-art 3D **modular kits** for Godot, Unreal and Blender. Model, pai
 <td width="50%" valign="top">
 
 ### <sub><img src="docs/images/readme/icons/diffuser.png" width="44" height="42" alt=""></sub> Diffuser
-Real-time **VFX**: particles, liquids, gas, shaders, path tracing and renders for Godot and Unreal.<br>
+Real-time **VFX**: particles, liquids, gas, shaders, scattered grass and trees, path tracing and renders for Godot and Unreal.<br>
 <sub><code>.dfsr</code> · <a href="docs/VIDEOS.md#diffuser">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">manual</a> · <a href="#official-plug-ins">plug-ins</a></sub>
 </td>
 </tr>

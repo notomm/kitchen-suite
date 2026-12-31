@@ -389,3 +389,42 @@ Fonts for 3D text (SIL Open Font License 1.1) - resources/diffuser/fonts/3d
 ------------------------------------------------------------------
 The interface fonts in resources/diffuser/fonts, converted from WOFF2 to TrueType, with
 overlapping outlines joined and unused tables removed. Their licenses are next to them.
+
+------------------------------------------------------------------
+Plants, trees and rocks of Scatter3D - resources/diffuser/vendor/scatter
+------------------------------------------------------------------
+low.glb: "Nature Kit (2.1)" by Kenney (www.kenney.nl), CC0 1.0 (public domain). Models resized
+to metres, merged onto one palette picture with deeper colours.
+
+high/*.glb, except the trees and the big bush: models by Poly Haven (polyhaven.com), CC0 1.0
+(public domain): grass_medium_01, grass_medium_02, grass_bermuda_01, moss_01, fern_02,
+dandelion_01, celandine_01, flower_gazania, flower_empodium, weed_plant_02, nettle_plant,
+shrub_03, namaqualand_stones_01, rock_moss_set_01, rock_moss_set_02, boulder_01,
+namaqualand_boulder_04, tree_stump_01, dead_tree_trunk, dry_branches_medium_01,
+bark_debris_01. Fewer triangles, smaller pictures, colours adjusted.
+Both were taken from the CC0 mirrors at https://github.com/zuujis-cc0. No credit is required;
+it is given with thanks. CC0: https://creativecommons.org/publicdomain/zero/1.0/
+
+high_oak, high_ash, high_young, high_autumn, high_pine and high_bush .glb (MIT licence):
+the trees of Whisk's high-poly kit, grown with EZ-Tree 1.1.0 (@dgreenheck/ez-tree on npm).
+MIT License
+
+Copyright (c) 2024 Daniel Greenheck
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

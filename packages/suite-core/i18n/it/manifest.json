@@ -16,7 +16,7 @@
       "whisk": 100,
       "pan": 100,
       "spatula": 100,
-      "diffuser": 88,
+      "diffuser": 89,
       "colander": 100,
       "ladle": 100,
       "kitchen-suite-manager": 99
@@ -25,7 +25,7 @@
       "whisk": 100,
       "pan": 100,
       "spatula": 101,
-      "diffuser": 100,
+      "diffuser": 98,
       "colander": 100,
       "ladle": 0,
       "kitchen-suite-manager": 188
@@ -47,5 +47,5 @@
     "manuals/colander.html",
     "manuals/kitchen-suite-manager.html"
   ],
-  "size": 1324193
+  "size": 1329521
 }

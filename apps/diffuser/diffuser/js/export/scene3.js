@@ -6,6 +6,7 @@
 // own clips, and particle systems as mesh caches. Also a manifest of what glTF can't carry.
 import { furNodes, exportShells, exportStrands } from '../fur.js';
 import { UNREAL_LAYERS, furSlot } from './furexport.js';
+import { sceneScatter, hasScatter } from './scatterexport.js';
 import * as THREE from 'three';
 import { P, node, nodes, currentAnim } from '../doc.js';
 import { instantiate, clipsOf } from '../importers.js';
@@ -59,7 +60,7 @@ const D2R = Math.PI / 180;
 // which nodes the Diffuser animation moves
 function animatedNodes(anim) { const s = new Set(); for (const t of anim?.tracks || []) if (t.enabled !== false && ['position_3d', 'rotation_3d', 'scale_3d', 'bezier'].includes(t.type) || (t.type === 'value' && t.prop === 'visible')) s.add(t.node); return s; }
 
-export async function buildExportScene({ particlesAsCache = true, liquidsAsFrames = true, report = [], onProgress, furAs = 'ribbons' } = {}) {
+export async function buildExportScene({ particlesAsCache = true, liquidsAsFrames = true, report = [], onProgress, furAs = 'ribbons', scatterAs = 'nodes' } = {}) {
   await settleShapes();
   const names = exportNames(); const sc = new THREE.Scene(); sc.name = names.get(P.doc.scene.root);
   const groups = new Map(); const lm = currentLightmap(); const lmT = new Map();
@@ -174,9 +175,10 @@ export async function buildExportScene({ particlesAsCache = true, liquidsAsFrame
     const mat = new THREE.MeshStandardMaterial({ vertexColors: furAs !== 'shells', roughness: 0.7, side: THREE.DoubleSide, name: furSlot(n) }); const m = new THREE.Mesh(g, mat); m.name = names.get(n.id) + '_fur'; sc.add(m);
     report.push(furAs === 'shells' ? ['convert', `${n.name}: fur`, `${UNREAL_LAYERS} layers in one mesh (${Math.round(g.index.count / 3).toLocaleString('en')} triangles) with a masked material that bends it in the wind. It stands where the object is at the start.`] : ['bake', `${n.name}: fur`, `${g.userData.strands.toLocaleString('en')} strands as ribbons, still, standing where the object is at the start.`]);
   }
+  if (hasScatter()) { onProgress?.('Placing the scattered plants'); await sceneScatter(sc, names, manifest, report, scatterAs); }
   // "Show in renders" off: every object the node becomes, by name. The mesh is still in the file (it may be a collider there);
   // the Blender and Unreal scripts hide it from renders and from the game
-  manifest.hidden_in_renders = Object.values(nodes()).filter((n) => n.render === false && names.has(n.id)).flatMap((n) => ['', '_mesh', '_model', '_light', '_cache', '_cloth', '_hair', '_fur', '_frames', '_liquid', '_liquid_cache'].map((x) => names.get(n.id) + x));
+  manifest.hidden_in_renders = Object.values(nodes()).filter((n) => n.render === false && names.has(n.id)).flatMap((n) => ['', '_mesh', '_model', '_light', '_cache', '_cloth', '_hair', '_fur', '_frames', '_liquid', '_liquid_cache', '_scatter'].map((x) => names.get(n.id) + x));
   for (const n of Object.values(nodes())) if (n.type === 'MeshInstance3D' && n.props.inflate?.enabled) report.push(['bake', n.name, 'Inflated shape: baked into the mesh. Nothing inflates or deflates at run time.']);
   if (tracks.length) clips.push(new THREE.AnimationClip(anim?.name || 'diffuser', length, tracks));
   // PBR materials: their values and maps beside the glTF, for what glTF can't carry (height, AO strength,

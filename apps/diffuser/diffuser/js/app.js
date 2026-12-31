@@ -6,6 +6,7 @@ import { $, $$, h, esc, icon, menu, closeMenus, toast, status, openDialog, anyDi
 import { bus, S, SET, setSetting, loadSettings, flushSettings, APP } from './state.js';
 import { bridge } from './bridge.js';
 import { TARGETS } from './doc.js';
+import { scatterMenu, startPainting } from './scatterui.js';
 import { P, node, nodes, NODE_TYPES, MESHES, addNode, defaultProps, deleteNodes, duplicateNodes, checkpoint, markDirty, undo, redo, canUndo, canRedo, currentAnim, defaultParticleGraph, setRendered } from './doc.js';
 import { initTheme, renderThemeEditor, applySuiteChoice } from './theme.js';
 import { inflatablesOn, inflatableItems } from './inflate.js';
@@ -60,6 +61,7 @@ function addItems(parentId) {
     const child = parent !== P.doc.scene.root;
     const n = addNode(type, { parent, opts, name: opts.preset ? (type === 'GasVolume3D' ? GAS_PRESET_LIST : PRESET_LIST).find((x) => x[0] === opts.preset)?.[1].replace(/\(.*\)/, '').trim().split(/\s+/).map((w) => w[0].toUpperCase() + w.slice(1)).join('') : undefined, pos: child ? [0, 0, 0] : type === 'MeshInstance3D' ? [0, opts.mesh === 'PlaneMesh' ? 0 : 0.5, 0] : type.includes('Light') ? [0, 3, 0] : type === 'Camera3D' ? [0, 1.5, 5] : type.includes('Attractor') ? [0, 1.5, 0] : type === 'GasVolume3D' ? [0, defaultProps('GasVolume3D', opts).size[1] / 2, 0] : type === 'FluidInflow3D' ? [0, opts.inflow?.mode === 'fill' ? 0.6 : 2, 0] : type === 'FluidDomain3D' ? [0, 1, 0] : [0, 0, 0],
       rot: type === 'DirectionalLight3D' ? [-50, 35, 0] : type === 'SpotLight3D' || type === 'AreaLight3D' ? [-90, 0, 0] : [0, 0, 0] });
+    if (type === 'Camera3D') { const v = VPm.cameraFromView(parent); n.pos = v.pos; n.rot = v.rot; n.props.fov = v.fov; toast('The camera shows what you see now. <kbd>Numpad 0</kbd> looks through it, <kbd>Shift</kbd>+<kbd>C</kbd> flies it.'); }
     if (type === 'Camera3D' && Object.values(P.doc.scene.nodes).some((x) => x.type === 'Camera3D' && x.id !== n.id && x.props.current)) n.props.current = false;
     markDirty(); VPm.select([n.id]);
   };
@@ -89,6 +91,7 @@ function addItems(parentId) {
       ['FluidDomain3D (empty liquid)', mk('FluidDomain3D'), '', 0, 0, 'droplets', '#3fa9f5'], ['FluidInflow3D (pours)', mk('FluidInflow3D'), '', 0, 0, 'droplet', '#3fa9f5'], ['FluidInflow3D (fill: a block of liquid)', mk('FluidInflow3D', { inflow: { mode: 'fill', shape: 'box', size: [0.8, 0.6, 0.8] } }), '', 0, 0, 'box', '#6fd3ff'], ['FluidOutflow3D (drain)', mk('FluidOutflow3D'), '', 0, 0, 'circle-arrow-down', '#ff7a59']] },
     ['Text (type it in 3D)', () => addText(parentId), '', 0, 0, 'type', '#e2a05a'],
     ...(inflatablesOn() ? [{ sub: T('inflate.menu'), icon: 'donut', items: inflatableItems(parentId, { select: VPm.select, addText }) }] : []),
+    { sub: 'Scatter: grass, trees, rocks', id: 'scatter', icon: 'trees', items: scatterMenu(parentId && ['MeshInstance3D', 'Instance'].includes(node(parentId)?.type) ? [parentId] : null) },
     { sub: 'Forces and colliders', icon: 'magnet', items: [['GPUParticlesAttractorSphere3D', mk('GPUParticlesAttractorSphere3D'), '', 0, 0, 'magnet', '#e5c07b'], ['GPUParticlesAttractorBox3D', mk('GPUParticlesAttractorBox3D'), '', 0, 0, 'magnet', '#e5c07b'], null,
       ['GPUParticlesCollisionSphere3D', mk('GPUParticlesCollisionSphere3D'), '', 0, 0, 'shield', '#56b6c2'], ['GPUParticlesCollisionBox3D', mk('GPUParticlesCollisionBox3D'), '', 0, 0, 'shield', '#56b6c2'], ['GPUParticlesCollisionHeightField3D (floor)', mk('GPUParticlesCollisionHeightField3D'), '', 0, 0, 'shield', '#56b6c2'], null,
       ['Wind3D (liquids, cloth, hair)', mk('Wind3D'), '', 0, 0, 'wind', '#e5c07b']] },
@@ -130,6 +133,8 @@ function nodeMenu(ev, id) {
     ['Hide', () => hideSelected(false), 'H', 0, 0, 'eye-off'],
     [T('render.show'), () => toggleRendered(selIds().includes(id) ? selIds() : [id]), '', 0, node(id)?.render !== false, 'camera'],
     ...(node(id)?.type === 'MeshInstance3D' || node(id)?.type === 'Instance' ? [{ sub: 'Boolean', icon: 'scissors', items: [['Cut the others out of the last one', () => booleanSelection('subtract'), '', selIds().length < 2, 0, 'scissors'], ['Join into the last one', () => booleanSelection('union'), '', selIds().length < 2, 0, 'plus'], ['Keep only the overlap', () => booleanSelection('intersect'), '', selIds().length < 2, 0, 'boxes'], ...(node(id).type === 'MeshInstance3D' && node(id).props.mesh.type !== 'TextMesh' ? [null, ['Carve text into it', () => carveText(id), '', 0, 0, 'type'], ['Fill what was cut out with liquid', () => fillCavity(id), '', !node(id).props.booleans?.length, 0, 'droplets']] : [])] }] : []),
+    ...(['MeshInstance3D', 'Instance'].includes(node(id)?.type) ? [{ sub: 'Scatter on it', icon: 'trees', items: scatterMenu(selIds().includes(id) ? selIds() : [id]) }] : []),
+    ...(node(id)?.type === 'Scatter3D' ? [['Paint where it grows', () => startPainting(selIds()), '', 0, 0, 'paintbrush']] : []),
     { sub: 'Add child', icon: 'plus', items: addItems(id).slice(1).filter(Boolean) },
     null,
     ['Delete', deleteSelected, 'X / Del', 0, 0, 'trash-2'],

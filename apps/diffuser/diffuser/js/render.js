@@ -158,13 +158,14 @@ function traceSceneOf(vp, opts) {
   const sc = new THREE.Scene();
   const root = vp.scene;
   root.updateMatrixWorld(true);
+  const scattered = [];
   root.traverseVisible((o) => {
     // gas volumes are ray-marched and composited on top (compositeParticles), never traced as a box
     if (o.userData.helper || o.userData.pick || o.userData.glyph || o.userData.caustics || o.userData.volume || o.userData.sky || o.userData.fur) return;
     if (!sims && (o.parent?.name === '__liquid' || o.name === '__blobs' || o.name === '__soft')) return;
     if (o.isMesh && !o.userData.particleMesh && !o.isLine && o.parent && !isHelper(o)) {
       if (o.material && !Array.isArray(o.material) && o.material.visible === false) return;
-      if (o.isInstancedMesh) { expandInstanced(o, sc); return; }
+      if (o.isInstancedMesh) { if (o.userData.scatter) scattered.push(o); else expandInstanced(o, sc); return; }
       const mats = Array.isArray(o.material) ? o.material.map((m) => standardFrom(m.userData?.stdFor || m)) : standardFrom(o.userData.orig || o.material);
       const c = new THREE.Mesh(rgbaColors(o.geometry), mats); c.userData.src = o; c.matrixAutoUpdate = false; c.matrix.copy(o.matrixWorld); c.matrixWorld.copy(o.matrixWorld);
       if (o.isSkinnedMesh || o.morphTargetInfluences) { // posed meshes: bake the current pose
@@ -178,6 +179,7 @@ function traceSceneOf(vp, opts) {
       L.intensity = o.isDirectionalLight ? o.intensity * 1.1 : o.isRectAreaLight ? o.intensity : o.intensity * 4; sc.add(L);   // area lights: the path tracer samples the rectangle itself
     }
   });
+  if (scattered.length) traceScatter(scattered, sc, opts.final ? 5e6 : 1.5e6, (opts.camera || vp.camera()).getWorldPosition(new THREE.Vector3()));
   // mesh particles (spheres, cubes) are real geometry; sprites are composited on top
   if (sims) for (const fx of vp.fxViews()) if (fx.kind === 'mesh' && fx.mesh?.visible !== false && fx.group.visible) expandInstanced(fx.mesh, sc, 6000);
   // fur: its layers are drawn over the picture, but mirrors, glass and shadows need something to hit: real strands that
@@ -217,6 +219,20 @@ function rgbaColors(g) {
   out.setAttribute('color', new THREE.BufferAttribute(a, 4)); return out;
 }
 const isHelper = (o) => { for (let x = o; x; x = x.parent) if (x.userData.helper || x.isTransformControlsGizmo || x.type === 'TransformControlsGizmo' || x.type === 'TransformControlsPlane') return true; return false; };
+// scattered plants and rocks (scatter.js) as real triangles, with their pictures. A path tracer has to hold every one in
+// memory, so a very large field keeps the ones nearest to the camera
+function traceScatter(meshes, sc, budget, eye) {
+  let total = 0; for (const m of meshes) total += m.count * m.geometry.index.count / 3; let far = Infinity; const M = new THREE.Matrix4(), v = new THREE.Vector3();
+  if (total > budget) { const D = []; for (const m of meshes) { const t = m.geometry.index.count / 3; for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); D.push([v.setFromMatrixPosition(M).applyMatrix4(m.matrixWorld).distanceTo(eye), t]); } } D.sort((a, b) => a[0] - b[0]); let s = 0; for (const [d, t] of D) { s += t; if (s > budget) { far = d; break; } } }
+  const c = new THREE.Color(), NM = new THREE.Matrix3();
+  for (const m of meshes) {
+    const keep = []; for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); M.premultiply(m.matrixWorld); if (far === Infinity || v.setFromMatrixPosition(M).distanceTo(eye) < far) keep.push([i, M.clone()]); } if (!keep.length) continue;
+    const g0 = m.geometry, P0 = g0.attributes.position, N0 = g0.attributes.normal, U0 = g0.attributes.uv, I0 = g0.index, k = P0.count, n = keep.length; const pos = new Float32Array(n * k * 3), nor = new Float32Array(n * k * 3), uv = new Float32Array(n * k * 2), col = new Float32Array(n * k * 3), idx = new Uint32Array(n * I0.count);
+    keep.forEach(([i, W], q) => { NM.getNormalMatrix(W); if (m.instanceColor) m.getColorAt(i, c); else c.setRGB(1, 1, 1); for (let j = 0; j < k; j++) { const o = q * k + j; v.fromBufferAttribute(P0, j).applyMatrix4(W).toArray(pos, o * 3); v.fromBufferAttribute(N0, j).applyMatrix3(NM).normalize().toArray(nor, o * 3); uv[o * 2] = U0.getX(j); uv[o * 2 + 1] = U0.getY(j); c.toArray(col, o * 3); } for (let j = 0; j < I0.count; j++) idx[q * I0.count + j] = I0.array[j] + q * k; });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1));
+    const mat = standardFrom(m.userData.orig); const own = mat === m.userData.orig ? mat.clone() : mat; own.vertexColors = true; sc.add(new THREE.Mesh(rgbaColors(g), own));
+  }
+}
 function expandInstanced(im, sc, cap = 6000) {
   const n = Math.min(im.count, cap); if (!n) return;
   const src = im.geometry.index ? im.geometry.toNonIndexed() : im.geometry; const P0 = src.attributes.position, N0 = src.attributes.normal; const k = P0.count;

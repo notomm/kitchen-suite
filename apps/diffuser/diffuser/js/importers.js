@@ -103,6 +103,6 @@ export async function instantiate(asset, piece = null) {
 // numbers shown in the Assets panel
 export function statsOf(obj) {
   let tris = 0, meshes = 0;
-  obj.traverse((o) => { if (o.isMesh) { meshes++; const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3; } });
+  obj.traverse((o) => { if (o.isMesh) { meshes++; const g = o.geometry; tris += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); } });
   return { meshes, tris: Math.round(tris) };
 }
