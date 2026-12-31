@@ -18,6 +18,8 @@
 <a href="../../docs/DOWNLOAD.md"><img src="https://img.shields.io/badge/Download-Kitchen%20Suite%20Manager-5665bf?style=for-the-badge" alt="تنزيل Kitchen Suite Manager"></a>
 &nbsp;
 <a href="../../docs/DOWNLOAD.md#all-programs"><img src="https://img.shields.io/badge/Or%20pick%20one-program-333?style=for-the-badge" alt="كل الإصدارات"></a>
+&nbsp;
+<a href="#official-plug-ins"><img src="https://img.shields.io/badge/%D8%A7%D9%84%D9%85%D9%83%D9%88%D9%91%D9%86%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A5%D8%B6%D8%A7%D9%81%D9%8A%D8%A9-6-333?style=for-the-badge" alt="المكوّنات الإضافية الرسمية"></a>
 
 </div>
 
@@ -47,7 +49,7 @@
 
 ### <sub><img src="../../docs/images/readme/icons/pan.png" width="44" height="42" alt=""></sub> Pan
 **صوت** للألعاب: مؤثرات، وأصوات بشرية، وصيحات مخلوقات، وموسيقى MIDI، وتسجيل، ومازج كامل. يعمل دون اتصال.<br>
-<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ فيديو</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">الدليل</a></sub>
+<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ فيديو</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">الدليل</a> · <a href="#official-plug-ins">المكوّنات الإضافية</a></sub>
 </td>
 </tr>
 <tr>
@@ -59,13 +61,13 @@
 
 ### <sub><img src="../../docs/images/readme/icons/spatula.png" width="44" height="42" alt=""></sub> Spatula
 **هيكلة وتحريك** ثنائي وثلاثي الأبعاد، وهيكلة تلقائية، وإعادة توجيه، وأوراق رسوم متحركة، والتقاط الحركة من الفيديو.<br>
-<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ فيديو</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">الدليل</a></sub>
+<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ فيديو</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">الدليل</a> · <a href="#official-plug-ins">المكوّنات الإضافية</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/diffuser.png" width="44" height="42" alt=""></sub> Diffuser
 **مؤثرات بصرية** فورية: جسيمات، وسوائل، وغاز، ومظلّلات، وتتبّع مسارات، وتصيير لـ Godot وUnreal.<br>
-<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ فيديو</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">الدليل</a></sub>
+<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ فيديو</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">الدليل</a> · <a href="#official-plug-ins">المكوّنات الإضافية</a></sub>
 </td>
 </tr>
 <tr>
@@ -114,6 +116,61 @@
 </table>
 
 <br>
+
+<a id="official-plug-ins"></a>
+
+## المكوّنات الإضافية الرسمية
+
+إضافات مجانية من الفريق نفسه. ثبّتها من داخل البرنامج: *التفضيلات ▸ المكوّنات الإضافية ▸ الرسمية*، أو من Kitchen Suite Manager.
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/character-creator"><img src="https://raw.githubusercontent.com/notomm/character-creator/main/docs/img/preview.webp" alt="Character Creator"></a>
+
+<sub><img src="../images/readme/icons/spatula.png" width="22" height="21" alt=""></sub> [**Character Creator**](https://github.com/notomm/character-creator) <sub>لبرنامج Spatula</sub><br>
+صمّم شخصيات بستة أساليب، من الأنمي إلى رسوم البكسل، جاهزة للتحريك.
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/spatula-montage"><img src="https://raw.githubusercontent.com/notomm/spatula-montage/main/docs/img/preview.webp" alt="Montage"></a>
+
+<sub><img src="../images/readme/icons/spatula.png" width="22" height="21" alt=""></sub> [**Montage**](https://github.com/notomm/spatula-montage) <sub>لبرنامج Spatula</sub><br>
+حرّر الفيديو والعناوين والصوت بجانب شخصياتك.
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/diffuser-vjing"><img src="https://raw.githubusercontent.com/notomm/diffuser-vjing/main/docs/img/preview.webp" alt="VJing"></a>
+
+<sub><img src="../images/readme/icons/diffuser.png" width="22" height="21" alt=""></sub> [**VJing**](https://github.com/notomm/diffuser-vjing) <sub>لبرنامج Diffuser</sub><br>
+مقاطع وعُقد وإسقاط ضوئي لعروض حية على الإيقاع.
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/pan-studio"><img src="https://raw.githubusercontent.com/notomm/pan-studio/main/docs/img/amp.jpg" alt="Pan Studio"></a>
+
+<sub><img src="../images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**Pan Studio**](https://github.com/notomm/pan-studio) <sub>لبرنامج Pan</sub><br>
+12 مؤثرًا و6 مضخمات غيتار و14 حزمة اختيارية من الآلات المسجّلة.
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/pan-score"><img src="https://raw.githubusercontent.com/notomm/pan-score/main/docs/img/tab.jpg" alt="Score"></a>
+
+<sub><img src="../images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**Score**](https://github.com/notomm/pan-score) <sub>لبرنامج Pan</sub><br>
+تابلاتشر للغيتار والباص ونوتة بيانو وملفات Guitar Pro وPDF وتحويل التسجيلات إلى نوتات.
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/pan-live"><img src="https://raw.githubusercontent.com/notomm/pan-live/main/docs/img/dj.jpg" alt="DJ / Live"></a>
+
+<sub><img src="../images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**DJ / Live**](https://github.com/notomm/pan-live) <sub>لبرنامج Pan</sub><br>
+مقاطع ومشاهد للحفلات ومشغّلا DJ وأداة تقطيع سريعة للأصوات.
+</td>
+</tr>
+</table>
 
 ## متعدد المنصات
 

@@ -16,6 +16,8 @@
 <a href="../../docs/DOWNLOAD.md"><img src="https://img.shields.io/badge/Download-Kitchen%20Suite%20Manager-5665bf?style=for-the-badge" alt="Kitchen Suite Manager をダウンロード"></a>
 &nbsp;
 <a href="../../docs/DOWNLOAD.md#all-programs"><img src="https://img.shields.io/badge/Or%20pick%20one-program-333?style=for-the-badge" alt="すべてのリリース"></a>
+&nbsp;
+<a href="#official-plug-ins"><img src="https://img.shields.io/badge/%E3%83%97%E3%83%A9%E3%82%B0%E3%82%A4%E3%83%B3-6-333?style=for-the-badge" alt="公式プラグイン"></a>
 
 </div>
 
@@ -46,7 +48,7 @@ Godot、Unreal、Blender 向けのローポリ・ピクセルアート 3D **モ�
 
 ### <sub><img src="../../docs/images/readme/icons/pan.png" width="44" height="42" alt=""></sub> Pan
 ゲームの**サウンド**：効果音、ボイス、クリーチャーの鳴き声、MIDI 音楽、録音、本格的なミキサー。オフラインで動作します。<br>
-<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">マニュアル</a></sub>
+<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">マニュアル</a> · <a href="#official-plug-ins">プラグイン</a></sub>
 </td>
 </tr>
 <tr>
@@ -58,13 +60,13 @@ Godot、Unreal、Blender 向けのローポリ・ピクセルアート 3D **モ�
 
 ### <sub><img src="../../docs/images/readme/icons/spatula.png" width="44" height="42" alt=""></sub> Spatula
 2D と 3D の**リギングとアニメーション**、自動リグ、リターゲット、スプライトシート、動画からのモーションキャプチャ。<br>
-<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">マニュアル</a></sub>
+<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">マニュアル</a> · <a href="#official-plug-ins">プラグイン</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/diffuser.png" width="44" height="42" alt=""></sub> Diffuser
 リアルタイム **VFX**：パーティクル、液体、ガス、シェーダー、パストレーシング、Godot と Unreal 向けのレンダー。<br>
-<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">マニュアル</a></sub>
+<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">マニュアル</a> · <a href="#official-plug-ins">プラグイン</a></sub>
 </td>
 </tr>
 <tr>
@@ -113,6 +115,61 @@ Godot、Unreal、Blender 向けのローポリ・ピクセルアート 3D **モ�
 </table>
 
 <br>
+
+<a id="official-plug-ins"></a>
+
+## 公式プラグイン
+
+同じチームによる無料の拡張です。プログラムの *環境設定 ▸ プラグイン ▸ 公式プラグイン*、または Kitchen Suite Manager からインストールできます。
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/character-creator"><img src="https://raw.githubusercontent.com/notomm/character-creator/main/docs/img/preview.webp" alt="Character Creator"></a>
+
+<sub><img src="../images/readme/icons/spatula.png" width="22" height="21" alt=""></sub> [**Character Creator**](https://github.com/notomm/character-creator) <sub>対象： Spatula</sub><br>
+アニメ調からピクセルスプライトまで、6 つのスタイルのキャラクターをリグ付きで作成。
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/spatula-montage"><img src="https://raw.githubusercontent.com/notomm/spatula-montage/main/docs/img/preview.webp" alt="Montage"></a>
+
+<sub><img src="../images/readme/icons/spatula.png" width="22" height="21" alt=""></sub> [**Montage**](https://github.com/notomm/spatula-montage) <sub>対象： Spatula</sub><br>
+リグ付きキャラクターと並べて、動画、タイトル、音声を編集。
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/diffuser-vjing"><img src="https://raw.githubusercontent.com/notomm/diffuser-vjing/main/docs/img/preview.webp" alt="VJing"></a>
+
+<sub><img src="../images/readme/icons/diffuser.png" width="22" height="21" alt=""></sub> [**VJing**](https://github.com/notomm/diffuser-vjing) <sub>対象： Diffuser</sub><br>
+クリップ、ノード、プロジェクションマッピングで、ビートに合わせたライブ映像。
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/pan-studio"><img src="https://raw.githubusercontent.com/notomm/pan-studio/main/docs/img/amp.jpg" alt="Pan Studio"></a>
+
+<sub><img src="../images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**Pan Studio**](https://github.com/notomm/pan-studio) <sub>対象： Pan</sub><br>
+12 のエフェクト、6 つのギターアンプ、14 の録音楽器パック（任意）。
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/pan-score"><img src="https://raw.githubusercontent.com/notomm/pan-score/main/docs/img/tab.jpg" alt="Score"></a>
+
+<sub><img src="../images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**Score**](https://github.com/notomm/pan-score) <sub>対象： Pan</sub><br>
+ギターとベースの TAB 譜、ピアノ譜、Guitar Pro ファイル、PDF、録音から音符への変換。
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/pan-live"><img src="https://raw.githubusercontent.com/notomm/pan-live/main/docs/img/dj.jpg" alt="DJ / Live"></a>
+
+<sub><img src="../images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**DJ / Live**](https://github.com/notomm/pan-live) <sub>対象： Pan</sub><br>
+ライブ用のクリップとシーン、2 台の DJ デッキ、手早いサンプラー。
+</td>
+</tr>
+</table>
 
 ## クロスプラットフォーム
 

@@ -17,6 +17,8 @@
 <a href="docs/DOWNLOAD.md"><img src="https://img.shields.io/badge/Download-Kitchen%20Suite%20Manager-5665bf?style=for-the-badge" alt="Download Kitchen Suite Manager"></a>
 &nbsp;
 <a href="docs/DOWNLOAD.md#all-programs"><img src="https://img.shields.io/badge/Or%20pick%20one-program-333?style=for-the-badge" alt="All releases"></a>
+&nbsp;
+<a href="#official-plug-ins"><img src="https://img.shields.io/badge/Plug--ins-6-333?style=for-the-badge" alt="Official plug-ins"></a>
 
 https://github.com/user-attachments/assets/9fc2bfb4-9c2d-4b09-b3ba-3ddd3a0f5106
 
@@ -46,7 +48,7 @@ Low-poly pixel-art 3D **modular kits** for Godot, Unreal and Blender. Model, pai
 
 ### <sub><img src="docs/images/readme/icons/pan.png" width="44" height="42" alt=""></sub> Pan
 **Sound** for games: effects, voices, creature cries, MIDI music, recording and a full mixer. Works offline.<br>
-<sub><code>.pan</code> · <a href="docs/VIDEOS.md#pan">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">manual</a></sub>
+<sub><code>.pan</code> · <a href="docs/VIDEOS.md#pan">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">manual</a> · <a href="#official-plug-ins">plug-ins</a></sub>
 </td>
 </tr>
 <tr>
@@ -58,13 +60,13 @@ Low-poly pixel-art 3D **modular kits** for Godot, Unreal and Blender. Model, pai
 
 ### <sub><img src="docs/images/readme/icons/spatula.png" width="44" height="42" alt=""></sub> Spatula
 2D and 3D **rigging and animation**, auto-rig, retargeting, sprite sheets and motion capture from video.<br>
-<sub><code>.spat</code> · <a href="docs/VIDEOS.md#spatula">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">manual</a></sub>
+<sub><code>.spat</code> · <a href="docs/VIDEOS.md#spatula">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">manual</a> · <a href="#official-plug-ins">plug-ins</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="docs/images/readme/icons/diffuser.png" width="44" height="42" alt=""></sub> Diffuser
 Real-time **VFX**: particles, liquids, gas, shaders, path tracing and renders for Godot and Unreal.<br>
-<sub><code>.dfsr</code> · <a href="docs/VIDEOS.md#diffuser">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">manual</a></sub>
+<sub><code>.dfsr</code> · <a href="docs/VIDEOS.md#diffuser">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">manual</a> · <a href="#official-plug-ins">plug-ins</a></sub>
 </td>
 </tr>
 <tr>
@@ -113,6 +115,61 @@ A **scripting language** for games, written as text or as nodes: change one and 
 </table>
 
 <br>
+
+<a id="official-plug-ins"></a>
+
+## Official plug-ins
+
+Free extras made by the same team. Install them in the program: *Preferences ▸ Plug-ins ▸ Official plug-ins*, or from Kitchen Suite Manager.
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/character-creator"><img src="https://raw.githubusercontent.com/notomm/character-creator/main/docs/img/preview.webp" alt="Character Creator"></a>
+
+<sub><img src="docs/images/readme/icons/spatula.png" width="22" height="21" alt=""></sub> [**Character Creator**](https://github.com/notomm/character-creator) <sub>for Spatula</sub><br>
+Design characters in six styles, from anime to pixel sprites, rigged and ready to animate.
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/spatula-montage"><img src="https://raw.githubusercontent.com/notomm/spatula-montage/main/docs/img/preview.webp" alt="Montage"></a>
+
+<sub><img src="docs/images/readme/icons/spatula.png" width="22" height="21" alt=""></sub> [**Montage**](https://github.com/notomm/spatula-montage) <sub>for Spatula</sub><br>
+Edit video, titles and sound next to your rigged characters.
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/diffuser-vjing"><img src="https://raw.githubusercontent.com/notomm/diffuser-vjing/main/docs/img/preview.webp" alt="VJing"></a>
+
+<sub><img src="docs/images/readme/icons/diffuser.png" width="22" height="21" alt=""></sub> [**VJing**](https://github.com/notomm/diffuser-vjing) <sub>for Diffuser</sub><br>
+Clips, nodes and projection mapping for live visuals, on the beat.
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/pan-studio"><img src="https://raw.githubusercontent.com/notomm/pan-studio/main/docs/img/amp.jpg" alt="Pan Studio"></a>
+
+<sub><img src="docs/images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**Pan Studio**](https://github.com/notomm/pan-studio) <sub>for Pan</sub><br>
+12 effects, 6 guitar amps and 14 optional packs of recorded instruments.
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/pan-score"><img src="https://raw.githubusercontent.com/notomm/pan-score/main/docs/img/tab.jpg" alt="Score"></a>
+
+<sub><img src="docs/images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**Score**](https://github.com/notomm/pan-score) <sub>for Pan</sub><br>
+Guitar tab, bass tab and piano score, Guitar Pro files, PDF, and recordings into notes.
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/pan-live"><img src="https://raw.githubusercontent.com/notomm/pan-live/main/docs/img/dj.jpg" alt="DJ / Live"></a>
+
+<sub><img src="docs/images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**DJ / Live**](https://github.com/notomm/pan-live) <sub>for Pan</sub><br>
+Clips and scenes for concerts, two DJ decks and a quick sampler.
+</td>
+</tr>
+</table>
 
 ## Cross-platform
 
@@ -176,7 +233,7 @@ version on its channel when it starts, and asks: *"Update to version X available
 | How | switch them on in *Preferences ▸ Add-ons* | install a `.zip`, a folder or a `.js` in *Preferences ▸ Plug-ins*, or pick one from the **official list** |
 | Examples | Spatula's Faber and MakeHuman meshes, Diffuser's PBR Maker, Pan's ElevenLabs | your own tools, effects, exporters |
 
-Official plug-ins live in their own repositories and are listed in [`plugins-registry.json`](plugins-registry.json); every program
+The [official plug-ins](#official-plug-ins) live in their own repositories and are listed in [`plugins-registry.json`](plugins-registry.json); every program
 and the Manager can install them. How to make and publish one: [docs/PLUGINS.md](docs/PLUGINS.md).
 
 ### For Godot: Kitchen Easy Import

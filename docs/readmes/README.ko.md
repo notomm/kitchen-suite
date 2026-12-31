@@ -16,6 +16,8 @@
 <a href="../../docs/DOWNLOAD.md"><img src="https://img.shields.io/badge/Download-Kitchen%20Suite%20Manager-5665bf?style=for-the-badge" alt="Kitchen Suite Manager 다운로드"></a>
 &nbsp;
 <a href="../../docs/DOWNLOAD.md#all-programs"><img src="https://img.shields.io/badge/Or%20pick%20one-program-333?style=for-the-badge" alt="모든 릴리스"></a>
+&nbsp;
+<a href="#official-plug-ins"><img src="https://img.shields.io/badge/%ED%94%8C%EB%9F%AC%EA%B7%B8%EC%9D%B8-6-333?style=for-the-badge" alt="공식 플러그인"></a>
 
 </div>
 
@@ -46,7 +48,7 @@ Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. �
 
 ### <sub><img src="../../docs/images/readme/icons/pan.png" width="44" height="42" alt=""></sub> Pan
 게임 **사운드**: 효과음, 목소리, 크리처 울음소리, MIDI 음악, 녹음, 완전한 믹서. 오프라인에서 작동합니다.<br>
-<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">설명서</a></sub>
+<sub><code>.pan</code> · <a href="../VIDEOS.md#pan">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Pan">설명서</a> · <a href="#official-plug-ins">플러그인</a></sub>
 </td>
 </tr>
 <tr>
@@ -58,13 +60,13 @@ Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. �
 
 ### <sub><img src="../../docs/images/readme/icons/spatula.png" width="44" height="42" alt=""></sub> Spatula
 2D와 3D **리깅과 애니메이션**, 자동 리그, 리타깃, 스프라이트 시트, 동영상 모션 캡처.<br>
-<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">설명서</a></sub>
+<sub><code>.spat</code> · <a href="../VIDEOS.md#spatula">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Spatula">설명서</a> · <a href="#official-plug-ins">플러그인</a></sub>
 </td>
 <td width="50%" valign="top">
 
 ### <sub><img src="../../docs/images/readme/icons/diffuser.png" width="44" height="42" alt=""></sub> Diffuser
 실시간 **VFX**: 파티클, 액체, 가스, 셰이더, 패스 트레이싱, Godot와 Unreal용 렌더.<br>
-<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">설명서</a></sub>
+<sub><code>.dfsr</code> · <a href="../VIDEOS.md#diffuser">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Diffuser">설명서</a> · <a href="#official-plug-ins">플러그인</a></sub>
 </td>
 </tr>
 <tr>
@@ -113,6 +115,61 @@ Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. �
 </table>
 
 <br>
+
+<a id="official-plug-ins"></a>
+
+## 공식 플러그인
+
+같은 팀이 만든 무료 확장입니다. 프로그램의 *환경설정 ▸ 플러그인 ▸ 공식 플러그인* 또는 Kitchen Suite Manager에서 설치하세요.
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/character-creator"><img src="https://raw.githubusercontent.com/notomm/character-creator/main/docs/img/preview.webp" alt="Character Creator"></a>
+
+<sub><img src="../images/readme/icons/spatula.png" width="22" height="21" alt=""></sub> [**Character Creator**](https://github.com/notomm/character-creator) <sub>대상: Spatula</sub><br>
+애니메이션풍부터 픽셀 스프라이트까지 여섯 가지 스타일의 캐릭터를 리깅된 상태로 만듭니다.
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/spatula-montage"><img src="https://raw.githubusercontent.com/notomm/spatula-montage/main/docs/img/preview.webp" alt="Montage"></a>
+
+<sub><img src="../images/readme/icons/spatula.png" width="22" height="21" alt=""></sub> [**Montage**](https://github.com/notomm/spatula-montage) <sub>대상: Spatula</sub><br>
+리깅된 캐릭터 옆에서 영상, 자막, 소리를 편집합니다.
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/diffuser-vjing"><img src="https://raw.githubusercontent.com/notomm/diffuser-vjing/main/docs/img/preview.webp" alt="VJing"></a>
+
+<sub><img src="../images/readme/icons/diffuser.png" width="22" height="21" alt=""></sub> [**VJing**](https://github.com/notomm/diffuser-vjing) <sub>대상: Diffuser</sub><br>
+클립, 노드, 프로젝션 매핑으로 박자에 맞춘 라이브 비주얼.
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/pan-studio"><img src="https://raw.githubusercontent.com/notomm/pan-studio/main/docs/img/amp.jpg" alt="Pan Studio"></a>
+
+<sub><img src="../images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**Pan Studio**](https://github.com/notomm/pan-studio) <sub>대상: Pan</sub><br>
+이펙트 12개, 기타 앰프 6개, 선택 가능한 녹음 악기 팩 14개.
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/pan-score"><img src="https://raw.githubusercontent.com/notomm/pan-score/main/docs/img/tab.jpg" alt="Score"></a>
+
+<sub><img src="../images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**Score**](https://github.com/notomm/pan-score) <sub>대상: Pan</sub><br>
+기타·베이스 타브와 피아노 악보, Guitar Pro 파일, PDF, 녹음을 음표로 변환.
+</td>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/pan-live"><img src="https://raw.githubusercontent.com/notomm/pan-live/main/docs/img/dj.jpg" alt="DJ / Live"></a>
+
+<sub><img src="../images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**DJ / Live**](https://github.com/notomm/pan-live) <sub>대상: Pan</sub><br>
+공연용 클립과 씬, DJ 덱 2개, 빠른 샘플러.
+</td>
+</tr>
+</table>
 
 ## 크로스 플랫폼
 
