@@ -285,6 +285,18 @@
       "min_app_version": "1.0.0-beta.2",
       "part_of": "pan-studio",
       "size": 15437189
+    },
+    {
+      "id": "ladle-print",
+      "app": "ladle",
+      "name": "Print",
+      "description": "A workspace for books and magazines: twelve ready-made layouts, spreads, parent pages, columns, a baseline grid, text that flows from frame to frame, paragraph, character and GREP styles, print-ready PDF, and InDesign's .idml files. Nothing from it goes into the Godot and Unreal exports.",
+      "author": "The Kitchen Suite contributors",
+      "version": "1.0.0",
+      "repository": "notomm/ladle-print",
+      "download": "https://github.com/notomm/ladle-print/releases/download/v1.0.0/ladle-print.zip",
+      "sha256": "e935c7f57e7831c6d83e0c8b1ce3740ed1eb5c2c38c01a573b63baec769cdbf9",
+      "min_app_version": "1.0.0-beta.11"
     }
   ]
 }
