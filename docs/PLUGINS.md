@@ -45,6 +45,9 @@ my-plugin/
 - What `main.js` can do depends on the program: see the **Plug-ins** chapter of its manual and the examples
   (`apps/whisk/plugin-examples`, `apps/pan/examples/plugins`, `apps/spatula/plugin-examples`, `apps/diffuser/examples/plugins`).
   Colander loads `export function activate(api)` and gives it `toast`, `version`, `kitchen` and `onRunEvent`.
+  Ladle (1.0.0-beta.11 or newer) loads `export function activate(ladle)`, which can add a workspace (`addWorkspace`), panels
+  (`addPanel`) and File menu commands (`addMenuItem`). What it keeps with `ladle.data()` is saved in the `.ladl` and follows undo.
+  The whole list is in `apps/ladle/ladle/js/plugins.js`.
 
 Plug-ins run with the same rights as the program. Programs show that warning above the list, every time.
 

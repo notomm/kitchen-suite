@@ -1181,6 +1181,7 @@
   "pen.rows": "“{name}”: the script draws these layers with one line, so they all have the same change. The first one counts.",
   "pen.shape": "“{name}”: a new shape, corners or effects cannot go into a script’s own drawing. Draw a new layer on top instead.",
   "pf.addons": "Add-ons",
+  "pf.plugins": "Plug-ins",
   "pf.addons_intro": "Add-ons are parts of Ladle that stay off until you switch them on. The ones marked “built in” download nothing.",
   "pf.data": "Open data folder",
   "pf.general": "General",
