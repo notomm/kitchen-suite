@@ -169,6 +169,17 @@ Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. �
 공연용 클립과 씬, DJ 덱 2개, 빠른 샘플러.
 </td>
 </tr>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/ladle-print"><img src="https://raw.githubusercontent.com/notomm/ladle-print/main/docs/img/preview.webp" alt="Print"></a>
+</td>
+<td colspan="2" valign="middle">
+
+<sub><img src="../images/readme/icons/ladle.png" width="22" height="21" alt=""></sub> [**Print**](https://github.com/notomm/ladle-print) <sub>Ladle용</sub><br>
+책과 잡지: 준비된 레이아웃 12종, 내 글과 그림, InDesign 파일(<code>.idml</code>), 인쇄소용 PDF.
+</td>
+</tr>
 </table>
 
 ## 크로스 플랫폼

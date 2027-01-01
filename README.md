@@ -18,7 +18,7 @@
 &nbsp;
 <a href="docs/DOWNLOAD.md#all-programs"><img src="https://img.shields.io/badge/Or%20pick%20one-program-333?style=for-the-badge" alt="All releases"></a>
 &nbsp;
-<a href="#official-plug-ins"><img src="https://img.shields.io/badge/Plug--ins-6-333?style=for-the-badge" alt="Official plug-ins"></a>
+<a href="#official-plug-ins"><img src="https://img.shields.io/badge/Plug--ins-7-333?style=for-the-badge" alt="Official plug-ins"></a>
 &nbsp;
 <a href="#kitchen-easy-import"><img src="https://img.shields.io/badge/For%20Godot-Easy%20Import-478cbf?style=for-the-badge&logo=godotengine&logoColor=white" alt="For Godot: Kitchen Easy Import"></a>
 
@@ -86,7 +86,7 @@ Zero-AI **monkey testing** of compiled game and app builds: random input, crash 
 
 ### <sub><img src="docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
 **Interfaces, HUDs and motion design** that work in the game: draw, animate, add shaders and working buttons, export to Godot, Unreal and video.<br>
-<sub><code>.ladl</code> · <a href="docs/VIDEOS.md#ladle">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">manual</a></sub>
+<sub><code>.ladl</code> · <a href="docs/VIDEOS.md#ladle">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">manual</a> · <a href="#official-plug-ins">plug-ins</a></sub>
 </td>
 </tr>
 <tr>
@@ -169,6 +169,17 @@ Guitar tab, bass tab and piano score, Guitar Pro files, PDF, and recordings into
 
 <sub><img src="docs/images/readme/icons/pan.png" width="22" height="21" alt=""></sub> [**DJ / Live**](https://github.com/notomm/pan-live) <sub>for Pan · <a href="docs/VIDEOS.md#dj--live">▶ video</a></sub><br>
 Clips and scenes for concerts, two DJ decks and a quick sampler.
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/ladle-print"><img src="https://raw.githubusercontent.com/notomm/ladle-print/main/docs/img/preview.webp" alt="Print"></a>
+</td>
+<td colspan="2" valign="middle">
+
+<sub><img src="docs/images/readme/icons/ladle.png" width="22" height="21" alt=""></sub> [**Print**](https://github.com/notomm/ladle-print) <sub>for Ladle</sub><br>
+Books and magazines: twelve ready-made layouts, your text and pictures, InDesign files (<code>.idml</code>) and a PDF for the print shop.
 </td>
 </tr>
 </table>

@@ -169,6 +169,17 @@ Tablatura de guitarra e baixo, partitura de piano, arquivos Guitar Pro, PDF e gr
 Clipes e cenas para shows, dois decks de DJ e um sampler rápido.
 </td>
 </tr>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/ladle-print"><img src="https://raw.githubusercontent.com/notomm/ladle-print/main/docs/img/preview.webp" alt="Print"></a>
+</td>
+<td colspan="2" valign="middle">
+
+<sub><img src="../images/readme/icons/ladle.png" width="22" height="21" alt=""></sub> [**Print**](https://github.com/notomm/ladle-print) <sub>para Ladle</sub><br>
+Livros e revistas: doze layouts prontos, seu texto e suas imagens, arquivos do InDesign (<code>.idml</code>) e um PDF para a gráfica.
+</td>
+</tr>
 </table>
 
 ## Multiplataforma

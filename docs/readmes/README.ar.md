@@ -170,6 +170,17 @@
 مقاطع ومشاهد للحفلات ومشغّلا DJ وأداة تقطيع سريعة للأصوات.
 </td>
 </tr>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/ladle-print"><img src="https://raw.githubusercontent.com/notomm/ladle-print/main/docs/img/preview.webp" alt="Print"></a>
+</td>
+<td colspan="2" valign="middle">
+
+<sub><img src="../images/readme/icons/ladle.png" width="22" height="21" alt=""></sub> [**Print**](https://github.com/notomm/ladle-print) <sub>لـ Ladle</sub><br>
+كتب ومجلات: اثنا عشر تخطيطًا جاهزًا، ونصوصك وصورك، وملفات InDesign (<code>.idml</code>)، وملف PDF للمطبعة.
+</td>
+</tr>
 </table>
 
 ## متعدد المنصات

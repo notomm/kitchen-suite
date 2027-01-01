@@ -167,6 +167,17 @@
 用于演出的片段与场景、两个 DJ 唱盘和快速采样器。
 </td>
 </tr>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/ladle-print"><img src="https://raw.githubusercontent.com/notomm/ladle-print/main/docs/img/preview.webp" alt="Print"></a>
+</td>
+<td colspan="2" valign="middle">
+
+<sub><img src="../images/readme/icons/ladle.png" width="22" height="21" alt=""></sub> [**Print**](https://github.com/notomm/ladle-print) <sub>用于 Ladle</sub><br>
+书籍和杂志：十二种现成版式、你的文字和图片、InDesign 文件（<code>.idml</code>），以及用于印刷的 PDF。
+</td>
+</tr>
 </table>
 
 ## 跨平台
