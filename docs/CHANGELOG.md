@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 ## [Unreleased]
 
 ### Added
+- **Ladle: plug-ins.** Preferences ▸ Plug-ins installs extensions that can add a workspace, panels and File menu commands. What they keep in a project is saved in the `.ladl`.
 - **Diffuser: scatter grass, trees and rocks** on any surface (Add ▸ Scatter). 48 plants, trees and rocks, low-poly and high-poly, 15 ready-made mixes, or your own models; everywhere or painted with a brush, with wind. Godot gets MultiMeshes, Unreal and Blender instances.
 - **Diffuser: a new camera shows what you see**: it starts where the viewport looks from, straight on the axis from an X, Y or Z view.
 - **The Kitchen Suite in a chat with Claude:** *Add to Claude Desktop…*, behind the robot button of every program, installs one extension for the whole suite in the Claude app for Windows and Mac. Claude Code works as before. [How it works](CLAUDE_DESKTOP.md)

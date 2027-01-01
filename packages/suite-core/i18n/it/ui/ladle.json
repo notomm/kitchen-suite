@@ -1181,6 +1181,7 @@
   "pen.rows": "“{name}”: lo script disegna questi livelli con una sola riga, quindi hanno tutti la stessa modifica. Conta il primo.",
   "pen.shape": "“{name}”: forma, angoli o effetti nuovi non possono entrare nel disegno di uno script. Disegna invece un nuovo livello sopra.",
   "pf.addons": "Add-on",
+  "pf.plugins": "Plug-in",
   "pf.addons_intro": "Gli add-on sono parti di Ladle spente finché non le attivi. Quelli con “incluso” non scaricano nulla.",
   "pf.data": "Apri la cartella dei dati",
   "pf.general": "Generali",

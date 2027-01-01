@@ -51,6 +51,7 @@ function registerProtocol() {
   protocol.handle('app', (req) => {
     const u = new URL(req.url), rel = decodeURIComponent(u.pathname).replace(/^\/+/, '');
     if (u.host === 'ladle' && rel.startsWith('ai-cutout/')) return cutout.serve(rel, serveFile);   // the optional AI add-on, when it is installed
+    if (u.host === 'ladle' && rel.startsWith('plugins/')) return kitchen.servePlugin(rel.slice(8));   // LadleData/plugins/<id>/…
     if (u.host === 'ladle') return kitchen.serveUi(rel) || serveFile(ROOT, rel || 'index.html');   // /kitchen-ui/: suite-core's shared interface kit
     return new Response('not found', { status: 404 });
   });

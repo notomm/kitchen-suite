@@ -22,7 +22,7 @@ export async function unzip(u8) {
   return out;
 }
 /** ids of the pictures the document really uses, and of all its fonts */
-export function usedAssets(doc) { const s = new Set(Object.entries(doc.assets || {}).filter(([, a]) => isFont(a)).map(([id]) => id)), go = (l) => l.forEach((n) => { if (n.asset) s.add(n.asset); for (const o of n.scene?.objs || []) { if (o.src?.asset) s.add(o.src.asset); if (o.mat?.pic) s.add(o.mat.pic); } for (const o of Object.values(n.over || {})) if (o.asset) s.add(o.asset); go(n.children); }); doc.pieces.forEach((p) => go(p.nodes)); for (const p of doc.patterns || []) if (p.asset) s.add(p.asset); return s; }
+export function usedAssets(doc) { const s = new Set(Object.entries(doc.assets || {}).filter(([, a]) => isFont(a)).map(([id]) => id)), go = (l) => l.forEach((n) => { if (n.asset) s.add(n.asset); for (const o of n.scene?.objs || []) { if (o.src?.asset) s.add(o.src.asset); if (o.mat?.pic) s.add(o.mat.pic); } for (const o of Object.values(n.over || {})) if (o.asset) s.add(o.asset); go(n.children); }); doc.pieces.forEach((p) => go(p.nodes)); for (const p of doc.patterns || []) if (p.asset) s.add(p.asset); for (const x of Object.values(doc.plugins || {})) for (const id of x?.assets || []) if (doc.assets[id]) s.add(id); return s; }   // a plug-in lists the files it needs, so they stay even while it is off
 /** preview: a JPEG of the first artboard. With manifest.json the same file is also a Kitchen Package (suite-core/src/savefile). */
 /** raster: layer id → { x, y, w, h, bytes }: what is painted on each layer, cut to its box (empty layers have none) */
 export function writeLadl(doc, assets, preview = null, appVersion = '', raster = new Map()) {
