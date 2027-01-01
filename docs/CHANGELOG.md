@@ -9,6 +9,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 ## [Unreleased]
 
 ### Added
+- **Ready for Unreal:** Whisk and Ladle can export for Unreal Engine as a hidden job, levels included, which the coming Kitchen Easy Import for Unreal uses ([EXPORT_JOBS.md](EXPORT_JOBS.md#for-unreal-engine-whisk-and-ladle)).
+- **Whisk, Ladle: exporting to Unreal again keeps your work.** Whisk updates its materials in place instead of deleting them, and its meshes have the names of the pieces. Ladle's interfaces made before the LadleUI plug-in was built get working buttons at the next import.
 - **Ladle: plug-ins.** Preferences ▸ Plug-ins installs extensions that can add a workspace, panels and File menu commands. What they keep in a project is saved in the `.ladl`.
 - **Diffuser: scatter grass, trees and rocks** on any surface (Add ▸ Scatter). 48 plants, trees and rocks, low-poly and high-poly, 15 ready-made mixes, or your own models; everywhere or painted with a brush, with wind. Godot gets MultiMeshes, Unreal and Blender instances.
 - **Diffuser: a new camera shows what you see**: it starts where the viewport looks from, straight on the axis from an X, Y or Z view.
