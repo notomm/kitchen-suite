@@ -169,6 +169,17 @@ Gitarren- und Basstabulatur, Klaviernoten, Guitar-Pro-Dateien, PDF und Aufnahmen
 Clips und Szenen für Konzerte, zwei DJ-Decks und ein schneller Sampler.
 </td>
 </tr>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/ladle-print"><img src="https://raw.githubusercontent.com/notomm/ladle-print/main/docs/img/preview.webp" alt="Print"></a>
+</td>
+<td colspan="2" valign="middle">
+
+<sub><img src="../images/readme/icons/ladle.png" width="22" height="21" alt=""></sub> [**Print**](https://github.com/notomm/ladle-print) <sub>für Ladle</sub><br>
+Bücher und Zeitschriften: zwölf fertige Layouts, eigene Texte und Bilder, InDesign-Dateien (<code>.idml</code>) und ein PDF für die Druckerei.
+</td>
+</tr>
 </table>
 
 ## Plattformübergreifend

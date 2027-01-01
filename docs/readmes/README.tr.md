@@ -169,6 +169,17 @@ Gitar ve bas tabı, piyano notası, Guitar Pro dosyaları, PDF ve kayıtlardan n
 Konserler için klipler ve sahneler, iki DJ deck’i ve hızlı bir örnekleyici.
 </td>
 </tr>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/ladle-print"><img src="https://raw.githubusercontent.com/notomm/ladle-print/main/docs/img/preview.webp" alt="Print"></a>
+</td>
+<td colspan="2" valign="middle">
+
+<sub><img src="../images/readme/icons/ladle.png" width="22" height="21" alt=""></sub> [**Print**](https://github.com/notomm/ladle-print) <sub>Ladle için</sub><br>
+Kitaplar ve dergiler: on iki hazır düzen, kendi metnin ve resimlerin, InDesign dosyaları (<code>.idml</code>) ve matbaa için PDF.
+</td>
+</tr>
 </table>
 
 ## Çapraz platform

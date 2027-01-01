@@ -169,6 +169,17 @@ Godot、Unreal、Blender 向けのローポリ・ピクセルアート 3D **モ�
 ライブ用のクリップとシーン、2 台の DJ デッキ、手早いサンプラー。
 </td>
 </tr>
+<tr>
+<td width="33%" valign="top">
+
+<a href="https://github.com/notomm/ladle-print"><img src="https://raw.githubusercontent.com/notomm/ladle-print/main/docs/img/preview.webp" alt="Print"></a>
+</td>
+<td colspan="2" valign="middle">
+
+<sub><img src="../images/readme/icons/ladle.png" width="22" height="21" alt=""></sub> [**Print**](https://github.com/notomm/ladle-print) <sub>Ladle 用</sub><br>
+本と雑誌：12 種類のレイアウト、自分の文章と画像、InDesign ファイル（<code>.idml</code>）、印刷所向けの PDF。
+</td>
+</tr>
 </table>
 
 ## クロスプラットフォーム
