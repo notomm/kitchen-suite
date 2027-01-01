@@ -5,7 +5,7 @@
 import { bridge } from './bridge.js';
 import { debounce } from './ui.js';
 
-export const APP = { name: 'Diffuser', id: 'diffuser', version: '1.0.0-beta.11', short: '1.0.0-beta.11', accent: '#b257bc', ext: '.dfsr' };
+export const APP = { name: 'Diffuser', id: 'diffuser', version: '1.0.0-beta.12', short: '1.0.0-beta.12', accent: '#b257bc', ext: '.dfsr' };
 
 const handlers = {};
 export const bus = {
