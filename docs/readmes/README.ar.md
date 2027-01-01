@@ -85,7 +85,7 @@
 
 ### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
 **واجهات وHUD وتصميم متحرك** تعمل داخل اللعبة: ارسم وحرّك وأضف المظلّلات (shaders) وأزرارًا تعمل، ثم صدّر إلى Godot وUnreal والفيديو.<br>
-<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ فيديو</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">الدليل</a></sub>
+<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ فيديو</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">الدليل</a> · <a href="#official-plug-ins">المكوّنات الإضافية</a></sub>
 </td>
 </tr>
 <tr>

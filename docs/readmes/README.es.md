@@ -84,7 +84,7 @@ Kits 3D, sonido, animación, efectos, interfaces y pruebas: seis programas centr
 
 ### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
 **Interfaces, HUD y motion design** que funcionan en el juego: dibuja, anima, añade shaders y botones que funcionan, exporta a Godot, Unreal y vídeo.<br>
-<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ vídeo</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">manual</a></sub>
+<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ vídeo</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">manual</a> · <a href="#official-plug-ins">plug-ins</a></sub>
 </td>
 </tr>
 <tr>

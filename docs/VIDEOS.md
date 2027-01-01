@@ -4,7 +4,7 @@ One video for each program and each official plug-in, about a minute long. All t
 
 [Whisk](#whisk) · [Pan](#pan) · [Spatula](#spatula) · [Diffuser](#diffuser) · [Ladle](#ladle) · [Colander](#colander) · [Recipe](#recipe) · [Kitchen Suite Manager](#kitchen-suite-manager)
 
-**Plug-ins:** [Pan Studio](#pan-studio) · [Score](#score) · [DJ / Live](#dj--live) · [Character Creator](#character-creator) · [Montage](#montage) · [VJing](#vjing)
+**Plug-ins:** [Pan Studio](#pan-studio) · [Score](#score) · [DJ / Live](#dj--live) · [Character Creator](#character-creator) · [Montage](#montage) · [VJing](#vjing) · [Print](#print)
 
 ## The whole suite
 
@@ -95,3 +95,9 @@ https://github.com/user-attachments/assets/9d4613cc-ddec-42a6-956d-293dda40a6c2
 For Diffuser. Live visuals, projection mapping and effects that follow the music. [Plug-in page](https://github.com/notomm/diffuser-vjing)
 
 https://github.com/user-attachments/assets/8d807688-3198-496b-8ea4-6278b1b2670a
+
+## Print
+
+For Ladle. Books and magazines: ready-made layouts, your text and pictures, InDesign files and print-ready PDFs. [Plug-in page](https://github.com/notomm/ladle-print)
+
+https://github.com/user-attachments/assets/0d69390b-3343-4bed-9f61-709ee37caf70

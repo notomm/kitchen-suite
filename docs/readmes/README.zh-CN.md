@@ -82,7 +82,7 @@
 
 ### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
 能在游戏中直接使用的**界面、HUD 和动态设计**：绘制、制作动画、添加着色器和可用的按钮，导出到 Godot、Unreal 和视频。<br>
-<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ 视频</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">手册</a></sub>
+<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ 视频</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">手册</a> · <a href="#official-plug-ins">插件</a></sub>
 </td>
 </tr>
 <tr>

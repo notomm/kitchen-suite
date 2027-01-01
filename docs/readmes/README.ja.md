@@ -84,7 +84,7 @@ Godot、Unreal、Blender 向けのローポリ・ピクセルアート 3D **モ�
 
 ### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
 ゲームの中でそのまま動く**インターフェース、HUD、モーションデザイン**：描いて、動かして、シェーダーや動作するボタンを加え、Godot、Unreal、動画に書き出せます。<br>
-<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">マニュアル</a></sub>
+<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ 動画</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">マニュアル</a> · <a href="#official-plug-ins">プラグイン</a></sub>
 </td>
 </tr>
 <tr>

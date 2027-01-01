@@ -85,7 +85,7 @@ Du **monkey testing** sans IA pour les builds compilés de jeux et d'application
 
 ### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
 Des **interfaces, HUD et du motion design** qui fonctionnent dans le jeu : dessiner, animer, ajouter des shaders et des boutons qui marchent, exporter vers Godot, Unreal et en vidéo.<br>
-<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ vidéo</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">manuel</a></sub>
+<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ vidéo</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">manuel</a> · <a href="#official-plug-ins">plug-ins</a></sub>
 </td>
 </tr>
 <tr>
