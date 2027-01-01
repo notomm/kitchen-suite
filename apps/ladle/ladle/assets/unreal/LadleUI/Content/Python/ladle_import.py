@@ -304,6 +304,9 @@ def make(sub, ui, base, textures, parent):
         slot.set_anchors(unreal.Anchors(unreal.Vector2D(x, y), unreal.Vector2D(x, y)))
         slot.set_position(unreal.Vector2D(-width * x, -height * y))
         slot.set_size(unreal.Vector2D(width, height))
+        if ui.get("scale", 1) != 1:  # a whole screen drawn at another size: it grows from the corner or edge that holds it, so it fills the screen
+            holder.set_render_transform_pivot(unreal.Vector2D(x, y))
+            holder.set_render_scale(unreal.Vector2D(ui["scale"], ui["scale"]))
         for node in group["nodes"]:
             attempt("Layer " + node["name"], lambda node=node, holder=holder: layer(add, node, holder, textures))
     sub.compile_widget_blueprint(blueprint)
