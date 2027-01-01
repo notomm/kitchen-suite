@@ -17,5 +17,5 @@ export async function setSetting(k, v) {
 }
 export async function info() {
   if (NATIVE) return NATIVE.info();
-  return { version: '1.0.0-beta.10', platform: 'browser', packaged: false, exe: '', data: '(browser storage)', firstRun: !localStorage.getItem('spatula-first'), mcp: null };
+  return { version: '1.0.0-beta.11', platform: 'browser', packaged: false, exe: '', data: '(browser storage)', firstRun: !localStorage.getItem('spatula-first'), mcp: null };
 }
