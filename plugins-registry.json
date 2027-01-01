@@ -292,10 +292,10 @@
       "name": "Print",
       "description": "A workspace for books and magazines: twelve ready-made layouts, spreads, parent pages, columns, a baseline grid, text that flows from frame to frame, paragraph, character and GREP styles, print-ready PDF, and InDesign's .idml files. Nothing from it goes into the Godot and Unreal exports.",
       "author": "The Kitchen Suite contributors",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "repository": "notomm/ladle-print",
-      "download": "https://github.com/notomm/ladle-print/releases/download/v1.1.0/ladle-print.zip",
-      "sha256": "f6143843887650cfff348bee8884219f5f5ff2ffc1f66e81bc9e5e21631cf0e8",
+      "download": "https://github.com/notomm/ladle-print/releases/download/v1.1.1/ladle-print.zip",
+      "sha256": "9ffbd9ad4cc6c6f5be9dcc84b9e37b8f35bfc03dde7e66713166646e41010d6f",
       "min_app_version": "1.0.0-beta.11"
     }
   ]
