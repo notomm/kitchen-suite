@@ -84,7 +84,7 @@ Echtzeit-**VFX**: Partikel, Flüssigkeiten, Gas, Shader, Pathtracing und Renderi
 
 ### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
 **Interfaces, HUDs und Motion Design**, die im Spiel funktionieren: zeichnen, animieren, Shader und funktionierende Buttons hinzufügen, nach Godot, Unreal und als Video exportieren.<br>
-<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ Video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">Handbuch</a></sub>
+<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ Video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">Handbuch</a> · <a href="#official-plug-ins">plug-ins</a></sub>
 </td>
 </tr>
 <tr>

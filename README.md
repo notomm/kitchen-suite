@@ -178,7 +178,7 @@ Clips and scenes for concerts, two DJ decks and a quick sampler.
 </td>
 <td colspan="2" valign="middle">
 
-<sub><img src="docs/images/readme/icons/ladle.png" width="22" height="21" alt=""></sub> [**Print**](https://github.com/notomm/ladle-print) <sub>for Ladle</sub><br>
+<sub><img src="docs/images/readme/icons/ladle.png" width="22" height="21" alt=""></sub> [**Print**](https://github.com/notomm/ladle-print) <sub>for Ladle · <a href="docs/VIDEOS.md#print">▶ video</a></sub><br>
 Books and magazines: twelve ready-made layouts, your text and pictures, InDesign files (<code>.idml</code>) and a PDF for the print shop.
 </td>
 </tr>

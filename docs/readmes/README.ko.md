@@ -84,7 +84,7 @@ Godot, Unreal, Blender용 로우 폴리 픽셀 아트 3D **모듈식 키트**. �
 
 ### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
 게임에서 그대로 작동하는 **인터페이스, HUD, 모션 디자인**: 그리고, 움직이고, 셰이더와 작동하는 버튼을 더해 Godot, Unreal, 동영상으로 내보냅니다.<br>
-<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">설명서</a></sub>
+<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ 동영상</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">설명서</a> · <a href="#official-plug-ins">플러그인</a></sub>
 </td>
 </tr>
 <tr>

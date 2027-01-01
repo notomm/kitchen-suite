@@ -84,7 +84,7 @@ Derlenmiş oyun ve uygulama sürümleri için yapay zekâsız **maymun testi**: 
 
 ### <sub><img src="../../docs/images/readme/icons/ladle.png" width="44" height="42" alt=""></sub> Ladle
 Oyunda çalışan **arayüz, HUD ve hareketli grafik tasarımı**: çizin, canlandırın, shader ve çalışan düğmeler ekleyin; Godot'a, Unreal'a ve videoya aktarın.<br>
-<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">kılavuz</a></sub>
+<sub><code>.ladl</code> · <a href="../VIDEOS.md#ladle">▶ video</a> · <a href="https://github.com/notomm/kitchen-suite/wiki/Ladle">kılavuz</a> · <a href="#official-plug-ins">eklentiler</a></sub>
 </td>
 </tr>
 <tr>
