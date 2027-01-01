@@ -20,6 +20,8 @@ import { litMesh, godotTileShader, unrealCode } from './kits/pbr.js';
 export const safeName = (s) => (s || 'piece').replace(/[^A-Za-z0-9_\-]+/g, '_').replace(/^_+|_+$/g, '') || 'piece';
 function exportTex(canvas, flipY = true) { const t = new THREE.CanvasTexture(canvas); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace; t.flipY = flipY;
   if (!flipY) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+// the model's own copy of an atlas is turned over (flipY): a copy that goes beside the model has to be turned over too
+const upsideDown = (c) => { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const x = o.getContext('2d'); x.translate(0, c.height); x.scale(1, -1); x.drawImage(c, 0, 0); return o; };
 const pngBlob = (canvas) => new Promise(r => canvas.toBlob(r, 'image/png'));
 
 // ---------------- baking for a target ----------------
@@ -231,7 +233,7 @@ export async function exportUnreal(pieces, col, opts, progress, folder = '') {
     const res = await bakeForExport(p, { ...col.bake, ...(p.bake || {}) }, (f) => progress((i + f) / pieces.length, p.name), 'unreal'); res.baked.forEach(b => baked.add(b));
     const m = exportMesh(res, nm, { ...opts, mode: 'single' }); sc.add(m);
     if (res.lit) { for (const { recipe: r } of m.whisk.surfaces) { if (mats.some(x => x.slot === r.name)) continue; for (const [f, c] of Object.entries(r.files)) texFiles.set(f, c); const { files: _, name: slot, ...rest } = r; mats.push({ slot, kind: 'lit', tex: r.albedo, ...rest }); } continue; }
-    const atlasName = `${nm}_atlas.png`; texFiles.set(atlasName, res.atlas); let glowName = null; if (res.emis && !opts.unlit) { glowName = `${nm}_glow.png`; texFiles.set(glowName, res.emis); }
+    const atlasName = `${nm}_atlas.png`; texFiles.set(atlasName, upsideDown(res.atlas)); let glowName = null; if (res.emis && !opts.unlit) { glowName = `${nm}_glow.png`; texFiles.set(glowName, upsideDown(res.emis)); }
     mats.push({ slot: nm + '_mat', kind: 'atlas', tex: atlasName, glow: glowName, ...(res.smooth ? { smooth: true } : {}) });
     for (const s of m.whisk.surfaces) { if (s.kind !== 'fx' || mats.some(x => x.slot === s.name)) continue; const bind = shaderBindings(s.shader); const refs = Object.values(bind);
       mats.push({ slot: s.name, kind: 'fx', preset: s.shader.preset, params: { ...presetDefaults(s.shader.preset), ...s.shader.params }, name: s.shader.name, tex: texFile(resolveRef(refs[0] || '@part', s.part), 'fx_'), tex2: refs[1] ? texFile(resolveRef(refs[1], s.part), 'fx_') : null }); } }
@@ -305,6 +307,7 @@ def texture(filename, data=None):
             return tex
         tex.set_editor_property("filter", unreal.TextureFilter.TF_BILINEAR if filename in SMOOTH else unreal.TextureFilter.TF_NEAREST)
         tex.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS)
+        tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_EDITOR_ICON)  # every pixel keeps its colour
         tex.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_PIXELS2D)
         EAL.save_loaded_asset(tex)
     TEXTURES[filename] = tex

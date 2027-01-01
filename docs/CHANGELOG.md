@@ -140,6 +140,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - Manuals: new Report a bug chapter, fresh screenshots, PDFs printed again.
 
 ### Fixed
+- **Whisk → Unreal: textures the right way up.** The atlas pictures were upside down against the model, so pieces came out black or with the wrong parts of the picture. Pixel art also keeps its exact colours now.
 - **Kitchen Suite Manager: Pan's plug-ins** show their names and versions, and switching them on or off there reaches Pan.
 - **Kitchen Suite Manager: an old copy of a program no longer hides its updates.** With a Spatula 1.35 from before the suite on the computer, the Manager showed 1.35 and never offered the new version.
 - **Pan: tooltips no longer cover the controls under them.** Moving from one knob to the next could press the tooltip instead.
