@@ -48,8 +48,9 @@ def say(text):
     attempt("message", lambda: unreal.EditorDialog.show_message("Ladle", text, unreal.AppMsgType.OK))
 
 
-def project(sub, data, folder):
-    base = "/Game/Ladle/" + data["name"]
+def project(sub, data, folder, base=None):
+    """base: where the UIs go; Kitchen Easy Import chooses it."""
+    base = base or "/Game/Ladle/" + data["name"]
     textures = pictures(data, folder, base + "/Textures")
     textures.update(materials(data, base + "/Materials", textures))
     textures.update(looks(data, base + "/Materials", textures))
@@ -260,6 +261,8 @@ def make(sub, ui, base, textures, parent):
     if unreal.EditorAssetLibrary.does_asset_exist(path):
         # Same asset, new content: what you added in its Graph, and references to it, stay.
         blueprint = unreal.EditorAssetLibrary.load_asset(path)
+        if parent is not unreal.UserWidget:  # made before the LadleUI plug-in was built: its buttons can work now
+            attempt("Parent of " + ui["name"], lambda: unreal.MathLibrary.class_is_child_of(blueprint.generated_class(), parent) or unreal.BlueprintEditorLibrary.reparent_blueprint(blueprint, parent))
         for info in list(sub.list_widget_animations(blueprint)):
             sub.remove_widget_animation(blueprint, prop(info, "animation"))
         for info in list(prop(sub.get_widgets(blueprint), "widgets")):
@@ -301,6 +304,9 @@ def make(sub, ui, base, textures, parent):
         slot.set_anchors(unreal.Anchors(unreal.Vector2D(x, y), unreal.Vector2D(x, y)))
         slot.set_position(unreal.Vector2D(-width * x, -height * y))
         slot.set_size(unreal.Vector2D(width, height))
+        if ui.get("scale", 1) != 1:  # a whole screen drawn at another size: it grows from the corner or edge that holds it, so it fills the screen
+            holder.set_render_transform_pivot(unreal.Vector2D(x, y))
+            holder.set_render_scale(unreal.Vector2D(ui["scale"], ui["scale"]))
         for node in group["nodes"]:
             attempt("Layer " + node["name"], lambda node=node, holder=holder: layer(add, node, holder, textures))
     sub.compile_widget_blueprint(blueprint)

@@ -1355,6 +1355,7 @@ async function exportJob(spec, io) {
   const o = spec.options || {}; const x = { ...COL.export, separate: false, collision: o.collision ?? COL.export?.collision ?? true, unlit: o.unlit ?? COL.export?.unlit ?? true };
   const n = safeName(COL.name), libId = 'whisk:library:' + n, items = [], warnings = [], written = [];
   const put = async (rel, data) => { await io.write(rel, data); written.push(rel); };
+  if (o.engine === 'unreal') return unrealJob(x, n, libId, what, put, written, io);
   const r = await exportLibraryGLB(COL, x, (f, nm) => io.progress(`baking ${nm} (${Math.round(f * 100)}%)`));
   await put(`library/${n}.glb`, r.glb);
   for (const f of r.files) await put(`library/${f.name}`, f.data);
@@ -1373,6 +1374,23 @@ async function exportJob(spec, io) {
       items.push({ id: `whisk:level:${n}:${L.id || lv}`, kind: 'level', name: L.name, main: `levels/${lv}.json`, files: [`levels/${lv}.json`], deps: [libId], meta });
     }
     COL.levelIdx = keep;
+  }
+  return { items, warnings };
+}
+
+/** the same for Unreal (options.engine = "unreal"): the files of Export ▸ Unreal, and each level as the places of its pieces */
+async function unrealJob(x, n, libId, what, put, written, io) {
+  const pieces = COL.pieces.filter(p => p.parts.length), items = [], warnings = []; if (!pieces.length) throw new Error('This collection has no pieces to export.');
+  const r = await exportUnreal(pieces, COL, { ...x, name: n }, (f, nm) => io.progress(`baking ${nm} (${Math.round(f * 100)}%)`));
+  for (const f of r.files) if (!/^README/.test(f.name)) await put(`library/${f.name}`, f.data instanceof Blob ? await f.data.arrayBuffer() : f.data);
+  if (r.baked.length) warnings.push(`Unreal can't run these, so they show their first frame: ${r.baked.join(', ')}.`);
+  items.push({ id: libId, kind: 'unreal-library', name: COL.name, main: 'library/whisk_unreal.json', files: written.slice(), meta: { pieces: r.names, glb: `library/${n}.glb`, script: 'library/whisk_unreal_import.py', collision: x.collision, unlit: x.unlit } });
+  if (what.has('levels')) for (const [i, L] of (COL.levels || []).entries()) {
+    const cells = Object.entries(L.cells || {}); if (!cells.length) continue; const lv = safeName(L.name) || 'level_' + (i + 1), keep = COL.levelIdx; COL.levelIdx = i; const [cx, cy, cz] = LVL.cellSize(); COL.levelIdx = keep; let skipped = 0; const at = [];
+    for (const [k, c] of cells) { const q = pieces.findIndex(p => p.id === c.p); if (q < 0) { skipped++; continue; } const [a, b, d] = k.split(',').map(Number); at.push([q, +((a + .5) * cx).toFixed(4), +(b * cy).toFixed(4), +((d + .5) * cz).toFixed(4), c.r || 0]); }
+    if (skipped) warnings.push(`Level “${L.name}”: ${skipped} cell(s) use pieces with no parts and were left out.`);
+    const meta = { name: L.name, library: libId, pieces: r.names, units: 'metres, Y up', instances: at };   // [piece, x, y, z, quarter turns around Y]
+    await put(`levels/${lv}.json`, JSON.stringify(meta)); items.push({ id: `whisk:level:${n}:${L.id || lv}`, kind: 'unreal-level', name: L.name, main: `levels/${lv}.json`, files: [`levels/${lv}.json`], deps: [libId], meta: { instances: at.length } });
   }
   return { items, warnings };
 }

@@ -20,7 +20,7 @@ import { roundRectD, ellipseD, rounded, sharpen } from '../ladle/js/core/geom.js
 import { SHAPES, shapePathOf, defaults } from '../ladle/js/core/shapes.js';
 import { trace, traceImage } from '../ladle/js/core/trace.js';
 import { quad, warpPath, convex } from '../ladle/js/core/warp.js';
-import { exportUnreal } from '../ladle/js/io/unreal.js';
+import { exportUnreal, isScreen } from '../ladle/js/io/unreal.js';
 import * as S from '../ladle/js/core/shader.js';
 import * as F from '../ladle/js/core/fx.js';
 import { parseScene } from '../ladle/js/io/tscn.js';
@@ -131,6 +131,10 @@ test('Zstandard: unpacks what the reference library packs', { skip: !zlib.zstdCo
 test("Illustrator's own data: layers, groups, names, hidden objects, pictures' bytes are skipped", () => {
   const id = (n) => `%_/ArtDictionary :\n%_/XMLUID : (${n}) ; (AI10_ArtUID) ,\n%_;\n`, { root, boards } = parsePrivate(`%_/Dictionary :\n%_0 0 /RealPointRelToROrigin\n%_ (PositionPoint1) ,\n%_800 -450 /RealPointRelToROrigin\n%_ (PositionPoint2) ,\n%_(HUD) /UnicodeString (Name) ,\n%_; ,\n%AI5_BeginLayer\n1 1 1 1 0 0 1 1 255 79 79 0 50 0 Lb\n(Front) Ln\n${id('Front')}0 A\n0 Xw\nu\n0 0 0 0 1 0.5 0 Xa\n0 0 0 0 0 0 1 XA\n1 J 3 w\n10 -20 m\n60 -20 L\n60 -40 L\n10 -40 L\n10 -20 L\nb\n${id('Shape')}[ 1 0 0 1 100 -50 ] 20 10 0 Xh\n%%BeginData: 9\nXI\nu U f\nXH\n${id('Photo')}1 Xw\n0 0 m\n5 -5 L\n9 0 L\nf\nU\n${id('Start_x20_button_1_')}LB\n%AI5_EndLayer--\n%%PageTrailer\n`);
   assert.deepEqual(boards[0], { name: 'HUD', x: 0, y: 0, w: 800, h: 450 }); const l = root.kids[0], g = l.kids[0]; assert.equal(root.kids.length, 1); assert.equal(l.name, 'Front'); assert.equal(g.name, 'Start button'); assert.deepEqual(g.kids.map((k) => [k.type, k.name, k.hidden]), [['path', 'Shape', false], ['image', 'Photo', false], ['path', '', true]]); assert.deepEqual(g.kids[0].box, { x: 10, y: 20, w: 50, h: 20 }); assert.deepEqual(g.kids[0].fill, [1, 0.5, 0, 1]); assert.equal(g.kids[0].w, 3); assert.equal(g.kids[0].path.pts.length, 4); assert.deepEqual(g.kids[1].box, { x: 100, y: 40, w: 20, h: 10 });
+});
+test('Unreal: whole screens are scaled to 1080, buttons and panels are not', () => {
+  for (const [w, h, yes] of [[1280, 720, 1], [1920, 1080, 1], [320, 180, 1], [1080, 2340, 1], [1024, 768, 1], [360, 120, 0], [64, 64, 0], [200, 100, 0], [400, 300, 0]]) assert.equal(isScreen(w, h), !!yes, `${w}x${h}`);
+  fresh(); const p = D.P.doc.pieces[0], of = (w, h) => { p.w = w; p.h = h; return exportUnreal(D.P.doc).plan.ui[0].scale; }; assert.equal(of(1280, 720), 1.5); assert.equal(of(1920, 1080), undefined); assert.equal(of(360, 120), undefined);
 });
 test('Unreal materials: HLSL only, colours converted, only shaders that move get one', () => {
   for (const k of Object.keys(S.PRESETS)) { const { code } = S.emitUnreal(S.fromPreset(k, k, 's')); assert.ok(!/\bvec[234]\b|\bmix\(|\bfract\(|sampler2D|textureLod/.test(code), k); assert.ok(!/(?<!\()\bfloat[234]\([^(),]*\)/.test(code), k); assert.match(code, /L\.toLight/); }

@@ -20,6 +20,8 @@ import { litMesh, godotTileShader, unrealCode } from './kits/pbr.js';
 export const safeName = (s) => (s || 'piece').replace(/[^A-Za-z0-9_\-]+/g, '_').replace(/^_+|_+$/g, '') || 'piece';
 function exportTex(canvas, flipY = true) { const t = new THREE.CanvasTexture(canvas); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace; t.flipY = flipY;
   if (!flipY) t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+// the model's own copy of an atlas is turned over (flipY): a copy that goes beside the model has to be turned over too
+const upsideDown = (c) => { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const x = o.getContext('2d'); x.translate(0, c.height); x.scale(1, -1); x.drawImage(c, 0, 0); return o; };
 const pngBlob = (canvas) => new Promise(r => canvas.toBlob(r, 'image/png'));
 
 // ---------------- baking for a target ----------------
@@ -85,6 +87,13 @@ export function exportMesh(res, name, opts = {}) {
   root.whisk = { surfaces, clip: parts.length ? threeClip(res.anim, parts, nodeMap) : null }; return root;
 }
 async function toGLB(object, clips = []) { const ex = new GLTFExporter(); return ex.parseAsync(object, { binary: true, onlyVisible: true, animations: clips.filter(Boolean) }); }
+/** gives every mesh of a .glb the name of its node: Unreal names its Static Meshes after the mesh, and three.js leaves that empty */
+export function nameMeshes(glb) {
+  const u = new Uint8Array(glb), v = new DataView(u.buffer, u.byteOffset, u.byteLength), n = v.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(u.subarray(20, 20 + n)));
+  for (const q of j.nodes || []) if (q.mesh !== undefined && q.name) j.meshes[q.mesh].name ||= q.name;
+  let t = new TextEncoder().encode(JSON.stringify(j)); const len = Math.ceil(t.length / 4) * 4, rest = u.subarray(20 + n), out = new Uint8Array(20 + len + rest.length).fill(0x20), w = new DataView(out.buffer);
+  out.set(u.subarray(0, 20)); out.set(t, 20); out.set(rest, 20 + len); w.setUint32(8, out.length, true); w.setUint32(12, len, true); return out.buffer;
+}
 export async function exportPieceGLB(piece, bakeSettings, opts, progress) {
   const res = await bakeForExport(piece, bakeSettings, progress, 'gltf'); const sc = new THREE.Scene(); const o = exportMesh(res, safeName(piece.name), { ...opts, mode: 'nodes' }); sc.add(o);
   return { glb: await toGLB(sc, [o.whisk.clip]), res };
@@ -218,22 +227,22 @@ Godot import tips
 // ---------------- Unreal Engine package ----------------
 // files: <name>.glb (static), <piece>_atlas.png (+ _glow.png), fx textures, whisk_unreal.json (material recipes), whisk_unreal_import.py
 export async function exportUnreal(pieces, col, opts, progress, folder = '') {
-  const sc = new THREE.Scene(); const used = new Set(); const files = []; const mats = []; const texFiles = new Map(); const baked = new Set(); const name = safeName(opts.name || col.name);
+  const sc = new THREE.Scene(); const used = new Set(); const files = []; const mats = []; const texFiles = new Map(); const baked = new Set(); const name = safeName(opts.name || col.name); const names = [];
   const texFile = (r, prefix = '') => { if (!r) return null; const nm = `${prefix}${safeName(r.texId)}${r.emis ? '_glow' : ''}.png`; if (!texFiles.has(nm)) texFiles.set(nm, r.canvas); return nm; };
-  for (let i = 0; i < pieces.length; i++) { const p = pieces[i]; let nm = safeName(p.name); while (used.has(nm)) nm += '_'; used.add(nm);
+  for (let i = 0; i < pieces.length; i++) { const p = pieces[i]; let nm = safeName(p.name); while (used.has(nm)) nm += '_'; used.add(nm); names.push(nm);
     const res = await bakeForExport(p, { ...col.bake, ...(p.bake || {}) }, (f) => progress((i + f) / pieces.length, p.name), 'unreal'); res.baked.forEach(b => baked.add(b));
     const m = exportMesh(res, nm, { ...opts, mode: 'single' }); sc.add(m);
     if (res.lit) { for (const { recipe: r } of m.whisk.surfaces) { if (mats.some(x => x.slot === r.name)) continue; for (const [f, c] of Object.entries(r.files)) texFiles.set(f, c); const { files: _, name: slot, ...rest } = r; mats.push({ slot, kind: 'lit', tex: r.albedo, ...rest }); } continue; }
-    const atlasName = `${nm}_atlas.png`; texFiles.set(atlasName, res.atlas); let glowName = null; if (res.emis && !opts.unlit) { glowName = `${nm}_glow.png`; texFiles.set(glowName, res.emis); }
+    const atlasName = `${nm}_atlas.png`; texFiles.set(atlasName, upsideDown(res.atlas)); let glowName = null; if (res.emis && !opts.unlit) { glowName = `${nm}_glow.png`; texFiles.set(glowName, upsideDown(res.emis)); }
     mats.push({ slot: nm + '_mat', kind: 'atlas', tex: atlasName, glow: glowName, ...(res.smooth ? { smooth: true } : {}) });
     for (const s of m.whisk.surfaces) { if (s.kind !== 'fx' || mats.some(x => x.slot === s.name)) continue; const bind = shaderBindings(s.shader); const refs = Object.values(bind);
       mats.push({ slot: s.name, kind: 'fx', preset: s.shader.preset, params: { ...presetDefaults(s.shader.preset), ...s.shader.params }, name: s.shader.name, tex: texFile(resolveRef(refs[0] || '@part', s.part), 'fx_'), tex2: refs[1] ? texFile(resolveRef(refs[1], s.part), 'fx_') : null }); } }
-  files.push({ name: name + '.glb', data: await toGLB(sc) });
+  files.push({ name: name + '.glb', data: nameMeshes(await toGLB(sc)) });
   for (const [nm, cv] of texFiles) files.push({ name: nm, data: await pngBlob(cv) });
   files.push({ name: 'whisk_unreal.json', data: JSON.stringify({ name, unlit: !!opts.unlit && !mats.some(x => x.kind === 'lit'), materials: mats, ...(mats.some(x => x.kind === 'lit') ? { code: unrealCode() } : {}) }, null, 1) });
   files.push({ name: 'whisk_unreal_import.py', data: unrealScript(name, folder) });
   files.push({ name: 'README_UNREAL.txt', data: unrealReadme(name, [...baked]) });
-  return { files, baked: [...baked] };
+  return { files, baked: [...baked], names };
 }
 const unrealReadme = (name, baked) => `Whisk -> Unreal Engine 5 - ${name}
 =====================================
@@ -260,7 +269,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() els
 if not os.path.exists(os.path.join(HERE, "whisk_unreal.json")):
     HERE = FOLDER
 SPEC = json.load(open(os.path.join(HERE, "whisk_unreal.json"), encoding="utf-8"))
-DEST = "/Game/Whisk/" + SPEC["name"]
+DEST = globals().get("KITCHEN_DEST") or "/Game/Whisk/" + SPEC["name"]   # Kitchen Easy Import chooses the folder
 AT = unreal.AssetToolsHelpers.get_asset_tools()
 MEL = unreal.MaterialEditingLibrary
 EAL = unreal.EditorAssetLibrary
@@ -298,6 +307,7 @@ def texture(filename, data=None):
             return tex
         tex.set_editor_property("filter", unreal.TextureFilter.TF_BILINEAR if filename in SMOOTH else unreal.TextureFilter.TF_NEAREST)
         tex.set_editor_property("mip_gen_settings", unreal.TextureMipGenSettings.TMGS_NO_MIPMAPS)
+        tex.set_editor_property("compression_settings", unreal.TextureCompressionSettings.TC_EDITOR_ICON)  # every pixel keeps its colour
         tex.set_editor_property("lod_group", unreal.TextureGroup.TEXTUREGROUP_PIXELS2D)
         EAL.save_loaded_asset(tex)
     TEXTURES[filename] = tex
@@ -306,8 +316,12 @@ def texture(filename, data=None):
 
 def new_material(name):
     path = DEST + "/Materials/M_" + name
-    if EAL.does_asset_exist(path):
-        EAL.delete_asset(path)
+    if EAL.does_asset_exist(path):  # the same asset with new contents: what already uses it keeps working
+        mat = EAL.load_asset(path)
+        MEL.delete_all_material_expressions(mat)
+        for key, value in (("shading_model", unreal.MaterialShadingModel.MSM_DEFAULT_LIT), ("blend_mode", unreal.BlendMode.BLEND_OPAQUE), ("two_sided", False)):
+            mat.set_editor_property(key, value)
+        return mat
     return AT.create_asset("M_" + name, DEST + "/Materials", unreal.Material, unreal.MaterialFactoryNew())
 
 
@@ -553,10 +567,9 @@ def main():
                 mi = sm.get_editor_property("material_interface")
                 if mi:
                     names.append(mi.get_name())
-                for slot, mat in built.items():
-                    if any(n and (n == slot or n.endswith(slot) or slot in n) for n in names):
-                        asset.set_material(i, mat)
-                        break
+                fits = [s for s in built if s in names] or sorted((s for s in built if any(s in n for n in names)), key=len, reverse=True)  # "big_door_mat" is not "door_mat"
+                if fits:
+                    asset.set_material(i, built[fits[0]])
             EAL.save_loaded_asset(asset)
     unreal.log("Whisk: imported %s into %s" % (SPEC["name"], DEST))
 

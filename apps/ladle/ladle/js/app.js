@@ -178,6 +178,12 @@ async function exportMp4() {
 async function exportJob(spec, io) {
   const r = await readLadl(new Uint8Array(await io.read())); await adopt(r.doc, r.bytes, null, r.raster); const o = spec.options || {}, all = P.doc.pieces.filter((p) => !p.comp), L = o.piece ? all.filter((p) => p.id === o.piece || p.name === o.piece) : all, items = [], warnings = new Set(), goes = new Set(), done = new Set();
   if (!L.length) throw new Error(`Ladle: choose an artboard (${all.map((p) => p.name).join(', ') || 'the project has none'}).`);
+  if (o.engine === 'unreal') {   // the files of Export ▸ Unreal: one plan for all the artboards, and the LadleUI plug-in that runs them
+    io.progress(L.map((p) => p.name).join(', ')); const { files, notes } = await unrealFiles(L), plan = files.find(([f]) => f.endsWith('/ladle.json')), names = [], plug = []; notes.forEach((n) => warnings.add(noteText(n)));
+    for (const [f, b] of files) { if (f.endsWith('.recp')) { warnings.add(T('note.recipe_easy')); continue; } await io.write('project/' + f, b); (f.startsWith('Plugins/') ? plug : names).push('project/' + f); }
+    const data = JSON.parse(new TextDecoder().decode(plan[1])); items.push({ id: 'ladle:unreal:' + all[0].id, kind: 'unreal-ui', name: data.name, main: 'project/' + plan[0], files: names, meta: { artboards: L.map((p) => ({ id: p.id, name: p.name })), ui: data.ui.map((u) => u.name), script: 'project/Plugins/LadleUI/Content/Python/ladle_import.py' } });
+    items.push({ id: 'ladle:plugin', kind: 'unreal-plugin', name: 'LadleUI', main: 'project/Plugins/LadleUI/LadleUI.uplugin', files: plug }); return { items, warnings: [...warnings] };
+  }
   for (const p of L) { io.progress(p.name); const all_ = await godotFiles([p]), { notes } = all_, files = all_.files.filter(([f]) => !f.endsWith('.recp')); if (files.length < all_.files.length) warnings.add(T('note.recipe_easy')); const names = files.map(([f]) => 'pieces/' + f); for (const [f, b] of files) if (!done.has(f)) { await io.write('pieces/' + f, b); done.add(f); } notes.forEach((n) => (n.key === 'note.go' ? goes : warnings).add(n.key === 'note.go' ? n : noteText(n)));
     items.push({ id: 'ladle:piece:' + p.id, kind: 'ladle-piece', name: p.name, main: names.find((f) => f.endsWith('.tscn')), folder: 'pieces', files: names, meta: { size: [p.w, p.h], animations: p.anims.filter((a) => a.tracks.length).map((a) => a.name) } }); }
   for (const n of goes) if (!done.has(n.vars.name + '.tscn')) warnings.add(noteText(n)); // the screen a button opens may be in this same export

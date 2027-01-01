@@ -9,6 +9,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 ## [Unreleased]
 
 ### Added
+- **Ready for Unreal:** Whisk and Ladle can export for Unreal Engine as a hidden job, levels included, which the coming Kitchen Easy Import for Unreal uses ([EXPORT_JOBS.md](EXPORT_JOBS.md#for-unreal-engine-whisk-and-ladle)).
+- **Whisk, Ladle: exporting to Unreal again keeps your work.** Whisk updates its materials in place instead of deleting them, and its meshes have the names of the pieces. Ladle's interfaces made before the LadleUI plug-in was built get working buttons at the next import.
 - **Ladle: plug-ins.** Preferences ▸ Plug-ins installs extensions that can add a workspace, panels and File menu commands. What they keep in a project is saved in the `.ladl`.
 - **Diffuser: scatter grass, trees and rocks** on any surface (Add ▸ Scatter). 48 plants, trees and rocks, low-poly and high-poly, 15 ready-made mixes, or your own models; everywhere or painted with a brush, with wind. Godot gets MultiMeshes, Unreal and Blender instances.
 - **Diffuser: a new camera shows what you see**: it starts where the viewport looks from, straight on the axis from an X, Y or Z view.
@@ -138,6 +140,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - Manuals: new Report a bug chapter, fresh screenshots, PDFs printed again.
 
 ### Fixed
+- **Ladle → Unreal: whole screens fill the screen.** An artboard the shape of a screen, such as 1280 × 720, covered only part of it, because Unreal lays out interfaces for 1080 pixels. Buttons and panels keep their size.
+- **Whisk → Unreal: textures the right way up.** The atlas pictures were upside down against the model, so pieces came out black or with the wrong parts of the picture. Pixel art also keeps its exact colours now.
 - **Kitchen Suite Manager: Pan's plug-ins** show their names and versions, and switching them on or off there reaches Pan.
 - **Kitchen Suite Manager: an old copy of a program no longer hides its updates.** With a Spatula 1.35 from before the suite on the computer, the Manager showed 1.35 and never offered the new version.
 - **Pan: tooltips no longer cover the controls under them.** Moving from one knob to the next could press the tooltip instead.
