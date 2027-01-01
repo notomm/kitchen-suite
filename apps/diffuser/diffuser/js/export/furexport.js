@@ -320,11 +320,11 @@ def diffuser_fur():
     FS = M.get('unreal_fur', [])
     if not FS:
         return
-    MEL = unreal.MaterialEditingLibrary; MP = unreal.MaterialProperty; made = {}
+    MEL = unreal.MaterialEditingLibrary; MP = unreal.MaterialProperty; made = Made()
     code = {k: open(os.path.join(HERE, 'fur', k + '.hlsl'), encoding='utf-8').read() for k in ('pixel', 'offset')}
     for FD in FS:
         try:
-            m = tools.create_asset('M_' + FD['slot'], DEST + '/Fur', unreal.Material, unreal.MaterialFactoryNew())
+            m = make_asset('M_' + FD['slot'], DEST + '/Fur', unreal.Material, unreal.MaterialFactoryNew())
             m.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED); m.set_editor_property('two_sided', True)
             y = [0]; src = {}
             def node(cls, x=-900):

@@ -272,7 +272,7 @@ export const SCATTER_UNREAL_PY = String.raw`
 # ---------- scattered plants and rocks: Hierarchical Instanced Static Meshes ----------
 def diffuser_scatter():
     SC = M.get('scatter', [])
-    if not SC:
+    if not SC or not SCENE:
         return
     meshes = {}
     for a in unreal.EditorAssetLibrary.list_assets(DEST + '/Scene', recursive=True):
@@ -284,7 +284,7 @@ def diffuser_scatter():
             if k == part or k.endswith('_' + part) or k.startswith(part):
                 return o
     sub = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem); fl = unreal.SubobjectDataBlueprintFunctionLibrary
-    actors = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+    actors = LEVEL
     for S in SC:
         ts = []
         for m in S['m']:

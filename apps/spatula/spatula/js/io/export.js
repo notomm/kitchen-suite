@@ -719,7 +719,8 @@ import unreal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(os.path.join(HERE, "__JSON__"), encoding="utf-8"))
-DEST = "/Game/Spatula/" + "".join(c if c.isalnum() else "_" for c in D["name"])
+SAFE = "".join(c if c.isalnum() else "_" for c in D["name"])
+DEST = globals().get("KITCHEN_DEST") or "/Game/Spatula/" + SAFE   # Kitchen Easy Import chooses the folder
 FPS = D["fps"]
 tools = unreal.AssetToolsHelpers.get_asset_tools()
 actors_sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -755,7 +756,12 @@ def key_transform(binding, keys):
         for c, v in zip(ch[0:3], k["p"]): c.add_key(fr, v)
         for c, v in zip(ch[3:6], (r.roll, r.pitch, r.yaw)): c.add_key(fr, v)
 
-seq = tools.create_asset(D["name"], DEST, unreal.LevelSequence, unreal.LevelSequenceFactoryNew())
+if unreal.EditorAssetLibrary.does_asset_exist(DEST + "/" + SAFE):   # the same sequence, emptied and built again
+    seq = unreal.load_asset(DEST + "/" + SAFE)
+    for b in list(seq.get_bindings()): b.remove()
+    for t in list(seq.get_tracks() if hasattr(seq, "get_tracks") else seq.get_master_tracks()): seq.remove_track(t) if hasattr(seq, "remove_track") else seq.remove_master_track(t)
+else:
+    seq = tools.create_asset(SAFE, DEST, unreal.LevelSequence, unreal.LevelSequenceFactoryNew())
 seq.set_display_rate(unreal.FrameRate(FPS, 1)); seq.set_tick_resolution(unreal.FrameRate(FPS, 1))
 seq.set_playback_start(0); seq.set_playback_end(frame(D["length"]) + 1)
 
@@ -814,7 +820,8 @@ for sp in D["sprites"]:
     tex = next((x for x in import_files([sp["texture"]], DEST + "/Sprites") if isinstance(x, unreal.Texture2D)), None)
     if tex is None: continue
     f = unreal.PaperSpriteFactory(); f.set_editor_property("initial_texture", tex)
-    sprite = tools.create_asset(sp["name"] + "_Sprite", DEST + "/Sprites", unreal.PaperSprite, f)
+    nm = "".join(c if c.isalnum() else "_" for c in sp["name"]) + "_Sprite"
+    sprite = unreal.load_asset(DEST + "/Sprites/" + nm) if unreal.EditorAssetLibrary.does_asset_exist(DEST + "/Sprites/" + nm) else tools.create_asset(nm, DEST + "/Sprites", unreal.PaperSprite, f)
     a = actors_sub.spawn_actor_from_class(unreal.PaperSpriteActor, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0)); a.set_actor_label(sp["name"])
     a.get_editor_property("render_component").set_sprite(sprite)
     b = seq.add_possessable(a); cw, ch = D["canvas"]; bx, by, bz = D["board"]
@@ -824,5 +831,5 @@ for sp in D["sprites"]:
     key_transform(b, keys)
 
 unreal.EditorAssetLibrary.save_loaded_asset(seq)
-unreal.log("Spatula: Level Sequence " + DEST + "/" + D["name"] + " is ready (open it in Sequencer).")
+unreal.log("Spatula: Level Sequence " + DEST + "/" + SAFE + " is ready (open it in Sequencer).")
 `;
