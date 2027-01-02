@@ -1,4 +1,4 @@
-COLANDER 1.0.0-beta.12  -  monkey testing for game and app builds
+COLANDER 1.0.0-beta.13  -  monkey testing for game and app builds
 =============================================================
 "It finds the holes in your code."  A free Kitchen Suite tool.
 
