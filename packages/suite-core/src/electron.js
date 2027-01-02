@@ -125,6 +125,7 @@ function install(o) {
 
     /** Writes <appData>/Kitchen/apps/<id>.json for the hub. Pass what only the app knows (recent files, mcp, extras). */
     writeHubRegistry(fields = {}) {
+      if (exportJob) return null;   // a job has a throw-away data folder: the entry of the real program stays
       try {
         const manualName = `${name} Manual.pdf`;
         const manual = [path.join(platform.installFolder(), manualName), path.join(process.resourcesPath || '', 'docs', manualName)].find((p) => fs.existsSync(p)) || null;
@@ -262,6 +263,7 @@ function install(o) {
     H('kitchen:themes:suite', () => themes.suiteTheme({ hubDir: paths.hubDir({ electronApp: app }), id }));
     // recent files for the Manager's Recent projects (the programs that don't pass them to writeHubRegistry report them here)
     H('kitchen:hub:recent', (list) => {
+      if (exportJob) return { ok: false, why: 'an export job' };
       try {
         const f = path.join(hub.registryDir({ electronApp: app }), `${id}.json`); if (!fs.existsSync(f)) return { ok: false, why: 'not registered (development version)' };
         const e = JSON.parse(fs.readFileSync(f, 'utf8'));

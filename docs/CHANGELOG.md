@@ -9,7 +9,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 ## [Unreleased]
 
 ### Added
-- **Ready for Unreal:** Whisk and Ladle can export for Unreal Engine as a hidden job, levels included, which the coming Kitchen Easy Import for Unreal uses ([EXPORT_JOBS.md](EXPORT_JOBS.md#for-unreal-engine-whisk-and-ladle)).
+- **Ladle: edit all the layers at once.** The new *All layers* switch (Layers panel, `Ctrl+Shift+L`; off in every project you open) makes one edit change every layer that is not locked, hidden ones too, like the expressions of a portrait. For Liquify and the Effect gallery; in Raster also Move, Flip, Clear and Puppet pins.
+- **Ladle: Liquify on several layers**, pictures and shapes together, with a list to choose them. New: *Softness*, to change a whole area by the same amount, *Repeat last*, and brushes as large as the picture. Grow and Shrink are now called *Bloat* and *Pucker*.
+- **Ready for Unreal:** Whisk and Ladle can export for Unreal Engine as a hidden job, levels included, which the coming Kitchen Easy Import for Unreal uses ([EXPORT_JOBS.md](EXPORT_JOBS.md#for-unreal-engine)). Diffuser and Spatula too, from beta.13.
 - **Whisk, Ladle: exporting to Unreal again keeps your work.** Whisk updates its materials in place instead of deleting them, and its meshes have the names of the pieces. Ladle's interfaces made before the LadleUI plug-in was built get working buttons at the next import.
 - **Ladle: plug-ins.** Preferences ▸ Plug-ins installs extensions that can add a workspace, panels and File menu commands. What they keep in a project is saved in the `.ladl`.
 - **Diffuser: scatter grass, trees and rocks** on any surface (Add ▸ Scatter). 48 plants, trees and rocks, low-poly and high-poly, 15 ready-made mixes, or your own models; everywhere or painted with a brush, with wind. Godot gets MultiMeshes, Unreal and Blender instances.
@@ -140,6 +142,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - Manuals: new Report a bug chapter, fresh screenshots, PDFs printed again.
 
 ### Fixed
+- **Whisk: pieces stand on the ground in the Level Tester.** A ground tile and a house, tree or car now share a cell, at the same height; before, they had to go one floor up and floated 1 m in the air. Levels made before stay as they are: put the pieces on the same floor as the ground again.
+- **Ladle:** undo after *Flip* in the Raster workspace works again (it lost the layer's pixels). Liquify no longer cuts a picture off at its edges.
+- **Diffuser, Spatula: exports for Unreal.** Baked particles, liquids, cloth and hair get materials instead of Unreal's grey grid, and the cache no longer holds a second copy of the whole scene. In cutscenes the characters, levels and boards face the camera instead of showing their side.
+- **Importing with Kitchen Easy Import no longer empties a program's recent files** in the Manager: a hidden export wrote over the program's entry.
+- **Diffuser, Spatula → Unreal:** exporting again updates the materials and sequences that are there, names with spaces work, and the scripts no longer use functions that Unreal has deprecated.
 - **Ladle → Unreal: whole screens fill the screen.** An artboard the shape of a screen, such as 1280 × 720, covered only part of it, because Unreal lays out interfaces for 1080 pixels. Buttons and panels keep their size.
 - **Whisk → Unreal: textures the right way up.** The atlas pictures were upside down against the model, so pieces came out black or with the wrong parts of the picture. Pixel art also keeps its exact colours now.
 - **Kitchen Suite Manager: Pan's plug-ins** show their names and versions, and switching them on or off there reaches Pan.

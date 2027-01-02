@@ -297,12 +297,12 @@ export function furHLSL() {
   const lib = `struct DiffuserFur {\n${hlsl(FUR_BEND)}\n${hlsl(FUR_STRAND)}\n}; DiffuserFur F;\n`;
   return {
     // rgb: base colour, a: opacity mask
-    pixel: `${lib}float3 root = float3(UV1.x, UV1.y, UV2.x); float h = UV2.y; float3 n = N * 2.0 - 1.0;
+    pixel: `${lib}float3 root = float3(UV1.x, UV1.y, UV2.x); float h = UV2.y; float3 n = float3(UV0.x, UV0.y, UV3.x);
 float4 s = F.fur_strand(root, n, h, max(length(ddx(root)), length(ddy(root))), Density, Thickness, LengthRandom, Clumps, Frizz);
 bool under = h < Step * 1.6; float rel = under ? 0.0 : s.y; float3 c = lerp(RootColor, TipColor, pow(rel, 1.15)) * (1.0 + ColorRandom * (s.w - 0.5) * 1.2);
 return float4(c * lerp(0.22, 1.0, smoothstep(0.0, 0.85, h)), (under || s.x >= 0.5) ? 1.0 : 0.0);`,
     // world position offset: where the wind takes this layer from where the mesh has it (centimetres, Z up)
-    offset: `${lib}float3 root = float3(UV1.x, UV1.y, UV2.x); float h = UV2.y; float3 n = normalize(N * 2.0 - 1.0); float3 t; float3 z = float3(0, 0, 0);
+    offset: `${lib}float3 root = float3(UV1.x, UV1.y, UV2.x); float h = UV2.y; float3 n = normalize(float3(UV0.x, UV0.y, UV3.x)); float Mask = UV3.y; float3 t; float3 z = float3(0, 0, 0);
 float3 a = F.fur_bend(n, root, 1.0, Comb, Angle, Sag, Wind, Gusts, WindResponse, z, T, h, t);
 float3 b = F.fur_bend(n, root, 1.0, Comb, Angle, Sag, z, 0.0, 0.0, z, 0.0, h, t);
 float3 d = (a - b) * Length * Mask * 100.0; return float3(d.x, d.z, d.y);`,
@@ -320,18 +320,17 @@ def diffuser_fur():
     FS = M.get('unreal_fur', [])
     if not FS:
         return
-    MEL = unreal.MaterialEditingLibrary; MP = unreal.MaterialProperty; made = {}
+    MEL = unreal.MaterialEditingLibrary; MP = unreal.MaterialProperty; made = Made()
     code = {k: open(os.path.join(HERE, 'fur', k + '.hlsl'), encoding='utf-8').read() for k in ('pixel', 'offset')}
     for FD in FS:
         try:
-            m = tools.create_asset('M_' + FD['slot'], DEST + '/Fur', unreal.Material, unreal.MaterialFactoryNew())
+            m = make_asset('M_' + FD['slot'], DEST + '/Fur', unreal.Material, unreal.MaterialFactoryNew())
             m.set_editor_property('blend_mode', unreal.BlendMode.BLEND_MASKED); m.set_editor_property('two_sided', True)
             y = [0]; src = {}
             def node(cls, x=-900):
                 y[0] += 140; return MEL.create_material_expression(m, cls, x, y[0])
-            for k, i in (('UV1', 1), ('UV2', 2)):
+            for k, i in (('UV0', 0), ('UV1', 1), ('UV2', 2), ('UV3', 3)):
                 e = node(unreal.MaterialExpressionTextureCoordinate); e.set_editor_property('coordinate_index', i); src[k] = (e, '')
-            vc = node(unreal.MaterialExpressionVertexColor); src['N'] = (vc, ''); src['Mask'] = (vc, 'A')
             src['T'] = (node(unreal.MaterialExpressionTime), '')
             for k, v in FD['scalars'].items():
                 e = node(unreal.MaterialExpressionScalarParameter); e.set_editor_property('parameter_name', k); e.set_editor_property('default_value', float(v)); src[k] = (e, '')
@@ -345,14 +344,14 @@ def diffuser_fur():
                 for n in names:
                     MEL.connect_material_expressions(src[n][0], src[n][1], c, n)
                 return c
-            px = custom(code['pixel'], ['UV1', 'UV2', 'N', 'Density', 'Thickness', 'LengthRandom', 'Clumps', 'Frizz', 'ColorRandom', 'Step', 'RootColor', 'TipColor'], unreal.CustomMaterialOutputType.CMOT_FLOAT4, 'Diffuser fur strands')
+            px = custom(code['pixel'], ['UV0', 'UV1', 'UV2', 'UV3', 'Density', 'Thickness', 'LengthRandom', 'Clumps', 'Frizz', 'ColorRandom', 'Step', 'RootColor', 'TipColor'], unreal.CustomMaterialOutputType.CMOT_FLOAT4, 'Diffuser fur strands')
             def mask(r, g, b, a):
                 e = node(unreal.MaterialExpressionComponentMask, -150)
                 for k, v in (('r', r), ('g', g), ('b', b), ('a', a)): e.set_editor_property(k, v)
                 MEL.connect_material_expressions(px, '', e, ''); return e
             MEL.connect_material_property(mask(True, True, True, False), '', MP.MP_BASE_COLOR); MEL.connect_material_property(mask(False, False, False, True), '', MP.MP_OPACITY_MASK)
             r = node(unreal.MaterialExpressionConstant); r.set_editor_property('r', 0.75); MEL.connect_material_property(r, '', MP.MP_ROUGHNESS)
-            wo = custom(code['offset'], ['UV1', 'UV2', 'N', 'Mask', 'T', 'Comb', 'Wind', 'Angle', 'Sag', 'Gusts', 'WindResponse', 'Length'], unreal.CustomMaterialOutputType.CMOT_FLOAT3, 'Diffuser fur wind')
+            wo = custom(code['offset'], ['UV0', 'UV1', 'UV2', 'UV3', 'T', 'Comb', 'Wind', 'Angle', 'Sag', 'Gusts', 'WindResponse', 'Length'], unreal.CustomMaterialOutputType.CMOT_FLOAT3, 'Diffuser fur wind')
             MEL.connect_material_property(wo, '', MP.MP_WORLD_POSITION_OFFSET)
             MEL.recompile_material(m); unreal.EditorAssetLibrary.save_loaded_asset(m); made[FD['slot']] = m
         except Exception as e:
@@ -361,15 +360,10 @@ def diffuser_fur():
         mesh = unreal.load_asset(a)
         if not isinstance(mesh, unreal.StaticMesh):
             continue
-        slots = mesh.get_editor_property('static_materials'); hit = False
-        for sl in slots:
-            nm = str(sl.get_editor_property('material_slot_name'))
-            if nm in made:
-                sl.set_editor_property('material_interface', made[nm]); hit = True
-        if hit:
-            mesh.set_editor_property('static_materials', slots)
+        if wear(mesh, made):
             try:   # strand positions live in the UVs: they need all their digits
-                sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem); bs = sub.get_lod_build_settings(mesh, 0); bs.set_editor_property('use_full_precision_u_vs', True); sub.set_lod_build_settings(mesh, 0, bs)
+                sub = unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem); nn = mesh.get_editor_property('nanite_settings'); nn.set_editor_property('enabled', False); sub.set_nanite_settings(mesh, nn, False)   # Nanite would thin out the layers and round the UVs
+                bs = sub.get_lod_build_settings(mesh, 0); bs.set_editor_property('use_full_precision_u_vs', True); sub.set_lod_build_settings(mesh, 0, bs)
             except Exception as e:
                 unreal.log_warning('Diffuser: fur UV precision: %s' % e)
             unreal.EditorAssetLibrary.save_loaded_asset(mesh)

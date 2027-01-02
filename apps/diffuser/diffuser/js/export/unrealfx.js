@@ -378,7 +378,7 @@ def diffuser_shaders():
     files = sorted(set(t['file'] for s in S for t in s['textures']))
     tools.import_asset_tasks([task(os.path.join(HERE, f), DEST + '/Shaders/Textures') for f in files])
     def texasset(t):
-        a = unreal.load_asset(DEST + '/Shaders/Textures/' + os.path.splitext(os.path.basename(t['file']))[0])
+        a = unreal.load_asset(DEST + '/Shaders/Textures/' + stem(t['file']))
         if a:
             try:
                 a.set_editor_property('srgb', bool(t.get('srgb', True)))
@@ -391,11 +391,11 @@ def diffuser_shaders():
         return a
     BLEND = {'opaque': 'BLEND_OPAQUE', 'masked': 'BLEND_MASKED', 'translucent': 'BLEND_TRANSLUCENT', 'additive': 'BLEND_ADDITIVE', 'modulate': 'BLEND_MODULATE'}
     COT = {1: 'CMOT_FLOAT1', 2: 'CMOT_FLOAT2', 3: 'CMOT_FLOAT3', 4: 'CMOT_FLOAT4'}
-    made = {}
+    made = Made()
     for SD in S:
         name = 'M_' + SD['slot']
         try:
-            m = tools.create_asset(re.sub(r'[^A-Za-z0-9_]+', '_', name), DEST + '/Shaders', unreal.Material, unreal.MaterialFactoryNew())
+            m = make_asset(re.sub(r'[^A-Za-z0-9_]+', '_', name), DEST + '/Shaders', unreal.Material, unreal.MaterialFactoryNew())
             m.set_editor_property('blend_mode', getattr(unreal.BlendMode, BLEND.get(SD['blend'], 'BLEND_OPAQUE')))
             if SD['shading'] == 'unlit': m.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT)
             m.set_editor_property('two_sided', bool(SD.get('two_sided')))
@@ -474,14 +474,7 @@ def diffuser_shaders():
         if not isinstance(mesh, (unreal.StaticMesh, unreal.SkeletalMesh)):
             continue
         try:
-            prop = 'static_materials' if isinstance(mesh, unreal.StaticMesh) else 'materials'
-            slots = mesh.get_editor_property(prop); changed = False
-            for sl in slots:
-                nm = str(sl.get_editor_property('material_slot_name'))
-                if nm in made:
-                    sl.set_editor_property('material_interface', made[nm]); changed = True
-            if changed:
-                mesh.set_editor_property(prop, slots); unreal.EditorAssetLibrary.save_loaded_asset(mesh)
+            wear(mesh, made)
         except Exception as e:
             unreal.log_warning('Diffuser: shader slots of %s: %s' % (a, e))
 `;
@@ -536,11 +529,13 @@ def diffuser_niagara():
     if not unreal.EditorAssetLibrary.does_asset_exist(NI['template']):
         unreal.log_warning('Diffuser: %d particle effect(s) can be live Niagara systems, but %s does not exist yet: build it once with "Diffuser_Niagara_Build_Sheet.md" (in the export folder), then run reapply_niagara.py. Until then the baked Geometry Caches are used.' % (len(S), NI['template']))
         return
+    if not PLACE:
+        return
     template = unreal.load_asset(NI['template'])
     files = sorted(set([s['atlas'] for s in S] + [s['ramp'] for s in S]))
     tools.import_asset_tasks([task(os.path.join(HERE, f), DEST + '/Niagara/Textures') for f in files])
     def texasset(f, nearest, srgb=True, clamp=False):
-        a = unreal.load_asset(DEST + '/Niagara/Textures/' + os.path.splitext(os.path.basename(f))[0])
+        a = unreal.load_asset(DEST + '/Niagara/Textures/' + stem(f))
         if a:
             try:
                 a.set_editor_property('srgb', srgb)
@@ -552,13 +547,13 @@ def diffuser_niagara():
                 unreal.log_warning('Diffuser: texture %s: %s' % (f, e))
         return a
     MEL = unreal.MaterialEditingLibrary
-    old = [a for a in unreal.EditorLevelLibrary.get_all_level_actors() if a.get_actor_label().endswith(' (Niagara)') and 'diffuser' in [str(t) for t in a.get_editor_property('tags')]]
+    old = [a for a in LEVEL.get_all_level_actors() if a.get_actor_label().endswith(' (Niagara)') and 'diffuser' in [str(t) for t in a.get_editor_property('tags')]]
     for a in old:   # re-running replaces the effects this script placed before
-        unreal.EditorLevelLibrary.destroy_actor(a)
+        LEVEL.destroy_actor(a)
     for SD in S:
         try:
             base = diffuser_sprite_material(SD['blend'])
-            mi = tools.create_asset('MI_' + SD['name'], DEST + '/Niagara', unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+            mi = make_asset('MI_' + SD['name'], DEST + '/Niagara', unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
             MEL.set_material_instance_parent(mi, base)
             at = texasset(SD['atlas'], SD['nearest']); rp = texasset(SD['ramp'], False, True, True)
             if at: MEL.set_material_instance_texture_parameter_value(mi, 'Atlas', at)
@@ -566,9 +561,9 @@ def diffuser_niagara():
             for k, v in (('Columns', SD['columns']), ('Rows', SD['rows']), ('Brightness', SD['brightness'])):
                 MEL.set_material_instance_scalar_parameter_value(mi, k, float(v))
             MEL.update_material_instance(mi); unreal.EditorAssetLibrary.save_loaded_asset(mi)
-            actor = unreal.EditorLevelLibrary.spawn_actor_from_object(template, unreal.Vector(*SD['location']), unreal.Rotator(0, 0, 0))
+            actor = LEVEL.spawn_actor_from_object(template, unreal.Vector(*SD['location']), unreal.Rotator(0, 0, 0))
             if not actor:
-                actor = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.NiagaraActor, unreal.Vector(*SD['location']))
+                actor = LEVEL.spawn_actor_from_class(unreal.NiagaraActor, unreal.Vector(*SD['location']))
             actor.set_actor_label(SD['label']); actor.set_editor_property('tags', list(actor.get_editor_property('tags')) + [unreal.Name('diffuser')])
             comp = actor.get_component_by_class(unreal.NiagaraComponent)
             if comp.get_asset() != template: comp.set_asset(template)
@@ -585,7 +580,7 @@ def diffuser_niagara():
                 except Exception as e:
                     unreal.log_warning('Diffuser: bounds of %s: %s' % (SD['label'], e))
             # the baked cache of the same effect would draw it twice: hide it (it stays in the level and the Content Browser)
-            for a in unreal.EditorLevelLibrary.get_all_level_actors():
+            for a in LEVEL.get_all_level_actors():
                 lb = a.get_actor_label()
                 if a is not actor and (lb == SD['cache'] or lb.startswith(SD['cache'] + '_')) and not isinstance(a, unreal.NiagaraActor):
                     a.set_actor_hidden_in_game(True); a.set_is_temporarily_hidden_in_editor(True)

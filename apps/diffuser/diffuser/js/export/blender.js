@@ -368,6 +368,9 @@ ${FUR_BLENDER_PY}${SCATTER_BLENDER_PY}
             v = struct.unpack_from('<%df' % (nv * 3), raw, off); off += nv * 12
             t = struct.unpack_from('<%dI' % (nt * 3), raw, off); off += nt * 12
             frames.append((v, t))
+        if M.get('unreal'):   # Unreal skips a mesh whose first frame is empty (a tap that hasn't poured yet): a speck of a triangle stands in
+            at = next((v[:3] for v, t in frames if len(v)), (0.0, 0.0, 0.0)); e = 1e-4
+            speck = (tuple(at) + (at[0] + e, at[1], at[2]) + (at[0], at[1] + e, at[2]), (0, 1, 2)); frames = [f if len(f[1]) else speck for f in frames]
         me = bpy.data.meshes.new(L['name'] + '_liquid'); ob = bpy.data.objects.new(L['name'] + '_liquid', me); sc.collection.objects.link(ob)
         me.materials.append(liquid_mat(L)); set_geo(me, frames[0])
         wv = ob.modifiers.new('Diffuser time', 'WAVE'); wv.height = 0.0
@@ -453,7 +456,11 @@ ${FUR_BLENDER_PY}${SCATTER_BLENDER_PY}
         except Exception as e:
             print('Diffuser: USD export', e)
     if M.get('abc'):
-        bpy.ops.wm.alembic_export(filepath=os.path.join(OUT, name + '.abc'), start=1, end=int(M['frames']), evaluation_mode='RENDER', uvs=True, normals=True, vcolors=True, face_sets=True, export_hair=False, export_particles=False)
+        KEEP = M.get('caches')   # Unreal: only what moves in a way a .glb can't hold; the rest of the scene comes from scene.glb
+        if KEEP is not None:
+            for o in bpy.data.objects:
+                o.select_set(o.type == 'MESH' and o.name in [k + end for k in KEEP for end in ('', '_mesh', '_liquid')])
+        bpy.ops.wm.alembic_export(filepath=os.path.join(OUT, name + '.abc'), selected=KEEP is not None, start=1, end=int(M['frames']), evaluation_mode='RENDER', uvs=True, normals=True, vcolors=True, face_sets=True, export_hair=False, export_particles=False)
     if M.get('blend', True):
         # liquids in the .blend: written to an Alembic cache next to it and read back natively
         # (Mesh Sequence Cache), so the file plays without scripts

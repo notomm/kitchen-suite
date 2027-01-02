@@ -1,6 +1,6 @@
 # Export jobs
 
-An export job runs a Kitchen program with no window: it opens one project file, exports it with the program's own Godot exporter and then quits. The Godot add-on [Kitchen Easy Import](https://github.com/notomm/godot-kitchen-easy-import) uses export jobs, so the files it brings into Godot are the same as the ones you get from **File ▸ Export** in each program. Whisk and Ladle can also export [for Unreal](#for-unreal-engine-whisk-and-ladle).
+An export job runs a Kitchen program with no window: it opens one project file, exports it with the program's own Godot exporter and then quits. The Godot add-on [Kitchen Easy Import](https://github.com/notomm/godot-kitchen-easy-import) uses export jobs, so the files it brings into Godot are the same as the ones you get from **File ▸ Export** in each program. Whisk, Diffuser, Spatula and Ladle can also export [for Unreal](#for-unreal-engine).
 
 ```
 <program executable> --kitchen-export=<spec.json>
@@ -42,7 +42,7 @@ Paths in `items` are relative to `out`. Item `id`s don't change between exports 
 | `what` | Item `kind` | What it holds |
 |---|---|---|
 | `library` | `meshlib` | `library/<name>.glb` (one MeshInstance3D per piece, in MeshLibrary order), `shaders/`, `textures/`, and `make_meshlibrary.gd` (the same files as Export ▸ Godot MeshLibrary). `meta.surfaces` maps glTF material names to shaders and textures. `meta.pieces` lists the item names in order. |
-| `levels` | `level` | `levels/<level>.json` with `cells` (the packed triples that a GridMap keeps in `data.cells`), `cell_size` and `cell_center_y`. `deps` holds the library item. Asking for `levels` also exports `library`. |
+| `levels` | `level` | `levels/<level>.json` with `cells` (the packed triples that a GridMap keeps in `data.cells`), `cell_size` and `cell_center_y`. `under` (only when there is some, from beta.13): the triples of the ground tiles that lie under another piece of `cells`, for a second GridMap. `deps` holds the library item. Asking for `levels` also exports `library`. |
 
 Options: `collision` (true): adds trimesh collision to each item. `unlit` (true): shows the baked shading exactly as in Whisk.
 
@@ -77,9 +77,9 @@ Options: `piece`: the name or id of one artboard (all of them without it). `meta
 
 Pan has no export job. A `.pan` file is a zip with the project JSON and its audio files, which the add-on reads directly.
 
-## For Unreal Engine (Whisk and Ladle)
+## For Unreal Engine
 
-With `"engine": "unreal"` in `options`, Whisk and Ladle give the files of their Unreal export. Kitchen Suite 1.0.0-beta.12 or newer does this. Older versions don't know the option and give the Godot files, so check that the item `kind`s start with `unreal-`.
+With `"engine": "unreal"` in `options`, Whisk, Diffuser, Spatula and Ladle give the files of their Unreal export. Whisk and Ladle do this from Kitchen Suite 1.0.0-beta.12, Diffuser and Spatula from 1.0.0-beta.13. Older versions don't know the option and give the Godot files, so check that the item `kind`s start with `unreal-`.
 
 | Program | Item `kind` | What it holds |
 |---|---|---|
@@ -87,3 +87,6 @@ With `"engine": "unreal"` in `options`, Whisk and Ladle give the files of their 
 | Whisk, `levels` | `unreal-level` | `levels/<level>.json`. `instances` holds `[piece, x, y, z, turns]`: the place of the piece in `pieces`, its position in metres with Y up, and its quarter turns around Y. `deps` holds the library item. |
 | Ladle | `unreal-ui` | `project/Ladle/<name>/` with `ladle.json` and the textures: one plan for all the artboards. `meta.script` is the importer, and its `project(subsystem, data, folder, base)` makes the Widget Blueprints in the folder `base`. |
 | Ladle | `unreal-plugin` | `project/Plugins/LadleUI/`, the plug-in that runs the buttons, puppets and 3D views. |
+| Diffuser | `unreal-scene` | `<name>_unreal/` with `scene.glb`, `manifest.json`, its textures and caches, and `import_to_unreal.py` (`meta.script`). Set `KITCHEN_DEST` to choose the folder, and `KITCHEN_PLACE` to `False` to leave the open level alone. With `KITCHEN_DEST` the script leaves the scattered plants to you: they are in `scatter` in the manifest. |
+| Spatula, `characters` | `unreal-characters` | `characters/<model>.glb` for each 3D model, with every animation as a clip. `meta.models` lists the files and clips. |
+| Spatula, `cutscenes` | `unreal-cutscene` | One item for each cutscene: `cutscene_<name>/` with its actors, sounds and level, and `spatula_unreal_cutscene.py` (`meta.script`), which builds a Level Sequence in the open level. Set `KITCHEN_DEST` to choose the folder. |

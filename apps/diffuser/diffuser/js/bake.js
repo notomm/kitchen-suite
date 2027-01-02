@@ -7,7 +7,7 @@ import { bus } from './state.js';
 import { toast, esc, choose } from './ui.js';
 import * as THREE from 'three';
 import { liquidCharacter } from './liquid.js';
-import { liquidState, liquidJob, settleCloth, colliderNodes, colliderTris, isCollider, touchLiquid, gasState, gasJob, bakeSettings, lightmapTargets, setLightmap, getRenderer, currentLightmap, viewportApi, setExternalRender } from './viewport.js';
+import { liquidState, liquidJob, settleCloth, startSims, colliderNodes, colliderTris, isCollider, touchLiquid, gasState, gasJob, bakeSettings, lightmapTargets, setLightmap, getRenderer, currentLightmap, viewportApi, setExternalRender } from './viewport.js';
 import { unwrap, bakeLightmap, packLightmap, unpackLightmap } from './lightmap.js';
 import { packGas } from './gas.js';
 import { packLiquid } from './liquid.js';
@@ -85,7 +85,7 @@ export async function bakeLiquid(id, { checked = false } = {}) {
 }
 // frames for exporters: the bake, else the live preview (waits for it to finish)
 export async function liquidFrames(id) {
-  await settleCloth();
+  await settleCloth(); await startSims(() => liquidState(id)?.cache.key);
   const g = liquidState(id); if (!g) return null;
   if (!g.cache.done) await new Promise((res) => { const f = (i) => { if (i === -1 || g.cache.done) { g.cache.listeners.delete(f); res(); } }; g.cache.listeners.add(f); });
   return { meta: g.cache.meta, frames: g.cache.frames, fps: bakeSettings().fps, baked: !!g.cache.baked };
@@ -159,6 +159,7 @@ export async function preBakeCheck(ids) {
 }
 // frames for exporters: baked or live (waits for the live one to finish)
 export async function gasFrames(id) {
+  await startSims(() => gasState(id)?.cache.key);
   const g = gasState(id); if (!g) return null;
   if (!g.cache.done) await new Promise((res) => { const f = (i) => { if (i === -1 || g.cache.done) { g.cache.listeners.delete(f); res(); } }; g.cache.listeners.add(f); });
   return { meta: g.cache.meta, frames: g.cache.frames, fps: bakeSettings().fps };

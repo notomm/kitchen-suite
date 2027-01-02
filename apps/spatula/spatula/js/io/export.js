@@ -707,9 +707,9 @@ async function unrealCutscene({ cutA, flat, fps, add, used, assetPath, modelInfo
   add(`cutscene_${fileName(cutA.name, 'cutscene')}.json`, JSON.stringify(data));
   add('spatula_unreal_cutscene.py', UNREAL_PY.replace('__JSON__', `cutscene_${fileName(cutA.name, 'cutscene')}.json`));
   notes.push(`Cutscene “${cutA.name}”: in Unreal run spatula_unreal_cutscene.py (Tools ▸ Execute Python Script, Python plug-in on). It imports the actors, sounds and level pieces, places the level, and builds a Level Sequence with a CineCameraActor per camera, the camera cuts, each actor's “${cutA.name}” clip and the sounds.`);
-  if (cameras.some(() => true) && doc.objects.some(o => o.type === 'camera2d')) notes.push('Camera2D nodes have no Unreal counterpart: the 2D actors are placed as Paper2D sprites (see below) and filmed by the 3D cameras.');
-  if (doc.objects.some(o => o.in3d)) notes.push('2D actors in the 3D scene: their Sprite3D flags are a Godot feature. In Unreal they are Paper2D sprites; for Billboard / Y-Billboard rotate the actor to the camera each tick (or use a Material with a camera-facing World Position Offset), No depth test = a translucent material with Disable Depth Test.');
-  if (sprites.length) notes.push(`2D actors in Unreal (not 1:1): each picture becomes a Paper2D sprite (a flat plane) moved as a whole along the cutscene; ${sprites.some(s => s.rigged) ? 'a rigged 2D puppet loses its bone bends (Paper2D has no skeleton: render it with Director ▸ Render video and use a Media Plate, or export for Godot); ' : ''}${data.mode === '3d2d' ? 'in 3D + 2D they are attached in front of the camera (camera-facing), as an overlay would be; ' : 'they stand on the board (1 px = 1 cm); '}a UMG widget is the true screen overlay if you need one.`);
+  if (cameras.some(() => true) && doc.objects.some(o => o.type === 'camera2d')) notes.push('Camera2D nodes have no Unreal counterpart: the 2D actors are placed as flat pictures (see below) and filmed by the 3D cameras.');
+  if (doc.objects.some(o => o.in3d)) notes.push('2D actors in the 3D scene: their Sprite3D flags are a Godot feature. In Unreal they are pictures on flat planes; for Billboard / Y-Billboard rotate the actor to the camera each tick (or use a Material with a camera-facing World Position Offset), No depth test = a translucent material with Disable Depth Test.');
+  if (sprites.length) notes.push(`2D actors in Unreal (not 1:1): each picture becomes a flat plane moved as a whole along the cutscene; ${sprites.some(s => s.rigged) ? 'a rigged 2D puppet loses its bone bends (a flat plane has no skeleton: render it with Director ▸ Render video and use a Media Plate, or export for Godot); ' : ''}${data.mode === '3d2d' ? 'in 3D + 2D they are attached in front of the camera (camera-facing), as an overlay would be; ' : 'they stand on the board (1 px = 1 cm); '}a UMG widget is the true screen overlay if you need one.`);
 }
 const UNREAL_PY = String.raw`# Spatula Director -> Unreal: builds the cutscene as a Level Sequence (Unreal 5.1+, Python Editor Script Plugin on).
 # Tools > Execute Python Script... > this file. It reads the .json next to it, imports the files into /Game/Spatula/<name>,
@@ -719,7 +719,8 @@ import unreal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(os.path.join(HERE, "__JSON__"), encoding="utf-8"))
-DEST = "/Game/Spatula/" + "".join(c if c.isalnum() else "_" for c in D["name"])
+SAFE = "".join(c if c.isalnum() else "_" for c in D["name"])
+DEST = globals().get("KITCHEN_DEST") or "/Game/Spatula/" + SAFE   # Kitchen Easy Import chooses the folder
 FPS = D["fps"]
 tools = unreal.AssetToolsHelpers.get_asset_tools()
 actors_sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -738,6 +739,9 @@ def import_files(files, dest):
         out += [unreal.load_asset(a) for a in t.imported_object_paths]
     return out
 
+def plain(name):   # folder names have no spaces or signs
+    return "".join(c if c.isalnum() else "_" for c in name)
+
 def frame(t):
     return int(round(t * FPS))
 
@@ -754,12 +758,19 @@ def key_transform(binding, keys):
         fr = unreal.FrameNumber(i); r = rot_from(k["f"], k["u"])
         for c, v in zip(ch[0:3], k["p"]): c.add_key(fr, v)
         for c, v in zip(ch[3:6], (r.roll, r.pitch, r.yaw)): c.add_key(fr, v)
+        for c, v in zip(ch[6:9], k.get("s", ())): c.add_key(fr, v)
 
-seq = tools.create_asset(D["name"], DEST, unreal.LevelSequence, unreal.LevelSequenceFactoryNew())
+if unreal.EditorAssetLibrary.does_asset_exist(DEST + "/" + SAFE):   # the same sequence, emptied and built again
+    seq = unreal.load_asset(DEST + "/" + SAFE)
+    for b in list(seq.get_bindings()): b.remove()
+    for t in list(seq.get_tracks() if hasattr(seq, "get_tracks") else seq.get_master_tracks()): seq.remove_track(t) if hasattr(seq, "remove_track") else seq.remove_master_track(t)
+else:
+    seq = tools.create_asset(SAFE, DEST, unreal.LevelSequence, unreal.LevelSequenceFactoryNew())
 seq.set_display_rate(unreal.FrameRate(FPS, 1)); seq.set_tick_resolution(unreal.FrameRate(FPS, 1))
 seq.set_playback_start(0); seq.set_playback_end(frame(D["length"]) + 1)
 
 # the level: one static mesh per piece, placed on its cells
+# (Unreal's importer turns the front of a model towards +Y; here the front is +X, like everything in the .json: a quarter turn)
 for lv in D["levels"]:
     meshes = [a for a in import_files([lv["pieces_file"]], DEST + "/Level") if isinstance(a, unreal.StaticMesh)]
     by_name = {m.get_name(): m for m in meshes}
@@ -767,7 +778,7 @@ for lv in D["levels"]:
         node = next((p["node"] for p in lv["pieces"] if p["item"] == c["item"]), None)
         mesh = next((m for n, m in by_name.items() if node and node in n), None)
         if mesh is None: continue
-        a = actors_sub.spawn_actor_from_object(mesh, unreal.Vector(*c["at"]), unreal.Rotator(0, 0, -c["yaw"]))
+        a = actors_sub.spawn_actor_from_object(mesh, unreal.Vector(*c["at"]), unreal.Rotator(0, 0, -90 - c["yaw"]))
         a.set_folder_path(lv["name"])
 
 # cameras + camera cuts
@@ -788,15 +799,18 @@ if cuts:
 
 # actors: the model with its cutscene clip (the clip carries the actor's moves through the scene)
 for a in D["actors"]:
-    assets = import_files([a["file"] if os.path.exists(os.path.join(HERE, a["file"])) else a["glb"]], DEST + "/Actors/" + a["name"])
-    skm = next((x for x in assets if isinstance(x, unreal.SkeletalMesh)), None)
-    anim = next((x for x in unreal.EditorAssetLibrary.list_assets(DEST + "/Actors/" + a["name"]) if a["clip"].replace(" ", "_") in x), None)
-    if skm is None: continue
-    act = actors_sub.spawn_actor_from_object(skm, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0)); act.set_actor_label(a["name"])
-    b = seq.add_possessable(act)
-    if anim:
-        tr = b.add_track(unreal.MovieSceneSkeletalAnimationTrack); s = tr.add_section(); s.set_range(0, frame(D["length"]) + 1)
-        params = s.get_editor_property("params"); params.set_editor_property("animation", unreal.load_asset(anim)); s.set_editor_property("params", params)
+    assets = import_files([a["file"] if os.path.exists(os.path.join(HERE, a["file"])) else a["glb"]], DEST + "/Actors/" + plain(a["name"]))
+    want = "".join(c if c.isalnum() else "_" for c in a["clip"])
+    clips = [x for x in (unreal.load_asset(p) for p in unreal.EditorAssetLibrary.list_assets(DEST + "/Actors/" + plain(a["name"]))) if isinstance(x, unreal.AnimSequence)]
+    anim = next((x for x in clips if str(x.get_name()).endswith(want)), None)
+    if anim is None: unreal.log_warning("Spatula: " + a["name"] + ": the clip " + a["clip"] + " was not imported")
+    parts = [x for x in assets if isinstance(x, unreal.SkeletalMesh)]   # one, or more when Unreal keeps the parts of a character apart
+    for i, skm in enumerate(parts):
+        act = actors_sub.spawn_actor_from_object(skm, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, -90)); act.set_actor_label(a["name"] + (" " + str(skm.get_name()) if len(parts) > 1 else ""))
+        b = seq.add_possessable(act)
+        if anim:
+            tr = b.add_track(unreal.MovieSceneSkeletalAnimationTrack); s = tr.add_section(); s.set_range(0, frame(D["length"]) + 1)
+            params = s.get_editor_property("params"); params.set_editor_property("animation", anim); s.set_editor_property("params", params)
 
 # sounds (music everywhere; sounds that come from an actor are noted in the log: attach them to that actor if you want them spatial)
 if D["sounds"]:
@@ -809,20 +823,40 @@ if D["sounds"]:
         except Exception: pass
         if snd.get("from"): unreal.log("Spatula: sound " + snd["file"] + " comes from " + snd["from"])
 
-# 2D actors: Paper2D sprites (flat planes) moved as a whole; on a board (2D + 3D) or in front of the first camera (3D + 2D)
+# 2D actors: each picture on a flat plane, moved as a whole; on a board (2D + 3D) or in front of the first camera (3D + 2D).
+# Not Paper2D: a sprite made from Python has no size in Unreal 5.9
+def plane_axes(mesh):   # which way a picture lies on the plane: (x, y) of its right side and of its lower side
+    try:
+        v, _, _, uv = unreal.ProceduralMeshLibrary.get_section_from_static_mesh(mesh, 0, 0)[:4]; c = [0.0] * 4
+        for p, t in zip(v, uv): c = [c[0] + p.x * (t.x - 0.5), c[1] + p.y * (t.x - 0.5), c[2] + p.x * (t.y - 0.5), c[3] + p.y * (t.y - 0.5)]
+        side = lambda a, b: ((1 if a > 0 else -1), 0) if abs(a) > abs(b) else (0, (1 if b > 0 else -1))
+        r, d = side(c[0], c[1]), side(c[2], c[3])
+        if max(map(abs, c)) > 0 and abs(r[0]) != abs(d[0]): return r, d
+    except Exception as e: unreal.log_warning("Spatula: the engine's plane could not be read (" + str(e) + "); turn the 2D actors if they lie on their side")
+    return (1, 0), (0, 1)
+def picture_material(nm, tex):
+    at = DEST + "/Sprites/" + nm; MEL = unreal.MaterialEditingLibrary; MP = unreal.MaterialProperty
+    if unreal.EditorAssetLibrary.does_asset_exist(at): m = unreal.load_asset(at); MEL.delete_all_material_expressions(m)
+    else: m = tools.create_asset(nm, DEST + "/Sprites", unreal.Material, unreal.MaterialFactoryNew())
+    m.set_editor_property("shading_model", unreal.MaterialShadingModel.MSM_UNLIT); m.set_editor_property("blend_mode", unreal.BlendMode.BLEND_MASKED); m.set_editor_property("two_sided", True)
+    t = MEL.create_material_expression(m, unreal.MaterialExpressionTextureSample, -400, 0); t.set_editor_property("texture", tex)
+    MEL.connect_material_property(t, "RGB", MP.MP_EMISSIVE_COLOR); MEL.connect_material_property(t, "A", MP.MP_OPACITY_MASK); MEL.recompile_material(m); unreal.EditorAssetLibrary.save_loaded_asset(m); return m
+plane = unreal.load_asset("/Engine/BasicShapes/Plane") if D["sprites"] else None
 for sp in D["sprites"]:
     tex = next((x for x in import_files([sp["texture"]], DEST + "/Sprites") if isinstance(x, unreal.Texture2D)), None)
     if tex is None: continue
-    f = unreal.PaperSpriteFactory(); f.set_editor_property("initial_texture", tex)
-    sprite = tools.create_asset(sp["name"] + "_Sprite", DEST + "/Sprites", unreal.PaperSprite, f)
-    a = actors_sub.spawn_actor_from_class(unreal.PaperSpriteActor, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0)); a.set_actor_label(sp["name"])
-    a.get_editor_property("render_component").set_sprite(sprite)
-    b = seq.add_possessable(a); cw, ch = D["canvas"]; bx, by, bz = D["board"]
-    # the picture plane faces -Y in Paper2D; on the board 1 px = 1 cm, x to the right (+Y in Unreal), y down (-Z)
-    keys = [{"p": [bx, by + (k["x"] - cw / 2), bz - (k["y"] - ch / 2)], "f": [1, 0, 0], "u": [0, 0, 1]} for k in sp["keys"]]
+    a = actors_sub.spawn_actor_from_class(unreal.StaticMeshActor, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0)); a.set_actor_label(sp["name"]); part = a.static_mesh_component
+    part.set_mobility(unreal.ComponentMobility.MOVABLE); part.set_static_mesh(plane); part.set_material(0, picture_material("M_" + "".join(c if c.isalnum() else "_" for c in sp["name"]), tex))
+    b = seq.add_possessable(a); cw, ch = D["canvas"]; bx, by, bz = D["board"]; (rx, ry), (dx, dy) = plane_axes(plane); w, h = tex.blueprint_get_size_x() / 100.0, tex.blueprint_get_size_y() / 100.0
+    # the front is +X. 1 px = 1 cm, x to the right (-Y seen from there), y down (-Z); the plane is 1 m wide
+    keys = []
+    for k in sp["keys"]:
+        R = [0, -math.cos(k["rot"]), -math.sin(k["rot"])]; L = [0, math.sin(k["rot"]), -math.cos(k["rot"])]   # the picture's right and lower side in the world
+        X = [rx * p + dx * q for p, q in zip(R, L)]; Y = [ry * p + dy * q for p, q in zip(R, L)]; Z = [X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0]]; sx, sy = k["sx"] * w, k["sy"] * h
+        keys.append({"p": [bx, by - (k["x"] - cw / 2), bz - (k["y"] - ch / 2)], "f": X, "u": Z, "s": [sx if rx else sy, sx if ry else sy, 1]})
     if D["mode"] == "3d2d": unreal.log("Spatula: " + sp["name"] + " was an overlay in Spatula: attach it to the camera (or use a UMG widget) to keep it in front")
     key_transform(b, keys)
 
 unreal.EditorAssetLibrary.save_loaded_asset(seq)
-unreal.log("Spatula: Level Sequence " + DEST + "/" + D["name"] + " is ready (open it in Sequencer).")
+unreal.log("Spatula: Level Sequence " + DEST + "/" + SAFE + " is ready (open it in Sequencer).")
 `;

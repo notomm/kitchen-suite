@@ -611,7 +611,7 @@ const W_ = () => window.whisk;
 const joinPath = (dir, name) => dir.replace(/[\\/]+$/, '') + (/\\/.test(dir) ? '\\' : '/') + name;
 const dirOf = (p) => p.replace(/[\\/][^\\/]*$/, '');
 const baseOf = (p) => p.split(/[\\/]/).pop();
-function updateTitle() { if (!COL) return; const t = (DIRTY ? '* ' : '') + 'Whisk 1.0.0-beta.11 — ' + COL.name + (COL.wskPath ? '  (' + baseOf(COL.wskPath) + ')' : ''); document.title = t; W_()?.setTitle?.(t);
+function updateTitle() { if (!COL) return; const t = (DIRTY ? '* ' : '') + 'Whisk 1.0.0-beta.13 — ' + COL.name + (COL.wskPath ? '  (' + baseOf(COL.wskPath) + ')' : ''); document.title = t; W_()?.setTitle?.(t);
   $('#colName').innerHTML = '<b>' + esc(COL.name) + '</b>' + (COL.wskPath ? ' · ' + esc(baseOf(COL.wskPath)) : '');
   $('#colName').title = COL.wskPath ? 'Project file: ' + COL.wskPath : 'Not saved to a file yet - press Save (Ctrl+S) to choose a name and place';
   const st = $('#saveState'); st.textContent = DIRTY ? (COL.wskPath ? '● unsaved changes' : '● not saved yet') : (COL.wskPath ? 'saved' : ''); st.classList.toggle('dirty', DIRTY); }
@@ -991,7 +991,7 @@ function wireTips() {
   for (const ev of ['mousedown', 'wheel', 'keydown']) document.addEventListener(ev, (e) => { if (!tip.contains(e.target)) { clearTimeout(timer); hide(); } }, true);
 }
 // ---------------- plugins ----------------
-const APP_VERSION = '1.0.0-beta.11'; const VERSION_LABEL = '1.0.0-beta.11';
+const APP_VERSION = '1.0.0-beta.13'; const VERSION_LABEL = '1.0.0-beta.13';
 function pluginAPI(p) { const tag = (x) => x;
   return { version: APP_VERSION, plugin: { id: p.id, name: p.name }, THREE, toast, ask, confirm: confirmBox,
     addMenuItem: (label, run, shortcut = '') => { PLUGINS.menu.push([label, run, shortcut]); renderPluginMenu(); },
@@ -1367,9 +1367,9 @@ async function exportJob(spec, io) {
     const keep = COL.levelIdx;
     for (const [i, L] of (COL.levels || []).entries()) {
       if (!Object.keys(L.cells || {}).length) continue;
-      COL.levelIdx = i; const { cells, skipped } = LVL.gridMapCells(L); const lv = safeName(L.name) || 'level_' + (i + 1);
+      COL.levelIdx = i; const { cells, under, skipped } = LVL.gridMapCells(L); const lv = safeName(L.name) || 'level_' + (i + 1);
       if (skipped) warnings.push(`Level “${L.name}”: ${skipped} cell(s) use pieces with no parts and were left out.`);
-      const meta = { name: L.name, cells, cell_size: LVL.cellSize(), cell_center_y: false, library: libId };
+      const meta = { name: L.name, cells, cell_size: LVL.cellSize(), cell_center_y: false, library: libId, ...(under.length ? { under } : {}) };
       await put(`levels/${lv}.json`, JSON.stringify(meta));
       items.push({ id: `whisk:level:${n}:${L.id || lv}`, kind: 'level', name: L.name, main: `levels/${lv}.json`, files: [`levels/${lv}.json`], deps: [libId], meta });
     }
@@ -1386,7 +1386,7 @@ async function unrealJob(x, n, libId, what, put, written, io) {
   if (r.baked.length) warnings.push(`Unreal can't run these, so they show their first frame: ${r.baked.join(', ')}.`);
   items.push({ id: libId, kind: 'unreal-library', name: COL.name, main: 'library/whisk_unreal.json', files: written.slice(), meta: { pieces: r.names, glb: `library/${n}.glb`, script: 'library/whisk_unreal_import.py', collision: x.collision, unlit: x.unlit } });
   if (what.has('levels')) for (const [i, L] of (COL.levels || []).entries()) {
-    const cells = Object.entries(L.cells || {}); if (!cells.length) continue; const lv = safeName(L.name) || 'level_' + (i + 1), keep = COL.levelIdx; COL.levelIdx = i; const [cx, cy, cz] = LVL.cellSize(); COL.levelIdx = keep; let skipped = 0; const at = [];
+    const cells = LVL.placed(L); if (!cells.length) continue; const lv = safeName(L.name) || 'level_' + (i + 1), keep = COL.levelIdx; COL.levelIdx = i; const [cx, cy, cz] = LVL.cellSize(); COL.levelIdx = keep; let skipped = 0; const at = [];
     for (const [k, c] of cells) { const q = pieces.findIndex(p => p.id === c.p); if (q < 0) { skipped++; continue; } const [a, b, d] = k.split(',').map(Number); at.push([q, +((a + .5) * cx).toFixed(4), +(b * cy).toFixed(4), +((d + .5) * cz).toFixed(4), c.r || 0]); }
     if (skipped) warnings.push(`Level “${L.name}”: ${skipped} cell(s) use pieces with no parts and were left out.`);
     const meta = { name: L.name, library: libId, pieces: r.names, units: 'metres, Y up', instances: at };   // [piece, x, y, z, quarter turns around Y]

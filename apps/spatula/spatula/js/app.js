@@ -82,6 +82,16 @@ async function exportJob(spec, io) {
   const { buildExport, buildKitExport } = await import('./io/export.js'); const KITS = await import('./kits.js');
   const what = spec.what.length ? spec.what : ['scene'], o = spec.options || {}, items = [], warnings = missing.map(m => 'Missing inside the project: ' + m);
   const chars = KITS.characters().map(c => ({ id: c.id, name: c.name }));
+  if (o.engine === 'unreal') {   // every model with its animations, and each cutscene with the script that builds its Level Sequence
+    const want = new Set(spec.what.length ? spec.what : ['characters', 'cutscenes']), cuts = P.doc.anims.filter(a => a.cutscene), put = async (dir, r) => { const files = []; for (const f of r.files) if (!/^README/.test(f.path)) { await io.write(`${dir}/${f.path}`, f.data); files.push(`${dir}/${f.path}`); } return files; };
+    const opt = { target: 'unreal', fbx: false, reset: false, name: P.doc.name }, info = (r) => JSON.parse(new TextDecoder().decode(r.files.find(f => f.path === 'spatula_export.json').data));
+    if (want.has('characters') && P.doc.objects.some(x => x.type === 'model' && x.asset)) { io.progress('characters'); const r = await buildExport(opt), files = await put('characters', r); warnings.push(...r.notes);
+      items.push({ id: `spatula:unreal:${P.doc.name}`, kind: 'unreal-characters', name: P.doc.name, main: 'characters/spatula_export.json', files, meta: { folder: 'characters', models: info(r).models.map(m => ({ name: m.name, file: m.file, clips: m.clips })), fps: P.doc.fps || 30 } }); }
+    if (want.has('cutscenes')) for (const c of cuts) { io.progress(`cutscene ${c.name}`); const dir = 'cutscene_' + safeDir(c.name), r = await buildExport({ ...opt, cutscene: c.name, bakeTree: false }), files = await put(dir, r); warnings.push(...r.notes.filter(n => !warnings.includes(n)));
+      items.push({ id: `spatula:unreal:${P.doc.name}:${c.name}`, kind: 'unreal-cutscene', name: c.name, main: `${dir}/spatula_unreal_cutscene.py`, files, meta: { script: `${dir}/spatula_unreal_cutscene.py` } }); }
+    if (!items.length) warnings.push('There are no 3D models or cutscenes in this project. 2D characters are for Godot.');
+    return { items, warnings };
+  }
   for (const w of what) {
     let opt = { target: 'godot', fbx: false, onProgress: (m) => io.progress(`${w}: ${m}`) }, r, character = null, charName = null;
     if (w === 'scene') r = await buildExport({ ...opt, name: P.doc.name, reset: o.reset !== false, bakeTree: o.bakeTree !== false });

@@ -15,6 +15,7 @@ import * as RU from './rasterui.js';
 import * as R from './core/raster.js';
 import { drawNode } from './render.js';
 import { limber } from './liquify.js';
+import { ALL } from './every.js';
 import { T } from './text.js';
 let sel = null; const TAU = Math.PI * 2;
 /** where the pins live: the selected layer of an artboard, or a painted layer in the Raster workspace (its pins are only there while the tool is on) */
@@ -84,12 +85,12 @@ export const raster = {
   use(l) { if (!l) { H = BOARD; if (ras.n) sel = null; Object.assign(ras, { n: null, layer: null, past: [], pic: null }); return; } H = RASTER; if (ras.layer === l.id && ras.n) return; const c = RU.painting(); sel = null; Object.assign(ras, { layer: l.id, past: [], pic: null, n: newNode('image', { name: l.name, live: true, w: c.w, h: c.h, src: { canvas: c.id, layer: l.id, x: 0, y: 0, w: c.w, h: c.h } }) }); },
   down: (e, x, y) => { ras.pic = null; return down(e, x, y, () => null); }, move: (d, x, y, e) => { ras.pic = null; move(d, x, y, e); }, up, draw,
   /** the layer as it is bent now, for the painting: { id, c } */
-  swap() { const n = ras.n; if (!n || !PP.hasPins(n) || PP.poseOf(n, null, 0).every((v) => v.every((q) => !q))) return null; if (!ras.pic) { const c = R.makeCanvas(n.w, n.h); drawNode(c.getContext('2d'), n, null, 0, [1, 1, 1, 1]); ras.pic = c; } return { id: ras.layer, c: ras.pic }; },
+  swap() { const n = ras.n; if (!n || !PP.hasPins(n) || PP.poseOf(n, null, 0).every((v) => v.every((q) => !q))) return null; ras.pic ||= new Map(); const of = (id) => { if (!ras.pic.has(id)) { const c = R.makeCanvas(n.w, n.h); drawNode(c.getContext('2d'), id === ras.layer ? n : { ...n, src: { ...n.src, layer: id } }, null, 0, [1, 1, 1, 1]); ras.pic.set(id, c); } return ras.pic.get(id); }, L = new Set(ALL.on ? RU.targets() : []); return { get: (l) => (l.id === ras.layer || L.has(l) ? of(l.id) : null) }; },
   pins: () => !!ras.n && PP.hasPins(ras.n), html: () => (ras.n ? `${inspectorHtml(ras.n)}${PP.hasPins(ras.n) ? `<button class="primary wide" data-ranim>${ic('film', 14)} ${esc(T('pup.animate'))}</button><div class="hint">${esc(T('pup.animate_tip'))}</div><button class="wide" data-rapply>${ic('check', 14)} ${esc(T('pup.pixels'))}</button>` : ''}` : ''),
   wire(el) { if (!ras.n) return; wire(el, ras.n); const a = $('[data-ranim]', el), b = $('[data-rapply]', el); if (a) a.onclick = animate; if (b) b.onclick = () => raster.apply(); },
   undo() { if (!ras.past.length) return false; const p = JSON.parse(ras.past.pop()); if (p) ras.n.puppet = p; else delete ras.n.puppet; H.end(); return true; },
   /** the bent pixels become the layer */
-  apply() { const s = raster.swap(), l = RU.layer(), c = RU.painting(); if (!s) return; checkpoint(); R.commit(l, s.c, { x: 0, y: 0, w: c.w, h: c.h }); raster.forget(); changed(); },
+  apply() { const s = raster.swap(), c = RU.painting(); if (!s) return; checkpoint(); for (const [l, k] of c.layers.map((l) => [l, s.get(l)])) if (k) R.commit(l, k, { x: 0, y: 0, w: c.w, h: c.h }); raster.forget(); changed(); },
   forget() { delete ras.n?.puppet; ras.past = []; ras.pic = null; sel = null; RU.renderBrush(); RU.redraw(); },
 };
 /** the layer becomes a piece of an artboard (or is already there) and takes the pins with it, ready for keys */

@@ -528,6 +528,11 @@ async function exportJob(spec, io) {
   if (!P.file) throw new Error('Diffuser could not open ' + spec.input);
   await new Promise((r) => setTimeout(r, 600));   // let the viewport build the scene once (shaders, models, liquids)
   const { runExport } = await import('./export/index.js');
+  if (spec.options?.engine === 'unreal') {   // the files of Export ▸ Unreal Engine 5, and its import script
+    io.progress('exporting for Unreal'); const r = await runExport('unreal', spec.out.replace(/[\\/]+$/, ''), { quiet: true }); if (!r) throw new Error('The Unreal export stopped (see the messages above).');
+    const dir = r.dir.replace(/\\/g, '/').split('/').pop(), notes = (r.report || []).filter((x) => x[0] === 'skip' || x[0] === 'convert').map((x) => `${x[1]}: ${x[2]}`);
+    return { items: [{ id: 'diffuser:unreal:' + (P.doc.id || P.doc.name), kind: 'unreal-scene', name: P.doc.name, main: `${dir}/${r.main}`, folder: dir, files: [], meta: { script: `${dir}/${r.main}`, manifest: `${dir}/manifest.json`, glb: `${dir}/scene.glb` } }], warnings: notes };
+  }
   io.progress('exporting for Godot 4');
   const res = await runExport('godot', spec.out.replace(/[\\/]+$/, ''), { quiet: true });
   if (!res) throw new Error('The Godot export stopped (see the messages above).');

@@ -1,4 +1,4 @@
 {
   "$comment": "The ONE place the Kitchen Suite version lives. Change it with: npm run bump -- <new version>  (see docs/MAINTAINER_GUIDE.md).",
-  "version": "1.0.0-beta.11"
+  "version": "1.0.0-beta.13"
 }

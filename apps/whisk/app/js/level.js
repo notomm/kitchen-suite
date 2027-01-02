@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Tommaso Monaco and the Kitchen Suite contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Whisk 2.0 - Level Tester: paint pieces of the open collection on a grid like Godot's GridMap, with autotile sets.
-// Data (saved in the collection): col.levels = [{ id, name, cells: { "x,y,z": { p: pieceId, r: 0..3, s?: setId } } }], col.levelIdx,
+// Data (saved in the collection): col.levels = [{ id, name, cells: { "x,y,z": { p: pieceId, r: 0..3, s?: setId, u?: { p, r, s? } } } }], col.levelIdx,
+// u = the ground under the piece: a flat tile and something that stands on it share a cell, so both are at the same height
 // col.tileSets = [{ id, name, roles: { center, edge, outer, inner, line, end, single }, turn: { role: 0..3 } }]
 // A cell (x, y, z) sits at ((x + .5) * cx, y * cy, (z + .5) * cz) - the same as a GridMap with cell_center_x/z on and cell_center_y off.
 import * as THREE from '../vendor/three.module.js';
@@ -26,10 +27,12 @@ const col = () => api.COL();
 export function cellSize() { const c = ED.grid.cell || 2; return [c, 1, c]; }
 export function level() { const c = col(); c.levels = c.levels || []; if (!c.levels.length) c.levels.push({ id: uid(), name: 'level_1', cells: {} }); c.levelIdx = Math.min(c.levelIdx || 0, c.levels.length - 1); return c.levels[c.levelIdx]; }
 // is a piece used at street level? A cell counts as an upper storey when another piece stands 2 or more levels below it in the same column
-export function stands(piece) { let seen = false; for (const L of (api && col() && col().levels) || []) { const low = new Map(), mine = []; for (const [k, c] of Object.entries(L.cells)) { const [x, y, z] = unK(k), q = x + ',' + z; if (!low.has(q) || y < low.get(q)) low.set(q, y); if (c.p === piece.id) mine.push([q, y]); }
+export function stands(piece) { let seen = false; for (const L of (api && col() && col().levels) || []) { const low = new Map(), mine = []; for (const [k, c] of placed(L)) { const [x, y, z] = unK(k), q = x + ',' + z; if (!low.has(q) || y < low.get(q)) low.set(q, y); if (c.p === piece.id) mine.push([q, y]); }
   for (const [q, y] of mine) { seen = true; if (y - low.get(q) < 2) return true; } } return seen ? false : null; }
 const sets = () => { const c = col(); c.tileSets = c.tileSets || []; return c.tileSets; };
 const pieceById = (id) => col().pieces.find(p => p.id === id);
+/** every piece of a level: [key, { p, r, s }], the ground under another piece included */
+export const placed = (L) => Object.entries(L.cells || {}).flatMap(([k, c]) => (c.u ? [[k, c.u], [k, c]] : [[k, c]]));
 const K = (x, y, z) => x + ',' + y + ',' + z; const unK = (k) => k.split(',').map(Number);
 
 // ---------- scene ----------
@@ -43,9 +46,14 @@ function tpl(piece) { let t = tpls.get(piece.id); if (t) return t; t = new THREE
   t.userData.fx = fx; tpls.set(piece.id, t); return t; }
 function cellPos(x, y, z, out = new THREE.Vector3()) { const [cx, cy, cz] = cellSize(); return out.set((x + 0.5) * cx, y * cy, (z + 0.5) * cz); }
 function makeObj(x, y, z, cell) { const pc = pieceById(cell.p); if (!pc) return null; const o = tpl(pc).clone(); cellPos(x, y, z, o.position); o.rotation.y = cell.r * Math.PI / 2; o.updateMatrixWorld(true); return o; }
-function setObj(k, cell) { const old = objs.get(k); if (old) { G.remove(old); objs.delete(k); } if (!cell) return; const [x, y, z] = unK(k); const o = makeObj(x, y, z, cell); if (o) { G.add(o); objs.set(k, o); } }
+function setObj(k, cell) { const [x, y, z] = unK(k); for (const [q, c] of [[k, cell], [k + ',u', cell?.u]]) { const old = objs.get(q); if (old) { G.remove(old); objs.delete(q); } const o = c && makeObj(x, y, z, c); if (o) { G.add(o); objs.set(q, o); } } }
+/** is this piece ground: flat, with its top at the height of the floor, and about as large as a cell? */
+function isGround(piece) { if (!piece) return false; const t = tpl(piece); if (t.userData.ground === undefined) { const b = new THREE.Box3().setFromObject(t), [cx, , cz] = cellSize(); t.userData.ground = !b.isEmpty() && b.max.y <= 0.25 && b.max.x - b.min.x >= cx * 0.9 && b.max.z - b.min.z >= cz * 0.9; } return t.userData.ground; }
+const groundCell = (c) => !!c && isGround(pieceById(c.p || setById(c.s)?.roles.center));
+/** the piece of autotile set s in this cell, also when something stands on it */
+const ofSet = (c, s) => (c?.s === s ? c : c?.u?.s === s ? c.u : null);
 function rebuild() { if (!G) return; for (const o of objs.values()) G.remove(o); objs.clear(); const L = level(); for (const [k, c] of Object.entries(L.cells)) setObj(k, c); updateLive(); E.invalidate(); }
-function updateLive() { let fx = false; const L = level(); const seen = new Set(); for (const c of Object.values(L.cells)) { if (seen.has(c.p)) continue; seen.add(c.p); const pc = pieceById(c.p); if (pc && tpl(pc).userData.fx) { fx = true; break; } } E.setAnimating(fx); }
+function updateLive() { let fx = false; const L = level(); const seen = new Set(); for (const [, c] of placed(L)) { if (seen.has(c.p)) continue; seen.add(c.p); const pc = pieceById(c.p); if (pc && tpl(pc).userData.fx) { fx = true; break; } } E.setAnimating(fx); }
 
 export function enter() { if (LV.active) return; LV.active = true; const { scene, root } = E.ctx(); E.setSelection([]); root.visible = false; tpls.clear();
   G = new THREE.Group(); G.name = 'whisk_level'; scene.add(G);
@@ -79,14 +87,15 @@ function snapshot() { return JSON.stringify(level().cells); }
 function pushUndo() { LV.undo.push(snapshot()); if (LV.undo.length > 100) LV.undo.shift(); LV.redo.length = 0; }
 export function undo() { if (!LV.undo.length) return; LV.redo.push(snapshot()); level().cells = JSON.parse(LV.undo.pop()); rebuild(); changed(); }
 export function redo() { if (!LV.redo.length) return; LV.undo.push(snapshot()); level().cells = JSON.parse(LV.redo.pop()); rebuild(); changed(); }
-function changed() { api.changed(); const n = $('#lvCount'); if (n) n.textContent = Object.keys(level().cells).length; }
+function changed() { api.changed(); const n = $('#lvCount'); if (n) n.textContent = placed(level()).length; }
 const setById = (id) => sets().find(s => s.id === id);
 
-function putCell(x, y, z, cell) { const L = level(); const k = K(x, y, z); if (cell) L.cells[k] = cell; else delete L.cells[k]; setObj(k, cell); }
+// ground goes under what stands there, and anything else goes on the ground that is there. Erasing takes the top one first
+function putCell(x, y, z, cell) { const L = level(), k = K(x, y, z), was = L.cells[k]; if (!cell) cell = was?.u || null; else if (was) { if (groundCell(cell)) { if (!groundCell(was)) { was.u = cell; cell = was; } } else { const u = groundCell(was) ? was : was.u; if (u) cell.u = u; } } if (cell) L.cells[k] = cell; else delete L.cells[k]; setObj(k, cell); }
 function paintCell(x, y, z) { const b = LV.brush; if (!b) return;
   if (b.s) { putCell(x, y, z, { p: '', r: 0, s: b.s }); retileAround([[x, y, z]]); }
-  else { const was = level().cells[K(x, y, z)]; putCell(x, y, z, { p: b.p, r: LV.rot }); if (was && was.s) retileAround([[x, y, z]]); } }
-function eraseCell(x, y, z) { const was = level().cells[K(x, y, z)]; if (!was) return; putCell(x, y, z, null); if (was.s) retileAround([[x, y, z]]); }
+  else { const was = level().cells[K(x, y, z)]; putCell(x, y, z, { p: b.p, r: LV.rot }); if (was && was.s && !ofSet(level().cells[K(x, y, z)], was.s)) retileAround([[x, y, z]]); } }
+function eraseCell(x, y, z) { const was = level().cells[K(x, y, z)]; if (!was) return; const s = was.s; putCell(x, y, z, null); if (s) retileAround([[x, y, z]]); }
 
 // autotile: choose piece + rotation from the 8 neighbours on the same floor that use the same set
 export function resolveTile(set, has) { // has(dx, dz) -> neighbour filled
@@ -100,9 +109,9 @@ export function resolveTile(set, has) { // has(dx, dz) -> neighbour filled
   if (n === 3) { const closed = open.indexOf(false); const k = (closed + 2) % 4; return R.end ? pick('end', k) : R.line ? pick('line', closed % 2) : pick('edge', k); } // end: the closed side is N (index 2) at k = 0
   return R.single ? pick('single', 0) : pick('center', 0); }
 function retileAround(list) { const L = level(); const todo = new Set(); for (const [x, y, z] of list) for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) todo.add(K(x + dx, y, z + dz));
-  for (const k of todo) { const c = L.cells[k]; if (!c || !c.s) continue; const set = setById(c.s); if (!set) continue; const [x, y, z] = unK(k);
-    const res = resolveTile(set, (dx, dz) => { const o = L.cells[K(x + dx, y, z + dz)]; return !!(o && o.s === c.s); }); if (!res.p) continue; if (res.p !== c.p || res.r !== c.r) { c.p = res.p; c.r = res.r; setObj(k, c); } } }
-export function retileAll() { const L = level(); const list = Object.entries(L.cells).filter(([, c]) => c.s).map(([k]) => unK(k)); if (!list.length) return api.toast('No autotile cells in this level', 'warn'); pushUndo(); retileAround(list); changed(); E.invalidate(); }
+  for (const k of todo) for (const c of [L.cells[k], L.cells[k]?.u]) { if (!c || !c.s) continue; const set = setById(c.s); if (!set) continue; const [x, y, z] = unK(k);
+    const res = resolveTile(set, (dx, dz) => !!ofSet(L.cells[K(x + dx, y, z + dz)], c.s)); if (!res.p) continue; if (res.p !== c.p || res.r !== c.r) { c.p = res.p; c.r = res.r; setObj(k, L.cells[k]); } } }
+export function retileAll() { const L = level(); const list = placed(L).filter(([, c]) => c.s).map(([k]) => unK(k)); if (!list.length) return api.toast('No autotile cells in this level', 'warn'); pushUndo(); retileAround(list); changed(); E.invalidate(); }
 
 function rectCells(a, b) { const out = []; for (let x = Math.min(a[0], b[0]); x <= Math.max(a[0], b[0]); x++) for (let z = Math.min(a[2], b[2]); z <= Math.max(a[2], b[2]); z++) out.push([x, a[1], z]); return out; }
 function showRect(a, b) { if (!rectBox) return; if (!a) { rectBox.visible = false; return; } const [cx, cy, cz] = cellSize(); const x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]) + 1, z0 = Math.min(a[2], b[2]), z1 = Math.max(a[2], b[2]) + 1;
@@ -134,13 +143,13 @@ export function levelKey(e) { if (!LV.active) return false; const k = e.key.toLo
   return false; }
 
 // ---------- export helpers ----------
-export function levelPieces(L = level()) { return [...new Set(Object.values(L.cells).map(c => c.p).filter(Boolean))].map(pieceById).filter(Boolean); }
+export function levelPieces(L = level()) { return [...new Set(placed(L).map(([, c]) => c.p).filter(Boolean))].map(pieceById).filter(Boolean); }
 // Godot GridMap "cells" (x | y << 16, z, item | rot << 16) - item = index among the collection pieces that have parts (the MeshLibrary order)
-export function gridMapCells(L = level()) { const ids = col().pieces.filter(p => p.parts.length).map(p => p.id); const out = []; let skipped = 0;
-  for (const [k, c] of Object.entries(L.cells)) { const item = ids.indexOf(c.p); if (item < 0) { skipped++; continue; } const [x, y, z] = unK(k);
-    out.push(((x & 0xffff) | ((y & 0xffff) << 16)) | 0, z & 0xffff, item | (GODOT_ROT[c.r || 0] << 16)); }
-  return { cells: out, skipped }; }
-export function levelTscn(L, libName) { const n = libName.replace(/[^A-Za-z0-9_\-]/g, '_'); const { cells } = gridMapCells(L); const [cx, cy, cz] = cellSize(); const nm = String(L.name).replace(/[^A-Za-z0-9_]/g, '_') || 'Level';
+export function gridMapCells(L = level()) { const ids = col().pieces.filter(p => p.parts.length).map(p => p.id); const out = [], under = []; let skipped = 0;
+  for (const [k, top] of Object.entries(L.cells)) for (const c of [top, top.u]) { if (!c) continue; const item = ids.indexOf(c.p); if (item < 0) { skipped++; continue; } const [x, y, z] = unK(k);
+    (c === top ? out : under).push(((x & 0xffff) | ((y & 0xffff) << 16)) | 0, z & 0xffff, item | (GODOT_ROT[c.r || 0] << 16)); }
+  return { cells: out, under, skipped }; } // a GridMap has one piece in a cell: under = the ground below other pieces, for a second GridMap
+export function levelTscn(L, libName) { const n = libName.replace(/[^A-Za-z0-9_\-]/g, '_'); const { cells, under } = gridMapCells(L); const [cx, cy, cz] = cellSize(); const nm = String(L.name).replace(/[^A-Za-z0-9_]/g, '_') || 'Level';
   const keys = Object.keys(L.cells).map(unK); const bb = keys.length ? keys.reduce((b, [x, y, z]) => [Math.min(b[0], x), Math.max(b[1], x), Math.min(b[2], z), Math.max(b[3], z)], [1e9, -1e9, 1e9, -1e9]) : [0, 0, 0, 0];
   const mid = [((bb[0] + bb[1] + 1) / 2) * cx, ((bb[2] + bb[3] + 1) / 2) * cz]; const span = Math.max((bb[1] - bb[0] + 1) * cx, (bb[3] - bb[2] + 1) * cz, 8);
   const d = span * 1.2; const camPos = [mid[0] + d * 0.6, d * 0.6, mid[1] + d * 0.6]; // 2.5D iso-ish view
@@ -158,7 +167,15 @@ data = {
 "cells": PackedInt32Array(${cells.join(', ')})
 }
 metadata/_editor_floor_ = Vector3(0, 0, 0)
-
+${under.length ? `
+[node name="Ground" type="GridMap" parent="."]
+mesh_library = ExtResource("1_whisk")
+cell_size = Vector3(${cx}, ${cy}, ${cz})
+cell_center_y = false
+data = {
+"cells": PackedInt32Array(${under.join(', ')})
+}
+` : ''}
 [node name="Sun" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 10, 0)
 shadow_enabled = true
@@ -184,7 +201,7 @@ export function render() { const el = $('#inspector'); if (!el || !LV.active) re
   <div class="lvtools" id="lvTools">${[['nav', 'hand', 'Look around (V, Tab toggles, or hold Space): left-drag orbits, right-drag pans - no painting'], ['paint', 'paintbrush', 'Paint cells (B) - drag to paint, Shift+drag fills a rectangle'], ['rect', 'square-dashed', 'Rectangle fill (M)'], ['erase', 'eraser', 'Erase (D) - right-click erases too, Ctrl+click erases'], ['pick', 'pipette', 'Pick a piece from the level (I)']].map(([t, i, tt]) => `<button class="icb ${LV.tool === t ? 'on' : ''}" data-lt="${t}" title="${tt}">${ic(i, 17)}</button>`).join('')}
    <span class="sep"></span><button class="icb" id="lvRotB" title="Rotate the brush 90° (R, Shift+R the other way)">${ic('rotate-cw', 17)}<span id="lvRot">${LV.rot * 90}°</span></button>
    <span style="flex-basis:100%;height:0"></span><span class="lvfloor">Floor</span><button class="icb" id="lvDn" title="Floor down (Q)">${ic('arrow-big-down', 16)}</button><b id="lvFloor" class="lvfloor" title="Current floor (cell layer)">${LV.floor}</b><button class="icb" id="lvUp" title="Floor up (E)">${ic('arrow-big-up', 16)}</button></div>
-  <div class="hint"><b>Building:</b> left-drag paints · <b>right-drag orbits</b> (Shift+right pans) · right-click erases · wheel zooms · hold <kbd>Space</kbd> or press <kbd>Tab</kbd> to look around with the left mouse · cells ${cellSize().join(' × ')} m like a GridMap · <span id="lvCount">${Object.keys(L.cells).length}</span> cells</div>
+  <div class="hint"><b>Building:</b> left-drag paints · <b>right-drag orbits</b> (Shift+right pans) · right-click erases · wheel zooms · hold <kbd>Space</kbd> or press <kbd>Tab</kbd> to look around with the left mouse · cells ${cellSize().join(' × ')} m like a GridMap · <span id="lvCount">${placed(L).length}</span> pieces · ground tiles and what stands on them share a cell</div>
   ${api.hasLit() || LV.lit ? `<label class="chk" title="Sun, sky, reflections and the normal / roughness / metallic maps. The level exports below then write lit materials too."><input type="checkbox" id="lvLit" ${LV.lit ? 'checked' : ''}> Lit preview and export (normal maps, scrambled tiling)</label>` : ''}
   <div class="sect">Pieces</div><div class="row"><input id="lvQ" placeholder="Search pieces…" value="${esc(LV.q)}"></div>
   <div class="lvpal">${pieces.map(p => `<button data-pc="${p.id}" class="${b.p === p.id ? 'on' : ''}" title="${esc(p.name)}"><img data-th="${p.id}" alt=""><span>${esc(p.name)}</span></button>`).join('') || '<div class="muted">No pieces with parts in this collection.</div>'}</div>
@@ -207,7 +224,7 @@ export function render() { const el = $('#inspector'); if (!el || !LV.active) re
   $('#lvQ').oninput = (e) => { LV.q = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#lvQ'); q.focus(); q.setSelectionRange(pos, pos); };
   $$('[data-pc]', el).forEach(bt => bt.onclick = () => { LV.brush = { p: bt.dataset.pc }; if (LV.tool === 'erase' || LV.tool === 'pick' || LV.tool === 'nav') LV.tool = 'paint'; makeGhost(); render(); });
   $$('[data-set]', el).forEach(bt => bt.onclick = () => { const s = setById(bt.dataset.set); if (!s.roles.center) return api.toast('Choose at least the Centre piece of this set', 'warn'); LV.brush = { s: s.id }; LV.rot = 0; if (LV.tool === 'erase' || LV.tool === 'pick' || LV.tool === 'nav') LV.tool = 'paint'; makeGhost(); render(); });
-  $$('[data-setx]', el).forEach(bt => bt.onclick = async () => { const s = setById(bt.dataset.setx); if (!await api.confirmBox(`Delete autotile set “${s.name}”? Cells already placed keep their pieces.`)) return; c.tileSets = S.filter(x => x !== s); Object.values(c.levels).forEach(l => Object.values(l.cells).forEach(cl => { if (cl.s === s.id) delete cl.s; })); if (LV.brush?.s === s.id) LV.brush = null; render(); api.changed(); });
+  $$('[data-setx]', el).forEach(bt => bt.onclick = async () => { const s = setById(bt.dataset.setx); if (!await api.confirmBox(`Delete autotile set “${s.name}”? Cells already placed keep their pieces.`)) return; c.tileSets = S.filter(x => x !== s); Object.values(c.levels).forEach(l => placed(l).forEach(([, cl]) => { if (cl.s === s.id) delete cl.s; })); if (LV.brush?.s === s.id) LV.brush = null; render(); api.changed(); });
   $$('[data-setd]', el).forEach(d => d.ontoggle = () => { const s = setById(d.dataset.setd); if (s) s._open = d.open; });
   $$('[data-role]', el).forEach(se => se.onchange = () => { const s = setById(se.dataset.sid); s.roles[se.dataset.role] = se.value; api.changed(); if (LV.brush?.s === s.id) makeGhost(); });
   $$('[data-turn]', el).forEach(bt => bt.onclick = () => { const s = setById(bt.dataset.sid); s.turn = s.turn || {}; s.turn[bt.dataset.turn] = ((s.turn[bt.dataset.turn] || 0) + 1) % 4; render(); retileAllQuiet(); api.changed(); });
@@ -218,4 +235,4 @@ export function render() { const el = $('#inspector'); if (!el || !LV.active) re
   $('#lvRetile').onclick = retileAll;
   $('#lvClear').onclick = async () => { if (!Object.keys(L.cells).length) return; if (!await api.confirmBox(`Remove all ${Object.keys(L.cells).length} cells of “${L.name}”?`)) return; pushUndo(); L.cells = {}; rebuild(); changed(); };
   $('#lvGlb').onclick = () => api.exportLevel('glb'); $('#lvTscn').onclick = () => api.exportLevel('tscn'); }
-function retileAllQuiet() { const L = level(); const list = Object.entries(L.cells).filter(([, c]) => c.s).map(([k]) => unK(k)); if (list.length) { retileAround(list); E.invalidate(); } }
+function retileAllQuiet() { const L = level(); const list = placed(L).filter(([, c]) => c.s).map(([k]) => unK(k)); if (list.length) { retileAround(list); E.invalidate(); } }

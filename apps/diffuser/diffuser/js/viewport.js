@@ -881,6 +881,8 @@ function liquidLook(g, n) {
   v.setLook(n.props, g.cache.meta?.h, { ripples: !sp });   // a library material brings its own normal map (or none)
   if (sp) { applySpec(v.material, sp); if (v.material.transmission > 0) { v.material.thickness = 0.6; v.material.transparent = false; v.material.depthWrite = true; } }
 }
+// the simulations start with the first drawn pictures: an export can be earlier, and a window in the background may draw none
+export async function startSims(has) { for (let i = 0; i < 100 && !has(); i++) { updateGas(); updateLiquid(); if (!has()) await new Promise((r) => setTimeout(r, 50)); } }
 export const liquidViews = () => [...liquidSystems.values()].map((g) => g.view);
 /** the cloths, then the liquids that touch them: ready to be read frame by frame (bakes, renders, exports) */
 export async function settleCloth() { let any = false; for (const n of softNodes()) if (clothOn(n)) { await softFrames(n.id); any = true; } if (any && liquidSystems.size) { for (const g of liquidSystems.values()) g.checked = false; updateLiquid(); } }
