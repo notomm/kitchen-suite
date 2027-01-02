@@ -140,6 +140,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the
 - Manuals: new Report a bug chapter, fresh screenshots, PDFs printed again.
 
 ### Fixed
+- **Diffuser, Spatula: exports for Unreal.** Baked particles, liquids, cloth and hair get materials instead of Unreal's grey grid, and the cache no longer holds a second copy of the whole scene. In cutscenes the characters, levels and boards face the camera instead of showing their side.
 - **Importing with Kitchen Easy Import no longer empties a program's recent files** in the Manager: a hidden export wrote over the program's entry.
 - **Diffuser, Spatula → Unreal:** exporting again updates the materials and sequences that are there, names with spaces work, and the scripts no longer use functions that Unreal has deprecated.
 - **Ladle → Unreal: whole screens fill the screen.** An artboard the shape of a screen, such as 1280 × 720, covered only part of it, because Unreal lays out interfaces for 1080 pixels. Buttons and panels keep their size.

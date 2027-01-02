@@ -505,6 +505,96 @@ try:
 except Exception as e:
     unreal.log_warning('Diffuser: scatter: %s' % e)
 ${SHADERS_PY}
+# baked particles, liquids, cloth and hair: Unreal gives a Geometry Cache its grey grid, so the materials are made here
+def diffuser_caches():
+    caches = [c for c in (unreal.load_asset(p) for p in unreal.EditorAssetLibrary.list_assets(DEST + '/Particles', recursive=True)) if isinstance(c, unreal.GeometryCache)]
+    if not caches:
+        return
+    MEL = unreal.MaterialEditingLibrary; MP = unreal.MaterialProperty
+    def lin(c):
+        c = str(c).lstrip('#'); v = [int(c[i:i + 2], 16) / 255.0 for i in (0, 2, 4)]
+        return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in v]
+    def start(name, blend, unlit):
+        m = make_asset('M_' + name, DEST + '/Materials', unreal.Material, unreal.MaterialFactoryNew())
+        m.set_editor_property('blend_mode', blend); m.set_editor_property('two_sided', True)
+        m.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT if unlit else unreal.MaterialShadingModel.MSM_DEFAULT_LIT)
+        m.set_editor_property('used_with_geometry_cache', True)
+        return m
+    def number(m, v, prop, y):
+        e = MEL.create_material_expression(m, unreal.MaterialExpressionConstant, -500, y); e.set_editor_property('r', float(v)); MEL.connect_material_property(e, '', prop)
+    def color(m, v, prop, y):
+        e = MEL.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -500, y); e.set_editor_property('constant', unreal.LinearColor(float(v[0]), float(v[1]), float(v[2]), 1.0)); MEL.connect_material_property(e, '', prop)
+    def done(m):
+        MEL.recompile_material(m); unreal.EditorAssetLibrary.save_loaded_asset(m); return m
+    def particle(P):   # Unreal doesn't read the vertex colours of the file, so the effect's own colour goes into the material
+        unlit = P.get('unshaded', True); m = start(P['name'], unreal.BlendMode.BLEND_ADDITIVE if P.get('blend') == 'add' else unreal.BlendMode.BLEND_TRANSLUCENT, unlit)
+        c = [float(x) for x in P.get('color', [1, 1, 1, 1])]; light = float(P.get('emission', 1)) if unlit else 1.0; prop = MP.MP_EMISSIVE_COLOR if unlit else MP.MP_BASE_COLOR
+        tint = MEL.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -900, 0); tint.set_editor_property('constant', unreal.LinearColor(c[0] * light, c[1] * light, c[2] * light, 1.0))
+        picture = os.path.join(HERE, 'sprites', str(P.get('sprite')) + '.png'); tx = None
+        if P.get('sprite') and os.path.exists(picture):
+            t = task(picture, DEST + '/Particles/Textures'); tools.import_asset_tasks([t])
+            tx = next((x for x in (unreal.load_asset(q) for q in t.imported_object_paths) if isinstance(x, unreal.Texture2D)), None)
+        if not tx:
+            MEL.connect_material_property(tint, '', prop); number(m, c[3], MP.MP_OPACITY, 300)
+            return done(m)
+        tx.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_DEFAULT); tx.set_editor_property('srgb', True)   # Unreal can take a picture for a normal map
+        if str(P.get('sprite_key') or '').startswith(('px:', 'sprite:')):   # pixel art stays sharp
+            tx.set_editor_property('filter', unreal.TextureFilter.TF_NEAREST)
+        unreal.EditorAssetLibrary.save_loaded_asset(tx)
+        ts = MEL.create_material_expression(m, unreal.MaterialExpressionTextureSample, -900, 300); ts.set_editor_property('texture', tx)
+        both = MEL.create_material_expression(m, unreal.MaterialExpressionMultiply, -500, 0); MEL.connect_material_expressions(tint, '', both, 'A'); MEL.connect_material_expressions(ts, '', both, 'B'); MEL.connect_material_property(both, '', prop)
+        fade = MEL.create_material_expression(m, unreal.MaterialExpressionMultiply, -500, 300); fade.set_editor_property('const_b', c[3]); MEL.connect_material_expressions(ts, 'A', fade, 'A'); MEL.connect_material_property(fade, '', MP.MP_OPACITY)
+        return done(m)
+    def liquid(L):
+        k = L.get('look', {}); clear = float(k.get('transmission', 1))
+        m = start(L['name'] + '_liquid', unreal.BlendMode.BLEND_TRANSLUCENT if clear > 0.3 else unreal.BlendMode.BLEND_OPAQUE, False)
+        tint = lin(k.get('color', '#ffffff'))
+        if clear > 0.3:   # seen through: the colour that the liquid keeps
+            tint = [a * b for a, b in zip(tint, lin(k.get('absorption_color', '#ffffff')))]
+            m.set_editor_property('translucency_lighting_mode', unreal.TranslucencyLightingMode.TLM_SURFACE)
+            number(m, 1.0 - 0.65 * clear, MP.MP_OPACITY, 600)
+        color(m, tint, MP.MP_BASE_COLOR, 0); number(m, k.get('roughness', 0.02), MP.MP_ROUGHNESS, 200)
+        if k.get('emission_strength', 0) > 0:
+            color(m, [x * float(k['emission_strength']) for x in lin(k.get('emission_color', '#000000'))], MP.MP_EMISSIVE_COLOR, 400)
+        return done(m)
+    def soft(S):   # as the object looks in scene.glb
+        look = S.get('surface', {})
+        m = start(S['name'], unreal.BlendMode.BLEND_OPAQUE, False); base = look.get('color', [1, 1, 1, 1]); tx = None
+        if look.get('picture'):
+            want = plain(look['picture'])
+            tx = next((x for x in (unreal.load_asset(q) for q in unreal.EditorAssetLibrary.list_assets(DEST + '/Scene', recursive=True)) if want and isinstance(x, unreal.Texture2D) and plain(x.get_name()).endswith(want)), None)
+        if tx:
+            ts = MEL.create_material_expression(m, unreal.MaterialExpressionTextureSample, -900, 0); ts.set_editor_property('texture', tx)
+            c = MEL.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -900, 300); c.set_editor_property('constant', unreal.LinearColor(float(base[0]), float(base[1]), float(base[2]), 1.0))
+            mul = MEL.create_material_expression(m, unreal.MaterialExpressionMultiply, -500, 0); MEL.connect_material_expressions(ts, '', mul, 'A'); MEL.connect_material_expressions(c, '', mul, 'B'); MEL.connect_material_property(mul, '', MP.MP_BASE_COLOR)
+        else:
+            color(m, base, MP.MP_BASE_COLOR, 0)
+        number(m, look.get('roughness', 1), MP.MP_ROUGHNESS, 400); number(m, look.get('metallic', 1), MP.MP_METALLIC, 500)
+        return done(m)
+    things = [(x['name'], particle, x) for x in M.get('particles', [])] + [(x['name'], liquid, x) for x in M.get('liquids', [])] + [(x['name'], soft, x) for x in M.get('softbodies', [])]
+    made = {}
+    for name, build, x in things:
+        try:
+            made[plain(name)] = build(x)
+        except Exception as e:
+            unreal.log_warning('Diffuser: the material of %s: %s' % (name, e))
+    for c in caches:
+        now = list(c.get_editor_property('materials')); names = []
+        for prop in ('material_slot_names', 'track_names'):
+            try:
+                names = [str(x) for x in c.get_editor_property(prop)]; break
+            except Exception:
+                pass
+        for i in range(len(now)):
+            fit = [n for n in made if i < len(names) and plain(names[i]).startswith(n)]
+            hit = max(fit, key=len) if fit else next(iter(made)) if len(things) == 1 else None
+            if hit:
+                now[i] = made[hit]
+        c.set_editor_property('materials', now); unreal.EditorAssetLibrary.save_loaded_asset(c)
+try:
+    diffuser_caches()
+except Exception as e:
+    unreal.log_warning('Diffuser: cache materials: %s' % e)
 try:
     diffuser_shaders()
 except Exception as e:
@@ -522,10 +612,18 @@ async function exportUnreal(folder, { onProgress, report }) {
   const base = safeFile(P.doc.name || 'diffuser_scene'); const out = new OutDir(`${folder}/${base}_unreal`);
   const { files, manifest } = await blenderInputs({ abc: false, blend: false, file: base, report, onProgress, liquidVDB: true, furAs: 'shells' });
   manifest.alembic = [];
+  for (const p of manifest.particles) if (p.color_spread > 0.25) report.push(['convert', p.node, 'Its particles have different colours. Unreal reads no colours from a Geometry Cache, so the baked ones all have the middle colour.']);
+  if (manifest.softbodies?.length) {   // what cloth and hair look like, for the material of their Geometry Cache
+    const g = files['scene.glb'], n = new DataView(g.buffer, g.byteOffset).getUint32(12, true), j = JSON.parse(new TextDecoder().decode(g.subarray(20, 20 + n)));
+    for (const b of manifest.softbodies) {
+      const node = j.nodes?.find((x) => x.mesh != null && [b.name, b.name + '_mesh', b.node].includes(x.name)), m = j.materials?.[j.meshes?.[node?.mesh]?.primitives[0].material]?.pbrMetallicRoughness; if (!m) continue;
+      const t = m.baseColorTexture && j.textures[m.baseColorTexture.index]; b.surface = { color: m.baseColorFactor || [1, 1, 1, 1], roughness: m.roughnessFactor ?? 1, metallic: m.metallicFactor ?? 1, picture: t ? j.images[t.source]?.name || null : null };
+    }
+  }
   if (furNodes().length) { manifest.unreal_fur = unrealFur(); const H = furHLSL(); out.add('fur/pixel.hlsl', H.pixel); out.add('fur/offset.hlsl', H.offset); }
   if (manifest.particles.length || manifest.liquids.length || manifest.softbodies?.length) {
     onProgress?.('Blender is writing the Alembic caches…');
-    const only = { ...files }; const m2 = { ...manifest, scatter: [], abc: true, blend: false, file: 'particles' };
+    const only = { ...files }; const m2 = { ...manifest, scatter: [], abc: true, blend: false, file: 'particles', caches: [...manifest.particles, ...manifest.liquids, ...(manifest.softbodies || [])].map((x) => x.name) };
     only['manifest.json'] = new TextEncoder().encode(JSON.stringify(m2));
     const r = await runBlender(only);
     if (r.ok && r.files['particles.abc']) { out.add('particles.abc', r.files['particles.abc']); manifest.alembic.push('particles.abc'); }
