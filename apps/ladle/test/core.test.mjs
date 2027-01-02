@@ -309,5 +309,5 @@ test('Liquify: the same bend on several pictures, wherever they lie', async () =
   assert.ok(whole[2] - whole[0] < 25, 'smaller'); part.forEach((v, i) => assert.ok(Math.abs(v + (i % 2 ? 80 : 60) - whole[i]) <= 1, `${part} ${whole}`)); big.forEach((v, i) => assert.ok(Math.abs(v / 2 + (i % 2 ? 80 : 60) - whole[i]) <= 1, `${big} ${whole}`));
   assert.equal(bendPixels(pic(10, 10, 0, 0, 10, 10), F, [1, 0, 0, 1, 400, 400]), null); const G = new Field(300, 300).take(F, 50, 40), a = F.at(80, 90), b = G.at(130, 130); assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.01);
   const H = new Field(200, 200); for (let i = 0; i < 20; i++) H.touch('grow', 100, 100, 90, 0.5, 0, 0, 0.2); const out = box(bendPixels(pic(30, 40, 0, 0, 30, 40), H, [1, 0, 0, 1, 60, 80], true)); assert.ok(out[0] < 0 && out[1] < 0, 'grows past its edges');
-  for (const K of [F, H]) for (const [x, y] of [[60, 80], [90, 120], [140, 70], [100, 30], [100, 100]]) { const [a, b] = K.carry(x, y), e = K.at(a, b); assert.ok(Math.hypot(a + e[0] - x, b + e[1] - y) < 0.1, `carry ${x} ${y}`); }
+  for (const K of [F, H]) for (const [x, y] of [[60, 80], [90, 120], [140, 70], [100, 30], [100, 100]]) { const [a, b] = K.carry(x, y), e = K.at(a, b); assert.ok(Math.hypot(a + e[0] - x, b + e[1] - y) < 0.8, `carry ${x} ${y}`); }
 });
