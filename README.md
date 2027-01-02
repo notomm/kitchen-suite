@@ -21,6 +21,8 @@
 <a href="#official-plug-ins"><img src="https://img.shields.io/badge/Plug--ins-7-333?style=for-the-badge" alt="Official plug-ins"></a>
 &nbsp;
 <a href="#kitchen-easy-import"><img src="https://img.shields.io/badge/For%20Godot-Easy%20Import-478cbf?style=for-the-badge&logo=godotengine&logoColor=white" alt="For Godot: Kitchen Easy Import"></a>
+&nbsp;
+<a href="#kitchen-easy-import-unreal"><img src="https://img.shields.io/badge/For%20Unreal-Easy%20Import-4a4f63?style=for-the-badge" alt="For Unreal Engine: Kitchen Easy Import"></a>
 
 https://github.com/user-attachments/assets/9fc2bfb4-9c2d-4b09-b3ba-3ddd3a0f5106
 
@@ -198,6 +200,21 @@ export, so what you get is the same as *File ▸ Export ▸ Godot* ([docs/EXPORT
 **Get it** from its [Releases](https://github.com/notomm/godot-kitchen-easy-import/releases): download `kitchen-easy-import.zip` and unzip it into your project.
 
 <sub>[Godot logo](https://godotengine.org/press) © 2017 Andrea Calabró, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Kitchen Suite is not affiliated with the Godot project.</sub>
+
+<a id="kitchen-easy-import-unreal"></a>
+
+## For Unreal Engine: Kitchen Easy Import
+
+<a href="https://github.com/notomm/unreal-kitchen-easy-import"><img src="docs/images/readme/easy-import-unreal.webp" alt="Kitchen Easy Import brings Whisk, Diffuser, Spatula, Ladle and Pan projects into Unreal Engine 5"></a>
+
+[**Kitchen Easy Import for Unreal Engine**](https://github.com/notomm/unreal-kitchen-easy-import) is the same idea for Unreal 5.9 (free, MIT, in beta):
+Whisk pieces become Static Meshes and Whisk levels Blueprints you drag into your map; Diffuser scenes bring their materials, shaders, fur, plants, lights
+and baked particles; Spatula characters come with their animations, and cutscenes as Level Sequences; Ladle interfaces become Widget Blueprints with
+working buttons; Pan kits become Sound Cues. It needs Kitchen Suite 1.0.0-beta.13 or newer. It was tested on Windows; macOS and Linux haven't been tried yet.
+
+**Get it** from its [Releases](https://github.com/notomm/unreal-kitchen-easy-import/releases): download `kitchen-easy-import-unreal.zip` and unzip it into your project's `Plugins` folder.
+
+<sub>Unreal and Unreal Engine are trademarks or registered trademarks of Epic Games, Inc. Kitchen Suite is not affiliated with Epic Games.</sub>
 
 ## Cross-platform
 
