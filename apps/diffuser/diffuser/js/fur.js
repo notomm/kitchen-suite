@@ -356,13 +356,14 @@ export function exportStrands(n, content, { count = 12000, segs = 5 } = {}) {
 }
 /** Unreal: every layer as geometry, in world space: UV1 = root x, y; UV2 = root z, height; vertex colour = the way the surface faces */
 export function exportShells(n, content, layers = 24) {
-  const p = fur(n); const P3 = [], N3o = [], U0 = [], U1 = [], U2 = [], C = [], IX = []; const pt = new THREE.Vector3(), nn = new THREE.Vector3(), rt = new THREE.Vector3();
+  const p = fur(n); const P3 = [], N3o = [], U0 = [], U1 = [], U2 = [], U3 = [], IX = []; const pt = new THREE.Vector3(), nn = new THREE.Vector3(), rt = new THREE.Vector3();
   for (const o of furSources(content)) {
     const g = furGeometry(n, o, { maxTris: 3500, detail: 16 }); if (!g) continue; const M = new THREE.Matrix4().multiplyMatrices(worldMatrix(n.id, evAt(0)), new THREE.Matrix4().copy(wrapperMatrix(o)).invert().multiply(o.matrixWorld)); const NM = new THREE.Matrix3().getNormalMatrix(M); const A = g.attributes, nv = A.position.count;
     for (let L = layers; L >= 1; L--) { const h = L / layers, base = P3.length / 3;
-      for (let i = 0; i < nv; i++) { pt.fromBufferAttribute(A.position, i).applyMatrix4(M); nn.fromBufferAttribute(A.normal, i).applyMatrix3(NM).normalize(); rt.fromBufferAttribute(A.furRoot, i); const d = bend(nn, rt, p, h, A.furRest.getW(i)).multiplyScalar(p.length * A.furRoot.getW(i)).add(pt); P3.push(d.x, d.y, d.z); N3o.push(nn.x, nn.y, nn.z); U0.push(A.uv ? A.uv.getX(i) : 0, A.uv ? A.uv.getY(i) : 0); U1.push(rt.x, rt.y); U2.push(rt.z, h); C.push(A.furRest.getX(i) * 0.5 + 0.5, A.furRest.getY(i) * 0.5 + 0.5, A.furRest.getZ(i) * 0.5 + 0.5, 1); }
+      for (let i = 0; i < nv; i++) { pt.fromBufferAttribute(A.position, i).applyMatrix4(M); nn.fromBufferAttribute(A.normal, i).applyMatrix3(NM).normalize(); rt.fromBufferAttribute(A.furRoot, i); const d = bend(nn, rt, p, h, A.furRest.getW(i)).multiplyScalar(p.length * A.furRoot.getW(i)).add(pt); P3.push(d.x, d.y, d.z); N3o.push(nn.x, nn.y, nn.z); U0.push(A.furRest.getX(i), A.furRest.getY(i)); U1.push(rt.x, rt.y); U2.push(rt.z, h); U3.push(A.furRest.getZ(i), A.furRoot.getW(i)); }
       const ix = g.index.array; for (let t = 0; t < ix.length; t += 3) if (A.furRoot.getW(ix[t]) + A.furRoot.getW(ix[t + 1]) + A.furRoot.getW(ix[t + 2]) > 0.1) IX.push(base + ix[t], base + ix[t + 1], base + ix[t + 2]); }
   }
-  if (!IX.length) return null; const g = new THREE.BufferGeometry(); const s = (k, a, c) => g.setAttribute(k, new THREE.Float32BufferAttribute(a, c)); s('position', P3, 3); s('normal', N3o, 3); s('uv', U0, 2); s('uv1', U1, 2); s('uv2', U2, 2); s('color', C, 4); g.setIndex(IX); return g;
+  if (!IX.length) return null; const g = new THREE.BufferGeometry(); const s = (k, a, c) => g.setAttribute(k, new THREE.Float32BufferAttribute(a, c)); s('position', P3, 3); s('normal', N3o, 3); s('uv', U0, 2); s('uv1', U1, 2); s('uv2', U2, 2); s('uv3', U3, 2);   // rest normal and mask as UVs: an engine can bend colours, never these
+  g.setIndex(IX); return g;
 }
 

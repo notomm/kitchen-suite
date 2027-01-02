@@ -25,6 +25,7 @@ import { traceSelected } from './pathops.js';
 import { openCutout } from './cutoutui.js';
 import { keepFont, useFonts, families } from './core/fonts.js';
 import { linked, lk, wireLinks, along } from './scrub.js';
+import { ALL } from './every.js';
 import { T } from './text.js';
 import { newId } from './core/anim.js';
 let toShaders = () => { }; export const onEditShader = (f) => { toShaders = f; };
@@ -46,7 +47,7 @@ export async function renamePiece(p) { if (editName($(`#pnPieces [data-p="${p.id
 
 // ---------------------------------------------------------------- layers (top of the list = in front)
 export function renderLayers(el) {
-  const p = piece(), rows = []; const go = (list, d) => { for (let i = list.length - 1; i >= 0; i--) { const n = list[i], kids = n.children.length; rows.push(`<div class="lrow ${P.sel.includes(n.id) ? 'on' : ''} ${n.visible ? '' : 'off'}" draggable="true" data-n="${n.id}" style="padding-left:${6 + d * 14}px"><i class="tw" data-tw>${kids ? ic(closed.has(n.id) ? 'chevron-right' : 'chevron-down', 12) : ''}</i>${ic(TYPE_IC[n.type], 14)}<span class="nm" data-user>${esc(n.name)}</span>${n.ui ? ic('mouse-pointer-click', 12) : ''}${n.fx?.on ? ic('sparkles', 12) : ''}${n.mask ? ic('scissors', 12) : ''}${n.shadow || n.glow ? ic('blend', 12) : ''}<i class="lb ${n.locked ? 'set' : ''}" data-lk title="${esc(T('tip.lock'))}">${ic(n.locked ? 'lock' : 'lock-open', 13)}</i><i class="lb ${n.visible ? '' : 'set'}" data-vis title="${esc(T('tip.visible'))}">${ic(n.visible ? 'eye' : 'eye-off', 13)}</i></div>`); if (kids && !closed.has(n.id)) go(n.children, d + 1); } };
+  const p = piece(), rows = []; const go = (list, d) => { for (let i = list.length - 1; i >= 0; i--) { const n = list[i], kids = n.children.length; rows.push(`<div class="lrow ${P.sel.includes(n.id) ? 'on' : ''} ${ALL.on && !n.locked ? 'too' : ''} ${n.visible ? '' : 'off'}" draggable="true" data-n="${n.id}" style="padding-left:${6 + d * 14}px"><i class="tw" data-tw>${kids ? ic(closed.has(n.id) ? 'chevron-right' : 'chevron-down', 12) : ''}</i>${ic(TYPE_IC[n.type], 14)}<span class="nm" data-user>${esc(n.name)}</span>${n.ui ? ic('mouse-pointer-click', 12) : ''}${n.fx?.on ? ic('sparkles', 12) : ''}${n.mask ? ic('scissors', 12) : ''}${n.shadow || n.glow ? ic('blend', 12) : ''}<i class="lb ${n.locked ? 'set' : ''}" data-lk title="${esc(T('tip.lock'))}">${ic(n.locked ? 'lock' : 'lock-open', 13)}</i><i class="lb ${n.visible ? '' : 'set'}" data-vis title="${esc(T('tip.visible'))}">${ic(n.visible ? 'eye' : 'eye-off', 13)}</i></div>`); if (kids && !closed.has(n.id)) go(n.children, d + 1); } };
   if (p) go(p.nodes, 0); el.innerHTML = rows.join('') || `<div class="hint">${esc(T('layers.empty'))}</div>`;
 }
 export function wireLayers(el) {

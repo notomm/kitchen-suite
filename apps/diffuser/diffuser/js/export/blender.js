@@ -368,6 +368,9 @@ ${FUR_BLENDER_PY}${SCATTER_BLENDER_PY}
             v = struct.unpack_from('<%df' % (nv * 3), raw, off); off += nv * 12
             t = struct.unpack_from('<%dI' % (nt * 3), raw, off); off += nt * 12
             frames.append((v, t))
+        if M.get('unreal'):   # Unreal skips a mesh whose first frame is empty (a tap that hasn't poured yet): a speck of a triangle stands in
+            at = next((v[:3] for v, t in frames if len(v)), (0.0, 0.0, 0.0)); e = 1e-4
+            speck = (tuple(at) + (at[0] + e, at[1], at[2]) + (at[0], at[1] + e, at[2]), (0, 1, 2)); frames = [f if len(f[1]) else speck for f in frames]
         me = bpy.data.meshes.new(L['name'] + '_liquid'); ob = bpy.data.objects.new(L['name'] + '_liquid', me); sc.collection.objects.link(ob)
         me.materials.append(liquid_mat(L)); set_geo(me, frames[0])
         wv = ob.modifiers.new('Diffuser time', 'WAVE'); wv.height = 0.0

@@ -428,7 +428,7 @@
   "ui.came_with_its_own_skeleton_or": "{v1} è arrivato con il proprio scheletro (o è ancora in caricamento): le sue ossa si modificano nel programma che l'ha creato",
   "ui.camera": "Camera",
   "ui.camera_view": "Vista camera",
-  "ui.camera2d_nodes_have_no_unreal_counterpart": "I nodi Camera2D non hanno equivalente in Unreal: gli attori 2D sono posizionati come sprite Paper2D (vedi sotto) e filmati dalle camere 3D.",
+  "ui.camera2d_nodes_have_no_unreal_counterpart": "I nodi Camera2D non hanno equivalente in Unreal: gli attori 2D sono posizionati come immagini piatte (vedi sotto) e filmati dalle camere 3D.",
   "ui.cameras": "Camere",
   "ui.cannot_play_the_sound": "Impossibile riprodurre il suono:",
   "ui.cartoon_spat": "Cartoon (Spat)",
