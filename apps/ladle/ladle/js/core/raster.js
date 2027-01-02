@@ -46,10 +46,12 @@ export async function layerPng(l) {
   const k = PNG.get(l.id); if (k?.ver === l.ver) return k.r; const c = pixels(l), b = paintedBox(c); let r = null, ver = l.ver;
   if (b) { const o = makeCanvas(b.w, b.h); o.getContext('2d').drawImage(c, -b.x, -b.y); r = { ...b, bytes: new Uint8Array(await (await new Promise((f) => o.toBlob(f, 'image/png'))).arrayBuffer()) }; } PNG.set(l.id, { ver, r }); return r;
 }
-/** draws a painting; `swap` = { id, c }: other pixels for one layer (while you draw) */
+/** the pixels a layer shows while you work: swap = { id, c }, or { get(layer) } for several layers */
+export const shownPixels = (l, swap) => (swap?.get ? swap.get(l) : swap?.id === l.id ? swap.c : null) || pixels(l);
+/** draws a painting; `swap`: other pixels for some layers (while you draw) */
 export function drawPainting(ctx, cv, swap = null, only = null) {
   ctx.save(); if (cv.bg && !only) { ctx.fillStyle = `rgb(${cv.bg.slice(0, 3).map((v) => Math.round(v * 255)).join(',')})`; ctx.fillRect(0, 0, cv.w, cv.h); }
-  for (const l of cv.layers) { if (only ? l !== only : !l.visible) continue; ctx.globalAlpha = l.opacity; ctx.globalCompositeOperation = BLENDS[l.blend] || 'source-over'; ctx.drawImage(swap?.id === l.id ? swap.c : pixels(l), 0, 0); } ctx.restore();
+  for (const l of cv.layers) { if (only ? l !== only : !l.visible) continue; ctx.globalAlpha = l.opacity; ctx.globalCompositeOperation = BLENDS[l.blend] || 'source-over'; ctx.drawImage(shownPixels(l, swap), 0, 0); } ctx.restore();
 }
 export function flatten(cv) { const c = makeCanvas(cv.w, cv.h), x = c.getContext('2d'); drawPainting(x, cv); return c; }
 

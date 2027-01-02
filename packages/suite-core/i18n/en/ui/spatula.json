@@ -428,7 +428,7 @@
   "ui.came_with_its_own_skeleton_or": "{v1} came with its own skeleton (or is still loading): its bones are edited in the program that made it",
   "ui.camera": "Camera",
   "ui.camera_view": "Camera view",
-  "ui.camera2d_nodes_have_no_unreal_counterpart": "Camera2D nodes have no Unreal counterpart: the 2D actors are placed as Paper2D sprites (see below) and filmed by the 3D cameras.",
+  "ui.camera2d_nodes_have_no_unreal_counterpart": "Camera2D nodes have no Unreal counterpart: the 2D actors are placed as flat pictures (see below) and filmed by the 3D cameras.",
   "ui.cameras": "Cameras",
   "ui.cannot_play_the_sound": "Cannot play the sound:",
   "ui.cartoon_spat": "Cartoon (Spat)",

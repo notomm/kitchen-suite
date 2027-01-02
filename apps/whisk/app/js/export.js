@@ -579,12 +579,12 @@ main()
 
 // Level Tester -> one .glb: every used piece is baked once, every cell is an instance of it (glTF shares the mesh data)
 export async function exportLevelGLB(col, L, cell, progress = () => {}) {
-  const used = [...new Set(Object.values(L.cells).map(c => c.p).filter(Boolean))].map(id => col.pieces.find(p => p.id === id)).filter(p => p && p.parts.length); if (!used.length) throw new Error('The level is empty');
+  const all = Object.entries(L.cells).flatMap(([k, c]) => (c.u ? [[k, c.u], [k, c]] : [[k, c]])), used = [...new Set(all.map(([, c]) => c.p).filter(Boolean))].map(id => col.pieces.find(p => p.id === id)).filter(p => p && p.parts.length); if (!used.length) throw new Error('The level is empty');
   const meshes = new Map(); const names = new Set();
   for (let i = 0; i < used.length; i++) { const p = used[i]; let nm = safeName(p.name); while (names.has(nm)) nm += '_'; names.add(nm);
     const res = await bakeForExport(p, { ...col.bake, ...(p.bake || {}) }, (f) => progress((i + f) / used.length, p.name), 'gltf'); meshes.set(p.id, exportMesh(res, nm, { mode: 'single', unlit: true })); }
   const sc = new THREE.Scene(); const root = new THREE.Group(); root.name = safeName(L.name || 'level'); sc.add(root); let n = 0;
-  for (const [k, c] of Object.entries(L.cells)) { const m = meshes.get(c.p); if (!m) continue; const [x, y, z] = k.split(',').map(Number); const o = m.clone(); o.name = `${m.name}_${x}_${y}_${z}`;
+  for (const [k, c] of all) { const m = meshes.get(c.p); if (!m) continue; const [x, y, z] = k.split(',').map(Number); const o = m.clone(); o.name = `${m.name}_${x}_${y}_${z}`;
     o.position.set((x + 0.5) * cell[0], y * cell[1], (z + 0.5) * cell[2]); o.rotation.y = (c.r || 0) * Math.PI / 2; root.add(o); n++; }
   return { glb: await toGLB(sc), count: n, pieces: used.length };
 }

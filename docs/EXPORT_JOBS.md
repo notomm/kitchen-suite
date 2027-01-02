@@ -42,7 +42,7 @@ Paths in `items` are relative to `out`. Item `id`s don't change between exports 
 | `what` | Item `kind` | What it holds |
 |---|---|---|
 | `library` | `meshlib` | `library/<name>.glb` (one MeshInstance3D per piece, in MeshLibrary order), `shaders/`, `textures/`, and `make_meshlibrary.gd` (the same files as Export ▸ Godot MeshLibrary). `meta.surfaces` maps glTF material names to shaders and textures. `meta.pieces` lists the item names in order. |
-| `levels` | `level` | `levels/<level>.json` with `cells` (the packed triples that a GridMap keeps in `data.cells`), `cell_size` and `cell_center_y`. `deps` holds the library item. Asking for `levels` also exports `library`. |
+| `levels` | `level` | `levels/<level>.json` with `cells` (the packed triples that a GridMap keeps in `data.cells`), `cell_size` and `cell_center_y`. `under` (only when there is some, from beta.13): the triples of the ground tiles that lie under another piece of `cells`, for a second GridMap. `deps` holds the library item. Asking for `levels` also exports `library`. |
 
 Options: `collision` (true): adds trimesh collision to each item. `unlit` (true): shows the baked shading exactly as in Whisk.
 
