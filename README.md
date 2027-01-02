@@ -205,11 +205,12 @@ export, so what you get is the same as *File ▸ Export ▸ Godot* ([docs/EXPORT
 
 ## For Unreal Engine: Kitchen Easy Import
 
-<a href="https://github.com/notomm/unreal-kitchen-easy-import"><img src="docs/images/readme/easy-import-unreal.webp" alt="Kitchen Easy Import brings .wsk and .ladl projects into Unreal Engine 5"></a>
+<a href="https://github.com/notomm/unreal-kitchen-easy-import"><img src="docs/images/readme/easy-import-unreal.webp" alt="Kitchen Easy Import brings Whisk, Diffuser, Spatula, Ladle and Pan projects into Unreal Engine 5"></a>
 
 [**Kitchen Easy Import for Unreal Engine**](https://github.com/notomm/unreal-kitchen-easy-import) is the same idea for Unreal 5.9 (free, MIT, in beta):
-Whisk pieces become Static Meshes with their materials, Whisk levels become Blueprints you drag into your map, and Ladle interfaces become
-Widget Blueprints with their animations and buttons. It needs Kitchen Suite 1.0.0-beta.12 or newer. Diffuser, Spatula and Pan come later.
+Whisk pieces become Static Meshes and Whisk levels Blueprints you drag into your map; Diffuser scenes bring their materials, shaders, fur, plants, lights
+and baked particles; Spatula characters come with their animations, and cutscenes as Level Sequences; Ladle interfaces become Widget Blueprints with
+working buttons; Pan kits become Sound Cues. It needs Kitchen Suite 1.0.0-beta.13 or newer. It was tested on Windows; macOS and Linux haven't been tried yet.
 
 **Get it** from its [Releases](https://github.com/notomm/unreal-kitchen-easy-import/releases): download `kitchen-easy-import-unreal.zip` and unzip it into your project's `Plugins` folder.
 
