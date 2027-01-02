@@ -474,14 +474,7 @@ def diffuser_shaders():
         if not isinstance(mesh, (unreal.StaticMesh, unreal.SkeletalMesh)):
             continue
         try:
-            prop = 'static_materials' if isinstance(mesh, unreal.StaticMesh) else 'materials'
-            slots = mesh.get_editor_property(prop); changed = False
-            for sl in slots:
-                nm = str(sl.get_editor_property('material_slot_name'))
-                if nm in made:
-                    sl.set_editor_property('material_interface', made[nm]); changed = True
-            if changed:
-                mesh.set_editor_property(prop, slots); unreal.EditorAssetLibrary.save_loaded_asset(mesh)
+            wear(mesh, made)
         except Exception as e:
             unreal.log_warning('Diffuser: shader slots of %s: %s' % (a, e))
 `;

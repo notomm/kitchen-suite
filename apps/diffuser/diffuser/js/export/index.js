@@ -222,6 +222,22 @@ def make_asset(name, folder, kind, factory):
             a.set_editor_property(k, v)
     return a
 
+def wear(mesh, made):   # puts materials on the slots with their names. Unreal hands out copies of the slots: changing one changes nothing by itself
+    static = isinstance(mesh, unreal.StaticMesh); slots = list(mesh.get_editor_property('static_materials' if static else 'materials')); hit = False
+    for i, sl in enumerate(slots):
+        nm = str(sl.get_editor_property('material_slot_name'))
+        if nm not in made:
+            continue
+        hit = True
+        if static:
+            mesh.set_material(i, made[nm])
+        else:
+            sl.set_editor_property('material_interface', made[nm]); slots[i] = sl
+    if hit and not static:
+        mesh.set_editor_property('materials', slots)
+    if hit:
+        unreal.EditorAssetLibrary.save_loaded_asset(mesh)
+    return hit
 def task(path, dest, options=None):
     t = unreal.AssetImportTask()
     t.filename = path; t.destination_path = dest; t.automated = True; t.save = True; t.replace_existing = True
@@ -480,14 +496,7 @@ def diffuser_materials():
         if not isinstance(mesh, (unreal.StaticMesh, unreal.SkeletalMesh)):
             continue
         try:
-            slots = mesh.get_editor_property('static_materials' if isinstance(mesh, unreal.StaticMesh) else 'materials')
-            changed = False
-            for i, sl in enumerate(slots):
-                nm = str(sl.get_editor_property('material_slot_name'))
-                if nm in made:
-                    sl.set_editor_property('material_interface', made[nm]); changed = True
-            if changed:
-                mesh.set_editor_property('static_materials' if isinstance(mesh, unreal.StaticMesh) else 'materials', slots); unreal.EditorAssetLibrary.save_loaded_asset(mesh)
+            wear(mesh, made)
         except Exception as e:
             unreal.log_warning('Diffuser: material slots of %s: %s' % (a, e))
 try:
@@ -623,7 +632,7 @@ async function exportUnreal(folder, { onProgress, report }) {
   if (furNodes().length) { manifest.unreal_fur = unrealFur(); const H = furHLSL(); out.add('fur/pixel.hlsl', H.pixel); out.add('fur/offset.hlsl', H.offset); }
   if (manifest.particles.length || manifest.liquids.length || manifest.softbodies?.length) {
     onProgress?.('Blender is writing the Alembic caches…');
-    const only = { ...files }; const m2 = { ...manifest, scatter: [], abc: true, blend: false, file: 'particles', caches: [...manifest.particles, ...manifest.liquids, ...(manifest.softbodies || [])].map((x) => x.name) };
+    const only = { ...files }; const m2 = { ...manifest, scatter: [], abc: true, unreal: true, blend: false, file: 'particles', caches: [...manifest.particles, ...manifest.liquids, ...(manifest.softbodies || [])].map((x) => x.name) };
     only['manifest.json'] = new TextEncoder().encode(JSON.stringify(m2));
     const r = await runBlender(only);
     if (r.ok && r.files['particles.abc']) { out.add('particles.abc', r.files['particles.abc']); manifest.alembic.push('particles.abc'); }

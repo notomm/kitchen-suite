@@ -758,6 +758,7 @@ def key_transform(binding, keys):
         fr = unreal.FrameNumber(i); r = rot_from(k["f"], k["u"])
         for c, v in zip(ch[0:3], k["p"]): c.add_key(fr, v)
         for c, v in zip(ch[3:6], (r.roll, r.pitch, r.yaw)): c.add_key(fr, v)
+        for c, v in zip(ch[6:9], k.get("s", ())): c.add_key(fr, v)
 
 if unreal.EditorAssetLibrary.does_asset_exist(DEST + "/" + SAFE):   # the same sequence, emptied and built again
     seq = unreal.load_asset(DEST + "/" + SAFE)
@@ -826,14 +827,19 @@ if D["sounds"]:
 for sp in D["sprites"]:
     tex = next((x for x in import_files([sp["texture"]], DEST + "/Sprites") if isinstance(x, unreal.Texture2D)), None)
     if tex is None: continue
-    f = unreal.PaperSpriteFactory(); f.set_editor_property("initial_texture", tex)
     nm = "".join(c if c.isalnum() else "_" for c in sp["name"]) + "_Sprite"
-    sprite = unreal.load_asset(DEST + "/Sprites/" + nm) if unreal.EditorAssetLibrary.does_asset_exist(DEST + "/Sprites/" + nm) else tools.create_asset(nm, DEST + "/Sprites", unreal.PaperSprite, f)
+    sprite = unreal.load_asset(DEST + "/Sprites/" + nm) if unreal.EditorAssetLibrary.does_asset_exist(DEST + "/Sprites/" + nm) else tools.create_asset(nm, DEST + "/Sprites", unreal.PaperSprite, unreal.PaperSpriteFactory())
+    sprite.set_editor_property("source_texture", tex); sprite.set_editor_property("source_uv", unreal.Vector2D(0, 0)); sprite.set_editor_property("source_dimension", unreal.Vector2D(tex.blueprint_get_size_x(), tex.blueprint_get_size_y()))   # the factory's own texture is closed to Python
+    try:   # a plain rectangle; changing it also makes Unreal build the sprite's shape
+        rg = sprite.get_editor_property("render_geometry"); rg.set_editor_property("geometry_type", unreal.SpritePolygonMode.SOURCE_BOUNDING_BOX); sprite.set_editor_property("render_geometry", rg); sprite.set_editor_property("pixels_per_unreal_unit", 2.0)
+    except Exception as e: unreal.log_warning("Spatula: the shape of " + sp["name"] + ": " + str(e))
+    try: sprite.set_editor_property("pixels_per_unreal_unit", 1.0); unreal.EditorAssetLibrary.save_loaded_asset(sprite)   # a project can have another size for new sprites
+    except Exception as e: unreal.log_warning("Spatula: the size of " + sp["name"] + ": " + str(e))
     a = actors_sub.spawn_actor_from_class(unreal.PaperSpriteActor, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0)); a.set_actor_label(sp["name"])
     a.get_editor_property("render_component").set_sprite(sprite)
     b = seq.add_possessable(a); cw, ch = D["canvas"]; bx, by, bz = D["board"]
     # the picture faces +Y in Paper2D: turned towards +X, where the front is. 1 px = 1 cm, x to the right (-Y seen from there), y down (-Z)
-    keys = [{"p": [bx, by - (k["x"] - cw / 2), bz - (k["y"] - ch / 2)], "f": [0, -1, 0], "u": [0, 0, 1]} for k in sp["keys"]]
+    keys = [{"p": [bx, by - (k["x"] - cw / 2), bz - (k["y"] - ch / 2)], "f": [0, -math.cos(k["rot"]), -math.sin(k["rot"])], "u": [0, -math.sin(k["rot"]), math.cos(k["rot"])], "s": [k["sx"], 1, k["sy"]]} for k in sp["keys"]]
     if D["mode"] == "3d2d": unreal.log("Spatula: " + sp["name"] + " was an overlay in Spatula: attach it to the camera (or use a UMG widget) to keep it in front")
     key_transform(b, keys)
 
