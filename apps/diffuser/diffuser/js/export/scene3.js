@@ -154,7 +154,7 @@ export async function buildExportScene({ particlesAsCache = true, liquidsAsFrame
     const name = names.get(n.id) + '_cache'; const { mesh, clip } = particleCacheMesh(cache, name);
     sc.add(mesh);   // world space
     for (const t of clip.tracks) tracks.push(new THREE.NumberKeyframeTrack(`${mesh.uuid}.morphTargetInfluences`, t.times, t.values, THREE.InterpolateDiscrete));
-    manifest.particles.push({ name, node: n.name, sprite: n.props.draw?.mesh === 'QuadMesh' || !n.props.draw?.mesh ? (n.props.material?.texture || 'soft').replace(/[^\w.-]+/g, '_') : null, sprite_key: n.props.material?.texture || 'soft', count: cache.n, frames: cache.frames.length, blend: n.props.material?.blend, emission: n.props.material?.emission_energy ?? 1, unshaded: n.props.material?.unshaded !== false });
+    manifest.particles.push({ name, node: n.name, sprite: n.props.draw?.mesh === 'QuadMesh' || !n.props.draw?.mesh ? (n.props.material?.texture || 'soft').replace(/[^\w.-]+/g, '_') : null, sprite_key: n.props.material?.texture || 'soft', count: cache.n, frames: cache.frames.length, blend: n.props.material?.blend, emission: n.props.material?.emission_energy ?? 1, unshaded: n.props.material?.unshaded !== false, ...averageColor(mesh.geometry.getAttribute('color')) });
     report.push(['bake', n.name, `Baked into a mesh cache: ${cache.n} particles × ${cache.frames.length} frames (positions and sizes; colour is each particle's average).`]);
   }
   // cloth and hair (softbody.js): every simulated frame as a morph target (Blender: shape keys), in world space
@@ -192,6 +192,14 @@ export async function buildExportScene({ particlesAsCache = true, liquidsAsFrame
     manifest.materials.push({ name: m.name, values, textures: tex });
   } });
   return { scene: sc, clips, manifest, names, liquidBins, materialFiles };
+}
+/** the middle colour (linear, with alpha) of a particle cache and how far its particles are from it, for programs that don't read vertex colours from a cache */
+function averageColor(at) {
+  if (!at?.count) return {};
+  const color = [0, 0, 0, 0]; let spread = 0;
+  for (let i = 0; i < at.count; i++) for (let k = 0; k < 4; k++) color[k] += (k < at.itemSize ? at.getComponent(i, k) : 1) / at.count;
+  for (let i = 0; i < at.count; i++) for (let k = 0; k < Math.min(3, at.itemSize); k++) spread = Math.max(spread, Math.abs(at.getComponent(i, k) - color[k]));
+  return { color: color.map((v) => +v.toFixed(4)), color_spread: +spread.toFixed(3) };
 }
 export async function sceneGLB(opts = {}) {
   const r = await buildExportScene(opts);

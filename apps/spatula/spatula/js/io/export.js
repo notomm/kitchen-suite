@@ -719,7 +719,8 @@ import unreal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = json.load(open(os.path.join(HERE, "__JSON__"), encoding="utf-8"))
-DEST = "/Game/Spatula/" + "".join(c if c.isalnum() else "_" for c in D["name"])
+SAFE = "".join(c if c.isalnum() else "_" for c in D["name"])
+DEST = globals().get("KITCHEN_DEST") or "/Game/Spatula/" + SAFE   # Kitchen Easy Import chooses the folder
 FPS = D["fps"]
 tools = unreal.AssetToolsHelpers.get_asset_tools()
 actors_sub = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
@@ -738,6 +739,9 @@ def import_files(files, dest):
         out += [unreal.load_asset(a) for a in t.imported_object_paths]
     return out
 
+def plain(name):   # folder names have no spaces or signs
+    return "".join(c if c.isalnum() else "_" for c in name)
+
 def frame(t):
     return int(round(t * FPS))
 
@@ -755,11 +759,17 @@ def key_transform(binding, keys):
         for c, v in zip(ch[0:3], k["p"]): c.add_key(fr, v)
         for c, v in zip(ch[3:6], (r.roll, r.pitch, r.yaw)): c.add_key(fr, v)
 
-seq = tools.create_asset(D["name"], DEST, unreal.LevelSequence, unreal.LevelSequenceFactoryNew())
+if unreal.EditorAssetLibrary.does_asset_exist(DEST + "/" + SAFE):   # the same sequence, emptied and built again
+    seq = unreal.load_asset(DEST + "/" + SAFE)
+    for b in list(seq.get_bindings()): b.remove()
+    for t in list(seq.get_tracks() if hasattr(seq, "get_tracks") else seq.get_master_tracks()): seq.remove_track(t) if hasattr(seq, "remove_track") else seq.remove_master_track(t)
+else:
+    seq = tools.create_asset(SAFE, DEST, unreal.LevelSequence, unreal.LevelSequenceFactoryNew())
 seq.set_display_rate(unreal.FrameRate(FPS, 1)); seq.set_tick_resolution(unreal.FrameRate(FPS, 1))
 seq.set_playback_start(0); seq.set_playback_end(frame(D["length"]) + 1)
 
 # the level: one static mesh per piece, placed on its cells
+# (Unreal's importer turns the front of a model towards +Y; here the front is +X, like everything in the .json: a quarter turn)
 for lv in D["levels"]:
     meshes = [a for a in import_files([lv["pieces_file"]], DEST + "/Level") if isinstance(a, unreal.StaticMesh)]
     by_name = {m.get_name(): m for m in meshes}
@@ -767,7 +777,7 @@ for lv in D["levels"]:
         node = next((p["node"] for p in lv["pieces"] if p["item"] == c["item"]), None)
         mesh = next((m for n, m in by_name.items() if node and node in n), None)
         if mesh is None: continue
-        a = actors_sub.spawn_actor_from_object(mesh, unreal.Vector(*c["at"]), unreal.Rotator(0, 0, -c["yaw"]))
+        a = actors_sub.spawn_actor_from_object(mesh, unreal.Vector(*c["at"]), unreal.Rotator(0, 0, -90 - c["yaw"]))
         a.set_folder_path(lv["name"])
 
 # cameras + camera cuts
@@ -788,15 +798,18 @@ if cuts:
 
 # actors: the model with its cutscene clip (the clip carries the actor's moves through the scene)
 for a in D["actors"]:
-    assets = import_files([a["file"] if os.path.exists(os.path.join(HERE, a["file"])) else a["glb"]], DEST + "/Actors/" + a["name"])
-    skm = next((x for x in assets if isinstance(x, unreal.SkeletalMesh)), None)
-    anim = next((x for x in unreal.EditorAssetLibrary.list_assets(DEST + "/Actors/" + a["name"]) if a["clip"].replace(" ", "_") in x), None)
-    if skm is None: continue
-    act = actors_sub.spawn_actor_from_object(skm, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0)); act.set_actor_label(a["name"])
-    b = seq.add_possessable(act)
-    if anim:
-        tr = b.add_track(unreal.MovieSceneSkeletalAnimationTrack); s = tr.add_section(); s.set_range(0, frame(D["length"]) + 1)
-        params = s.get_editor_property("params"); params.set_editor_property("animation", unreal.load_asset(anim)); s.set_editor_property("params", params)
+    assets = import_files([a["file"] if os.path.exists(os.path.join(HERE, a["file"])) else a["glb"]], DEST + "/Actors/" + plain(a["name"]))
+    want = "".join(c if c.isalnum() else "_" for c in a["clip"])
+    clips = [x for x in (unreal.load_asset(p) for p in unreal.EditorAssetLibrary.list_assets(DEST + "/Actors/" + plain(a["name"]))) if isinstance(x, unreal.AnimSequence)]
+    anim = next((x for x in clips if str(x.get_name()).endswith(want)), None)
+    if anim is None: unreal.log_warning("Spatula: " + a["name"] + ": the clip " + a["clip"] + " was not imported")
+    parts = [x for x in assets if isinstance(x, unreal.SkeletalMesh)]   # one, or more when Unreal keeps the parts of a character apart
+    for i, skm in enumerate(parts):
+        act = actors_sub.spawn_actor_from_object(skm, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, -90)); act.set_actor_label(a["name"] + (" " + str(skm.get_name()) if len(parts) > 1 else ""))
+        b = seq.add_possessable(act)
+        if anim:
+            tr = b.add_track(unreal.MovieSceneSkeletalAnimationTrack); s = tr.add_section(); s.set_range(0, frame(D["length"]) + 1)
+            params = s.get_editor_property("params"); params.set_editor_property("animation", anim); s.set_editor_property("params", params)
 
 # sounds (music everywhere; sounds that come from an actor are noted in the log: attach them to that actor if you want them spatial)
 if D["sounds"]:
@@ -814,15 +827,16 @@ for sp in D["sprites"]:
     tex = next((x for x in import_files([sp["texture"]], DEST + "/Sprites") if isinstance(x, unreal.Texture2D)), None)
     if tex is None: continue
     f = unreal.PaperSpriteFactory(); f.set_editor_property("initial_texture", tex)
-    sprite = tools.create_asset(sp["name"] + "_Sprite", DEST + "/Sprites", unreal.PaperSprite, f)
+    nm = "".join(c if c.isalnum() else "_" for c in sp["name"]) + "_Sprite"
+    sprite = unreal.load_asset(DEST + "/Sprites/" + nm) if unreal.EditorAssetLibrary.does_asset_exist(DEST + "/Sprites/" + nm) else tools.create_asset(nm, DEST + "/Sprites", unreal.PaperSprite, f)
     a = actors_sub.spawn_actor_from_class(unreal.PaperSpriteActor, unreal.Vector(0, 0, 0), unreal.Rotator(0, 0, 0)); a.set_actor_label(sp["name"])
     a.get_editor_property("render_component").set_sprite(sprite)
     b = seq.add_possessable(a); cw, ch = D["canvas"]; bx, by, bz = D["board"]
-    # the picture plane faces -Y in Paper2D; on the board 1 px = 1 cm, x to the right (+Y in Unreal), y down (-Z)
-    keys = [{"p": [bx, by + (k["x"] - cw / 2), bz - (k["y"] - ch / 2)], "f": [1, 0, 0], "u": [0, 0, 1]} for k in sp["keys"]]
+    # the picture faces +Y in Paper2D: turned towards +X, where the front is. 1 px = 1 cm, x to the right (-Y seen from there), y down (-Z)
+    keys = [{"p": [bx, by - (k["x"] - cw / 2), bz - (k["y"] - ch / 2)], "f": [0, -1, 0], "u": [0, 0, 1]} for k in sp["keys"]]
     if D["mode"] == "3d2d": unreal.log("Spatula: " + sp["name"] + " was an overlay in Spatula: attach it to the camera (or use a UMG widget) to keep it in front")
     key_transform(b, keys)
 
 unreal.EditorAssetLibrary.save_loaded_asset(seq)
-unreal.log("Spatula: Level Sequence " + DEST + "/" + D["name"] + " is ready (open it in Sequencer).")
+unreal.log("Spatula: Level Sequence " + DEST + "/" + SAFE + " is ready (open it in Sequencer).")
 `;

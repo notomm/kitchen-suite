@@ -192,8 +192,35 @@ const UNREAL_SCRIPT = String.raw`# Diffuser -> Unreal Engine 5. In the Unreal Ed
 import unreal, os, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 M = json.load(open(os.path.join(HERE, 'manifest.json')))
-DEST = '/Game/Diffuser/' + M.get('file', 'scene')
+DEST = globals().get('KITCHEN_DEST') or '/Game/Diffuser/' + M.get('file', 'scene')   # Kitchen Easy Import chooses the folder
+PLACE = globals().get('KITCHEN_PLACE', True)     # put lights, fog and live effects into the open level
+SCENE = not globals().get('KITCHEN_DEST')        # Kitchen Easy Import puts the scene together itself
 tools = unreal.AssetToolsHelpers.get_asset_tools()
+LEVEL = unreal.get_editor_subsystem(unreal.EditorActorSubsystem)
+
+def plain(name):   # asset names have no spaces or signs
+    return ''.join(c if c.isalnum() or c == '_' else '_' for c in str(name))
+
+def stem(f):   # the name Unreal gives an imported file: spaces and signs become _
+    return ''.join(c if c.isalnum() or c in '_-+' else '_' for c in os.path.splitext(os.path.basename(f))[0])
+
+class Made(dict):
+    """Materials by slot name: Unreal may have changed the signs in it."""
+    def __setitem__(self, k, v): dict.__setitem__(self, plain(k), v)
+    def __getitem__(self, k): return dict.__getitem__(self, plain(k))
+    def __contains__(self, k): return dict.__contains__(self, plain(k))
+
+def make_asset(name, folder, kind, factory):
+    """The asset with this name, made when it is not there. An old material is emptied and filled again, so what uses it keeps working."""
+    name = plain(name); path = folder + '/' + name
+    if not unreal.EditorAssetLibrary.does_asset_exist(path):
+        return tools.create_asset(name, folder, kind, factory)
+    a = unreal.load_asset(path)
+    if isinstance(a, unreal.Material):
+        unreal.MaterialEditingLibrary.delete_all_material_expressions(a)
+        for k, v in (('blend_mode', unreal.BlendMode.BLEND_OPAQUE), ('shading_model', unreal.MaterialShadingModel.MSM_DEFAULT_LIT), ('two_sided', False)):
+            a.set_editor_property(k, v)
+    return a
 
 def task(path, dest, options=None):
     t = unreal.AssetImportTask()
@@ -228,10 +255,10 @@ if os.path.isdir(os.path.join(HERE, 'hdri')):
         hdri_tasks.append(task(os.path.join(HERE, 'hdri', x), DEST + '/Sky')); tasks.append(hdri_tasks[-1])
 tools.import_asset_tasks(tasks)
 # the HDRI (imported as a cube texture) lights the level through a Sky Light
-for t in hdri_tasks:
+for t in hdri_tasks if PLACE else []:
     try:
         cube = unreal.load_asset(t.imported_object_paths[0])
-        sky = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.SkyLight, unreal.Vector(0, 0, 0)); sky.set_actor_label('Diffuser HDRI Sky Light')
+        sky = LEVEL.spawn_actor_from_class(unreal.SkyLight, unreal.Vector(0, 0, 0)); sky.set_actor_label('Diffuser HDRI Sky Light')
         c = sky.get_component_by_class(unreal.SkyLightComponent)
         c.set_editor_property('source_type', unreal.SkyLightSourceType.SLS_SPECIFIED_CUBEMAP); c.set_editor_property('cubemap', cube)
         c.set_editor_property('intensity', float(M.get('world', {}).get('hdri', {}).get('energy', 1)))
@@ -240,7 +267,7 @@ for t in hdri_tasks:
 # the world (Diffuser 0.13): an unbound Post Process Volume, height fog, global illumination, light mobility
 def diffuser_world():
     W = M.get('unreal_world')
-    if not W:
+    if not W or not PLACE:
         return
     def val(v):
         if isinstance(v, dict) and 'enum' in v:
@@ -250,7 +277,7 @@ def diffuser_world():
         if isinstance(v, list) and len(v) == 3:
             return unreal.LinearColor(float(v[0]), float(v[1]), float(v[2]), 1.0)
         return v
-    ppv = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0)); ppv.set_actor_label('Diffuser World')
+    ppv = LEVEL.spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0)); ppv.set_actor_label('Diffuser World')
     ppv.set_editor_property('unbound', True)
     st = ppv.get_editor_property('settings')
     for k, v in W.get('post', {}).items():
@@ -261,7 +288,7 @@ def diffuser_world():
     ppv.set_editor_property('settings', st)
     F = W.get('fog')
     if F:
-        fog = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.ExponentialHeightFog, unreal.Vector(0, 0, F.get('height', 0) * 100)); fog.set_actor_label('Diffuser Fog')
+        fog = LEVEL.spawn_actor_from_class(unreal.ExponentialHeightFog, unreal.Vector(0, 0, F.get('height', 0) * 100)); fog.set_actor_label('Diffuser Fog')
         c = fog.get_component_by_class(unreal.ExponentialHeightFogComponent)
         for k, v in (('fog_density', F['density']), ('fog_height_falloff', F['falloff']), ('volumetric_fog', True), ('volumetric_fog_extinction_scale', F.get('extinction', 1.0))):
             try:
@@ -279,7 +306,7 @@ def diffuser_world():
             unreal.log_warning('Diffuser: fog albedo: %s' % e)
     A = W.get('ambient')
     if A:
-        sky = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.SkyLight, unreal.Vector(0, 0, 0)); sky.set_actor_label('Diffuser Ambient Sky Light')
+        sky = LEVEL.spawn_actor_from_class(unreal.SkyLight, unreal.Vector(0, 0, 0)); sky.set_actor_label('Diffuser Ambient Sky Light')
         c = sky.get_component_by_class(unreal.SkyLightComponent)
         c.set_editor_property('source_type', unreal.SkyLightSourceType.SLS_CAPTURED_SCENE); c.set_editor_property('intensity', float(A['intensity']))
         c.set_editor_property('light_color', unreal.Color(*[int(round(x * 255)) for x in A['color']], 255))
@@ -289,10 +316,10 @@ def diffuser_world():
         except Exception as e:
             unreal.log_warning('Diffuser: sky light: %s' % e)
     if W.get('sky_atmosphere'):
-        sa = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.SkyAtmosphere, unreal.Vector(0, 0, 0)); sa.set_actor_label('Diffuser Sky Atmosphere')
+        sa = LEVEL.spawn_actor_from_class(unreal.SkyAtmosphere, unreal.Vector(0, 0, 0)); sa.set_actor_label('Diffuser Sky Atmosphere')
     CL = W.get('clouds')
     if CL:   # Unreal's own volumetric clouds; their look comes from the cloud material, so the rest is a hint
-        vc = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.VolumetricCloud, unreal.Vector(0, 0, 0)); vc.set_actor_label('Diffuser Clouds')
+        vc = LEVEL.spawn_actor_from_class(unreal.VolumetricCloud, unreal.Vector(0, 0, 0)); vc.set_actor_label('Diffuser Clouds')
         c = vc.get_component_by_class(unreal.VolumetricCloudComponent)
         for k, v in (('layer_bottom_altitude', float(CL['bottom_km'])), ('layer_height', float(CL['height_km']))):
             try:
@@ -301,7 +328,7 @@ def diffuser_world():
                 unreal.log_warning('Diffuser: clouds %s: %s' % (k, e))
         unreal.log('Diffuser: clouds: coverage %.2f, density %.2f, wind %d deg at %.1f m/s. Set them in a Material Instance of the cloud material.' % (CL['coverage'], CL['density'], CL['wind_dir'], CL['wind_speed']))
     if W.get('static_lights'):
-        for a in unreal.EditorLevelLibrary.get_all_level_actors():
+        for a in LEVEL.get_all_level_actors():
             if isinstance(a, unreal.Light):
                 try:
                     a.root_component.set_mobility(unreal.ComponentMobility.STATIC)
@@ -316,15 +343,15 @@ except Exception as e:
 # transform, intensity and colour, and the rectangle's size (Diffuser metres -> Unreal centimetres)
 def diffuser_area_lights():
     areas = [L for L in M.get('lights', []) if L.get('area')]
-    if not areas:
+    if not areas or not SCENE:
         return
-    actors = unreal.EditorLevelLibrary.get_all_level_actors()
+    actors = LEVEL.get_all_level_actors()
     for L in areas:
         spot = next((a for a in actors if isinstance(a, unreal.SpotLight) and L['light'] in a.get_actor_label()), None)
         if spot is None:
             unreal.log_warning('Diffuser: area light %s: place the imported scene in the level and run this script again; it becomes a Rect Light.' % L['name'])
             continue
-        rect = unreal.EditorLevelLibrary.spawn_actor_from_class(unreal.RectLight, spot.get_actor_location(), spot.get_actor_rotation())
+        rect = LEVEL.spawn_actor_from_class(unreal.RectLight, spot.get_actor_location(), spot.get_actor_rotation())
         rect.set_actor_label(L['name'] + ' (Rect Light)')
         rc = rect.get_component_by_class(unreal.RectLightComponent); sc = spot.get_component_by_class(unreal.SpotLightComponent)
         rc.set_editor_property('source_width', L['area']['width'] * 100.0); rc.set_editor_property('source_height', L['area']['height'] * 100.0)
@@ -332,7 +359,7 @@ def diffuser_area_lights():
             rc.set_editor_property('intensity', sc.get_editor_property('intensity')); rc.set_editor_property('light_color', sc.get_editor_property('light_color'))
         except Exception as e:
             unreal.log_warning('Diffuser: area light %s intensity: %s' % (L['name'], e))
-        unreal.EditorLevelLibrary.destroy_actor(spot)
+        LEVEL.destroy_actor(spot)
 try:
     diffuser_area_lights()
 except Exception as e:
@@ -340,10 +367,10 @@ except Exception as e:
 # "Show in renders" off in Diffuser: hidden in the game (and in renders), still there in the editor
 def diffuser_hidden():
     names = set(M.get('hidden_in_renders', []))
-    if not names:
+    if not names or not SCENE:
         return
     done = set()
-    for a in unreal.EditorLevelLibrary.get_all_level_actors():
+    for a in LEVEL.get_all_level_actors():
         lb = a.get_actor_label()
         if lb in names:
             a.set_actor_hidden_in_game(True); done.add(lb)
@@ -367,16 +394,16 @@ def diffuser_materials():
             tex_tasks.append(task(os.path.join(HERE, f), DEST + '/Materials/Textures'))
     tools.import_asset_tasks(tex_tasks)
     def tex(f):
-        a = unreal.load_asset(DEST + '/Materials/Textures/' + os.path.splitext(os.path.basename(f))[0])
+        a = unreal.load_asset(DEST + '/Materials/Textures/' + stem(f))
         return a
     def lin(c):
         c = c.lstrip('#'); v = [int(c[i:i + 2], 16) / 255.0 for i in (0, 2, 4)]
         return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in v]
-    made = {}
+    made = Made()
     for MD in mats:
         V = MD.get('values', {}); T = MD.get('textures', {}); name = 'M_' + MD['name']
         try:
-            m = tools.create_asset(name, DEST + '/Materials', unreal.Material, unreal.MaterialFactoryNew())
+            m = make_asset(name, DEST + '/Materials', unreal.Material, unreal.MaterialFactoryNew())
             y = [0]
             def node(cls):
                 y[0] += 220; return MEL.create_material_expression(m, cls, -500, y[0])
@@ -478,6 +505,96 @@ try:
 except Exception as e:
     unreal.log_warning('Diffuser: scatter: %s' % e)
 ${SHADERS_PY}
+# baked particles, liquids, cloth and hair: Unreal gives a Geometry Cache its grey grid, so the materials are made here
+def diffuser_caches():
+    caches = [c for c in (unreal.load_asset(p) for p in unreal.EditorAssetLibrary.list_assets(DEST + '/Particles', recursive=True)) if isinstance(c, unreal.GeometryCache)]
+    if not caches:
+        return
+    MEL = unreal.MaterialEditingLibrary; MP = unreal.MaterialProperty
+    def lin(c):
+        c = str(c).lstrip('#'); v = [int(c[i:i + 2], 16) / 255.0 for i in (0, 2, 4)]
+        return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in v]
+    def start(name, blend, unlit):
+        m = make_asset('M_' + name, DEST + '/Materials', unreal.Material, unreal.MaterialFactoryNew())
+        m.set_editor_property('blend_mode', blend); m.set_editor_property('two_sided', True)
+        m.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_UNLIT if unlit else unreal.MaterialShadingModel.MSM_DEFAULT_LIT)
+        m.set_editor_property('used_with_geometry_cache', True)
+        return m
+    def number(m, v, prop, y):
+        e = MEL.create_material_expression(m, unreal.MaterialExpressionConstant, -500, y); e.set_editor_property('r', float(v)); MEL.connect_material_property(e, '', prop)
+    def color(m, v, prop, y):
+        e = MEL.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -500, y); e.set_editor_property('constant', unreal.LinearColor(float(v[0]), float(v[1]), float(v[2]), 1.0)); MEL.connect_material_property(e, '', prop)
+    def done(m):
+        MEL.recompile_material(m); unreal.EditorAssetLibrary.save_loaded_asset(m); return m
+    def particle(P):   # Unreal doesn't read the vertex colours of the file, so the effect's own colour goes into the material
+        unlit = P.get('unshaded', True); m = start(P['name'], unreal.BlendMode.BLEND_ADDITIVE if P.get('blend') == 'add' else unreal.BlendMode.BLEND_TRANSLUCENT, unlit)
+        c = [float(x) for x in P.get('color', [1, 1, 1, 1])]; light = float(P.get('emission', 1)) if unlit else 1.0; prop = MP.MP_EMISSIVE_COLOR if unlit else MP.MP_BASE_COLOR
+        tint = MEL.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -900, 0); tint.set_editor_property('constant', unreal.LinearColor(c[0] * light, c[1] * light, c[2] * light, 1.0))
+        picture = os.path.join(HERE, 'sprites', str(P.get('sprite')) + '.png'); tx = None
+        if P.get('sprite') and os.path.exists(picture):
+            t = task(picture, DEST + '/Particles/Textures'); tools.import_asset_tasks([t])
+            tx = next((x for x in (unreal.load_asset(q) for q in t.imported_object_paths) if isinstance(x, unreal.Texture2D)), None)
+        if not tx:
+            MEL.connect_material_property(tint, '', prop); number(m, c[3], MP.MP_OPACITY, 300)
+            return done(m)
+        tx.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_DEFAULT); tx.set_editor_property('srgb', True)   # Unreal can take a picture for a normal map
+        if str(P.get('sprite_key') or '').startswith(('px:', 'sprite:')):   # pixel art stays sharp
+            tx.set_editor_property('filter', unreal.TextureFilter.TF_NEAREST)
+        unreal.EditorAssetLibrary.save_loaded_asset(tx)
+        ts = MEL.create_material_expression(m, unreal.MaterialExpressionTextureSample, -900, 300); ts.set_editor_property('texture', tx)
+        both = MEL.create_material_expression(m, unreal.MaterialExpressionMultiply, -500, 0); MEL.connect_material_expressions(tint, '', both, 'A'); MEL.connect_material_expressions(ts, '', both, 'B'); MEL.connect_material_property(both, '', prop)
+        fade = MEL.create_material_expression(m, unreal.MaterialExpressionMultiply, -500, 300); fade.set_editor_property('const_b', c[3]); MEL.connect_material_expressions(ts, 'A', fade, 'A'); MEL.connect_material_property(fade, '', MP.MP_OPACITY)
+        return done(m)
+    def liquid(L):
+        k = L.get('look', {}); clear = float(k.get('transmission', 1))
+        m = start(L['name'] + '_liquid', unreal.BlendMode.BLEND_TRANSLUCENT if clear > 0.3 else unreal.BlendMode.BLEND_OPAQUE, False)
+        tint = lin(k.get('color', '#ffffff'))
+        if clear > 0.3:   # seen through: the colour that the liquid keeps
+            tint = [a * b for a, b in zip(tint, lin(k.get('absorption_color', '#ffffff')))]
+            m.set_editor_property('translucency_lighting_mode', unreal.TranslucencyLightingMode.TLM_SURFACE)
+            number(m, 1.0 - 0.65 * clear, MP.MP_OPACITY, 600)
+        color(m, tint, MP.MP_BASE_COLOR, 0); number(m, k.get('roughness', 0.02), MP.MP_ROUGHNESS, 200)
+        if k.get('emission_strength', 0) > 0:
+            color(m, [x * float(k['emission_strength']) for x in lin(k.get('emission_color', '#000000'))], MP.MP_EMISSIVE_COLOR, 400)
+        return done(m)
+    def soft(S):   # as the object looks in scene.glb
+        look = S.get('surface', {})
+        m = start(S['name'], unreal.BlendMode.BLEND_OPAQUE, False); base = look.get('color', [1, 1, 1, 1]); tx = None
+        if look.get('picture'):
+            want = plain(look['picture'])
+            tx = next((x for x in (unreal.load_asset(q) for q in unreal.EditorAssetLibrary.list_assets(DEST + '/Scene', recursive=True)) if want and isinstance(x, unreal.Texture2D) and plain(x.get_name()).endswith(want)), None)
+        if tx:
+            ts = MEL.create_material_expression(m, unreal.MaterialExpressionTextureSample, -900, 0); ts.set_editor_property('texture', tx)
+            c = MEL.create_material_expression(m, unreal.MaterialExpressionConstant3Vector, -900, 300); c.set_editor_property('constant', unreal.LinearColor(float(base[0]), float(base[1]), float(base[2]), 1.0))
+            mul = MEL.create_material_expression(m, unreal.MaterialExpressionMultiply, -500, 0); MEL.connect_material_expressions(ts, '', mul, 'A'); MEL.connect_material_expressions(c, '', mul, 'B'); MEL.connect_material_property(mul, '', MP.MP_BASE_COLOR)
+        else:
+            color(m, base, MP.MP_BASE_COLOR, 0)
+        number(m, look.get('roughness', 1), MP.MP_ROUGHNESS, 400); number(m, look.get('metallic', 1), MP.MP_METALLIC, 500)
+        return done(m)
+    things = [(x['name'], particle, x) for x in M.get('particles', [])] + [(x['name'], liquid, x) for x in M.get('liquids', [])] + [(x['name'], soft, x) for x in M.get('softbodies', [])]
+    made = {}
+    for name, build, x in things:
+        try:
+            made[plain(name)] = build(x)
+        except Exception as e:
+            unreal.log_warning('Diffuser: the material of %s: %s' % (name, e))
+    for c in caches:
+        now = list(c.get_editor_property('materials')); names = []
+        for prop in ('material_slot_names', 'track_names'):
+            try:
+                names = [str(x) for x in c.get_editor_property(prop)]; break
+            except Exception:
+                pass
+        for i in range(len(now)):
+            fit = [n for n in made if i < len(names) and plain(names[i]).startswith(n)]
+            hit = max(fit, key=len) if fit else next(iter(made)) if len(things) == 1 else None
+            if hit:
+                now[i] = made[hit]
+        c.set_editor_property('materials', now); unreal.EditorAssetLibrary.save_loaded_asset(c)
+try:
+    diffuser_caches()
+except Exception as e:
+    unreal.log_warning('Diffuser: cache materials: %s' % e)
 try:
     diffuser_shaders()
 except Exception as e:
@@ -495,10 +612,18 @@ async function exportUnreal(folder, { onProgress, report }) {
   const base = safeFile(P.doc.name || 'diffuser_scene'); const out = new OutDir(`${folder}/${base}_unreal`);
   const { files, manifest } = await blenderInputs({ abc: false, blend: false, file: base, report, onProgress, liquidVDB: true, furAs: 'shells' });
   manifest.alembic = [];
+  for (const p of manifest.particles) if (p.color_spread > 0.25) report.push(['convert', p.node, 'Its particles have different colours. Unreal reads no colours from a Geometry Cache, so the baked ones all have the middle colour.']);
+  if (manifest.softbodies?.length) {   // what cloth and hair look like, for the material of their Geometry Cache
+    const g = files['scene.glb'], n = new DataView(g.buffer, g.byteOffset).getUint32(12, true), j = JSON.parse(new TextDecoder().decode(g.subarray(20, 20 + n)));
+    for (const b of manifest.softbodies) {
+      const node = j.nodes?.find((x) => x.mesh != null && [b.name, b.name + '_mesh', b.node].includes(x.name)), m = j.materials?.[j.meshes?.[node?.mesh]?.primitives[0].material]?.pbrMetallicRoughness; if (!m) continue;
+      const t = m.baseColorTexture && j.textures[m.baseColorTexture.index]; b.surface = { color: m.baseColorFactor || [1, 1, 1, 1], roughness: m.roughnessFactor ?? 1, metallic: m.metallicFactor ?? 1, picture: t ? j.images[t.source]?.name || null : null };
+    }
+  }
   if (furNodes().length) { manifest.unreal_fur = unrealFur(); const H = furHLSL(); out.add('fur/pixel.hlsl', H.pixel); out.add('fur/offset.hlsl', H.offset); }
   if (manifest.particles.length || manifest.liquids.length || manifest.softbodies?.length) {
     onProgress?.('Blender is writing the Alembic caches…');
-    const only = { ...files }; const m2 = { ...manifest, scatter: [], abc: true, blend: false, file: 'particles' };
+    const only = { ...files }; const m2 = { ...manifest, scatter: [], abc: true, blend: false, file: 'particles', caches: [...manifest.particles, ...manifest.liquids, ...(manifest.softbodies || [])].map((x) => x.name) };
     only['manifest.json'] = new TextEncoder().encode(JSON.stringify(m2));
     const r = await runBlender(only);
     if (r.ok && r.files['particles.abc']) { out.add('particles.abc', r.files['particles.abc']); manifest.alembic.push('particles.abc'); }

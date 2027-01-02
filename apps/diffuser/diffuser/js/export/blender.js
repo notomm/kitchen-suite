@@ -453,7 +453,11 @@ ${FUR_BLENDER_PY}${SCATTER_BLENDER_PY}
         except Exception as e:
             print('Diffuser: USD export', e)
     if M.get('abc'):
-        bpy.ops.wm.alembic_export(filepath=os.path.join(OUT, name + '.abc'), start=1, end=int(M['frames']), evaluation_mode='RENDER', uvs=True, normals=True, vcolors=True, face_sets=True, export_hair=False, export_particles=False)
+        KEEP = M.get('caches')   # Unreal: only what moves in a way a .glb can't hold; the rest of the scene comes from scene.glb
+        if KEEP is not None:
+            for o in bpy.data.objects:
+                o.select_set(o.type == 'MESH' and o.name in [k + end for k in KEEP for end in ('', '_mesh', '_liquid')])
+        bpy.ops.wm.alembic_export(filepath=os.path.join(OUT, name + '.abc'), selected=KEEP is not None, start=1, end=int(M['frames']), evaluation_mode='RENDER', uvs=True, normals=True, vcolors=True, face_sets=True, export_hair=False, export_particles=False)
     if M.get('blend', True):
         # liquids in the .blend: written to an Alembic cache next to it and read back natively
         # (Mesh Sequence Cache), so the file plays without scripts
