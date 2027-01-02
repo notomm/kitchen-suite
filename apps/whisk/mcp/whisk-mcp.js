@@ -61,7 +61,7 @@ const INSTRUCTIONS = 'Whisk is a low-poly pixel-art modular kit editor (2.5D pix
 
 function send(msg) { process.stdout.write(JSON.stringify(msg) + '\n'); }
 async function handle(m) {
-  if (m.method === 'initialize') return send({ jsonrpc: '2.0', id: m.id, result: { protocolVersion: (m.params && m.params.protocolVersion) || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'whisk', version: '1.0.0-beta.12' },
+  if (m.method === 'initialize') return send({ jsonrpc: '2.0', id: m.id, result: { protocolVersion: (m.params && m.params.protocolVersion) || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'whisk', version: '1.0.0-beta.13' },
     instructions: INSTRUCTIONS } });
   if (m.method === 'ping') return send({ jsonrpc: '2.0', id: m.id, result: {} });
   if (m.method === 'tools/list') return send({ jsonrpc: '2.0', id: m.id, result: { tools: TOOLS } });

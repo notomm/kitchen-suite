@@ -1,4 +1,4 @@
-LADLE 1.0.0-beta.12  -  UI, HUD and motion design for games
+LADLE 1.0.0-beta.13  -  UI, HUD and motion design for games
 ==========================================================
 
 This is a beta: please report bugs with the bug button at the top right.
